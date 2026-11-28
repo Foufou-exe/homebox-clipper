@@ -8,12 +8,10 @@ import type {
   DetectedProduct,
   DetectedPurchase,
   DocumentRef,
-  DuplicateMatch,
   ImportDraft,
   LocationChoice,
   LocationOption,
   ManualFile,
-  OrderFieldValue,
   TagOption,
   TemplateCheck,
   DefaultTemplateRef,
@@ -21,6 +19,7 @@ import type {
   TemplateOption,
 } from '@/shared/types';
 import CompletionDialog, { type CompletionItem } from '@/ui/components/CompletionDialog.vue';
+import DuplicateDialog, { type DuplicateGroup } from '@/ui/components/DuplicateDialog.vue';
 import DocumentPicker from '@/ui/components/DocumentPicker.vue';
 import EntityTypePicker from '@/ui/components/EntityTypePicker.vue';
 import ErrorBanner from '@/ui/components/ErrorBanner.vue';
@@ -37,7 +36,17 @@ import TemplateSection from '@/ui/components/TemplateSection.vue';
 import WarrantyField from '@/ui/components/WarrantyField.vue';
 import OrderLocationField from './OrderLocationField.vue';
 import { useEntityTypes } from './entity-types';
-import { completedDraft, previewDraft, primaryLabel, type LineChoice } from './completion';
+import { choiceIn, completedDraft, previewItem, type LineChoice } from './completion';
+import {
+  buildDraft,
+  effectiveLocation as locationOf,
+  identifierKeysOf,
+  linkUrlOf,
+  mergedNamesOf,
+  orderRowsOf,
+  type Line,
+} from './build-draft';
+import { createTargetLoader } from './target-loader';
 import { DOCUMENT_KIND_KEYS, DOCUMENT_KIND_OPTIONS } from '@/ui/document-kind-keys';
 import { t } from '@/ui/i18n';
 import type { PickedDocument } from '@/ui/read-pdf';
@@ -55,29 +64,17 @@ import {
   removeTemplate,
   tagLinesFor,
   templateBlocks,
-  templateChoiceFor,
-  type LineTemplate,
 } from './drafts';
-import {
-  initialOrderFields,
-  orderFieldRows,
-  orderFieldsBlock,
-  orderFieldsFor,
-  mergedTemplateNames,
-  type LineOrderFields,
-  type OrderFieldRow,
-} from './order-fields';
+import { initialOrderFields, orderFieldsBlock, type OrderFieldRow } from './order-fields';
 import { isOrderFieldSettings, type OrderFieldSettings } from '@/shared/order-fields';
-import { orderLinkUrl } from '@/shared/order-link';
 import { loadOrderLinkEnabled } from '@/ui/order-link-settings';
 import OrderLinkField from '@/ui/components/OrderLinkField.vue';
 import IdentifiersSection from '@/ui/components/IdentifiersSection.vue';
-import { ALL_IDENTIFIER_KEYS, TEMPLATE_IDENTIFIER_KEYS, type IdentifierKey } from '@/shared/identifiers';
-import { identifiersDraft, lineIdentifiersFor, prefillTemplateValues, tooLongKeys, type LineIdentifiers } from './identifiers';
+import { lineIdentifiersFor, prefillTemplateValues, tooLongKeys } from './identifiers';
 import { loadWarrantySettings } from '@/ui/warranty-settings';
 import { loadTagSettings } from '@/ui/tag-settings';
-import { DEFAULT_TAG_SETTINGS, findExisting, normalizeTagName, tagKey, tagNameError, type TagLine, type TagSettings } from '@/shared/tags';
-import { DEFAULT_WARRANTY_SETTINGS, manualWarrantyMonths, type NoDefaultReason, type WarrantySettings } from '@/shared/warranty';
+import { DEFAULT_TAG_SETTINGS, findExisting, normalizeTagName, tagKey, tagNameError, type TagSettings } from '@/shared/tags';
+import { DEFAULT_WARRANTY_SETTINGS, manualWarrantyMonths, type WarrantySettings } from '@/shared/warranty';
 import { MERCHANT_CATALOG } from '@/content/merchants/catalog';
 
 /** Stores where the import works, in the order of the table; "(testing)" after a testing store (FR-012, FR-016). */
@@ -125,29 +122,8 @@ let generation = 0;
 /** Error of the confirmation itself (e.g. the target was deleted meanwhile, FR-020): nothing is sent. */
 const confirmError = ref<ErrorCode | null>(null);
 
-interface Line {
-  key: string;
-  product: DetectedProduct | null;
-  selected: boolean;
-  draft: ImportDraft;
-  /** `inherit` follows the order choice; `null` removes the location for this product (FR-014). */
-  location: 'inherit' | LocationChoice | null;
-  /** Why the warranty section is empty (spec 011): lives next to the draft, never sent nor persisted. */
-  warrantyReason: NoDefaultReason | null;
-  /** Tags of the product (spec 014): in memory only; only the checked ones are sent at confirmation. */
-  tags: TagLine[];
-  /** HomeBox template of the product (spec 018): in memory only; sent as `template` only when chosen. */
-  template: LineTemplate;
-  /**
-   * Merchant and URL of the order fields (spec 019): created at opening even with the option off, never reset on a
-   * change of target or template (FR-015, FR-018); gone with the popup.
-   */
-  orderFields: LineOrderFields;
-  /** Spec 025: box « add a link to the order page » (checked by default); in memory only, kept across targets. */
-  orderLink: boolean;
-  /** Spec 027: manufacturer and model pre-filled from the product page, serial number typed; in memory only. */
-  identifiers: LineIdentifiers;
-}
+/** Reads bound to the current target: an answer for a former generation is ignored. */
+const loadForTarget = createTargetLoader(() => target.value, () => generation);
 
 const loading = ref(true);
 const detectError = ref<ErrorCode | null>(null);
@@ -309,33 +285,33 @@ async function loadDefaultRef(instanceId: string, gen: number) {
   }
 }
 
-async function loadTemplates() {
-  const instanceId = target.value;
-  const gen = generation;
-  if (!instanceId) {
-    templateError.value = 'NOT_CONFIGURED';
-    templateState.value = 'unavailable';
-    return;
-  }
-  templateState.value = 'loading';
-  try {
-    const res = await send({ type: 'template/list', instanceId });
-    if (gen !== generation) return; // answer for a former target
-    if (!res.ok || !Array.isArray(res.value?.templates)) {
-      templateError.value = res.ok ? 'TEMPLATES_UNAVAILABLE' : res.error;
+function loadTemplates(): Promise<void> {
+  return loadForTarget({
+    none: () => {
+      templateError.value = 'NOT_CONFIGURED';
       templateState.value = 'unavailable';
-      await loadDefaultRef(instanceId, gen);
-      return;
-    }
-    templateOptions.value = res.value.templates;
-    templateState.value = res.value.templates.length ? 'ready' : 'empty';
-    defaultTpl.value = { ref: res.value.defaultTemplate ?? null, state: res.value.defaultState ?? 'none' };
-    applyDefault();
-  } catch {
-    if (gen !== generation) return;
-    templateError.value = 'TEMPLATES_UNAVAILABLE';
-    templateState.value = 'unavailable';
-  }
+    },
+    read: (instanceId) => {
+      templateState.value = 'loading';
+      return send({ type: 'template/list', instanceId });
+    },
+    apply: async (res, instanceId, gen) => {
+      if (!res.ok || !Array.isArray(res.value?.templates)) {
+        templateError.value = res.ok ? 'TEMPLATES_UNAVAILABLE' : res.error;
+        templateState.value = 'unavailable';
+        await loadDefaultRef(instanceId, gen);
+        return;
+      }
+      templateOptions.value = res.value.templates;
+      templateState.value = res.value.templates.length ? 'ready' : 'empty';
+      defaultTpl.value = { ref: res.value.defaultTemplate ?? null, state: res.value.defaultState ?? 'none' };
+      applyDefault();
+    },
+    failed: () => {
+      templateError.value = 'TEMPLATES_UNAVAILABLE';
+      templateState.value = 'unavailable';
+    },
+  });
 }
 
 /**
@@ -360,20 +336,18 @@ function loadEntityTypes(): Promise<void> {
 const orderSettings = ref<OrderFieldSettings | null>(null);
 const orderOn = computed(() => orderSettings.value?.enabled === true);
 
-async function loadOrderSettings() {
-  const instanceId = target.value;
-  const gen = generation;
-  if (!instanceId) {
+function loadOrderSettings(): Promise<void> {
+  const off = () => {
     orderSettings.value = null;
-    return;
-  }
-  try {
-    const res = await send({ type: 'order-fields/get', instanceId });
-    if (gen !== generation) return; // answer for a former target
-    orderSettings.value = res?.ok && isOrderFieldSettings(res.value?.settings) ? res.value.settings : null;
-  } catch {
-    if (gen === generation) orderSettings.value = null;
-  }
+  };
+  return loadForTarget({
+    none: off,
+    read: (instanceId) => send({ type: 'order-fields/get', instanceId }),
+    apply: (res) => {
+      orderSettings.value = res?.ok && isOrderFieldSettings(res.value?.settings) ? res.value.settings : null;
+    },
+    failed: off,
+  });
 }
 
 /**
@@ -382,32 +356,27 @@ async function loadOrderSettings() {
  */
 const orderLinkOn = ref(false);
 
-async function loadOrderLinkSettings() {
-  const instanceId = target.value;
-  const gen = generation;
-  if (!instanceId) {
+function loadOrderLinkSettings(): Promise<void> {
+  const off = () => {
     orderLinkOn.value = false;
-    return;
-  }
-  try {
-    const enabled = await loadOrderLinkEnabled(instanceId);
-    if (gen !== generation) return; // answer for a former target
-    orderLinkOn.value = enabled;
-  } catch {
-    if (gen === generation) orderLinkOn.value = false;
-  }
+  };
+  return loadForTarget({
+    none: off,
+    read: loadOrderLinkEnabled,
+    apply: (enabled) => {
+      orderLinkOn.value = enabled;
+    },
+    failed: off,
+  });
 }
 
-/** Address of the order page that can be attached for a line, or `null` (no box then). */
-const linkUrlOf = (line: Line): string | null => orderLinkUrl(line.draft.pageUrl);
 function linkNotice(before: boolean): string {
   if (orderLinkOn.value === before) return '';
   return orderLinkOn.value ? t('orderLink.shown') : t('orderLink.hidden');
 }
 
 /** Rows of the order fields of a line, with the settings of the target (only called with the option on). */
-const rowsOf = (line: Line): OrderFieldRow[] =>
-  orderSettings.value ? orderFieldRows(orderSettings.value, line.draft, line.orderFields, line.template) : [];
+const rowsOf = (line: Line): OrderFieldRow[] => orderRowsOf(line, orderSettings.value);
 /** What the section shows (hidden, or the names it creates): a change at a change of target is announced (FR-037). */
 const orderShape = () => (orderOn.value && orderSettings.value ? JSON.stringify(orderSettings.value.names) : null);
 function orderNotice(before: string | null): string {
@@ -417,7 +386,7 @@ function orderNotice(before: string | null): string {
 }
 
 /** Template fields merged with an order field (FR-016), option on only; `undefined`: the behavior of spec 018. */
-const mergedOf = (line: Line): string[] | undefined => (orderOn.value ? mergedTemplateNames(rowsOf(line)) : undefined);
+const mergedOf = (line: Line): string[] | undefined => mergedNamesOf(line, orderSettings.value);
 
 /** Existing tags take the HomeBox name and identifier (FR-004, US1-5); also when the list arrives late. */
 function reconcileTags(target: Line[]) {
@@ -439,58 +408,54 @@ function reconcileTags(target: Line[]) {
   }
 }
 
-async function loadTags() {
-  const instanceId = target.value;
-  const gen = generation;
-  if (!instanceId) {
+function loadTags(): Promise<void> {
+  const unavailable = () => {
     tagState.value = 'unavailable';
-    return;
-  }
-  try {
-    const res = await send({ type: 'tag/list', instanceId });
-    if (gen !== generation) return; // answer for a former target
-    if (!res.ok || !Array.isArray(res.value?.tags)) {
-      tagState.value = 'unavailable';
-      return;
-    }
-    tagOptions.value = res.value.tags;
-    tagState.value = 'ready';
-    reconcileTags(lines.value);
-  } catch {
-    if (gen === generation) tagState.value = 'unavailable';
-  }
+  };
+  return loadForTarget({
+    none: unavailable,
+    read: (instanceId) => send({ type: 'tag/list', instanceId }),
+    apply: (res) => {
+      if (!res.ok || !Array.isArray(res.value?.tags)) {
+        unavailable();
+        return;
+      }
+      tagOptions.value = res.value.tags;
+      tagState.value = 'ready';
+      reconcileTags(lines.value);
+    },
+    failed: unavailable,
+  });
 }
 
 /** Rows whose location picker is open. */
 const editingLines = reactive(new Set<string>());
 
-async function loadLocations() {
+function loadLocations(): Promise<void> {
   // Spec 016: the target instance; without one, nothing is sent (no fallback).
-  const instanceId = target.value;
-  const gen = generation;
-  if (!instanceId) {
-    locError.value = 'NOT_CONFIGURED';
-    locState.value = 'unavailable';
-    return;
-  }
-  try {
-    const res = await send({ type: 'location/list', instanceId });
-    if (gen !== generation) return; // answer for a former target
-    if (!res.ok || !Array.isArray(res.value?.locations)) {
-      locError.value = res.ok ? 'LOCATIONS_UNAVAILABLE' : res.error;
+  return loadForTarget({
+    none: () => {
+      locError.value = 'NOT_CONFIGURED';
       locState.value = 'unavailable';
-      return;
-    }
-    locations.value = res.value.locations;
-    locState.value = 'ready';
-    // Last location used (FR-020): preselected if it is in the list, without overwriting a choice already made.
-    const last = res.value.lastUsedId ? locations.value.find((l) => l.id === res.value.lastUsedId) : undefined;
-    if (last && !orderTouched) orderLocation.value = { id: last.id, path: [...last.path] };
-  } catch {
-    if (gen !== generation) return;
-    locError.value = 'LOCATIONS_UNAVAILABLE';
-    locState.value = 'unavailable';
-  }
+    },
+    read: (instanceId) => send({ type: 'location/list', instanceId }),
+    apply: (res) => {
+      if (!res.ok || !Array.isArray(res.value?.locations)) {
+        locError.value = res.ok ? 'LOCATIONS_UNAVAILABLE' : res.error;
+        locState.value = 'unavailable';
+        return;
+      }
+      locations.value = res.value.locations;
+      locState.value = 'ready';
+      // Last location used (FR-020): preselected if it is in the list, without overwriting a choice already made.
+      const last = res.value.lastUsedId ? locations.value.find((l) => l.id === res.value.lastUsedId) : undefined;
+      if (last && !orderTouched) orderLocation.value = { id: last.id, path: [...last.path] };
+    },
+    failed: () => {
+      locError.value = 'LOCATIONS_UNAVAILABLE';
+      locState.value = 'unavailable';
+    },
+  });
 }
 
 /**
@@ -538,8 +503,7 @@ async function changeTarget(id: string) {
   }
 }
 
-const effectiveLocation = (line: Line): LocationChoice | null =>
-  line.location === 'inherit' ? orderLocation.value : line.location;
+const effectiveLocation = (line: Line): LocationChoice | null => locationOf(line, orderLocation.value);
 const locationText = (loc: LocationChoice | null) => (loc ? loc.path.join(t('location.pathSeparator')) : t('location.none'));
 function setLineLocation(line: Line, v: LocationChoice | null) {
   line.location = v;
@@ -559,18 +523,6 @@ function onPhotoError(line: Line) {
   if (line.draft.photo) line.draft.photo.include = false;
 }
 
-/** Products concerned by the duplicate check (spec 015): a group only exists with at least one item. */
-interface DuplicateGroup {
-  key: string;
-  /** Name of the draft at confirmation time. */
-  product: string;
-  /** Certain duplicates (same order number and same name). */
-  matches: DuplicateMatch[];
-  /** Similar items (close name, at most 5). */
-  similar: DuplicateMatch[];
-  moreSimilar: boolean;
-}
-
 type Dialog =
   | { kind: 'none' }
   | { kind: 'no-invoice' }
@@ -582,24 +534,14 @@ const dialog = ref<Dialog>({ kind: 'none' });
 /** Set at the first `submit()`: the screen is replaced by the result, a second click must emit nothing. */
 const submitting = ref(false);
 const duplicateCheckFailed = ref(false);
-const cancelDuplicates = ref<HTMLButtonElement | null>(null);
+const duplicateDialog = ref<InstanceType<typeof DuplicateDialog> | null>(null);
 
 /**
  * Spec 021 (contracts/ui-completion.md §1): choice of each product of the duplicate dialog, by line key; `create` when
  * absent (FR-001). Reset at each duplicate check; kept when coming back from the confirmation (FR-006).
  */
 const lineChoices = reactive(new Map<string, LineChoice>());
-const choiceOf = (key: string): LineChoice => lineChoices.get(key) ?? { kind: 'create' };
-const chosenValue = (key: string): string => {
-  const choice = choiceOf(key);
-  return choice.kind === 'complete' ? choice.entityId : 'create';
-};
-function setChoice(key: string, match: DuplicateMatch | null) {
-  lineChoices.set(key, match ? { kind: 'complete', entityId: match.id, itemName: match.name, url: match.url } : { kind: 'create' });
-}
-/** Identifier of the radio of one item of one group (the same item may be listed under several products). */
-const radioId = (group: number, list: 'm' | 's', index: number) => `${uid}-complete-${group}-${list}-${index}`;
-const duplicatesLabel = (groups: DuplicateGroup[]) => primaryLabel(groups.map((g) => choiceOf(g.key)));
+const choiceOf = (key: string): LineChoice => choiceIn(lineChoices, key);
 /** Previews in flight: the primary button is disabled, a second click does nothing. */
 const previewing = ref(false);
 const addButton = ref<HTMLButtonElement | null>(null);
@@ -776,7 +718,7 @@ async function checkDuplicates() {
     groups.sort((a, b) => Number(b.matches.length > 0) - Number(a.matches.length > 0));
     dialog.value = { kind: 'duplicates', groups, unchecked };
     await nextTick();
-    cancelDuplicates.value?.focus(); // FR-020: focus on the action without effect
+    duplicateDialog.value?.focus(); // FR-020: focus on the action without effect
     return;
   }
   await submit();
@@ -797,28 +739,6 @@ async function onDuplicatesPrimary() {
   else await submit();
 }
 
-/** One `import/complete-preview` on the target instance; a failure is shown in the confirmation (FR-003, FR-004). */
-async function previewItem(instanceId: string, line: Line, choice: Extract<LineChoice, { kind: 'complete' }>, docs: DocumentRef[]): Promise<CompletionItem> {
-  const draft = previewDraft(draftOf(line, docs));
-  const item = {
-    key: line.key,
-    product: productName(line),
-    entityId: choice.entityId,
-    itemName: choice.itemName,
-    url: choice.url,
-    draft,
-    hasTemplate: line.template.id !== null,
-    hasLocation: effectiveLocation(line) !== null,
-  };
-  try {
-    const res = await send({ type: 'import/complete-preview', instanceId, entityId: choice.entityId, draft });
-    if (res?.ok) return { ...item, preview: res.value, error: null };
-    return { ...item, preview: null, error: res?.error ?? 'HOMEBOX_UNREACHABLE' };
-  } catch {
-    return { ...item, preview: null, error: 'HOMEBOX_UNREACHABLE' };
-  }
-}
-
 /** "Review the changes": reads each chosen item again, then opens the confirmation (spec 021, US1-2). */
 async function previewCompletions() {
   const current = dialog.value;
@@ -834,7 +754,17 @@ async function previewCompletions() {
   const items: CompletionItem[] = [];
   for (const line of selectedLines.value) {
     const choice = choiceOf(line.key);
-    if (choice.kind === 'complete') items.push(await previewItem(instanceId, line, choice, docs)); // NOSONAR: sequential on purpose (one instance)
+    if (choice.kind !== 'complete') continue;
+    const request = {
+      key: line.key,
+      product: productName(line),
+      choice,
+      base: draftOf(line, docs),
+      hasTemplate: line.template.id !== null,
+      hasLocation: effectiveLocation(line) !== null,
+    };
+    const read = (draft: ImportDraft) => send({ type: 'import/complete-preview', instanceId, entityId: choice.entityId, draft });
+    items.push(await previewItem(request, read)); // NOSONAR: sequential on purpose (one instance)
   }
   previewing.value = false;
   // The dialog changed meanwhile (closed, target changed): the answers are dropped, nothing is opened.
@@ -848,49 +778,11 @@ async function backToDuplicates() {
   if (current.kind !== 'completion') return;
   dialog.value = { kind: 'duplicates', groups: current.groups, unchecked: current.unchecked };
   await nextTick();
-  cancelDuplicates.value?.focus();
+  duplicateDialog.value?.focus();
 }
 
 async function confirmCompletions(choices: Record<string, CompletionChoice>) {
   await submit(new Map(Object.entries(choices)));
-}
-
-const copyOf = (loc: LocationChoice | null): LocationChoice | null => (loc ? { id: loc.id, path: [...loc.path] } : null);
-
-function checkedTags(line: Line): { tags?: { name: string; id?: string; noCreate?: true }[] } {
-  const tags = line.tags
-    .filter((t) => t.checked)
-    .map((t) => ({
-      name: t.name,
-      ...(t.id ? { id: t.id } : {}),
-      // Spec 018 (FR-015): a default tag of a template is never created.
-      ...(t.origin === 'template' ? { noCreate: true as const } : {}),
-    }));
-  return tags.length ? { tags } : {};
-}
-
-/** Spec 018: `template` only for a product with a template; no key at all otherwise (invariant 1). */
-function templateOf(line: Line) {
-  // Spec 019: the fields merged with an order field are not sent (never two fields of the same name, invariant 3).
-  const choice = templateChoiceFor(line.template, mergedOf(line));
-  return choice ? { template: choice } : {};
-}
-
-/** Spec 019: `orderFields` only with the option on and a field to create; no key at all otherwise (FR-025). */
-function orderFieldsOf(line: Line): { orderFields?: OrderFieldValue[] } {
-  if (!orderOn.value) return {};
-  const fields = orderFieldsFor(rowsOf(line));
-  return fields ? { orderFields: fields } : {};
-}
-
-/** Spec 027 (D3): with a ready template, its section holds the manufacturer and model: the serial number only here. */
-function identifierKeysOf(line: Line): ReadonlySet<IdentifierKey> {
-  return templateChoiceFor(line.template) === null ? ALL_IDENTIFIER_KEYS : TEMPLATE_IDENTIFIER_KEYS;
-}
-
-/** Spec 025: `orderLink` only with the option on, the box checked and an address that can be attached; no key otherwise. */
-function orderLinkOf(line: Line): { orderLink?: true } {
-  return orderLinkOn.value && line.orderLink && linkUrlOf(line) !== null ? { orderLink: true } : {};
 }
 
 /** Distinct templates (by id) of the lines, with the fingerprint known to the screen. */
@@ -950,25 +842,14 @@ async function checkTemplates(instanceId: string, withTemplate: Line[]): Promise
 
 /** Draft of a line as the import sends it (specs 014, 018, 019: unchanged). */
 function draftOf(l: Line, docs: DocumentRef[]): ImportDraft {
-  return {
-    ...l.draft,
+  return buildDraft(l, {
     documents: docs,
-    // Preview failed: the photo is "unavailable" (FR-009), not "not requested".
-    photo: l.draft.photo && !photoErrors.has(l.key) ? { ...l.draft.photo } : null,
-    location: copyOf(effectiveLocation(l)),
-    // Deep copy: the reactive object of the screen is never shared with the message.
-    // A lifetime warranty carries no date (the remembered one only serves to uncheck the box).
-    warranty: l.draft.warranty ? { ...l.draft.warranty, expires: l.draft.warranty.lifetime ? null : l.draft.warranty.expires } : null,
-    // Only the checked tags, as plain copies; no key at all without a checked tag (sequence unchanged).
-    ...checkedTags(l),
-    // Spec 023: `entityTypeId` only for a type other than the server default; no key at all otherwise.
-    ...entityTypes.draftFor(l.key),
-    ...templateOf(l),
-    ...orderFieldsOf(l),
-    ...orderLinkOf(l),
-    // Spec 027: the filled identifiers only; no key at all without any (sequence unchanged).
-    ...identifiersDraft(l.identifiers, identifierKeysOf(l)),
-  };
+    photoErrors,
+    orderLocation: orderLocation.value,
+    orderSettings: orderSettings.value,
+    orderLinkOn: orderLinkOn.value,
+    entityTypeFor: entityTypes.draftFor,
+  });
 }
 
 /**
@@ -1239,87 +1120,19 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
         </div>
       </div>
 
-      <div
+      <DuplicateDialog
         v-if="dialog.kind === 'duplicates'"
-        class="dialog"
-        role="alertdialog"
-        aria-labelledby="dup"
-        aria-describedby="dup-help"
-      >
-        <ErrorBanner id="dup" code="DUPLICATE_SUSPECTED" tone="warning" />
-        <p id="dup-help">{{ t('duplicates.help') }}</p>
-        <section v-for="(g, gi) in dialog.groups" :key="g.key" class="dup-group">
-          <h3>{{ g.product }}</h3>
-          <!-- Spec 021: native radios, « Create a new item » checked by default; no link nor button added. -->
-          <fieldset class="dup-choice">
-            <legend>{{ t('completion.choiceLegend', [g.product]) }}</legend>
-            <label class="pick">
-              <input
-                type="radio"
-                :name="`${uid}-choice-${gi}`"
-                value="create"
-                :checked="chosenValue(g.key) === 'create'"
-                :disabled="previewing"
-                @change="setChoice(g.key, null)"
-              />
-              <span>{{ t('completion.createNew') }}</span>
-            </label>
-            <template v-if="g.matches.length">
-              <h4>{{ t('duplicates.safeTitle') }}</h4>
-              <p class="muted">{{ t('duplicates.safeHelp') }}</p>
-              <ul>
-                <li v-for="(m, mi) in g.matches" :key="m.id">
-                  <input
-                    :id="radioId(gi, 'm', mi)"
-                    type="radio"
-                    :name="`${uid}-choice-${gi}`"
-                    :value="m.id"
-                    :checked="chosenValue(g.key) === m.id"
-                    :disabled="previewing"
-                    :aria-labelledby="`${radioId(gi, 'm', mi)}-txt ${radioId(gi, 'm', mi)}-link`"
-                    @change="setChoice(g.key, m)"
-                  />
-                  <span :id="`${radioId(gi, 'm', mi)}-txt`" class="complete-text">{{ t('completion.completeItem') }}</span>
-                  <a :id="`${radioId(gi, 'm', mi)}-link`" :href="m.url" target="_blank" rel="noopener">{{ m.name }}</a>
-                </li>
-              </ul>
-            </template>
-            <template v-if="g.similar.length">
-              <h4>{{ t('duplicates.similarTitle') }}</h4>
-              <p class="muted">{{ t('duplicates.similarHelp') }}</p>
-              <ul>
-                <li v-for="(m, mi) in g.similar" :key="m.id">
-                  <input
-                    :id="radioId(gi, 's', mi)"
-                    type="radio"
-                    :name="`${uid}-choice-${gi}`"
-                    :value="m.id"
-                    :checked="chosenValue(g.key) === m.id"
-                    :disabled="previewing"
-                    :aria-labelledby="`${radioId(gi, 's', mi)}-txt ${radioId(gi, 's', mi)}-link`"
-                    @change="setChoice(g.key, m)"
-                  />
-                  <span :id="`${radioId(gi, 's', mi)}-txt`" class="complete-text">{{ t('completion.completeItem') }}</span>
-                  <a :id="`${radioId(gi, 's', mi)}-link`" :href="m.url" target="_blank" rel="noopener">{{ m.name }}</a>
-                </li>
-              </ul>
-              <p v-if="g.moreSimilar" class="muted">{{ t('duplicates.moreSimilar') }}</p>
-            </template>
-          </fieldset>
-        </section>
-        <template v-if="dialog.unchecked.length">
-          <p>{{ t('duplicates.unchecked') }}</p>
-          <ul>
-            <li v-for="(name, i) in dialog.unchecked" :key="i">{{ name }}</li>
-          </ul>
-        </template>
-        <div class="actions">
-          <button ref="cancelDuplicates" type="button" :disabled="previewing" @click="cancelDuplicateDialog">{{ t('summary.cancel') }}</button>
-          <button class="primary" type="button" :disabled="submitting || previewing" @click="onDuplicatesPrimary">
-            {{ duplicatesLabel(dialog.groups) }}
-          </button>
-        </div>
-      </div>
+        ref="duplicateDialog"
+        :groups="dialog.groups"
+        :unchecked="dialog.unchecked"
+        :choices="lineChoices"
+        :previewing="previewing"
+        :submitting="submitting"
+        :id-prefix="uid"
+        @choose="(key, choice) => lineChoices.set(key, choice)"
+        @cancel="cancelDuplicateDialog"
+        @primary="onDuplicatesPrimary"
+      />
       <CompletionDialog
         v-if="dialog.kind === 'completion'"
         :items="dialog.items"
@@ -1442,33 +1255,6 @@ output.muted {
 }
 .dialog p {
   margin: 0 0 6px;
-}
-.dup-group {
-  margin: 8px 0;
-}
-.dup-group h3,
-.dup-group h4 {
-  margin: 6px 0 4px;
-  font-size: 13px;
-}
-.dup-group ul {
-  margin: 0 0 6px;
-}
-.dup-choice {
-  border: none;
-  margin: 0;
-  padding: 0;
-}
-.dup-choice legend {
-  padding: 0;
-  font-size: 13px;
-}
-.dup-choice li input {
-  width: auto;
-  margin: 0 4px 0 0;
-}
-.complete-text {
-  margin-right: 4px;
 }
 .actions {
   display: flex;

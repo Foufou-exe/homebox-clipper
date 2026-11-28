@@ -8,8 +8,9 @@ import type {
   CompletionPreview,
   ImportDraft,
 } from '@/shared/types';
+import type { CompletionItem } from '@/ui/components/CompletionDialog.vue';
 import { DOCUMENT_KIND_KEYS } from '@/ui/document-kind-keys';
-import type { ErrorCode } from '@/shared/errors';
+import type { ErrorCode, Result } from '@/shared/errors';
 import { errorMessage, formatDate, t, uiLanguage, type MessageKey } from '@/ui/i18n';
 
 /**
@@ -62,6 +63,10 @@ export function doneMessage(created: number, completed: number): string {
   if (created > 0) return t('result.addedAndCompleted', [String(created), String(completed)]);
   return completed > 1 ? t('result.completedMany', [String(completed)]) : t('result.completedOne');
 }
+
+/** Choice of one product, by line key; `create` when absent (FR-001). */
+export const choiceIn = (choices: ReadonlyMap<string, LineChoice>, key: string): LineChoice =>
+  choices.get(key) ?? { kind: 'create' };
 
 /** Primary button of the duplicate dialog: "Create anyway" until one product is set to "Complete" (FR-002, FR-003). */
 export function primaryLabel(choices: Iterable<LineChoice>): string {
@@ -191,4 +196,43 @@ export function completedDraft(base: ImportDraft, choice: CompletionChoice): Imp
   // Spec 025: a completion never adds the order page link.
   delete draft.orderLink;
   return { ...draft, complete: choice };
+}
+
+/** What the summary knows of one product chosen for a completion (spec 021). */
+export interface PreviewRequest {
+  key: string;
+  product: string;
+  choice: Extract<LineChoice, { kind: 'complete' }>;
+  /** Draft of the line as the import would send it; reduced by `previewDraft` before the read. */
+  base: ImportDraft;
+  hasTemplate: boolean;
+  hasLocation: boolean;
+}
+
+/**
+ * One `import/complete-preview` on the target instance (`read`, given by the caller); a failure is shown in the
+ * confirmation (FR-003, FR-004), never thrown.
+ */
+export async function previewItem(
+  req: PreviewRequest,
+  read: (draft: ImportDraft) => Promise<Result<CompletionPreview> | undefined>,
+): Promise<CompletionItem> {
+  const draft = previewDraft(req.base);
+  const item = {
+    key: req.key,
+    product: req.product,
+    entityId: req.choice.entityId,
+    itemName: req.choice.itemName,
+    url: req.choice.url,
+    draft,
+    hasTemplate: req.hasTemplate,
+    hasLocation: req.hasLocation,
+  };
+  try {
+    const res = await read(draft);
+    if (res?.ok) return { ...item, preview: res.value, error: null };
+    return { ...item, preview: null, error: res?.error ?? 'HOMEBOX_UNREACHABLE' };
+  } catch {
+    return { ...item, preview: null, error: 'HOMEBOX_UNREACHABLE' };
+  }
 }
