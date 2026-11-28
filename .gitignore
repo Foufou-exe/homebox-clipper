@@ -186,6 +186,7 @@ dist
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/add-merchant/
+!.claude/skills/e2e-agent-browser/
 # Captures brutes (spec 030) : jamais dans le dépôt
 *.har
 .hbc-capture*/
@@ -212,3 +213,7 @@ graphify-out/
 # Documentation site (docs/site/, spec 028): build output and Astro cache
 docs/site/dist/
 docs/site/.astro/
+
+# End-to-end tests (e2e/, spec 029): generated credentials, Chrome profile, reports and screenshots
+/e2e/.state/
+/e2e/.reports/
