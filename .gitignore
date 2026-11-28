@@ -185,7 +185,11 @@ dist
 .claude/*
 !.claude/skills/
 .claude/skills/*
+!.claude/skills/add-merchant/
 !.claude/skills/e2e-agent-browser/
+# Captures brutes (spec 030) : jamais dans le dépôt
+*.har
+.hbc-capture*/
 # Secrets and data of the dev HomeBox instance (compose.yaml): never commit.
 # `/homebox/` is anchored at the root so as not to ignore src/background/homebox/.
 *.pepper

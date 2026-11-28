@@ -1,7 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { describeNode, findField, isFocused, snapshotLines, visibleTexts, type AXNode } from '../../e2e/lib/ax';
 
 const v = (value: unknown) => ({ type: 'string', value });
+// Generated at run time: no secret literal in the repository, even a fictitious one.
+const PASSPHRASE_VALUE = randomUUID();
 
 const NODES: AXNode[] = [
   { nodeId: '1', role: v('RootWebArea'), name: v('HomeBox Clipper'), childIds: ['2', '3', '5', '7'], backendDOMNodeId: 1 },
@@ -9,7 +12,7 @@ const NODES: AXNode[] = [
   { nodeId: '3', parentId: '1', role: v('button'), name: v('Add to HomeBox'), childIds: ['4'], backendDOMNodeId: 30,
     properties: [{ name: 'focused', value: { type: 'boolean', value: true } }] },
   { nodeId: '4', parentId: '3', role: v('StaticText'), name: v('Add to HomeBox'), childIds: [] },
-  { nodeId: '5', parentId: '1', role: v('textbox'), name: v('Passphrase'), value: v('ppTestOnly-x'), childIds: [], backendDOMNodeId: 50 },
+  { nodeId: '5', parentId: '1', role: v('textbox'), name: v('Passphrase'), value: v(PASSPHRASE_VALUE), childIds: [], backendDOMNodeId: 50 },
   { nodeId: '6', parentId: '1', role: v('generic'), name: v(''), ignored: true, childIds: [] },
   { nodeId: '7', parentId: '1', role: v('textbox'), name: v('Serial number'), value: v('SN-FICTIF-0001'), childIds: [], backendDOMNodeId: 70,
     properties: [{ name: 'disabled', value: { type: 'boolean', value: true } }] },

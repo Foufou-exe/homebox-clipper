@@ -1,15 +1,18 @@
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { isBinary, scanForSecrets, type Secret } from '../../e2e/lib/secrets-scan';
 
-// Values generated for the test only, never real secrets.
+// Random values generated at run time for the test only: never real secrets, and no literal that a secret scanner
+// would report in the repository.
+const fakeSecret = (prefix: string): string => `${prefix}${randomUUID().replaceAll('-', '')}`;
 const SECRETS: Secret[] = [
-  { kind: 'apiKey', value: 'hb_testOnlyValueAbcdef123456' },
-  { kind: 'password', value: 'pwTestOnly-Zq81xMkp0w2' },
-  { kind: 'passphrase', value: 'ppTestOnly-Hd73nVcx91' },
-  { kind: 'pepper', value: 'pepperTestOnly-0123456789abcdefABCDEF' },
+  { kind: 'apiKey', value: fakeSecret('hb_') },
+  { kind: 'password', value: fakeSecret('t') },
+  { kind: 'passphrase', value: fakeSecret('t') },
+  { kind: 'pepper', value: fakeSecret('t') },
 ];
 
 describe('e2e/lib/secrets-scan', () => {

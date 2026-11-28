@@ -18,6 +18,7 @@
     "lint": "eslint .",
     "test:build": "vitest run --config vitest.build.config.ts",
     "check:config": "bun scripts/check-config.ts",
+    "fixtures:check": "bun scripts/fixtures/check-fixture.ts --allow-host m.media-amazon.com tests/fixtures",
     "ci": "bun run check:config && bun run typecheck && bun run lint && bun run test && bun run build && bun run test:build",
     "setup": "sh scripts/setup.sh",
     "homebox:up": "docker compose up -d",
