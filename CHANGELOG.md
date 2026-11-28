@@ -7,6 +7,13 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.15.3](https://github.com/Foufou-exe/homebox-clipper/compare/v0.15.2...v0.15.3) (2026-11-28)
+
+
+### Documentation
+
+* add a contributor skill to add a merchant from its order pages ([#157](https://github.com/Foufou-exe/homebox-clipper/issues/157)) ([1247a96](https://github.com/Foufou-exe/homebox-clipper/commit/1247a963a247f5a6a3ed6fdf44a2edebf2034b11))
+
 ## [0.15.2](https://github.com/Foufou-exe/homebox-clipper/compare/v0.15.1...v0.15.2) (2026-11-28)
 
 
