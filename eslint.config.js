@@ -29,8 +29,8 @@ export default tseslint.config(
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   },
   {
-    // Bun scripts (dump-locales, check-config...): their standard output is their interface.
-    files: ['scripts/**'],
+    // Bun scripts (dump-locales, check-config..., end-to-end tools in e2e/): their standard output is their interface.
+    files: ['scripts/**', 'e2e/**'],
     rules: { 'no-console': 'off' },
   },
   {
