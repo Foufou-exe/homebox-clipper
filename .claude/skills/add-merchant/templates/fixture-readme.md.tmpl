@@ -1,0 +1,15 @@
+# Fixtures: <<merchant name>>
+
+Anonymized pages used to test the extractor. They come from real captured pages: the structure (tags,
+classes, ids, safe `data-*`) is real, every content is fictional (`999-0000000-0000001`, `Jean Exemple`,
+`192.0.2.10`, `example.com`).
+
+| File | What it is | Captured on |
+|---|---|---|
+| `real-<<name>>.html` | <<one order page, one item>> | <<YYYY-MM-DD>> |
+
+## Anonymization method
+
+Generated with `scripts/fixtures/anonymize-page.ts` and the configuration `anonymize.config.json` (allow
+list, no value of the page), then checked by `bun run fixtures:check` and reviewed by hand. The raw capture
+was deleted and never left the contributor's machine.
