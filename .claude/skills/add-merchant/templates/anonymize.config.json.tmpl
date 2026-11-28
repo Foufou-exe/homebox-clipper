@@ -1,0 +1,25 @@
+{
+  "merchant": "<<merchant-id-kebab-case>>",
+  "lang": "<<page language, e.g. fr>>",
+  "root": "<<CSS selector of the kept subtree, seen in the skeleton>>",
+  "removeSelectors": ["<<component with address, payment, buyer, ads, actions>>"],
+  "keepLabels": ["<<interface label kept as is, exact text>>"],
+  "orderNumber": {
+    "pattern": "<<shape of the order number as a regular expression, never a real value>>",
+    "fictional": "999-0000000-{n:7}"
+  },
+  "kinds": [
+    { "selector": "<<selector>>", "kind": "product" },
+    { "selector": "<<selector>>", "kind": "price" },
+    { "selector": "<<selector>>", "kind": "date", "sample": "<<fictional date in the page format>>" },
+    { "selector": "<<selector>>", "kind": "quantity" },
+    { "selector": "<<selector>>", "kind": "seller" }
+  ],
+  "links": [
+    { "pattern": "<<path pattern of a product link>>", "fictional": "/p/produit-fictif-{n:3}" },
+    { "pattern": "<<path pattern of an invoice link>>", "fictional": "/documents/download/00000000-0000-0000-0000-{n:12}/invoice.pdf" }
+  ],
+  "imageHosts": ["<<public image host of the merchant>>"],
+  "dataAttributes": ["<<data-* attribute name used by selectors>>"],
+  "expectLabels": ["<<label that must be present in a correct capture>>"]
+}
