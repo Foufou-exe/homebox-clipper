@@ -7,6 +7,13 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.15.4](https://github.com/Foufou-exe/homebox-clipper/compare/v0.15.3...v0.15.4) (2026-11-29)
+
+
+### Bug Fixes
+
+* resolve SonarCloud findings in fixture scripts ([#162](https://github.com/Foufou-exe/homebox-clipper/issues/162)) ([5a679a6](https://github.com/Foufou-exe/homebox-clipper/commit/5a679a642db396829c8413641ccf85b86131dc13))
+
 ## [0.15.3](https://github.com/Foufou-exe/homebox-clipper/compare/v0.15.2...v0.15.3) (2026-11-28)
 
 
