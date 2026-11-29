@@ -14,7 +14,7 @@ export function flattenShadowTemplates(doc: Document): number {
       const parent = template.parentNode;
       if (!parent) continue;
       for (const node of Array.from((template as HTMLTemplateElement).content.childNodes)) {
-        parent.insertBefore(node, template);
+        template.before(node);
       }
       template.remove();
       flattened += 1;

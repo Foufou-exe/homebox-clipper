@@ -79,7 +79,7 @@ function denyHits(line: string, denylist: readonly string[]): { column: number; 
 
 function lineStarts(text: string): number[] {
   const starts = [0];
-  for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) starts.push(i + 1);
+  for (let i = 0; i < text.length; i++) if (text.codePointAt(i) === 10) starts.push(i + 1);
   return starts;
 }
 
@@ -140,11 +140,22 @@ const isUnder = (child: string, parent: string) => {
   return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
 };
 
+/** Fixed absolute locations of git (never resolved through PATH or an environment variable). */
+const KNOWN_GIT_PATHS: readonly string[] = [
+  '/usr/bin/git',
+  '/usr/local/bin/git',
+  '/opt/homebrew/bin/git',
+  'C:\\Program Files\\Git\\cmd\\git.exe',
+];
+
 /** A denylist inside the repository is only accepted in an ignored place (it holds personal values). */
 function denylistRefusal(file: string): string | null {
   if (!isUnder(file, REPO_ROOT)) return null;
   try {
-    execFileSync('git', ['check-ignore', '-q', '--', file], { cwd: REPO_ROOT, stdio: 'ignore' });
+    const git = KNOWN_GIT_PATHS.find((candidate) => existsSync(candidate));
+    // No known git executable: the file cannot be proven ignored, so it is refused (like a failing check).
+    if (git === undefined) throw new Error('git not found');
+    execFileSync(git, ['check-ignore', '-q', '--', file], { cwd: REPO_ROOT, stdio: 'ignore' });
     return null;
   } catch {
     return 'denylist refused: a file inside the repository must be in an ignored folder';
