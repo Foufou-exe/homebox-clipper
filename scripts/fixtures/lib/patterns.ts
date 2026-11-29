@@ -47,7 +47,7 @@ export function maskClassValues(line: string): string {
 function luhn(digits: string): boolean {
   let sum = 0;
   for (let i = 0; i < digits.length; i++) {
-    let d = digits.charCodeAt(digits.length - 1 - i) - 48;
+    let d = (digits.codePointAt(digits.length - 1 - i) ?? 48) - 48;
     if (i % 2 === 1) {
       d *= 2;
       if (d > 9) d -= 9;
@@ -61,11 +61,18 @@ function mod97(iban: string): number {
   const rearranged = iban.slice(4) + iban.slice(0, 4);
   let rest = 0;
   for (const ch of rearranged) {
-    const code = ch.charCodeAt(0);
+    const code = ch.codePointAt(0) ?? 0;
     const n = code >= 65 ? code - 55 : code - 48;
     rest = Number(`${rest}${n}`) % 97;
   }
   return rest;
+}
+
+/** Removes the trailing dots of a host (a loop, not a regex: no backtracking on long runs of dots). */
+function stripTrailingDots(host: string): string {
+  let end = host.length;
+  while (end > 0 && host.codePointAt(end - 1) === 46) end -= 1;
+  return host.slice(0, end);
 }
 
 const EMAIL = /[A-Za-z0-9._%+-]{1,64}@([A-Za-z0-9.-]{1,255})/g;
@@ -73,7 +80,7 @@ const emailRule: LineRule = {
   id: 'CHK-EMAIL',
   test: (line, options) =>
     scan(line, EMAIL, (m) => {
-      const domain = (m[1] ?? '').replace(/\.+$/, '');
+      const domain = stripTrailingDots(m[1] ?? '');
       return domain.includes('.') && !isReservedHost(domain, options.allowedHosts);
     }),
 };
@@ -96,19 +103,52 @@ const phoneRule: LineRule = {
     ),
 };
 
-const IBAN = /(?<![\w])[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,30}(?![\w])/g;
+const IBAN = /(?<!\w)[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,30}(?!\w)/g;
 const ibanRule: LineRule = {
   id: 'CHK-IBAN',
   test: (line) =>
     scan(line, IBAN, (m) => {
-      const compact = m[0].replace(/ /g, '');
+      const compact = m[0].replaceAll(' ', '');
       return compact.length >= 15 && compact.length <= 34 && mod97(compact) === 1;
     }),
 };
 
 const CARD_RUN = /(?<![\w-])\d(?:[ -]?\d){12,18}(?![\w-])/g;
-const CARD_ENDING =
-  /(?:se terminant par|terminant par|finissant par|ending in|ends in|endet auf|terminada en|eindigend op|termina in)[ \t]{0,3}:?[ \t]{0,3}(?:\*{1,12}|•{1,12}|x{1,12}|\.{3})?[ \t]{0,3}(\d{4})(?!\d)/gi;
+/** Same as `scan` for a pattern cut in two: `head` is searched, then `tail` must follow it (no value is kept). */
+function scanSplit(
+  line: string,
+  head: RegExp,
+  tail: (line: string, from: number) => { length: number; keep: boolean } | null,
+): Hit[] {
+  const hits: Hit[] = [];
+  head.lastIndex = 0;
+  for (let m = head.exec(line); m !== null; m = head.exec(line)) {
+    const end = m.index + m[0].length;
+    const t = tail(line, end);
+    if (t === null) {
+      head.lastIndex = m.index + 1;
+      continue;
+    }
+    if (t.keep) hits.push({ column: m.index + 1, length: m[0].length + t.length });
+    head.lastIndex = end + t.length;
+  }
+  return hits;
+}
+
+const CARD_KEYWORD =
+  /(?:se terminant par|terminant par|finissant par|ending in|ends in|endet auf|terminada en|eindigend op|termina in)/gi;
+const CARD_GAP = /[ \t]{0,3}:?[ \t]{0,3}/y;
+const CARD_DIGITS = /(?:\*{1,12}|•{1,12}|x{1,12}|\.{3})?[ \t]{0,3}(\d{4})(?!\d)/iy;
+/** What follows a "card ending in" keyword: separators, an optional mask, then the last four digits. */
+function cardEndingTail(line: string, from: number): { length: number; keep: boolean } | null {
+  CARD_GAP.lastIndex = from;
+  const gap = CARD_GAP.exec(line);
+  if (gap === null) return null;
+  CARD_DIGITS.lastIndex = from + gap[0].length;
+  const digits = CARD_DIGITS.exec(line);
+  if (digits === null) return null;
+  return { length: gap[0].length + digits[0].length, keep: digits[1] !== '0000' };
+}
 const cardRule: LineRule = {
   id: 'CHK-CARD',
   test: (line) => [
@@ -116,7 +156,7 @@ const cardRule: LineRule = {
       const d = digitsOf(m[0]);
       return d.length >= 13 && d.length <= 19 && luhn(d) && !isFictionalShape(d);
     }),
-    ...scan(line, CARD_ENDING, (m) => m[1] !== '0000'),
+    ...scanSplit(line, CARD_KEYWORD, cardEndingTail),
   ],
 };
 
@@ -143,7 +183,7 @@ const postalRule: LineRule = {
 const UUID = /(?<![\w-])[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\w-])/g;
 /** Fictional UUID: zeros with a counter, or every group made of one repeated character or of a fictional counter. */
 const isFictionalUuid = (uuid: string) =>
-  isFictionalShape(uuid.replace(/-/g, '')) || uuid.split('-').every((g) => /^(.)\1*$/.test(g) || isFictionalShape(g));
+  isFictionalShape(uuid.replaceAll('-', '')) || uuid.split('-').every((g) => /^(.)\1*$/.test(g) || isFictionalShape(g));
 const isMixedCase = (s: string) => /[a-z]/.test(s) && /[A-Z]/.test(s) && /\d/.test(s);
 const tokenRule: LineRule = {
   id: 'CHK-TOKEN',
@@ -158,19 +198,31 @@ const tokenRule: LineRule = {
   },
 };
 
-const COOKIE =
-  /(?<![\w-])(?:set-cookie|cookie|session-?id|sessionid|jsessionid|csrf[-_a-z]{0,20}|xsrf[-_a-z]{0,20}|authenticity_token|nonce|x-api-key)[ \t]{0,3}[:=][ \t]{0,3}["']?[^\s"'<>]{1,}/gi;
+const COOKIE_NAME =
+  /(?<![\w-])(?:set-cookie|cookie|session-?id|sessionid|jsessionid|[cx]srf[-_a-z]{0,20}|authenticity_token|nonce|x-api-key)/gi;
+const COOKIE_VALUE = /[ \t]{0,3}[:=][ \t]{0,3}["']?[^\s"'<>]+/y;
+const cookieTail = (line: string, from: number) => {
+  COOKIE_VALUE.lastIndex = from;
+  const v = COOKIE_VALUE.exec(line);
+  return v === null ? null : { length: v[0].length, keep: true };
+};
 const BEARER = /(?<![\w-])bearer[ \t]{1,3}[\w.~+/=-]{8,}/gi;
 const cookieRule: LineRule = {
   id: 'CHK-COOKIE',
-  test: (line) => [...scan(line, COOKIE), ...scan(line, BEARER)],
+  test: (line) => [...scanSplit(line, COOKIE_NAME, cookieTail), ...scan(line, BEARER)],
 };
 
-const SIGURL = /[?&;](?:signature|sig|sid|session|[a-z0-9_-]{0,30}token|expires|x-amz-[a-z0-9-]{1,40}|key|auth)=[^&\s"'#<>]{1,}/gi;
-const sigUrlRule: LineRule = { id: 'CHK-SIGURL', test: (line) => scan(line, SIGURL) };
+const SIGURL_NAME = /[?&;](?:signature|sig|sid|session|[a-z0-9_-]{0,30}token|expires|x-amz-[a-z0-9-]{1,40}|key|auth)=/gi;
+const SIGURL_VALUE = /[^&\s"'#<>]+/y;
+const sigUrlTail = (line: string, from: number) => {
+  SIGURL_VALUE.lastIndex = from;
+  const v = SIGURL_VALUE.exec(line);
+  return v === null ? null : { length: v[0].length, keep: true };
+};
+const sigUrlRule: LineRule = { id: 'CHK-SIGURL', test: (line) => scanSplit(line, SIGURL_NAME, sigUrlTail) };
 
 const DOC_V4 = [/^192\.0\.2\./, /^198\.51\.100\./, /^203\.0\.113\./];
-const IPV4 = /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d]|\.\d)/g;
+const IPV4 = /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)/g;
 const IPV6 = /(?<![\w:])(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}(?![\w:])/g;
 const ipRule: LineRule = {
   id: 'CHK-IP',
@@ -218,7 +270,8 @@ export interface TagInfo {
 }
 
 const TAG = /<([a-zA-Z][a-zA-Z0-9-]{0,40})((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
-const ATTR = /([^\s"'<>/=]{1,100})(?:\s{0,5}=\s{0,5}(?:"([^"]*)"|'([^']*)'|([^\s"'>]{1,2000})))?/g;
+const ATTR_NAME = /[^\s"'<>/=]{1,100}/g;
+const ATTR_VALUE = /\s{0,5}=\s{0,5}(?:"([^"]*)"|'([^']*)'|([^\s"'>]{1,2000}))/y;
 const FORBIDDEN_TAGS = new Set(['script', 'iframe', 'style', 'link', 'object', 'embed', 'meta']);
 
 /** Opening tags of a document (a tolerant tokenizer: it also works on malformed HTML). */
@@ -228,9 +281,12 @@ export function scanTags(text: string): TagInfo[] {
   for (let m = TAG.exec(text); m !== null; m = TAG.exec(text)) {
     const attrs: TagInfo['attrs'] = [];
     const body = m[2] ?? '';
-    ATTR.lastIndex = 0;
-    for (let a = ATTR.exec(body); a !== null; a = ATTR.exec(body)) {
-      attrs.push({ name: (a[1] ?? '').toLowerCase(), value: a[2] ?? a[3] ?? a[4] ?? '' });
+    ATTR_NAME.lastIndex = 0;
+    for (let a = ATTR_NAME.exec(body); a !== null; a = ATTR_NAME.exec(body)) {
+      ATTR_VALUE.lastIndex = a.index + a[0].length;
+      const v = ATTR_VALUE.exec(body);
+      if (v !== null) ATTR_NAME.lastIndex = ATTR_VALUE.lastIndex;
+      attrs.push({ name: a[0].toLowerCase(), value: v === null ? '' : (v[1] ?? v[2] ?? v[3] ?? '') });
     }
     tags.push({ name: (m[1] ?? '').toLowerCase(), attrs, offset: m.index, length: m[0].length });
   }
@@ -251,7 +307,7 @@ export function elementHits(text: string): { offset: number; length: number }[] 
     const names = tag.attrs.map((a) => a.name);
     const metaOk = tag.name === 'meta' && names.length === 1 && names[0] === 'charset';
     const action = tag.attrs.find((a) => a.name === 'action')?.value ?? '';
-    const forbiddenForm = tag.name === 'form' && /^(?:[a-z]+:)?\/\/|[?=]/i.test(action);
+    const forbiddenForm = tag.name === 'form' && /(?:^(?:[a-z]+:)?\/\/|[?=])/i.test(action);
     const badAttr = tag.attrs.some(
       (a) =>
         (/^on[a-z]{2,30}$/.test(a.name) && a.name !== 'on') ||

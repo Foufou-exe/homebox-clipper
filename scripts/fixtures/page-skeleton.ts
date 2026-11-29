@@ -49,14 +49,13 @@ export function linkTemplate(href: string): string {
     .filter((n) => n !== '')
     .map((n) => (/^[A-Za-z_][\w-]{0,30}$/.test(n) ? n : '?'));
   const prefix = absolute ? 'abs ' : '';
-  return `${prefix}${segments.join('/') || '/'}${names.length > 0 ? `?${names.join('&')}` : ''}`;
+  const queryPart = names.length > 0 ? `?${names.join('&')}` : '';
+  return `${prefix}${segments.join('/') || '/'}${queryPart}`;
 }
 
-function describe(el: Element): string {
-  const tag = el.tagName.toLowerCase();
-  const classes = (el.getAttribute('class') ?? '').split(/\s+/).filter(Boolean).map((c) => (safeToken(c) ? c : '?'));
-  const id = el.getAttribute('id');
-  let out = tag + classes.map((c) => `.${c}`).join('') + (id ? `#${safeToken(id) ? id : '?'}` : '');
+/** The ` [name=value]` / ` [name~shape]` parts of the data-*, role and type attributes. */
+function attributesPart(el: Element): string {
+  let out = '';
   for (const name of el.getAttributeNames().sort((a, b) => a.localeCompare(b, 'en'))) {
     const value = el.getAttribute(name) ?? '';
     if (name.startsWith('data-') && /^data-[a-z][a-z0-9-]{0,40}$/.test(name)) {
@@ -65,6 +64,16 @@ function describe(el: Element): string {
       out += ` [${name}=${value}]`;
     }
   }
+  return out;
+}
+
+function describe(el: Element): string {
+  const tag = el.tagName.toLowerCase();
+  const classes = (el.getAttribute('class') ?? '').split(/\s+/).filter(Boolean).map((c) => (safeToken(c) ? c : '?'));
+  const id = el.getAttribute('id');
+  const idToken = id && !safeToken(id) ? '?' : id;
+  let out = tag + classes.map((c) => `.${c}`).join('') + (id ? `#${idToken}` : '');
+  out += attributesPart(el);
   const href = el.getAttribute('href');
   if (tag === 'a' && href !== null) out += ` → ${linkTemplate(href)}`;
   const src = el.getAttribute('src');
@@ -76,7 +85,8 @@ function describe(el: Element): string {
 function imageTemplate(src: string): string {
   const host = /^(?:https?:)?\/\/([a-z][a-z0-9.-]{0,60})[/?#]/i.exec(`${src}/`)?.[1];
   const plain = host !== undefined && /^(?:[a-z][a-z0-9-]{0,30}\.){1,4}[a-z]{2,10}$/i.test(host);
-  return `${plain ? `host=${host} ` : ''}${linkTemplate(src)}`;
+  const hostPart = plain ? `host=${host} ` : '';
+  return `${hostPart}${linkTemplate(src)}`;
 }
 
 export interface SkeletonOptions {
@@ -110,7 +120,8 @@ export function skeletonOf(html: string, options: SkeletonOptions = {}): Skeleto
       .join(' ');
     if (children.length === 0) {
       counts.texts += direct.trim() === '' ? 0 : 1;
-      lines.push(`${pad}${describe(el)} ${direct.trim() === '' ? '—' : `"${shapeOf(direct)}"`}`);
+      const shown = direct.trim() === '' ? '—' : `"${shapeOf(direct)}"`;
+      lines.push(`${pad}${describe(el)} ${shown}`);
       return;
     }
     lines.push(`${pad}${describe(el)}`);

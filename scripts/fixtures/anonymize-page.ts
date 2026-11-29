@@ -123,9 +123,9 @@ function stripSensitive(root: Element, ctx: Ctx): void {
     }
   }
   const walker = root.ownerDocument.createTreeWalker(root, 128 /* NodeFilter.SHOW_COMMENT */);
-  const comments: Node[] = [];
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) comments.push(n);
-  comments.forEach((n) => n.parentNode?.removeChild(n));
+  const comments: ChildNode[] = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) comments.push(n as ChildNode);
+  for (const comment of comments) comment.remove();
 }
 
 function priceLike(value: string, ctx: Ctx): string {
@@ -174,8 +174,9 @@ function rewriteTexts(root: Element, ctx: Ctx): void {
   for (const node of nodes) {
     const generated = generatedText(node, ctx);
     if (generated === null) continue;
-    const lead = /^\s*/.exec(node.data)?.[0] ?? '';
-    const trail = /\s*$/.exec(node.data)?.[0] ?? '';
+    // `trim*` strip exactly the characters of `\s`; no regex, so no backtracking on long runs of spaces.
+    const lead = node.data.slice(0, node.data.length - node.data.trimStart().length);
+    const trail = node.data.slice(node.data.trimEnd().length);
     node.data = `${lead}${generated}${trail}`;
     ctx.counts.textsReplaced += 1;
   }
