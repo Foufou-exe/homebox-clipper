@@ -164,3 +164,44 @@ describe('FieldNameCombobox: locked and error states', () => {
     },
   );
 });
+
+describe('FieldNameCombobox: keyboard edge cases', () => {
+  it('ArrowDown on a closed list opens it on the first suggestion', async () => {
+    const w = make();
+    await key(w, 'ArrowDown');
+    expect(input(w).attributes('aria-expanded')).toBe('true');
+    expect(w.findAll('[role="option"]')[0]!.attributes('aria-selected')).toBe('true');
+  });
+
+  it('ArrowDown on a closed list without any suggestion opens nothing to choose', async () => {
+    const w = make({ modelValue: 'zzz-no-match' });
+    await key(w, 'ArrowDown');
+    expect(input(w).attributes('aria-activedescendant')).toBeUndefined();
+    await key(w, 'ArrowDown');
+    await key(w, 'Enter');
+    expect(emitted(w)).toEqual([]);
+  });
+
+  it('Enter with the list open but no highlighted option chooses nothing', async () => {
+    const w = make();
+    await input(w).trigger('focus');
+    await key(w, 'Enter');
+    expect(emitted(w)).toEqual([]);
+  });
+
+  it('hovering an option highlights it, and Enter then chooses it', async () => {
+    const w = make();
+    await input(w).trigger('focus');
+    await w.findAll('[role="option"]')[1]!.trigger('mouseenter');
+    await key(w, 'Enter');
+    expect(emitted(w)).toEqual(['Couleur']);
+  });
+
+  it('other keys are left to the field', async () => {
+    const w = make();
+    await input(w).trigger('focus');
+    await key(w, 'a');
+    expect(emitted(w)).toEqual([]);
+    expect(input(w).attributes('aria-expanded')).toBe('true');
+  });
+});
