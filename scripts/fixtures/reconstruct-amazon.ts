@@ -194,18 +194,46 @@ export function reconstruct(html: string, v: Variant): string {
 
 /** Removes the "Facture" menu: a single-product order without invoice. */
 export function withoutInvoice(html: string): string {
-  return html.replace(
-    /\s*<div data-component="orderInvoice">[\s\S]*?<\/div>/,
-    '\n<div data-component="orderInvoice"></div>',
-  );
+  const open = '<div data-component="orderInvoice">';
+  const at = html.indexOf(open);
+  const close = at === -1 ? -1 : html.indexOf('</div>', at + open.length);
+  if (close === -1) return html;
+  // The whitespace before the menu goes with it.
+  return `${html.slice(0, at).trimEnd()}\n${open}</div>${html.slice(close + '</div>'.length)}`;
+}
+
+const PDF_ITEM_START = /<li>\s*<span class="a-list-item">\s*<a /y;
+const PDF_LINK = '/documents/download/';
+
+/** End of the `<li>` of a PDF link starting at `at`, or `null` when there is none (linear: no regex backtracking). */
+function pdfItemEnd(html: string, at: number): number | null {
+  PDF_ITEM_START.lastIndex = at;
+  const start = PDF_ITEM_START.exec(html);
+  if (start === null) return null;
+  const from = at + start[0].length;
+  // The link must be inside the `<a ...>` tag (no `>` before it); the regex took the last one of the tag.
+  const tagEnd = html.indexOf('>', from);
+  if (tagEnd === -1) return null;
+  // Searched inside the tag only: never reads before `from`.
+  const inTag = html.slice(from, tagEnd).lastIndexOf(PDF_LINK);
+  if (inTag === -1) return null;
+  const link = from + inTag;
+  const close = html.indexOf('</li>', link + PDF_LINK.length);
+  return close === -1 ? null : close + '</li>'.length;
 }
 
 /** "Invoice" menu without PDF (Amazon.com: printable HTML summary only, R2.5). */
 export function withoutPdf(html: string): string {
-  return html.replace(
-    /\s*<li>\s*<span class="a-list-item">\s*<a [^>]*\/documents\/download\/[\s\S]*?<\/li>/g,
-    '',
-  );
+  let out = '';
+  let from = 0; // end of the previous match: the whitespace taken with a match never starts before it
+  for (let at = html.indexOf('<li>', from); at !== -1; at = html.indexOf('<li>', at + 1)) {
+    if (at < from) continue;
+    const end = pdfItemEnd(html, at);
+    if (end === null) continue;
+    out += html.slice(from, at).trimEnd();
+    from = end;
+  }
+  return out + html.slice(from);
 }
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');

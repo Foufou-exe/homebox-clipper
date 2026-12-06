@@ -94,6 +94,19 @@ describe('split patterns stay equivalent to the original single regex', () => {
       'ending in 12',
       'se terminant par',
       'no keyword 4242',
+      'ending in •••• 4242',
+      'ending in ••••••••••••• 4242',
+      'ending in XXXX1234',
+      'ending in x x1234',
+      'ending in ***1234',
+      'ending in **** **** 1234',
+      'ending in ...1234',
+      'ending in .. 1234',
+      'ending in .... 1234',
+      'ending in *x1234',
+      'ending in ... 0000',
+      'ending in xxxx0000',
+      'ending in *1234 and ending in •5678',
     ];
     for (const line of lines) {
       expect(hitsOf('CHK-CARD', line), line).toEqual(
