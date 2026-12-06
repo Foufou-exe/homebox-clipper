@@ -211,31 +211,37 @@ if (labels !== undefined) {
  * the privacy warning of an issue form or a discussion category form. Returns the body.
  */
 function checkForm(f: string, doc: Obj): unknown[] {
+  checkLabels(f, doc);
+  // Issue form schema: valid types, unique ids, boolean `validations.required`.
+  const body: unknown[] = Array.isArray(doc.body) ? doc.body : [];
+  const seen = new Set<string>();
+  for (const [i, b] of body.entries()) checkBodyItem(f, b, i, seen);
+  if (!JSON.stringify(body).includes(PRIVACY_WARNING)) fail(f, 'privacy warning missing');
+  return body;
+}
+
+/** Every label of a form must be declared in `.github/labels.yml`. */
+function checkLabels(f: string, doc: Obj): void {
   const tplLabels = Array.isArray(doc.labels) ? doc.labels : [];
   for (const l of tplLabels) {
     if (!labelNames.has(String(l))) fail(f, `label "${String(l)}" missing from ${labelsFile}`);
   }
-  // Issue form schema: valid types, unique ids, boolean `validations.required`.
-  const body: unknown[] = Array.isArray(doc.body) ? doc.body : [];
-  const seen = new Set<string>();
-  for (const [i, b] of body.entries()) {
-    if (!isObj(b) || typeof b.type !== 'string' || !FORM_TYPES.has(b.type)) {
-      fail(f, `body[${i}]: invalid type (expected: ${[...FORM_TYPES].join(', ')})`);
-      continue;
-    }
-    if (b.type !== 'markdown') {
-      if (typeof b.id !== 'string' || b.id === '') fail(f, `body[${i}]: \`id\` missing`);
-      else if (seen.has(b.id)) fail(f, `duplicate field id: "${b.id}"`);
-      else seen.add(b.id);
-    }
-    if (b.validations !== undefined) {
-      if (!isObj(b.validations) || typeof b.validations.required !== 'boolean') {
-        fail(f, `body[${i}]: \`validations.required\` must be a boolean`);
-      }
-    }
+}
+
+/** One body element: a valid type, a unique id (except markdown), a boolean `validations.required`. */
+function checkBodyItem(f: string, b: unknown, i: number, seen: Set<string>): void {
+  if (!isObj(b) || typeof b.type !== 'string' || !FORM_TYPES.has(b.type)) {
+    fail(f, `body[${i}]: invalid type (expected: ${[...FORM_TYPES].join(', ')})`);
+    return;
   }
-  if (!JSON.stringify(body).includes(PRIVACY_WARNING)) fail(f, 'privacy warning missing');
-  return body;
+  if (b.type !== 'markdown') {
+    if (typeof b.id !== 'string' || b.id === '') fail(f, `body[${i}]: \`id\` missing`);
+    else if (seen.has(b.id)) fail(f, `duplicate field id: "${b.id}"`);
+    else seen.add(b.id);
+  }
+  if (b.validations !== undefined && (!isObj(b.validations) || typeof b.validations.required !== 'boolean')) {
+    fail(f, `body[${i}]: \`validations.required\` must be a boolean`);
+  }
 }
 
 // 4. Issue templates

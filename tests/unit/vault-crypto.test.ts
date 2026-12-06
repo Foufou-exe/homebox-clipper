@@ -213,6 +213,46 @@ describe('vault-crypto: openVault', () => {
     expect(Object.keys(opened!.keys)).toHaveLength(10);
     expect(spy).toHaveBeenCalledTimes(1);
   });
+
+  /** Characterization of `openVault` (Sonar S3776 refactor): the remaining paths. */
+  it('a derivation that throws → null, nothing else attempted', async () => {
+    const store = await buildStore({ instances: [A], historyKey: hek() });
+    vi.spyOn(crypto.subtle, 'deriveKey').mockRejectedValueOnce(new Error('kdf'));
+    const decrypt = vi.spyOn(crypto.subtle, 'decrypt');
+    expect(await openVault(store, PASSPHRASE)).toBeNull();
+    expect(decrypt).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it('history key absent and its sealing fails → history "unreadable", nothing created, keys still opened', async () => {
+    const store = await buildStore({ instances: [A] });
+    // The only encryption of this openVault (check present) is the sealing of the new history key.
+    vi.spyOn(crypto.subtle, 'encrypt').mockRejectedValueOnce(new Error('seal'));
+    const opened = await openVault(store, PASSPHRASE);
+    vi.restoreAllMocks();
+    expect(opened?.history).toBe('unreadable');
+    expect(opened?.keys).toEqual({ 'inst-a': A.apiKey });
+    expect(opened).not.toHaveProperty('created');
+  });
+
+  it('check null is read as absent; an instance without key is neither opened nor unreadable', async () => {
+    const store = await buildStore({ instances: [A, B], historyKey: hek() });
+    store.vault = { ...store.vault!, check: null } as unknown as NonNullable<InstancesStore['vault']>;
+    store.instances[1] = { ...store.instances[1]!, key: null };
+    const opened = await openVault(store, PASSPHRASE);
+    expect(opened?.keys).toEqual({ 'inst-a': A.apiKey });
+    expect(opened?.unreadable).toEqual([]);
+    expect(Object.keys(opened!.created!)).toEqual(['check']);
+    expect(await openCheck(opened!.key, opened!.created!.check)).toBe(true);
+    expect(opened?.history).not.toBe('unreadable');
+  });
+
+  it('no check and no history key: created holds the check then the history key', async () => {
+    const store = await buildStore({ instances: [A], check: false });
+    const opened = await openVault(store, PASSPHRASE);
+    expect(Object.keys(opened!.created!)).toEqual(['check', 'historyKey']);
+    expect(Object.keys(opened!)).toEqual(['key', 'keys', 'unreadable', 'history', 'created']);
+  });
 });
 
 describe('vault-crypto: rekeyVault (pure, nothing written)', () => {

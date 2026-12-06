@@ -237,25 +237,70 @@ async function releaseOrigin(origin: string, except?: string): Promise<void> {
 const isOriginKey = (key: string) => /^https?:\/\//.test(key);
 
 /**
+ * Migration step 1: a single set of homeboxInstances, equal to the pure mapping (id `migrated`). `'kept'`:
+ * homeboxInstances already there; `'none'`: nothing configured.
+ */
+async function createInstancesFromLegacy(): Promise<'kept' | 'none' | 'failed' | 'migrated'> {
+  const stored = await local().get([INSTANCES_KEY, LEGACY_KEY]);
+  if (stored[INSTANCES_KEY] !== undefined) return 'kept';
+  if (stored[LEGACY_KEY] === undefined) return 'none';
+  if (!isLegacyConfig(stored[LEGACY_KEY])) {
+    logError('migration failed', { endpoint: 'config/migrate' });
+    return 'failed';
+  }
+  await local().set({ [INSTANCES_KEY]: fromLegacy(stored[LEGACY_KEY]) });
+  return 'migrated';
+}
+
+/**
+ * Migration step 2: the last location of the migrated instance is re-indexed by id; other origin keys are dropped.
+ * `true` when the table was rewritten.
+ */
+async function reindexLastLocation(store: InstancesStore, table: unknown): Promise<boolean> {
+  const migrated = store.instances.find((i) => i.id === MIGRATED_ID);
+  if (!store.migratedFrom || !migrated || !isObj(table)) return false;
+  const origin = originOf(migrated.baseUrl);
+  if (!isStr(table[origin]) || table[MIGRATED_ID] !== undefined) return false;
+  const kept = Object.entries(table).filter(([k]) => !isOriginKey(k));
+  await local().set({
+    [LAST_LOCATION_KEY]: { [MIGRATED_ID]: table[origin], ...Object.fromEntries(kept) },
+  });
+  return true;
+}
+
+/** Origin of a former configuration; `null` when it has no readable address (no permission to release). */
+function legacyOrigin(legacy: unknown): string | null {
+  if (!isObj(legacy) || !isStr(legacy.baseUrl)) return null;
+  try {
+    return originOf(legacy.baseUrl);
+  } catch {
+    return null; // malformed address
+  }
+}
+
+/**
+ * Migration step 3: the former configuration leaves; its origin permission only if no instance uses it. `true` when
+ * it was there.
+ */
+async function removeLegacyConfig(legacy: unknown): Promise<boolean> {
+  if (legacy === undefined) return false;
+  await local().remove(LEGACY_KEY);
+  const origin = legacyOrigin(legacy);
+  if (origin) await releaseOrigin(origin);
+  return true;
+}
+
+/**
  * Idempotent migration of `homeboxConfig` (contracts/storage-migration.md), each step preceded by a re-read.
  * No passphrase, no permission request, no network, no session write. Never throws.
  */
 async function runMigration(): Promise<'none' | 'migrated' | 'resumed' | 'failed'> {
   try {
-    let result: 'none' | 'migrated' | 'resumed' = 'none';
-    // Step 1: a single set of homeboxInstances, equal to the pure mapping (id `migrated`).
-    let stored = await local().get([INSTANCES_KEY, LEGACY_KEY]);
-    if (stored[INSTANCES_KEY] === undefined) {
-      if (stored[LEGACY_KEY] === undefined) return 'none';
-      if (!isLegacyConfig(stored[LEGACY_KEY])) {
-        logError('migration failed', { endpoint: 'config/migrate' });
-        return 'failed';
-      }
-      await local().set({ [INSTANCES_KEY]: fromLegacy(stored[LEGACY_KEY]) });
-      result = 'migrated';
-    }
+    const created = await createInstancesFromLegacy();
+    if (created === 'none' || created === 'failed') return created;
+    let result: 'none' | 'migrated' | 'resumed' = created === 'migrated' ? 'migrated' : 'none';
 
-    stored = await local().get([INSTANCES_KEY, LEGACY_KEY, LAST_LOCATION_KEY]);
+    const stored = await local().get([INSTANCES_KEY, LEGACY_KEY, LAST_LOCATION_KEY]);
     const store = stored[INSTANCES_KEY];
     if (!isValidStore(store)) {
       // An invalid store is never overwritten nor is the former configuration removed.
@@ -264,35 +309,9 @@ async function runMigration(): Promise<'none' | 'migrated' | 'resumed' | 'failed
       return 'failed';
     }
 
-    // Step 2: the last location of the migrated instance is re-indexed by id; other origin keys are dropped.
-    const migrated = store.instances.find((i) => i.id === MIGRATED_ID);
-    const table = stored[LAST_LOCATION_KEY];
-    if (store.migratedFrom && migrated && isObj(table)) {
-      const origin = originOf(migrated.baseUrl);
-      if (isStr(table[origin]) && table[MIGRATED_ID] === undefined) {
-        const kept = Object.entries(table).filter(([k]) => !isOriginKey(k));
-        await local().set({
-          [LAST_LOCATION_KEY]: { [MIGRATED_ID]: table[origin], ...Object.fromEntries(kept) },
-        });
-        if (result === 'none') result = 'resumed';
-      }
-    }
-
-    // Step 3: the former configuration leaves; its origin permission only if no instance uses it.
-    const legacy = stored[LEGACY_KEY];
-    if (legacy !== undefined) {
-      await local().remove(LEGACY_KEY);
-      if (isObj(legacy) && isStr(legacy.baseUrl)) {
-        let origin: string | null = null;
-        try {
-          origin = originOf(legacy.baseUrl);
-        } catch {
-          // malformed address: no permission to release
-        }
-        if (origin) await releaseOrigin(origin);
-      }
-      if (result === 'none') result = 'resumed';
-    }
+    const reindexed = await reindexLastLocation(store, stored[LAST_LOCATION_KEY]);
+    const removed = await removeLegacyConfig(stored[LEGACY_KEY]);
+    if (result === 'none' && (reindexed || removed)) result = 'resumed';
     return result;
   } catch {
     logError('migration failed', { endpoint: 'config/migrate' });
