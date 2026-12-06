@@ -85,3 +85,28 @@ describe('[workflows] release.yml: three archives, Chrome Web Store job untouche
     expect(publish).not.toContain('< <(unzip -Z1');
   });
 });
+
+describe('[workflows] codeql.yml: no schedule, pinned actions', () => {
+  const codeql = read('codeql.yml');
+
+  it('no schedule, no matrix, no pull_request_target', () => {
+    expect(code(codeql)).not.toMatch(/\bschedule\s*:/);
+    expect(code(codeql)).not.toMatch(/\bmatrix\s*:/);
+    expect(code(codeql)).not.toMatch(/pull_request_target/);
+  });
+
+  it('triggers: pull_request, push, workflow_dispatch; one short job; superseded pull request runs are cancelled', () => {
+    expect(code(codeql)).toMatch(/^ {2}pull_request:$/m);
+    expect(code(codeql)).toMatch(/^ {2}push:$/m);
+    expect(code(codeql)).toMatch(/^ {2}workflow_dispatch:$/m);
+    expect(jobs(codeql)).toEqual(['analyze']);
+    expect(code(codeql)).toMatch(/^ {4}timeout-minutes: 15$/m);
+    expect(code(codeql)).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' }}");
+  });
+
+  it('every action is pinned to a full commit SHA', () => {
+    const uses = [...code(codeql).matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
+    expect(uses.length).toBeGreaterThan(0);
+    for (const ref of uses) expect(ref, ref).toMatch(/@[0-9a-f]{40}$/);
+  });
+});

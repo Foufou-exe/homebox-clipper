@@ -22,8 +22,12 @@ concurrency:
 jobs:
   sonarqube:
     name: SonarQube
-    # Skip (instead of failing) pull requests from forks, which have no access to secrets.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # Skip (instead of failing) pull requests from forks and from Dependabot, which have no access to
+    # the repository secrets (Dependabot only reads Dependabot secrets).
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

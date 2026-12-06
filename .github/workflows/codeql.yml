@@ -1,0 +1,46 @@
+name: CodeQL
+
+# Security analysis of the source code (TypeScript and Vue) and of the workflows themselves
+# (script injection, excessive permissions). Results go to the Security tab (code scanning).
+# The repository is public: minutes on standard runners are free.
+# Triggers: pull requests to main, merges on main (the reference analysis for pull requests),
+# on demand. No `schedule`, no matrix, no `pull_request_target`.
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: &docs
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/labels.yml'
+  push:
+    branches: [main]
+    paths-ignore: *docs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel superseded runs of a pull request, never a run on main.
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Both languages need no build (build-mode: none); a single job analyses them one after the other.
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript, actions
+          build-mode: none
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

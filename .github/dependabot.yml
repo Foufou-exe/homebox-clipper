@@ -1,0 +1,31 @@
+# Dependency updates (version updates). For Bun they are also the only way to get fixes for
+# vulnerable dependencies: Dependabot security updates do not support the bun ecosystem.
+# Once a week, grouped to keep the number of pull requests low: minor and patch updates in one
+# pull request per ecosystem, each major update in its own pull request (it may break the build).
+# The `chore(deps)` prefix creates no release (Release Please).
+version: 2
+updates:
+  - package-ecosystem: bun # package.json and the text bun.lock (Bun >= 1.1.39)
+    directories: [/, /docs/site] # the extension and the documentation site
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      dependencies:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      actions:
+        patterns: ['*']
