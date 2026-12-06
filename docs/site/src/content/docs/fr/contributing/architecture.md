@@ -89,9 +89,11 @@ inchangés : le snapshot `orchestrator-call-sequence` n'est jamais régénéré)
    (`noCreate`) ;
 4. l'extension relit l'objet (`GET /api/v1/entities/{id}`) et compare chaque champ confirmé : un écart fait
    échouer l'étape « Champs du modèle » (`steps.templateFields`, `TEMPLATE_FIELDS_FAILED`), l'objet est conservé
-   et l'étape peut être relancée seule, sans recréer l'objet.
+   et l'étape peut être relancée seule, sans recréer l'objet. Si l'un de ces champs a un type que l'extension ne
+   connaît pas (lecture seule dans le formulaire), l'erreur est `TEMPLATE_FIELD_UNSUPPORTED` à la place.
 
-Une reprise avant la création revérifie le modèle de la même façon ; une fois l'objet créé, le modèle n'est
+Avant chaque objet d'un lot après le premier, et avant une reprise qui précède la création, le modèle est relu de
+la même façon (un échec marque cet objet en échec, relançable ; les autres continuent) ; une fois l'objet créé, le modèle n'est
 jamais relu. La liste des modèles est indisponible (`TEMPLATES_UNAVAILABLE`) ou non prise en charge par
 l'instance (`TEMPLATES_UNSUPPORTED`, 404) : un import sans modèle reste possible.
 

@@ -45,6 +45,7 @@ error:
   TEMPLATES_UNSUPPORTED: "This HomeBox version does not support item templates."
   TEMPLATE_NOT_FOUND: "This item template no longer exists in HomeBox."
   TEMPLATE_CHANGED: "This item template was changed in HomeBox. Check the values, then confirm again."
+  TEMPLATE_FIELD_UNSUPPORTED: "A field of this template has a type the extension does not support, so it could not be saved. Check or fix that field in HomeBox."
   TEMPLATE_FIELDS_FAILED: "The item was created but some template fields could not be saved."
   ORDER_FIELDS_FAILED: "The item was created but the order fields could not be saved."
   ORDER_LINK_FAILED: "The item was created but the link to the order page could not be added."

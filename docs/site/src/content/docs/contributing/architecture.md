@@ -87,9 +87,11 @@ unchanged: the `orchestrator-call-sequence` snapshot is never regenerated):
    are) and the tags; a default tag of a template is never created (`noCreate`);
 4. the extension reads the item again (`GET /api/v1/entities/{id}`) and compares every confirmed field: a gap
    fails the « template fields » step (`steps.templateFields`, `TEMPLATE_FIELDS_FAILED`), the item is kept and
-   the step can be retried alone, without creating the item again.
+   the step can be retried alone, without creating the item again. If a field of a type the extension does not know
+   (read-only in the form) is among them, the error is `TEMPLATE_FIELD_UNSUPPORTED` instead.
 
-A retry before creation re-checks the template the same way; once the item exists, the template is never read
+Before each item of a batch after the first, and before a retry that precedes the creation, the template is read
+again the same way (a failure marks that item failed, retryable; the others go on); once the item exists, the template is never read
 again. The template list is unavailable (`TEMPLATES_UNAVAILABLE`) or unsupported by the instance
 (`TEMPLATES_UNSUPPORTED`, 404): an import without template stays possible.
 

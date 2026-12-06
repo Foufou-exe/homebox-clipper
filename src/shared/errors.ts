@@ -45,6 +45,7 @@ export const ERROR_CODES = [
   'TEMPLATE_NOT_FOUND',
   'TEMPLATE_CHANGED',
   'TEMPLATE_FIELDS_FAILED',
+  'TEMPLATE_FIELD_UNSUPPORTED',
   // Spec 019 (order details as HomeBox custom fields).
   'ORDER_FIELDS_FAILED',
   'FIELD_NAMES_UNAVAILABLE',
