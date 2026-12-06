@@ -7,6 +7,13 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.15.7](https://github.com/Foufou-exe/homebox-clipper/compare/v0.15.6...v0.15.7) (2026-12-06)
+
+
+### Bug Fixes
+
+* clarify unknown template field errors and re-check templates per batch item ([#181](https://github.com/Foufou-exe/homebox-clipper/issues/181)) ([bdeba83](https://github.com/Foufou-exe/homebox-clipper/commit/bdeba83e0ad75519846e5261de890385c82107fb))
+
 ## [0.15.6](https://github.com/Foufou-exe/homebox-clipper/compare/v0.15.5...v0.15.6) (2026-12-06)
 
 
