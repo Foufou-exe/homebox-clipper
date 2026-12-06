@@ -145,7 +145,8 @@ describe('reconstruct-amazon and anonymize-amazon: never read a raw page by them
 });
 
 /** A fictional "raw" page (no real data): structure of an order page plus personal-looking values. */
-const FAKE_TOKEN = `sk-${randomUUID()}`; // ADAPTED (#165)
+// ADAPTED (#165): digits become letters so that no digit run of the token (e.g. 2024) can match a fixture value.
+const FAKE_TOKEN = `sk-${randomUUID().replaceAll(/\d/g, (d) => 'ghijklmnop'.charAt(Number(d)))}`;
 const RAW = `<!doctype html><html lang="de-de"><head><script>var token = "${FAKE_TOKEN}";</script><style>.x{}</style></head><body>
 <div id="nav">Hallo, Erika Musterfrau</div>
 <div id="orderDetails" class="a-section">
@@ -228,8 +229,13 @@ describe('anonymize-amazon: allow list and leak check (R7, principle VII)', () =
 });
 
 describe('anonymize-amazon: structural tokens by pattern only (M1)', () => {
-  const raw = RAW.replace('<div id="orderDetails" class="a-section">', '<div id="orderDetails" class="a-section Dupont-Marie">')
-    .replace('<div data-component="orderDate">', '<div data-component="orderDate" id="Dupont-Marie"><span class="x-erika-musterfrau"></span>');
+  const raw = RAW.replace(
+    '<div id="orderDetails" class="a-section">',
+    '<div id="orderDetails" class="a-section Dupont-Marie">',
+  ).replace(
+    '<div data-component="orderDate">',
+    '<div data-component="orderDate" id="Dupont-Marie"><span class="x-erika-musterfrau"></span>',
+  );
   const fixture = anonymize(raw, { lang: 'de' });
 
   it('an id or class that is not an Amazon structural token is dropped', () => {
@@ -244,7 +250,9 @@ describe('anonymize-amazon: structural tokens by pattern only (M1)', () => {
     ['class', '<div class="a-section Dupont-Marie"></div>'],
     ['data-component', '<div data-component="Dupont-Marie"></div>'],
   ])('a contaminated copy (%s copied from the raw page) is detected', (_kind, contamination) => {
-    expect(leakCheck(fixture.replace('</body>', `${contamination}</body>`), raw)).toContain('Dupont-Marie');
+    expect(leakCheck(fixture.replace('</body>', `${contamination}</body>`), raw)).toContain(
+      'Dupont-Marie',
+    );
   });
 });
 
@@ -259,19 +267,31 @@ describe('anonymize-amazon: command-line arguments (M2, M3)', () => {
     expect(parseArgs(['amazon-com-be', 'x.html', 'real-order-multi.html'])?.lang).toBe('fr');
   });
 
-  it.each(['constructor', 'toString', '__proto__', 'hasOwnProperty', 'tr'])('language %j refused', (lang) => {
-    expect(parseArgs(['amazon-de', 'x.html', 'real-order-single.html', lang])).toBeNull();
-  });
+  it.each(['constructor', 'toString', '__proto__', 'hasOwnProperty', 'tr'])(
+    'language %j refused',
+    (lang) => {
+      expect(parseArgs(['amazon-de', 'x.html', 'real-order-single.html', lang])).toBeNull();
+    },
+  );
 
-  it.each(['../amazon-de', 'amazon-de/../..', '/tmp', 'amazon_de', 'Amazon-de', 'raw', ''])('directory %j refused', (dir) => {
-    expect(parseArgs([dir, 'x.html', 'real-order-single.html', 'de'])).toBeNull();
-  });
+  it.each(['../amazon-de', 'amazon-de/../..', '/tmp', 'amazon_de', 'Amazon-de', 'raw', ''])(
+    'directory %j refused',
+    (dir) => {
+      expect(parseArgs([dir, 'x.html', 'real-order-single.html', 'de'])).toBeNull();
+    },
+  );
 
-  it.each(['../x.html', 'sub/x.html', '/etc/passwd', '..', '.hidden.html', ''])('raw file name %j refused', (name) => {
-    expect(parseArgs(['amazon-de', name, 'real-order-single.html', 'de'])).toBeNull();
-  });
+  it.each(['../x.html', 'sub/x.html', '/etc/passwd', '..', '.hidden.html', ''])(
+    'raw file name %j refused',
+    (name) => {
+      expect(parseArgs(['amazon-de', name, 'real-order-single.html', 'de'])).toBeNull();
+    },
+  );
 
-  it.each(['order.html', 'real-../x.html', 'reconstructed-order-single.html'])('fixture name %j refused', (name) => {
-    expect(parseArgs(['amazon-de', 'x.html', name, 'de'])).toBeNull();
-  });
+  it.each(['order.html', 'real-../x.html', 'reconstructed-order-single.html'])(
+    'fixture name %j refused',
+    (name) => {
+      expect(parseArgs(['amazon-de', 'x.html', name, 'de'])).toBeNull();
+    },
+  );
 });
