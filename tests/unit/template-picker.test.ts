@@ -113,3 +113,75 @@ describe('TemplatePicker: filterable combobox beyond 10 templates', () => {
     expect(input.attributes('disabled')).toBeDefined();
   });
 });
+
+describe('TemplatePicker: combobox edge cases', () => {
+  const comboOf = (w: ReturnType<typeof mountPicker>) => w.get('input[role="combobox"]');
+
+  it('ArrowDown on a closed list opens it and highlights « Aucun »', async () => {
+    const w = mountPicker(MANY);
+    const input = comboOf(w);
+    await input.trigger('keydown', { key: 'ArrowDown' });
+    expect(input.attributes('aria-expanded')).toBe('true');
+    expect(w.findAll('[role="option"]')[0]!.attributes('aria-selected')).toBe('true');
+  });
+
+  it('a click on an option emits its id and closes the list; hovering highlights it', async () => {
+    const w = mountPicker(MANY);
+    const input = comboOf(w);
+    await input.trigger('focus');
+    const option = w.findAll('[role="option"]')[3]!;
+    await option.trigger('mouseenter');
+    expect(option.attributes('aria-selected')).toBe('true');
+    await option.trigger('click');
+    expect(w.emitted('update:modelValue')).toEqual([['tpl-2']]);
+    expect(input.attributes('aria-expanded')).toBe('false');
+  });
+
+  it('clicking « Aucun » emits null', async () => {
+    const w = mountPicker(MANY, 'tpl-5');
+    await comboOf(w).trigger('click');
+    await w.findAll('[role="option"]')[0]!.trigger('click');
+    expect(w.emitted('update:modelValue')).toEqual([[null]]);
+  });
+
+  it('a disabled combobox never opens, on focus, click or ArrowDown', async () => {
+    const w = mountPicker(MANY, null, true);
+    const input = comboOf(w);
+    await input.trigger('focus');
+    await input.trigger('click');
+    await input.trigger('keydown', { key: 'ArrowDown' });
+    expect(input.attributes('aria-expanded')).toBe('false');
+  });
+
+  it('ArrowUp stays on the first option; ArrowDown stops on the last one', async () => {
+    const w = mountPicker(MANY);
+    const input = comboOf(w);
+    await input.trigger('focus');
+    await input.trigger('keydown', { key: 'ArrowDown' });
+    await input.trigger('keydown', { key: 'ArrowUp' });
+    await input.trigger('keydown', { key: 'ArrowUp' });
+    expect(w.findAll('[role="option"]')[0]!.attributes('aria-selected')).toBe('true');
+    for (let i = 0; i < 20; i++) await input.trigger('keydown', { key: 'ArrowDown' });
+    const options = w.findAll('[role="option"]');
+    expect(options.at(-1)!.attributes('aria-selected')).toBe('true');
+  });
+
+  it('Enter on a closed list selects nothing', async () => {
+    const w = mountPicker(MANY);
+    await comboOf(w).trigger('keydown', { key: 'Enter' });
+    expect(w.emitted('update:modelValue')).toBeUndefined();
+  });
+
+  it('Escape closes an open list without leaking the key to the parent, and does nothing when closed', async () => {
+    const parentKeys: string[] = [];
+    const w = mountPicker(MANY);
+    w.element.parentElement!.addEventListener('keydown', (e: Event) => parentKeys.push((e as KeyboardEvent).key));
+    const input = comboOf(w);
+    await input.trigger('focus');
+    await input.trigger('keydown', { key: 'Escape' });
+    expect(parentKeys).toEqual([]);
+    expect(input.attributes('aria-expanded')).toBe('false');
+    await input.trigger('keydown', { key: 'Escape' });
+    expect(parentKeys).toEqual(['Escape']);
+  });
+});

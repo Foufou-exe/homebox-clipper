@@ -26,6 +26,11 @@ describe('light / dark theme', () => {
     expect(await loadTheme()).toBe('auto');
   });
 
+  it('unreadable storage falls back to auto', async () => {
+    vi.spyOn(fakeBrowser.storage.local, 'get').mockRejectedValue(new Error('storage down'));
+    expect(await loadTheme()).toBe('auto');
+  });
+
   it('cycle auto → clair → sombre → auto', () => {
     expect(nextTheme('auto')).toBe('light');
     expect(nextTheme('light')).toBe('dark');

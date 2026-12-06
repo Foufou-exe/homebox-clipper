@@ -204,3 +204,66 @@ describe('DefaultTemplateField: errors', () => {
     expect(sent('template/list')).toHaveLength(2);
   });
 });
+
+describe('DefaultTemplateField: failures', () => {
+  const failing = () => {
+    throw new Error('worker stopped');
+  };
+
+  it('the stored default cannot be read: shows « Aucun » instead of failing', async () => {
+    serve({ 'template/get-default': failing });
+    const w = await mountField(true);
+    expect(w.get('.current strong').text()).toBe(fr['templates.none']);
+  });
+
+  it('the template list read throws: error banner, then « Réessayer » recovers', async () => {
+    serve({ 'template/list': failing });
+    const w = await mountField(false);
+    await button(w, fr['templates.change']!)!.trigger('click');
+    await flushPromises();
+    expect(w.text()).toContain(fr['error.TEMPLATES_UNAVAILABLE']);
+    serve();
+    await button(w, fr['templates.retry']!)!.trigger('click');
+    await flushPromises();
+    expect(w.find('select').exists()).toBe(true);
+  });
+
+  it('save refused: the error of the answer is shown, nothing announced, the previous default kept', async () => {
+    serve({ 'template/get-default': ok({ defaultTemplate: { id: 'tpl-1', name: 'Livre' } }) });
+    const w = await mountField(false);
+    await button(w, fr['templates.change']!)!.trigger('click');
+    await flushPromises();
+    serve({ 'template/set-default': fail('TEMPLATE_NOT_FOUND') });
+    await w.get('select').setValue('tpl-2');
+    await button(w, fr['templates.save']!)!.trigger('click');
+    await flushPromises();
+    expect(w.text()).toContain(fr['error.TEMPLATE_NOT_FOUND']);
+    expect(w.get('output:last-of-type').text()).toBe('');
+    expect(w.get('.current strong').text()).toBe('Livre');
+  });
+
+  it('save with no answer or a thrown error: the "unavailable" message, button usable again', async () => {
+    for (const reply of [undefined, failing]) {
+      serve();
+      const w = await mountField(false);
+      await button(w, fr['templates.change']!)!.trigger('click');
+      await flushPromises();
+      vi.mocked(send).mockImplementation(((msg: Record<string, unknown>) => {
+        if (msg.type !== 'template/set-default') return Promise.resolve(ok(LIST));
+        return reply ? reply() : Promise.resolve(undefined);
+      }) as never);
+      await button(w, fr['templates.save']!)!.trigger('click');
+      await flushPromises();
+      expect(w.text()).toContain(fr['error.TEMPLATES_UNAVAILABLE']);
+      w.unmount();
+    }
+  });
+
+  it('the list answer without templates array is treated as unavailable', async () => {
+    serve({ 'template/list': ok({ templates: null }) });
+    const w = await mountField(false);
+    await button(w, fr['templates.change']!)!.trigger('click');
+    await flushPromises();
+    expect(w.text()).toContain(fr['error.TEMPLATES_UNAVAILABLE']);
+  });
+});
