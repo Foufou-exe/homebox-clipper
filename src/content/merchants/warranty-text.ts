@@ -8,10 +8,22 @@ import type { PageWarranty } from '@/shared/types';
 const LABEL_MAX = 200;
 const MAX_MONTHS = 120;
 
+/** `<...>` runs replaced by a space; a `<` without a later `>` stays. Linear, unlike `/<[^>]*>/g`. */
+function stripTags(text: string): string {
+  let out = '';
+  let from = 0;
+  for (let open = text.indexOf('<'); open !== -1; open = text.indexOf('<', from)) {
+    const close = text.indexOf('>', open + 1);
+    if (close === -1) break;
+    out += `${text.slice(from, open)} `;
+    from = close + 1;
+  }
+  return out + text.slice(from);
+}
+
 /** Text read on a page, ready to display: no HTML, no control character, one space between words, at most 200 characters. */
 export function cleanLabel(text: string): string | null {
-  let label = text
-    .replace(/<[^>]*>/g, ' ')
+  let label = stripTags(text)
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -26,8 +38,13 @@ export function cleanLabel(text: string): string | null {
   return label === '' ? null : label;
 }
 
-const LIFETIME =
-  /garantie\s+(?:[àa]\s+vie|illimit[ée]e)|lifetime\s+warranty|lebenslange\s+garantie|garant[ií]a\s+(?:de\s+por\s+vida|ilimitada|vitalicia)|garanzia\s+a\s+vita|levenslange\s+garantie/i;
+// One short regex per group of languages (the single alternation was too complex to maintain).
+const LIFETIME = [
+  /garantie\s+(?:[àa]\s+vie|illimit[ée]e)/i,
+  /lifetime\s+warranty|lebenslange\s+garantie/i,
+  /garant[ií]a\s+(?:de\s+por\s+vida|ilimitada|vitalicia)/i,
+  /garanzia\s+a\s+vita|levenslange\s+garantie/i,
+];
 
 const WORD = `(?:garantie|warranty|garant[ií]a|garanzia)`;
 const YEAR_UNIT = `(?:ans?|ann[ée]es?|years?|jahre[n]?|jahr|a[ñn]os?|anni|anno|jaar|jaren)`;
@@ -63,7 +80,7 @@ function monthsOf(text: string): number | null {
 export function parseWarrantyText(text: string): PageWarranty | null {
   const label = cleanLabel(text);
   if (label === null) return null;
-  if (LIFETIME.test(label)) return { months: null, lifetime: true, label };
+  if (LIFETIME.some((re) => re.test(label))) return { months: null, lifetime: true, label };
   const months = monthsOf(label);
   return months === null ? null : { months, lifetime: false, label };
 }

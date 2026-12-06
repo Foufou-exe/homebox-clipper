@@ -191,6 +191,11 @@ function generatedText(node: Text, ctx: Ctx): string | null {
   return rule ? rule[1](value, node, ctx) : FILLER[ctx.lang];
 }
 
+/** Leading and trailing whitespace of a text (the whole text is returned for both when it is only whitespace). */
+export function edgeSpaces(data: string): [string, string] {
+  return [data.slice(0, data.length - data.trimStart().length), data.slice(data.trimEnd().length)];
+}
+
 /** Every text node replaced by a generated value, except an exact generic label; spacing kept. */
 function rewriteTexts(root: Element, ctx: Ctx): void {
   const walker = root.ownerDocument.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
@@ -199,8 +204,7 @@ function rewriteTexts(root: Element, ctx: Ctx): void {
   for (const node of texts) {
     const generated = generatedText(node, ctx);
     if (generated === null) continue;
-    const lead = /^\s*/.exec(node.data)?.[0] ?? '';
-    const trail = /\s*$/.exec(node.data)?.[0] ?? '';
+    const [lead, trail] = edgeSpaces(node.data);
     node.data = `${lead}${generated}${trail}`;
   }
 }
@@ -234,6 +238,42 @@ export function anonymize(rawHtml: string, options: AnonymizeOptions): string {
   return skeleton(htmlLang, `${root.outerHTML}\n`);
 }
 
+const EMAIL_LOCAL_CHAR = /[\w.+-]/;
+const EMAIL_DOMAIN_CHAR = /[\w-]/;
+
+/** Index after the run of `isChar` characters starting at `from`. */
+function runEnd(text: string, from: number, isChar: RegExp): number {
+  let i = from;
+  while (i < text.length && isChar.test(text.charAt(i))) i++;
+  return i;
+}
+
+/**
+ * E-mail addresses of a text: same matches as `/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g`, found from each `@` outward
+ * so that a long run without `@` is read once (the regex retried from every position: quadratic).
+ */
+export function findEmails(text: string): string[] {
+  const found: string[] = [];
+  let from = 0; // end of the previous match: a local part never starts before it
+  for (let at = text.indexOf('@', from); at !== -1; at = text.indexOf('@', from)) {
+    let start = at;
+    while (start > from && EMAIL_LOCAL_CHAR.test(text.charAt(start - 1))) start--;
+    let end = runEnd(text, at + 1, EMAIL_DOMAIN_CHAR);
+    const firstLabel = end > at + 1;
+    let labels = 0;
+    // Each group is a dot and a non-empty run; the first group that fails ends the address.
+    for (let dotEnd = runEnd(text, end + 1, EMAIL_DOMAIN_CHAR); text.charAt(end) === '.' && dotEnd > end + 1; dotEnd = runEnd(text, end + 1, EMAIL_DOMAIN_CHAR)) {
+      end = dotEnd;
+      labels++;
+    }
+    if (start < at && firstLabel && labels > 0) {
+      found.push(text.slice(start, end));
+      from = end;
+    } else from = at + 1;
+  }
+  return found;
+}
+
 /** Values of the raw page that must never appear in a fixture (research.md R7, step 5). */
 export function sensitiveValues(rawHtml: string): string[] {
   const values = new Set<string>();
@@ -259,7 +299,6 @@ export function sensitiveValues(rawHtml: string): string[] {
     /\b[A-Z0-9]{10}\b/g, // ASIN
     /(?:\d{3}|D\d{2})-\d{7}-\d{7}/g, // order number
     /\d{4,}/g, // digit sequences (card ends, tokens, postal codes)
-    /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, // e-mail
     /\+\d{1,3}[\d ().-]{6,}\d/g, // international phone (+49, +44, +1...)
     /\b0\d(?:[ .-]?\d{2}){4}\b/g, // national phone
     /\b\d{5}\b/g, // postal code (FR, DE, ES, IT)
@@ -267,6 +306,7 @@ export function sensitiveValues(rawHtml: string): string[] {
     /\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b/g, // postcode (UK)
   ];
   for (const re of patterns) for (const [m] of text.matchAll(re)) add(m);
+  for (const m of findEmails(text)) add(m);
   return [...values];
 }
 

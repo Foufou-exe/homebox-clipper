@@ -138,16 +138,19 @@ function scanSplit(
 const CARD_KEYWORD =
   /(?:se terminant par|terminant par|finissant par|ending in|ends in|endet auf|terminada en|eindigend op|termina in)/gi;
 const CARD_GAP = /[ \t]{0,3}:?[ \t]{0,3}/y;
-const CARD_DIGITS = /(?:\*{1,12}|•{1,12}|x{1,12}|\.{3})?[ \t]{0,3}(\d{4})(?!\d)/iy;
+const CARD_MASK = /(?:\*{1,12}|•{1,12}|x{1,12}|\.{3})?/iy;
+const CARD_DIGITS = /[ \t]{0,3}(\d{4})(?!\d)/y;
 /** What follows a "card ending in" keyword: separators, an optional mask, then the last four digits. */
 function cardEndingTail(line: string, from: number): { length: number; keep: boolean } | null {
   CARD_GAP.lastIndex = from;
   const gap = CARD_GAP.exec(line);
   if (gap === null) return null;
-  CARD_DIGITS.lastIndex = from + gap[0].length;
+  CARD_MASK.lastIndex = from + gap[0].length;
+  const mask = CARD_MASK.exec(line)?.[0] ?? '';
+  CARD_DIGITS.lastIndex = from + gap[0].length + mask.length;
   const digits = CARD_DIGITS.exec(line);
   if (digits === null) return null;
-  return { length: gap[0].length + digits[0].length, keep: digits[1] !== '0000' };
+  return { length: gap[0].length + mask.length + digits[0].length, keep: digits[1] !== '0000' };
 }
 const cardRule: LineRule = {
   id: 'CHK-CARD',
