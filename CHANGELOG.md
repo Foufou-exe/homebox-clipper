@@ -7,6 +7,14 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.15.6](https://github.com/Foufou-exe/homebox-clipper/compare/v0.15.5...v0.15.6) (2026-12-06)
+
+
+### Code Refactoring
+
+* rewrite complex and backtracking regexes flagged by SonarCloud ([#175](https://github.com/Foufou-exe/homebox-clipper/issues/175)) ([35c9ef9](https://github.com/Foufou-exe/homebox-clipper/commit/35c9ef9c1231c26d7036b43f2aaa89176326378e))
+* split functions above SonarCloud's cognitive complexity limit ([#177](https://github.com/Foufou-exe/homebox-clipper/issues/177)) ([296bb05](https://github.com/Foufou-exe/homebox-clipper/commit/296bb05ae7216274c63b345db1d807cc9fbaab2b))
+
 ## [0.15.5](https://github.com/Foufou-exe/homebox-clipper/compare/v0.15.4...v0.15.5) (2026-12-06)
 
 
