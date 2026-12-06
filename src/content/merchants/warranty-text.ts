@@ -19,7 +19,7 @@ export function cleanLabel(text: string): string | null {
   if (label.length > LABEL_MAX) {
     label = label.slice(0, LABEL_MAX);
     // Never leave half of a surrogate pair at the cut.
-    const last = label.charCodeAt(label.length - 1);
+    const last = label.codePointAt(label.length - 1) ?? 0;
     if (last >= 0xd800 && last <= 0xdbff) label = label.slice(0, -1);
     label = label.trimEnd();
   }
@@ -29,9 +29,9 @@ export function cleanLabel(text: string): string | null {
 const LIFETIME =
   /garantie\s+(?:[àa]\s+vie|illimit[ée]e)|lifetime\s+warranty|lebenslange\s+garantie|garant[ií]a\s+(?:de\s+por\s+vida|ilimitada|vitalicia)|garanzia\s+a\s+vita|levenslange\s+garantie/i;
 
-const WORD = String.raw`(?:garantie|warranty|garant[ií]a|garanzia)`;
-const YEAR_UNIT = String.raw`(?:ans?|ann[ée]es?|years?|jahre[n]?|jahr|a[ñn]os?|anni|anno|jaar|jaren)`;
-const MONTH_UNIT = String.raw`(?:mois|months?|monate[n]?|meses|mes|mesi|mese|maanden|maand)`;
+const WORD = `(?:garantie|warranty|garant[ií]a|garanzia)`;
+const YEAR_UNIT = `(?:ans?|ann[ée]es?|years?|jahre[n]?|jahr|a[ñn]os?|anni|anno|jaar|jaren)`;
+const MONTH_UNIT = `(?:mois|months?|monate[n]?|meses|mes|mesi|mese|maanden|maand)`;
 const AMOUNT = String.raw`(?<![-\d.,])(\d+(?:[.,]\d+)?)\s*(${YEAR_UNIT}|${MONTH_UNIT})\b`;
 const WORD_THEN_AMOUNT = new RegExp(String.raw`${WORD}\D{0,12}?${AMOUNT}`, 'gi');
 const AMOUNT_THEN_WORD = new RegExp(String.raw`${AMOUNT}\s*(?:de\s+|of\s+)?${WORD}`, 'gi');

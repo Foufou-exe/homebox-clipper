@@ -113,7 +113,7 @@ export function parseOrderDate(input: string, lang: PageLanguage, numericOrder: 
   return numericOrder === 'MDY' ? isoDate(year, first, second) : isoDate(year, second, first);
 }
 
-const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 const SELLER_PATTERNS = new Map<PageLanguage, RegExp>();
 
 function sellerPattern(lang: PageLanguage): RegExp {

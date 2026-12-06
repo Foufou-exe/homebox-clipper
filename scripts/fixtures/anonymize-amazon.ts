@@ -97,13 +97,13 @@ function labelsOf(lang: PageLanguage): Set<string> {
 function stripSensitive(root: Element): void {
   root.querySelectorAll(REMOVED_TAGS).forEach((el) => el.remove());
   root.querySelectorAll('[data-component]').forEach((el) => {
-    if (SENSITIVE_COMPONENT.test(el.getAttribute('data-component') ?? '')) el.remove();
+    if (SENSITIVE_COMPONENT.test(el.getAttribute('data-component') ?? '')) el.remove(); // NOSONAR: Element has no dataset (happy-dom Element, not HTMLElement)
   });
   const doc = root.ownerDocument;
   const comments = doc.createTreeWalker(root, 128 /* NodeFilter.SHOW_COMMENT */);
-  const found: Node[] = [];
-  for (let n = comments.nextNode(); n; n = comments.nextNode()) found.push(n);
-  found.forEach((n) => n.parentNode?.removeChild(n));
+  const found: Comment[] = [];
+  for (let n = comments.nextNode(); n; n = comments.nextNode()) found.push(n as Comment);
+  found.forEach((n) => n.remove());
 }
 
 /** Fictional link: same ASIN → same fictional product, PDF → fictional document, anything else → `#`. */
@@ -120,7 +120,7 @@ function fictionalHref(href: string, ctx: Ctx): string {
 
 function fictionalSrc(el: Element, ctx: Ctx): string | null {
   if (el.tagName !== 'IMG') return null;
-  if (!/^https:\/\/m\.media-amazon\.com\/images\/I\//.test(el.getAttribute('src') ?? '')) return null;
+  if (!(el.getAttribute('src') ?? '').startsWith('https://m.media-amazon.com/images/I/')) return null;
   ctx.images += 1;
   return `https://m.media-amazon.com/images/I/test-${ctx.images}.jpg`;
 }
@@ -132,13 +132,13 @@ function keptAttributes(el: Element, ctx: Ctx): [string, string][] {
   if (cls) keep.push(['class', cls]);
   const id = el.getAttribute('id') ?? '';
   if (ID_OK.test(id)) keep.push(['id', id]);
-  const component = el.getAttribute('data-component') ?? '';
+  const component = el.getAttribute('data-component') ?? ''; // NOSONAR: Element has no dataset (happy-dom Element, not HTMLElement)
   if (COMPONENT_OK.test(component)) keep.push(['data-component', component]);
   const href = el.getAttribute('href');
   if (href !== null) keep.push(['href', fictionalHref(href, ctx)]);
   const src = fictionalSrc(el, ctx);
   if (src) keep.push(['src', src]);
-  if (/invoice/i.test(el.getAttribute('data-a-popover') ?? '')) {
+  if (/invoice/i.test(el.getAttribute('data-a-popover') ?? '')) { // NOSONAR: Element has no dataset (happy-dom Element, not HTMLElement)
     keep.push(['data-a-popover', JSON.stringify({ url: `/your-orders/invoice/popover?orderId=${ctx.order}` })]);
   }
   return keep;

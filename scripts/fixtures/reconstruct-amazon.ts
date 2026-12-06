@@ -57,14 +57,15 @@ const HTML_LANG: Record<string, string> = {
   'amazon.com:en': 'en-us',
 };
 
+function languagesOf(store: AmazonStore): FixtureLanguage[] {
+  if (store.id === 'amazon.de') return ['de', 'en', 'tr'];
+  if (store.id === 'amazon.com.be') return ['fr', 'nl'];
+  return [store.pageLanguages[0] ?? 'en'];
+}
+
 /** Variants generated per store: main language, plus the language variants of R7 (US1-4, FR-003, FR-004). */
 export function variantsOf(store: AmazonStore): Variant[] {
-  const langs: FixtureLanguage[] =
-    store.id === 'amazon.de'
-      ? ['de', 'en', 'tr']
-      : store.id === 'amazon.com.be'
-        ? ['fr', 'nl']
-        : [store.pageLanguages[0] ?? 'en'];
+  const langs = languagesOf(store);
   return langs.map((lang, i) => ({
     store,
     lang,
@@ -77,7 +78,7 @@ export function setHtmlLang(html: string, htmlLang: string): string {
   return html.replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`);
 }
 
-const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 /** Replaces the Amazon.fr generic labels, only at the start of a text node (never inside a value or attribute). */
 export function replaceLabels(html: string, to: FixtureLabels): string {
@@ -85,7 +86,7 @@ export function replaceLabels(html: string, to: FixtureLabels): string {
   let out = html;
   for (const key of ['soldBy', 'orderedOn', 'invoice'] as const) {
     out = out.replace(
-      new RegExp(`(>\\s*)${escapeRegExp(from[key])}(?=[\\s<])`, 'g'),
+      new RegExp(String.raw`(>\s*)${escapeRegExp(from[key])}(?=[\s<])`, 'g'),
       `$1${to[key]}`,
     );
   }
@@ -128,7 +129,7 @@ export function formatFixturePrice(
   currency: 'EUR' | 'GBP' | 'USD',
 ): string {
   const [int = '0', dec = '00'] = amount.toFixed(2).split('.');
-  const group = (sep: string) => int.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  const group = (sep: string) => int.replace(/\B(?=(\d{3})+(?!\d))/g, sep); // NOSONAR: bounded input (integer part of toFixed, at most 21 digits)
   if (lang === 'en') return `${SYMBOL[currency]}${group(',')}.${dec}`;
   const number = lang === 'fr' ? `${group(NNBSP)},${dec}` : `${group('.')},${dec}`;
   return lang === 'nl'

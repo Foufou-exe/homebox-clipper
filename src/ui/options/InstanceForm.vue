@@ -90,7 +90,7 @@ const historyResetWarning = computed(
 );
 
 /** Refusals that leave nothing saved: the form keeps its input. Any other error comes from the connection test. */
-const NOT_SAVED: readonly ErrorCode[] = [
+const NOT_SAVED: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
   'INVALID_URL',
   'INSECURE_URL',
   'INSTANCE_LIMIT',
@@ -104,9 +104,9 @@ const NOT_SAVED: readonly ErrorCode[] = [
   'PERMISSION_DENIED',
   'NOT_CONFIGURED',
   'BAD_MESSAGE',
-];
+]);
 /** Edit mode: as the former form, the input is also kept after a key refused by HomeBox. */
-const KEEP_INPUT: readonly ErrorCode[] = [...NOT_SAVED, 'UNAUTHORIZED'];
+const KEEP_INPUT: ReadonlySet<ErrorCode> = new Set<ErrorCode>([...NOT_SAVED, 'UNAUTHORIZED']);
 
 onMounted(() => {
   if (props.autofocus) nameInput.value?.focus();
@@ -181,7 +181,7 @@ async function submit() {
       passphrase: passphrase.value,
       newPassphrase: newPassphrase.value,
     });
-    if (!res.ok && NOT_SAVED.includes(res.error)) return refuse(res.error, prefix);
+    if (!res.ok && NOT_SAVED.has(res.error)) return refuse(res.error, prefix);
     name.value = '';
     baseUrl.value = '';
     clear();
@@ -235,7 +235,7 @@ async function submitEdit() {
       passphrase: passphrase.value,
       newPassphrase: newPassphrase.value,
     });
-    if (!res.ok && KEEP_INPUT.includes(res.error)) return refuse(res.error, prefix);
+    if (!res.ok && KEEP_INPUT.has(res.error)) return refuse(res.error, prefix);
     clear();
     if (renamed) {
       const named = await send({ type: 'instance/rename', instanceId: instance.id, name: typed });

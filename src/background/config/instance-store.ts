@@ -59,7 +59,7 @@ const nameKey = (name: string) => name.toLowerCase();
 function cut(value: string, max: number): string {
   if (value.length <= max) return value;
   const sliced = value.slice(0, max);
-  const last = sliced.charCodeAt(sliced.length - 1);
+  const last = sliced.codePointAt(sliced.length - 1) ?? 0;
   return last >= 0xd800 && last <= 0xdbff ? sliced.slice(0, -1) : sliced;
 }
 

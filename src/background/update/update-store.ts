@@ -84,7 +84,7 @@ export const updateStore = {
     const notice = await readNotice();
     return {
       installed,
-      notice: notice && notice.version === installed && !notice.dismissed ? notice.version : null,
+      notice: notice?.version === installed && !notice.dismissed ? notice.version : null,
       ready: await this.readyVersion(installed),
       blocked: await this.isBusy(),
     };

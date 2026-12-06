@@ -1,6 +1,6 @@
 import { ERROR_CODES } from '@/shared/errors';
 import { base64ToBytes, bytesToBase64 } from '@/shared/pdf';
-import type { HistoryMissing, HistoryStatus, ImportHistoryEntry } from '@/shared/types';
+import type { ImportHistoryEntry } from '@/shared/types';
 
 /**
  * Encryption of the import history at rest (spec 012, FR-014, research.md R10).
@@ -51,8 +51,8 @@ export async function seal(
   return { v: 1, iv: bytesToBase64(iv), ct: bytesToBase64(new Uint8Array(ct)) };
 }
 
-const STATUSES: readonly HistoryStatus[] = ['running', 'complete', 'partial', 'failed'];
-const MISSING: readonly HistoryMissing[] = ['details', 'invoice', 'manual', 'warranty', 'deliveryNote', 'documents', 'photo'];
+const STATUSES = new Set<string>(['running', 'complete', 'partial', 'failed']);
+const MISSING = new Set<string>(['details', 'invoice', 'manual', 'warranty', 'deliveryNote', 'documents', 'photo']);
 const KEYS = new Set([
   'v',
   'id',
@@ -103,9 +103,10 @@ export function isValidEntry(x: unknown, id: string): x is ImportHistoryEntry {
     (purchaseDate === null || (isStr(purchaseDate) && /^\d{4}-\d{2}-\d{2}$/.test(purchaseDate))) &&
     isStr(instance) &&
     strOrNull(entityId) &&
-    STATUSES.includes(status as HistoryStatus) &&
+    isStr(status) &&
+    STATUSES.has(status) &&
     Array.isArray(missing) &&
-    missing.every((m) => MISSING.includes(m as HistoryMissing)) &&
+    missing.every((m) => MISSING.has(m)) &&
     new Set(missing).size === missing.length &&
     (reason === null || (ERROR_CODES as readonly unknown[]).includes(reason)) &&
     (x.interrupted === undefined || x.interrupted === true) &&

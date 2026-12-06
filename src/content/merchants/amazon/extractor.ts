@@ -283,7 +283,7 @@ export function createAmazonExtractor(store: AmazonStore): MerchantExtractor {
       const urls = collectLinks(doc, SELECTORS.invoiceLink, pageUrl, origin);
       // One menu at a time, in the order of the triggers: the order of the documents is stable.
       for (const url of popoverUrls(doc, pageUrl, origin)) {
-        for (const link of await popoverPdfLinks(url, pageUrl, origin, fetchSameOrigin)) {
+        for (const link of await popoverPdfLinks(url, pageUrl, origin, fetchSameOrigin)) { // NOSONAR: sequential on purpose (one menu at a time, stable document order)
           if (!urls.includes(link)) urls.push(link);
         }
       }

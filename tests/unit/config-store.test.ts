@@ -476,6 +476,18 @@ describe('config-store: several instances in one vault (016, Q-U4, T010)', () =>
       { origins: ['https://inventaire.example.org/*'] },
     ]);
   });
+
+  it('delete(): a refused origin removal neither stops the other origins nor fails the reset', async () => {
+    const remove = vi
+      .spyOn(fakeBrowser.permissions, 'remove')
+      .mockRejectedValueOnce(new Error('already absent'))
+      .mockResolvedValue(undefined);
+    const second = { ...C, baseUrl: 'https://homebox.example.com/second' };
+    await seedStore(await buildStore({ instances: [A, B, second] }));
+    await expect(configStore.delete()).resolves.toBeUndefined();
+    expect(remove).toHaveBeenCalledTimes(2);
+    expect(await fakeBrowser.storage.local.get(null)).toEqual({});
+  });
 });
 
 describe('configStore.addInstance (016, US2, Q-U2, T058)', () => {
