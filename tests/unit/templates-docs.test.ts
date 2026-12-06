@@ -55,6 +55,7 @@ describe('docs/wiki/Architecture.md', () => {
       'TEMPLATE_NOT_FOUND',
       'TEMPLATE_CHANGED',
       'TEMPLATE_FIELDS_FAILED',
+      'TEMPLATE_FIELD_UNSUPPORTED',
     ]) {
       expect(doc).toContain(code);
     }

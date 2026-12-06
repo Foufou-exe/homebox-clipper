@@ -181,6 +181,14 @@ export function createOrchestrator(deps: OrchestratorDeps) {
     );
   }
 
+  /** A re-check failed before the creation: the item is not created, stays failed and retryable (issue #129). */
+  async function creationRefused(p: PendingImport, error: ErrorCode): Promise<void> {
+    p.steps.create = 'failed';
+    p.status = 'failed';
+    p.error = error;
+    await ctx.persist(p);
+  }
+
   return {
     async startImport(
       tabId: number,
@@ -194,7 +202,11 @@ export function createOrchestrator(deps: OrchestratorDeps) {
       if (drafts.some((d) => d.name.trim() === '')) return fail('PRODUCT_NOT_FOUND');
       // Spec 021 (defense, C4): a completed item never gets a template nor a location; refused before any request.
       // Spec 027: nor identifiers (the completion path is not extended).
-      if (drafts.some((d) => d.complete && (d.template || d.location || d.entityTypeId || d.identifiers)))
+      if (
+        drafts.some(
+          (d) => d.complete && (d.template || d.location || d.entityTypeId || d.identifiers),
+        )
+      )
         return fail('BAD_MESSAGE');
       const files = filesFrom(manualFiles);
       const photos: PhotoMap = new Map();
@@ -222,7 +234,16 @@ export function createOrchestrator(deps: OrchestratorDeps) {
 
       const tagCache = newTagCache();
       const results: PendingImport[] = [];
-      for (const pending of pendings) results.push(await run(pending, files, photos, tagCache)); // NOSONAR: sequential on purpose (imports share the photo and tag caches)
+      for (const [i, pending] of pendings.entries()) {
+        // Issue #129: the template is read again before each templated item (the first was just verified).
+        const stale = i > 0 ? await templateGate(ctx, pending) : null; // NOSONAR: sequential on purpose
+        if (stale && !stale.ok) {
+          await creationRefused(pending, stale.error);
+          results.push(pending);
+          continue;
+        }
+        results.push(await run(pending, files, photos, tagCache)); // NOSONAR: sequential on purpose (imports share the photo and tag caches)
+      }
       await remember(orderLocationId, results);
       await rememberType(ctx, results, entityTypesRead);
       return ok(results);

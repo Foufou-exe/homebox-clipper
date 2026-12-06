@@ -108,6 +108,7 @@ async function settleFieldSteps(
     ? settleTemplateFields(
         p,
         outcome.putOk && fields !== null && fieldsMatch(fields, template.template.fields),
+        template.template.fields,
       )
     : null;
   const orderFieldsError = settleOrderFields(

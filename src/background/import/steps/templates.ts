@@ -12,15 +12,25 @@ export type TemplateDraft = ImportDraft & { template: TemplateChoice };
 export const hasTemplate = (d: ImportDraft): d is TemplateDraft => d.template !== undefined;
 
 /** Records the outcome of the template fields (spec 018): `done` only after a conforming read-back. */
-export function settleTemplateFields(p: PendingImport, matched: boolean): ErrorCode | null {
+export function settleTemplateFields(
+  p: PendingImport,
+  matched: boolean,
+  confirmed: TemplateChoice['fields'] = [],
+): ErrorCode | null {
   if (matched) {
     p.steps.templateFields = 'done';
     delete p.templateFieldsError;
     return null;
   }
   p.steps.templateFields = 'failed';
-  p.templateFieldsError = 'TEMPLATE_FIELDS_FAILED';
-  return 'TEMPLATE_FIELDS_FAILED';
+  const code = unsupportedOr(confirmed, 'TEMPLATE_FIELDS_FAILED');
+  p.templateFieldsError = code;
+  return code;
+}
+
+/** Issue #129: a failed template write with a field of a type the extension does not know says so (no names). */
+function unsupportedOr(confirmed: TemplateChoice['fields'], code: ErrorCode): ErrorCode {
+  return confirmed.some((f) => f.kind === 'unknown') ? 'TEMPLATE_FIELD_UNSUPPORTED' : code;
 }
 
 /** Template whose fields still remain to be written (spec 018), or `null`. */
@@ -132,10 +142,17 @@ export async function templateUpdateStep(
   const templateFieldsError = settleTemplateFields(
     p,
     res.ok && (await readBack(ctx, entityId, confirmed)),
+    confirmed,
   );
   await ctx.persist(p);
   if (res.ok) return { updateError: null, tagsError, templateFieldsError };
-  return { updateError: keepAccessError(res.error), tagsError, templateFieldsError };
+  const updateError = keepAccessError(res.error);
+  return {
+    updateError:
+      updateError === 'UPDATE_FAILED' ? unsupportedOr(confirmed, updateError) : updateError,
+    tagsError,
+    templateFieldsError,
+  };
 }
 
 /** Fields step alone (resume): never touches the purchase data; the tags join the same PUT when they remain too. */
@@ -165,6 +182,7 @@ export async function templateFieldsOnlyStep(
   const templateFieldsError = settleTemplateFields(
     p,
     putOk && (await readBack(ctx, entityId, confirmed)),
+    confirmed,
   );
   await ctx.persist(p);
   return { tagsError, templateFieldsError };

@@ -346,7 +346,7 @@ describe('orchestrator — template path (spec 018)', () => {
     expect(names(trace)).toEqual(['client.getTemplate']);
   });
 
-  it('T4. mixed batch « Livre » × 2 + « None »: one template read; the third follows the path without template', async () => {
+  it('T4. mixed batch « Livre » × 2 + « None »: one read at start, one more before the 2nd templated item (issue #129); the third follows the path without template', async () => {
     const { orchestrator, trace } = recorder({
       get: [
         ok({ id: 'e1', name: 'x', tags: [], fields: READ_FIELDS }),
@@ -363,7 +363,10 @@ describe('orchestrator — template path (spec 018)', () => {
       ],
       [],
     );
-    expect(callsOf(trace, 'client.getTemplate')).toEqual([['client.getTemplate', 'tpl-1']]);
+    expect(callsOf(trace, 'client.getTemplate')).toEqual([
+      ['client.getTemplate', 'tpl-1'],
+      ['client.getTemplate', 'tpl-1'],
+    ]);
     expect(
       callsOf(trace, 'client.createFromTemplate').map((c) => (c[2] as { name: string }).name),
     ).toEqual(['Clavier sans fil Exemple Pro', 'Roman B']);
