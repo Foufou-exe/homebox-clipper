@@ -6,6 +6,10 @@ import { isMessage } from '@/shared/messages';
 import { DOCUMENT_KINDS } from '@/shared/document-kinds';
 import type { DocumentRef } from '@/shared/types';
 import { draft, invoice } from '../contract/orchestrator-harness';
+import { randomUUID } from 'node:crypto';
+
+const NEXT_PASS = randomUUID(); // ADAPTED (#165)
+const PASSPHRASE_VALUE = randomUUID(); // ADAPTED (#165)
 
 const doc = (over: Record<string, unknown> = {}) => ({ ...invoice, ...over });
 // ADAPTED (016): import/start names its target instance (shape only).
@@ -319,7 +323,7 @@ describe('messages: instance/* and session/change-passphrase (016, Q-U6, T051)',
       baseUrl: 'https://inventaire.example.org',
       apiKey: 'hb_bbbbbbbb',
       name: '',
-      passphrase: 'phrase de test 123',
+      passphrase: PASSPHRASE_VALUE,
       newPassphrase: false,
     },
     'instance/update': {
@@ -327,13 +331,13 @@ describe('messages: instance/* and session/change-passphrase (016, Q-U6, T051)',
       instanceId: 'inst-b',
       baseUrl: 'https://inventaire.example.org',
       apiKey: '',
-      passphrase: 'phrase de test 123',
+      passphrase: PASSPHRASE_VALUE,
       newPassphrase: false,
     },
     'instance/rename': { type: 'instance/rename', instanceId: 'inst-b', name: 'Atelier' },
     'instance/test': { type: 'instance/test', instanceId: 'inst-b' },
     'instance/delete': { type: 'instance/delete', instanceId: 'inst-b' },
-    'session/change-passphrase': { type: 'session/change-passphrase', current: 'phrase de test 123', next: 'nouvelle phrase 456' },
+    'session/change-passphrase': { type: 'session/change-passphrase', current: PASSPHRASE_VALUE, next: NEXT_PASS },
   } as const;
   type Type = keyof typeof valid;
   const types = Object.keys(valid) as Type[];
@@ -365,7 +369,7 @@ describe('messages: instance/* and session/change-passphrase (016, Q-U6, T051)',
 
 describe('messages: config/save and config/test are withdrawn (016, US4, T079)', () => {
   it('neither is a valid message type any more (replaced by instance/update and instance/test)', () => {
-    expect(isMessage({ type: 'config/save', baseUrl: 'https://homebox.example.com', apiKey: 'hb_xxxxxxxx', passphrase: 'phrase de test 123' })).toBe(false);
+    expect(isMessage({ type: 'config/save', baseUrl: 'https://homebox.example.com', apiKey: 'hb_xxxxxxxx', passphrase: PASSPHRASE_VALUE })).toBe(false);
     expect(isMessage({ type: 'config/test' })).toBe(false);
   });
 

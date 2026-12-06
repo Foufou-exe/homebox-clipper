@@ -13,6 +13,9 @@ import {
   seedLegacy,
   seedStore,
 } from './instances-fixture';
+import { randomUUID } from 'node:crypto';
+
+const WRONG_PASS = randomUUID(); // ADAPTED (#165)
 
 /**
  * Spec 016, US1, Q-U1: the single configuration of 0.1.0 → 0.6.0 becomes the first instance, without passphrase,
@@ -264,7 +267,7 @@ describe('instance migration (016, US1, Q-U1)', () => {
       });
       expect(await configStore.getHistoryKey()).toEqual(historyKey);
       expect((await stored()).vault!.check).toBeDefined();
-      expect(await configStore.unlock('mauvaise phrase de test')).toEqual({
+      expect(await configStore.unlock(WRONG_PASS)).toEqual({
         ok: false,
         error: 'WRONG_PASSPHRASE',
       });

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { MAX_IMAGE_BYTES, isAllowedImageUrl, sniffImage } from '@/shared/image';
 
 const HOSTS = ['m.media-amazon.com'];
@@ -18,7 +19,7 @@ describe('isAllowedImageUrl (R6)', () => {
     ['other host', 'https://images.example.invalid/1.jpg'],
     ['credentials (user@)', 'https://m.media-amazon.com@evil.example/x.jpg'],
     ['user', 'https://user@m.media-amazon.com/images/I/x.jpg'],
-    ['user and password', 'https://user:pw@m.media-amazon.com/images/I/x.jpg'],
+    ['user and password', `https://user:${randomUUID().slice(0, 8)}@m.media-amazon.com/images/I/x.jpg`], // ADAPTED (#165)
     ['http:', 'http://m.media-amazon.com/images/I/x.jpg'],
     ['data:', 'data:image/png;base64,iVBORw0KGgo='],
     ['explicit port', 'https://m.media-amazon.com:8443/images/I/x.jpg'],

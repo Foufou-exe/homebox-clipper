@@ -9,9 +9,10 @@ import { pendingStore } from '@/background/import/pending-store';
 import { ok } from '@/shared/errors';
 import type { ImportHistoryEntry } from '@/shared/types';
 import { PDF_B64, draft, err, fakeClient, photoOk } from './orchestrator-harness';
+import { randomUUID } from 'node:crypto';
 
 const URL = 'https://homebox.example.com';
-const PASS = 'une phrase de passe solide';
+const PASS = randomUUID(); // ADAPTED (#165)
 
 const local = async () => fakeBrowser.storage.local.get(null);
 const historyKeys = async () =>

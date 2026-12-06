@@ -16,8 +16,12 @@ import { json, mockFetch, networkError } from '../contract/fetch-mock';
 import { configStore } from '@/background/config/config-store';
 import { registerLocationHandlers } from '@/background/location/handlers';
 import { dispatch } from '@/background/router';
+import { randomUUID } from 'node:crypto';
 
-const KEY = 'hb_super_secret_key_9876';
+const PASS = randomUUID(); // ADAPTED (#165)
+const WRONG_PASS = randomUUID(); // ADAPTED (#165)
+
+const KEY = `hb_${randomUUID().replaceAll('-', '')}`; // ADAPTED (#165)
 const SENSITIVE = [KEY, 'Clavier sans fil Exemple Pro', '999-0000000-0000001', '99.99', '99,99'];
 
 describe('log privacy (SC-004, principle I)', () => {
@@ -247,7 +251,7 @@ describe('import history privacy (012, Q-U4, Q-U18, Q-U28, FR-003, FR-010, FR-01
 
   it('storage.local holds no key, address, page URL, photo URL, price, nor any entry value in clear', async () => {
     fakeBrowser.reset();
-    await configStore.save({ baseUrl: 'https://homebox.example.com', apiKey: KEY, passphrase: 'une phrase de passe solide' }, 1_000);
+    await configStore.save({ baseUrl: 'https://homebox.example.com', apiKey: KEY, passphrase: PASS }, 1_000);
     const hek = bytesToBase64((await configStore.getHistoryKey())!);
     const o = await historyRun(json(201, { id: 'entity-77', name: 'x' }), json(200, {}), json(201, {}), json(201, {}));
     const r = await o.startImport(1, [sensitiveDraft()], []);
@@ -272,7 +276,7 @@ describe('import history privacy (012, Q-U4, Q-U18, Q-U28, FR-003, FR-010, FR-01
   it('console output of a complete, partial and failed import with history, then history/*: no name, order, key, address', async () => {
     fakeBrowser.reset();
     const spies = spyConsole();
-    await configStore.save({ baseUrl: 'https://homebox.example.com', apiKey: KEY, passphrase: 'une phrase de passe solide' }, 1_000);
+    await configStore.save({ baseUrl: 'https://homebox.example.com', apiKey: KEY, passphrase: PASS }, 1_000);
     const hek = bytesToBase64((await configStore.getHistoryKey())!);
     await (await historyRun(json(201, { id: 'e1', name: 'x' }), json(200, {}), json(201, {}), json(201, {}))).startImport(1, [sensitiveDraft()], []);
     await (await historyRun(json(201, { id: 'e2', name: 'x' }), json(200, {}), json(500, {}), json(500, {}))).startImport(1, [sensitiveDraft()], []);
@@ -327,7 +331,7 @@ describe('document types privacy (007, Q-U19, principle I, FR-011)', () => {
 
   async function run(homebox: Parameters<typeof mockFetch>) {
     fakeBrowser.reset();
-    await configStore.save({ baseUrl: 'https://homebox.example.com', apiKey: KEY, passphrase: 'une phrase de passe solide' }, 1_000);
+    await configStore.save({ baseUrl: 'https://homebox.example.com', apiKey: KEY, passphrase: PASS }, 1_000);
     const m = mockFetch(...homebox);
     const key = await importHistoryKey((await configStore.getHistoryKey())!);
     const writer = historyStore.forKey(key);
@@ -678,7 +682,7 @@ describe('instances privacy: instance/add logs (016, Q-U7, FR-030, T060)', () =>
         { id: fakeBrowser.runtime.id, url: `${EXT}options.html` },
       );
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
-    await call({ passphrase: 'mauvaise phrase de test' });
+    await call({ passphrase: WRONG_PASS });
     await call({ baseUrl: A.baseUrl });
     await call({ name: 'x'.repeat(51) });
     await call({ baseUrl: 'http://public.example.net' });
@@ -692,7 +696,7 @@ describe('instances privacy: instance/add logs (016, Q-U7, FR-030, T060)', () =>
     vi.unstubAllGlobals();
 
     const output = JSON.stringify(spies.flatMap((s) => s.mock.calls));
-    for (const v of ['homebox.example.com', 'inventaire.example.org', 'autre.example.net', 'Atelier', 'Maison', 'Bureau', 'inst-a', 'hb_', PASSPHRASE, 'mauvaise phrase']) {
+    for (const v of ['homebox.example.com', 'inventaire.example.org', 'autre.example.net', 'Atelier', 'Maison', 'Bureau', 'inst-a', 'hb_', PASSPHRASE, WRONG_PASS]) {
       expect(output).not.toContain(v);
     }
   });

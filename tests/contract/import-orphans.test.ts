@@ -8,6 +8,7 @@ import { pendingStore } from '@/background/import/pending-store';
 import { dispatch } from '@/background/router';
 import type { PendingImport } from '@/shared/types';
 import { draft } from './orchestrator-harness';
+import { randomUUID } from 'node:crypto';
 
 const EXT = 'chrome-extension://abcdefghijklmnop/';
 const call = (msg: unknown) => dispatch(msg, { id: fakeBrowser.runtime.id, url: `${EXT}popup.html` });
@@ -79,7 +80,7 @@ describe('orphaned imports after the service worker stops (R8)', () => {
 
 describe('orphaned imports: history reconciliation (012, Q-U13, Q-U36)', () => {
   const HB = 'https://homebox.example.com';
-  const PASS = 'une phrase de passe solide';
+  const PASS = randomUUID(); // ADAPTED (#165)
 
   async function withHistory(p: PendingImport) {
     await configStore.save({ baseUrl: HB, apiKey: 'hb_xxxxxxxx', passphrase: PASS }, 1_000);

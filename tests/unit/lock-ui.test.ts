@@ -9,6 +9,9 @@ import OptionsApp from '@/ui/options/App.vue';
 import PopupApp from '@/ui/popup/App.vue';
 import UnlockView from '@/ui/popup/UnlockView.vue';
 import { loadCatalog } from './i18n-harness';
+import { randomUUID } from 'node:crypto';
+
+const PASSPHRASE_VALUE = randomUUID(); // ADAPTED (#165)
 
 vi.mock('@/shared/messages', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/shared/messages')>()),
@@ -276,10 +279,10 @@ describe('UnlockView with several instances (016, US5, T089)', () => {
     const unlocked = view({ locked: false, instances: [{ ...A, keyState: 'ready' }, { ...B, keyState: 'ready' }] });
     serve({ 'session/unlock': ok(unlocked) });
     const w = mount(UnlockView, { props: { config: view({ locked: true, instances: [A, B] }) } });
-    await w.get('input[type="password"]').setValue('phrase de test 123');
+    await w.get('input[type="password"]').setValue(PASSPHRASE_VALUE);
     await w.get('form').trigger('submit');
     await flushPromises();
-    expect(sent()).toEqual([{ type: 'session/unlock', passphrase: 'phrase de test 123' }]);
+    expect(sent()).toEqual([{ type: 'session/unlock', passphrase: PASSPHRASE_VALUE }]);
     const emitted = w.emitted('unlocked')![0]![0] as ConfigView;
     expect(emitted.instances!.map((i) => i.keyState)).toEqual(['ready', 'ready']);
   });

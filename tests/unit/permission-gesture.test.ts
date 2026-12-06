@@ -6,6 +6,7 @@ import { send, type MessageOf, type MessageType } from '@/shared/messages';
 import type { ConfigView, InstanceView } from '@/shared/types';
 import OptionsApp from '@/ui/options/App.vue';
 import { loadCatalog } from './i18n-harness';
+import { randomUUID } from 'node:crypto';
 
 /**
  * Spec 017 (Firefox support), contracts/browser-compat.md §2: the origin permission is requested inside the user
@@ -28,7 +29,7 @@ vi.mock('@/platform', async (importOriginal) => ({
 const fr = loadCatalog('fr');
 const ORIGIN = 'https://homebox.example.com';
 const API_KEY = 'hb_xxxxxxxx';
-const PASSPHRASE = 'phrase de test 123';
+const PASSPHRASE = randomUUID(); // ADAPTED (#165)
 
 const inst = (over: Partial<InstanceView> = {}): InstanceView => ({
   id: 'inst-a',

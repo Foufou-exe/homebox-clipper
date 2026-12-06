@@ -15,6 +15,9 @@ import {
 import { bytesToBase64 } from '@/shared/pdf';
 import type { InstancesStore } from '@/shared/types';
 import { A, B, FAST, PASSPHRASE, buildStore } from './instances-fixture';
+import { randomUUID } from 'node:crypto';
+
+const NEXT_PASS = randomUUID(); // ADAPTED (#165)
 
 /** Spec 016, Q-U2: one passphrase, N keys (contracts/vault-crypto.md). Fictitious values, 1 000 iterations. */
 
@@ -24,7 +27,7 @@ const C = {
   baseUrl: 'https://autre.example.net',
   apiKey: 'hb_cccccccc',
 };
-const WRONG = 'mauvaise phrase de test';
+const WRONG = randomUUID(); // ADAPTED (#165)
 const hek = () => crypto.getRandomValues(new Uint8Array(32));
 const tamper = (s: { iv: string; ct: string }) => ({ ...s, ct: `${s.ct.slice(0, -6)}AAAAAA` });
 
@@ -222,7 +225,7 @@ describe('vault-crypto: rekeyVault (pure, nothing written)', () => {
     const { store: next, reenter } = await rekeyVault(
       store,
       opened,
-      'nouvelle phrase de test',
+      NEXT_PASS,
       FAST,
     );
     expect(spy).toHaveBeenCalledTimes(1);
@@ -242,7 +245,7 @@ describe('vault-crypto: rekeyVault (pure, nothing written)', () => {
       expect(oldIvs.has(iv)).toBe(false);
     }
     expect(await openVault(next, PASSPHRASE)).toBeNull();
-    const reopened = await openVault(next, 'nouvelle phrase de test');
+    const reopened = await openVault(next, NEXT_PASS);
     expect(reopened?.keys).toEqual({ 'inst-a': A.apiKey, 'inst-b': B.apiKey, 'inst-c': C.apiKey });
     expect(reopened?.history).toEqual({ key: history });
     expect(
@@ -259,12 +262,12 @@ describe('vault-crypto: rekeyVault (pure, nothing written)', () => {
     const { store: next, reenter } = await rekeyVault(
       store,
       opened,
-      'nouvelle phrase de test',
+      NEXT_PASS,
       FAST,
     );
     expect(reenter).toEqual(['inst-b']);
     expect(next.instances[1]!.key).toBeNull();
-    expect((await openVault(next, 'nouvelle phrase de test'))?.keys).toEqual({
+    expect((await openVault(next, NEXT_PASS))?.keys).toEqual({
       'inst-a': A.apiKey,
     });
   });
@@ -273,13 +276,13 @@ describe('vault-crypto: rekeyVault (pure, nothing written)', () => {
     const history = hek();
     const store = await buildStore({ instances: [A, B], historyKey: history });
     const opened = (await openVault(store, PASSPHRASE))!;
-    const { store: next } = await rekeyVault(store, opened, 'nouvelle phrase de test', FAST);
+    const { store: next } = await rekeyVault(store, opened, NEXT_PASS, FAST);
     const raw = JSON.stringify(next);
     for (const v of [
       A.apiKey,
       B.apiKey,
       PASSPHRASE,
-      'nouvelle phrase de test',
+      NEXT_PASS,
       bytesToBase64(history),
     ]) {
       expect(raw).not.toContain(v);
