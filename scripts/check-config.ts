@@ -166,7 +166,7 @@ if (existsSync(abs('package.json'))) {
   }
 }
 if (existsSync(abs('mise.toml'))) {
-  const m = /^[^\S\n\r\u2028\u2029]*bun\s*=\s*"(\d+\.\d+)/m.exec(read('mise.toml'));
+  const m = /^[^\S\n\r\u2028\u2029]*bun\s*=\s*"(\d+\.\d+)/m.exec(read('mise.toml')); // NOSONAR: no duplicate, \S excludes the line terminators listed
   if (m?.[1]) bunVersions.push(['mise.toml', m[1]]);
   else fail('mise.toml', 'Bun version not found (expected: bun = "x.y")');
 }

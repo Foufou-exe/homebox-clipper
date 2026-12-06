@@ -106,13 +106,13 @@ export function createHistoryStore(
     for (const k of keys) {
       if (orphans.includes(k)) continue;
       const id = k.slice(HISTORY_PREFIX.length);
-      const entry = await open(all[k], key, id);
+      const entry = await open(all[k], key, id); // NOSONAR: sequential on purpose (per-entry decryption)
       if (entry === 'future') continue;
       // Every rewrite keeps the instance of the envelope (spec 016).
       const inst = instOf(all[k]);
-      if (reconcileOrphans && entry && entry.status === 'running' && !isActive(id)) {
+      if (reconcileOrphans && entry?.status === 'running' && !isActive(id)) {
         const reconciled = reconcileEntry(entry);
-        await write(reconciled, key, inst);
+        await write(reconciled, key, inst); // NOSONAR: sequential on purpose (ordered storage writes)
         opened.push({ id, entry: reconciled, inst });
       } else opened.push({ id, entry, inst });
     }
@@ -167,7 +167,7 @@ export function createHistoryStore(
         for (const k of keys) {
           const raw = all[k];
           if (instOf(raw) !== undefined) continue;
-          const entry = await open(raw, key, k.slice(HISTORY_PREFIX.length));
+          const entry = await open(raw, key, k.slice(HISTORY_PREFIX.length)); // NOSONAR: sequential on purpose (per-entry decryption)
           if (entry === null || entry === 'future') continue;
           const target = instances.find((i) => i.baseUrl === entry.instance);
           if (target) updates[k] = { ...(raw as HistoryEnvelope), inst: target.id };

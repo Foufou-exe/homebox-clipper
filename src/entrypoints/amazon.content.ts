@@ -28,7 +28,7 @@ export default defineContentScript({
       const merchant = MERCHANTS.find((m) => m.matchesUrl(pageUrl));
 
       if (raw.type === 'amazon/extract') {
-        if (!merchant || !merchant.isOrderPage(document, pageUrl)) {
+        if (!merchant?.isOrderPage(document, pageUrl)) {
           sendResponse(fail('NOT_AN_ORDER_PAGE'));
           return false;
         }

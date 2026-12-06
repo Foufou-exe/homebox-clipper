@@ -128,7 +128,7 @@ export async function openVault(
   const unreadable: string[] = [];
   for (const instance of store.instances) {
     if (instance.key === null) continue;
-    const apiKey = await openApiKeyWith(key, instance.key, instance.baseUrl);
+    const apiKey = await openApiKeyWith(key, instance.key, instance.baseUrl); // NOSONAR: sequential on purpose (one key opened per instance, in store order)
     if (apiKey === null) unreadable.push(instance.id);
     else keys[instance.id] = apiKey;
   }
@@ -183,7 +183,7 @@ export async function rekeyVault(
       reenter.push(instance.id);
       instances.push({ ...instance, key: null });
     } else
-      instances.push({ ...instance, key: await sealApiKeyWith(key, apiKey, instance.baseUrl) });
+      instances.push({ ...instance, key: await sealApiKeyWith(key, apiKey, instance.baseUrl) }); // NOSONAR: sequential on purpose (reseal keeps the store order)
   }
   const history = opened.history && opened.history !== 'unreadable' ? opened.history.key : null;
   return {

@@ -12,4 +12,4 @@ export type AmazonStoreId =
   | 'amazon.co.uk'
   | 'amazon.com';
 
-export type MerchantId = AmazonStoreId;
+export type MerchantId = AmazonStoreId; // NOSONAR: seam for future merchant families

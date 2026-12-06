@@ -389,6 +389,9 @@ export const configStore = {
     const vault = newVault(iterations);
     const key = await deriveVaultKey(passphrase, vault);
     const before = previous?.instances[0];
+    let lastCheck: LastCheck | null = null;
+    if (checked !== undefined) lastCheck = checked;
+    else if (before?.baseUrl === baseUrl) lastCheck = before.lastCheck;
     const instance: StoredInstance = {
       id: before?.id ?? crypto.randomUUID(),
       // A name chosen by the user is kept; a default name follows the address.
@@ -396,7 +399,7 @@ export const configStore = {
       baseUrl,
       key: await sealApiKeyWith(key, apiKey, baseUrl),
       maskedKey: maskKey(apiKey),
-      lastCheck: checked !== undefined ? checked : before?.baseUrl === baseUrl ? before.lastCheck : null,
+      lastCheck,
     };
     const store: InstancesStore = {
       v: 1,
@@ -469,7 +472,7 @@ export const configStore = {
       vault = { ...fresh, check: await sealCheck(key), historyKey: await sealHistoryKey(historyKey, key) };
       for (const instance of store?.instances ?? []) {
         const legacy = keys[instance.id] ?? '';
-        existing.push({ ...instance, key: await sealApiKeyWith(key, legacy, instance.baseUrl) });
+        existing.push({ ...instance, key: await sealApiKeyWith(key, legacy, instance.baseUrl) }); // NOSONAR: sequential on purpose (per-entry key sealing during migration)
       }
     }
 
@@ -616,7 +619,7 @@ export const configStore = {
     const created = opened.created ?? {};
     // A single set of the whole vault (atomic); refused if the vault changed meanwhile.
     await instanceStore.update((now) => {
-      if (!now?.vault || now.vault.salt !== salt) throw new Error('configuration changed');
+      if (now?.vault?.salt !== salt) throw new Error('configuration changed');
       const target = now.instances.find((i) => i.id === instanceId);
       if (!target) throw new Error('configuration changed');
       if (now.instances.some((i) => i.id !== instanceId && sameAddress(i.baseUrl, baseUrl))) {
@@ -645,8 +648,7 @@ export const configStore = {
   async removeInstance(instanceId: string): Promise<Result<void>> {
     const store = await instanceStore.read();
     if (!store) return fail('NOT_CONFIGURED');
-    const instance = store.instances.find((i) => i.id === instanceId);
-    if (!instance) return fail('INSTANCE_NOT_FOUND');
+    if (!store.instances.some((i) => i.id === instanceId)) return fail('INSTANCE_NOT_FOUND');
     if ((activeTargets.get(instanceId) ?? 0) > 0) return fail('INSTANCE_BUSY');
     if (store.instances.length === 1) {
       await configStore.delete();
@@ -702,7 +704,7 @@ export const configStore = {
     const sealedById = new Map(rekeyed.instances.map((i) => [i.id, i.key]));
     await instanceStore.update((now) => {
       // Written only onto the vault that was opened, with the same instances (a concurrent change wins).
-      if (!now?.vault || now.vault.salt !== salt) throw new Error('configuration changed');
+      if (now?.vault?.salt !== salt) throw new Error('configuration changed');
       if (now.instances.length !== sealedById.size || now.instances.some((i) => !sealedById.has(i.id))) {
         throw new Error('configuration changed');
       }
@@ -737,7 +739,7 @@ export const configStore = {
       try {
         await instanceStore.update((current) => {
           // Written only onto the vault that was opened (a concurrent reconfiguration wins).
-          if (!current?.vault || current.vault.salt !== vault.salt) return null;
+          if (current?.vault?.salt !== vault.salt) return null;
           saved = true;
           return { ...current, vault: { ...current.vault, ...created } };
         });
@@ -830,12 +832,9 @@ export const configStore = {
     // settings and the update notice are kept (E5, FR-025).
     await instanceStore.clear();
     await eraseHistoryEntries();
-    for (const origin of new Set((store?.instances ?? []).map((i) => originOf(i.baseUrl)))) {
-      try {
-        await removeOrigin(origin);
-      } catch {
-        // permission already absent
-      }
-    }
+    // A permission already absent is not an error: one failure never stops the others.
+    await Promise.allSettled(
+      [...new Set((store?.instances ?? []).map((i) => originOf(i.baseUrl)))].map((origin) => removeOrigin(origin)),
+    );
   },
 };

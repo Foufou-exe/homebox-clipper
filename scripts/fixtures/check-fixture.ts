@@ -145,7 +145,7 @@ const KNOWN_GIT_PATHS: readonly string[] = [
   '/usr/bin/git',
   '/usr/local/bin/git',
   '/opt/homebrew/bin/git',
-  'C:\\Program Files\\Git\\cmd\\git.exe',
+  String.raw`C:\Program Files\Git\cmd\git.exe`,
 ];
 
 /** A denylist inside the repository is only accepted in an ignored place (it holds personal values). */

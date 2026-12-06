@@ -130,7 +130,10 @@ export function rankSimilar<T extends { id: string; name: string }>(
     const { close: isClose, score } = compareNames(productName, item.name);
     if (isClose) close.push({ item, score, key: normalizeName(item.name) });
   }
-  const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  const cmp = (a: string, b: string) => {
+    if (a < b) return -1;
+    return a > b ? 1 : 0;
+  };
   close.sort((a, b) => b.score - a.score || cmp(a.key, b.key) || cmp(a.item.id, b.item.id));
   return {
     items: close.slice(0, MAX_SIMILAR_SHOWN).map((c) => c.item),
