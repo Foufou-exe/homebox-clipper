@@ -140,12 +140,45 @@ function clear() {
   confirmation.value = '';
 }
 
-async function submit() {
+function resetMessages() {
   error.value = null;
   errorName.value = undefined;
   existing.value = null;
   mismatch.value = false;
   success.value = null;
+}
+
+/** A new passphrase is chosen and its confirmation differs. */
+function confirmationDiffers(): boolean {
+  return newPassphrase.value && passphrase.value !== confirmation.value;
+}
+
+/** Add mode: the local refusals, in this order (nothing asked, nothing sent). */
+function addRefusal(typed: string, taken: string[], key: string): ErrorCode | null {
+  if (instances.value.length >= (props.view.maxInstances ?? MAX_INSTANCES)) return 'INSTANCE_LIMIT';
+  if (typed.length > MAX_NAME_LENGTH) return 'INSTANCE_NAME_INVALID';
+  if (taken.some((n) => n.toLowerCase() === typed.toLowerCase())) return 'INSTANCE_NAME_TAKEN';
+  if (key === '' || /\s/.test(key)) return 'UNAUTHORIZED';
+  if (passphrase.value.length < MIN_PASSPHRASE_LENGTH) return 'WEAK_PASSPHRASE';
+  return null;
+}
+
+/** Edit mode: refusal of a new name (empty, too long, or the name of another instance, case ignored). */
+function renameRefusal(typed: string): ErrorCode | null {
+  if (typed === '' || typed.length > MAX_NAME_LENGTH) return 'INSTANCE_NAME_INVALID';
+  if (others.value.some((i) => i.name.toLowerCase() === typed.toLowerCase())) return 'INSTANCE_NAME_TAKEN';
+  return null;
+}
+
+/** Edit mode: refusal of the key (empty keeps the current one) or of the passphrase. */
+function editRefusal(key: string): ErrorCode | null {
+  if (key !== '' && /\s/.test(key)) return 'UNAUTHORIZED';
+  if (passphrase.value.length < MIN_PASSPHRASE_LENGTH) return 'WEAK_PASSPHRASE';
+  return null;
+}
+
+async function submit() {
+  resetMessages();
   if (editing.value) return submitEdit();
   const url = normalizeBaseUrl(baseUrl.value);
   if (!url.ok) return refuse(url.error);
@@ -158,12 +191,9 @@ async function submit() {
   const typed = name.value.trim();
   const shown = typed || defaultName(url.value.baseUrl, taken);
   const prefix = props.view.configured ? shown : undefined;
-  if (instances.value.length >= (props.view.maxInstances ?? MAX_INSTANCES)) return refuse('INSTANCE_LIMIT', prefix);
-  if (typed.length > MAX_NAME_LENGTH) return refuse('INSTANCE_NAME_INVALID', prefix);
-  if (taken.some((n) => n.toLowerCase() === typed.toLowerCase())) return refuse('INSTANCE_NAME_TAKEN', prefix);
-  if (apiKey.value.trim() === '' || /\s/.test(apiKey.value.trim())) return refuse('UNAUTHORIZED', prefix);
-  if (passphrase.value.length < MIN_PASSPHRASE_LENGTH) return refuse('WEAK_PASSPHRASE', prefix);
-  if (newPassphrase.value && passphrase.value !== confirmation.value) {
+  const refusal = addRefusal(typed, taken, apiKey.value.trim());
+  if (refusal) return refuse(refusal, prefix);
+  if (confirmationDiffers()) {
     mismatch.value = true;
     return;
   }
@@ -208,15 +238,13 @@ async function submitEdit() {
   }
   const typed = name.value.trim();
   const renamed = typed !== instance.name;
-  if (renamed) {
-    if (typed === '' || typed.length > MAX_NAME_LENGTH) return refuse('INSTANCE_NAME_INVALID', prefix);
-    if (others.value.some((i) => i.name.toLowerCase() === typed.toLowerCase())) return refuse('INSTANCE_NAME_TAKEN', prefix);
-  }
+  const nameRefusal = renamed ? renameRefusal(typed) : null;
+  if (nameRefusal) return refuse(nameRefusal, prefix);
   if (nameOnly.value) return rename(typed, prefix);
   const key = apiKey.value.trim();
-  if (key !== '' && /\s/.test(key)) return refuse('UNAUTHORIZED', prefix);
-  if (passphrase.value.length < MIN_PASSPHRASE_LENGTH) return refuse('WEAK_PASSPHRASE', prefix);
-  if (newPassphrase.value && passphrase.value !== confirmation.value) {
+  const refusal = editRefusal(key);
+  if (refusal) return refuse(refusal, prefix);
+  if (confirmationDiffers()) {
     mismatch.value = true;
     return;
   }
@@ -225,12 +253,21 @@ async function submitEdit() {
     const granted = await requestOrigin(url.value.origin).catch(() => false);
     if (!granted) return refuse('PERMISSION_DENIED', prefix);
   }
+  return saveEdit(instance, { baseUrl: url.value.baseUrl, key, typed, renamed }, prefix);
+}
+
+/** Edit mode, once the local checks and the permission passed: `instance/update`, then `instance/rename`. */
+async function saveEdit(
+  instance: InstanceView,
+  { baseUrl: target, key, typed, renamed }: { baseUrl: string; key: string; typed: string; renamed: boolean },
+  prefix: string | undefined,
+) {
   busy.value = true;
   try {
     const res = await send({
       type: 'instance/update',
       instanceId: instance.id,
-      baseUrl: url.value.baseUrl,
+      baseUrl: target,
       apiKey: key,
       passphrase: passphrase.value,
       newPassphrase: newPassphrase.value,

@@ -768,3 +768,356 @@ describe('019: « Delete the settings » also erases the order-fields settings (
     expect(ORDER_FIELDS_KEY).toBe('orderFieldsByInstance');
   });
 });
+
+/**
+ * Characterization of `addInstance` / `updateInstance` (Sonar S3776 refactor): every refusal path, the order of the
+ * writes (history erase → one set of the vault → session → history attach) and the refusal of a concurrent change.
+ * Secrets generated at run time (never a literal).
+ */
+describe('configStore.addInstance / updateInstance: paths and order of the effects', () => {
+  const newKey = () => `hb_${randomUUID().replaceAll('-', '')}`;
+  const badKey = () => `hb_${randomUUID()} x`;
+  const stored = async () =>
+    (await fakeBrowser.storage.local.get('homeboxInstances')).homeboxInstances as InstancesStore;
+  const legacyStore = (id: string): InstancesStore => ({
+    v: 1,
+    vault: null,
+    instances: [
+      { id, name: 'homebox.example.com', baseUrl: A.baseUrl, key: null, maskedKey: 'hb_••••', lastCheck: null },
+    ],
+  });
+  const addInput = (over: Partial<Parameters<typeof configStore.addInstance>[0]> = {}) => ({
+    baseUrl: B.baseUrl,
+    apiKey: newKey(),
+    name: '',
+    passphrase: PASSPHRASE,
+    newPassphrase: false,
+    ...over,
+  });
+  const updInput = (over: Partial<Parameters<typeof configStore.updateInstance>[1]> = {}) => ({
+    baseUrl: B.baseUrl,
+    apiKey: '',
+    passphrase: PASSPHRASE,
+    newPassphrase: false,
+    ...over,
+  });
+  /** Log of the storage writes and of the history attach, in call order (the activity-only writes are left out). */
+  const recordEffects = async () => {
+    const { historyStore } = await import('@/background/history/history-store');
+    const log: string[] = [];
+    const local = fakeBrowser.storage.local;
+    const session = fakeBrowser.storage.session;
+    const origSet = local.set.bind(local);
+    const origRemove = local.remove.bind(local);
+    const origSessionSet = session.set.bind(session);
+    vi.spyOn(local, 'set').mockImplementation(async (items: Record<string, unknown>) => {
+      log.push(`local.set:${Object.keys(items).sort().join(',')}`);
+      return origSet(items);
+    });
+    vi.spyOn(local, 'remove').mockImplementation(async (keys: string | string[]) => {
+      log.push(`local.remove:${([] as string[]).concat(keys).join(',')}`);
+      return origRemove(keys);
+    });
+    vi.spyOn(session, 'set').mockImplementation(async (items: Record<string, unknown>) => {
+      const names = Object.keys(items).sort().join(',');
+      if (names !== 'homeboxActivity') log.push(`session.set:${names}`);
+      return origSessionSet(items);
+    });
+    vi.spyOn(historyStore, 'attach').mockImplementation(async () => {
+      log.push('history.attach');
+    });
+    return log;
+  };
+  const resetBrowser = () => {
+    fakeBrowser.reset();
+    vi.restoreAllMocks();
+    vi.spyOn(fakeBrowser.permissions, 'contains').mockResolvedValue(true as never);
+  };
+
+  beforeEach(resetBrowser);
+
+  describe('addInstance', () => {
+    it('an invalid key → UNAUTHORIZED before any read; nothing written', async () => {
+      await seedStore(await buildStore({ instances: [A] }));
+      const before = await local();
+      const get = vi.spyOn(fakeBrowser.storage.local, 'get');
+      expect(await configStore.addInstance(addInput({ apiKey: badKey() }))).toEqual({
+        ok: false,
+        error: 'UNAUTHORIZED',
+      });
+      expect(get).not.toHaveBeenCalled();
+      expect(await local()).toBe(before);
+    });
+
+    it('current passphrase without any store → NOT_CONFIGURED; legacy store without vault → WRONG_PASSPHRASE', async () => {
+      expect(await configStore.addInstance(addInput())).toEqual({ ok: false, error: 'NOT_CONFIGURED' });
+      await fakeBrowser.storage.local.set({ homeboxInstances: legacyStore('migrated') });
+      const before = await local();
+      const probe = vi.fn();
+      expect(await configStore.addInstance(addInput(), { probe })).toEqual({
+        ok: false,
+        error: 'WRONG_PASSPHRASE',
+      });
+      expect(probe).not.toHaveBeenCalled();
+      expect(await local()).toBe(before);
+    });
+
+    it('refusal order: INSTANCE_EXISTS, then the name, then WEAK_PASSPHRASE, all before any derivation', async () => {
+      await seedStore(await buildStore({ instances: [A] }));
+      const derive = vi.spyOn(crypto.subtle, 'deriveKey');
+      expect(
+        await configStore.addInstance(addInput({ baseUrl: A.baseUrl, name: 'maison', passphrase: SHORT_PASS })),
+      ).toEqual({ ok: false, error: 'INSTANCE_EXISTS' });
+      expect(await configStore.addInstance(addInput({ name: 'maison', passphrase: SHORT_PASS }))).toEqual({
+        ok: false,
+        error: 'INSTANCE_NAME_TAKEN',
+      });
+      expect(await configStore.addInstance(addInput({ passphrase: SHORT_PASS }))).toEqual({
+        ok: false,
+        error: 'WEAK_PASSPHRASE',
+      });
+      expect(derive).not.toHaveBeenCalled();
+    });
+
+    it('current passphrase: one set of the vault, then the session, then the history attach', async () => {
+      await seedStore(
+        await buildStore({ instances: [A], historyKey: crypto.getRandomValues(new Uint8Array(32)) }),
+      );
+      const log = await recordEffects();
+      expect(await configStore.addInstance(addInput())).toMatchObject({ ok: true });
+      expect(log).toEqual([
+        'local.set:homeboxInstances',
+        'session.set:homeboxActivity,homeboxUnlocked',
+        'history.attach',
+      ]);
+    });
+
+    it('first installation without a history key in session: history entries erased BEFORE the set of the vault', async () => {
+      await fakeBrowser.storage.local.set({ 'importHistory:old': { v: 1 } });
+      const log = await recordEffects();
+      const apiKey = newKey();
+      const res = await configStore.addInstance(addInput({ baseUrl: A.baseUrl, apiKey, newPassphrase: true }), {
+        iterations: 1_000,
+      });
+      expect(res).toMatchObject({ ok: true });
+      expect(log).toEqual([
+        'local.remove:importHistory:old',
+        'local.set:homeboxInstances',
+        'session.set:homeboxActivity,homeboxUnlocked',
+        'history.attach',
+      ]);
+      const id = (res as { ok: true; value: { id: string } }).value.id;
+      expect(await configStore.getCredentials(id)).toMatchObject({ ok: true, value: { apiKey } });
+    });
+
+    it('legacy key with the history key still in session: nothing erased, the history key kept', async () => {
+      const historyKey = crypto.getRandomValues(new Uint8Array(32));
+      const { bytesToBase64 } = await import('@/shared/pdf');
+      await fakeBrowser.storage.local.set({
+        homeboxInstances: legacyStore('migrated'),
+        'importHistory:old': { v: 1 },
+      });
+      const legacyKey = newKey();
+      await fakeBrowser.storage.session.set({
+        homeboxUnlocked: { v: 2, keys: { migrated: legacyKey }, historyKey: bytesToBase64(historyKey) },
+      });
+      const log = await recordEffects();
+      expect(await configStore.addInstance(addInput({ newPassphrase: true }), { iterations: 1_000 })).toMatchObject({
+        ok: true,
+      });
+      expect(log.some((l) => l.startsWith('local.remove'))).toBe(false);
+      expect(await fakeBrowser.storage.local.get('importHistory:old')).toEqual({ 'importHistory:old': { v: 1 } });
+      expect(await configStore.getHistoryKey()).toEqual(historyKey);
+      expect(await configStore.getCredentials('migrated')).toMatchObject({ ok: true, value: { apiKey: legacyKey } });
+    });
+
+    it('the vault replaced or an instance added meanwhile: "configuration changed", nothing written, session untouched', async () => {
+      for (const change of ['salt', 'count'] as const) {
+        resetBrowser();
+        await seedStore(await buildStore({ instances: [A] }));
+        let during = '';
+        const probe = async () => {
+          const s = await stored();
+          if (change === 'salt') await seedStore(await buildStore({ instances: [A] }));
+          else
+            await seedStore({
+              ...s,
+              instances: [...s.instances, { ...s.instances[0]!, id: 'other', baseUrl: 'https://autre.example.net' }],
+            });
+          during = await local();
+          return { ok: true as const, value: null };
+        };
+        const session = JSON.stringify(await fakeBrowser.storage.session.get(null));
+        await expect(configStore.addInstance(addInput(), { probe })).rejects.toThrow('configuration changed');
+        expect(await local()).toBe(during);
+        expect(JSON.stringify(await fakeBrowser.storage.session.get(null))).toBe(session);
+      }
+    });
+  });
+
+  describe('updateInstance', () => {
+    it('NOT_CONFIGURED, then INSTANCE_NOT_FOUND, INSTANCE_EXISTS, UNAUTHORIZED, WEAK_PASSPHRASE in this order', async () => {
+      expect(await configStore.updateInstance(B.id, updInput())).toEqual({ ok: false, error: 'NOT_CONFIGURED' });
+      await seedStore(await buildStore({ instances: [A, B] }));
+      const before = await local();
+      const all = { baseUrl: A.baseUrl, apiKey: badKey(), passphrase: SHORT_PASS };
+      expect(await configStore.updateInstance('unknown', updInput(all))).toEqual({
+        ok: false,
+        error: 'INSTANCE_NOT_FOUND',
+      });
+      expect(await configStore.updateInstance(B.id, updInput(all))).toEqual({ ok: false, error: 'INSTANCE_EXISTS' });
+      expect(await configStore.updateInstance(B.id, updInput({ ...all, baseUrl: B.baseUrl }))).toEqual({
+        ok: false,
+        error: 'UNAUTHORIZED',
+      });
+      expect(await configStore.updateInstance(B.id, updInput({ passphrase: SHORT_PASS }))).toEqual({
+        ok: false,
+        error: 'WEAK_PASSPHRASE',
+      });
+      expect(await local()).toBe(before);
+    });
+
+    it('current passphrase on a legacy store (no vault) → WRONG_PASSPHRASE, nothing written', async () => {
+      await fakeBrowser.storage.local.set({ homeboxInstances: legacyStore('migrated') });
+      const before = await local();
+      expect(await configStore.updateInstance('migrated', updInput({ baseUrl: A.baseUrl, apiKey: newKey() }))).toEqual({
+        ok: false,
+        error: 'WRONG_PASSPHRASE',
+      });
+      expect(await local()).toBe(before);
+    });
+
+    it('newPassphrase, kept key: WRONG_PASSPHRASE with a vault; UNAUTHORIZED when the legacy key is lost', async () => {
+      await seedStore(await buildStore({ instances: [A] }));
+      let before = await local();
+      expect(await configStore.updateInstance(A.id, updInput({ baseUrl: A.baseUrl, newPassphrase: true }))).toEqual({
+        ok: false,
+        error: 'WRONG_PASSPHRASE',
+      });
+      expect(await local()).toBe(before);
+
+      resetBrowser();
+      await fakeBrowser.storage.local.set({ homeboxInstances: legacyStore('migrated') });
+      before = await local();
+      expect(
+        await configStore.updateInstance('migrated', updInput({ baseUrl: A.baseUrl, newPassphrase: true })),
+      ).toEqual({ ok: false, error: 'UNAUTHORIZED' });
+      expect(await local()).toBe(before);
+    });
+
+    it('newPassphrase, legacy key in memory: probe with the legacy key and the previous address, then the vault recreated', async () => {
+      await fakeBrowser.storage.local.set({ homeboxInstances: legacyStore('migrated') });
+      const legacyKey = newKey();
+      await fakeBrowser.storage.session.set({ homeboxUnlocked: { v: 2, keys: { migrated: legacyKey } } });
+      const check = { status: 'ok' as const, at: '2026-11-19T10:00:00.000Z', version: 'v0.27.0' };
+      const probe = vi.fn(async () => ({ ok: true as const, value: check }));
+      expect(
+        await configStore.updateInstance(
+          'migrated',
+          updInput({ baseUrl: 'https://autre.example.net', newPassphrase: true }),
+          { probe, iterations: 1_000 },
+        ),
+      ).toEqual({ ok: true, value: { previousBaseUrl: A.baseUrl } });
+      expect(probe).toHaveBeenCalledWith('https://autre.example.net', legacyKey, A.baseUrl);
+      const store = await stored();
+      expect(store.vault).not.toBeNull();
+      expect(store.instances).toEqual([
+        expect.objectContaining({ id: 'migrated', baseUrl: 'https://autre.example.net', lastCheck: check }),
+      ]);
+      expect(await configStore.getCredentials('migrated')).toMatchObject({ ok: true, value: { apiKey: legacyKey } });
+    });
+
+    it('newPassphrase, typed key: a refused probe writes nothing and returns its error', async () => {
+      await seedStore(await buildStore({ instances: [A] }));
+      const before = await local();
+      const apiKey = newKey();
+      const probe = vi.fn(async () => ({ ok: false as const, error: 'PERMISSION_DENIED' as const }));
+      expect(
+        await configStore.updateInstance(
+          A.id,
+          updInput({ baseUrl: A.baseUrl, apiKey, newPassphrase: true, passphrase: WRONG_PASS }),
+          { probe },
+        ),
+      ).toEqual({ ok: false, error: 'PERMISSION_DENIED' });
+      expect(probe).toHaveBeenCalledWith(A.baseUrl, apiKey, A.baseUrl);
+      expect(await local()).toBe(before);
+    });
+
+    it('newPassphrase, typed key, no probe: the vault is recreated with the new passphrase', async () => {
+      await seedStore(await buildStore({ instances: [A] }));
+      const apiKey = newKey();
+      expect(
+        await configStore.updateInstance(
+          A.id,
+          updInput({ baseUrl: A.baseUrl, apiKey, newPassphrase: true, passphrase: WRONG_PASS }),
+          { iterations: 1_000 },
+        ),
+      ).toEqual({ ok: true, value: { previousBaseUrl: A.baseUrl } });
+      await configStore.lock();
+      expect(await configStore.unlock(WRONG_PASS)).toEqual({ ok: true, value: undefined });
+      expect(await configStore.getCredentials(A.id)).toMatchObject({ ok: true, value: { apiKey } });
+    });
+
+    it('current passphrase: history attach, then one set of the vault, then the session; lastCheck kept without probe or with a null check', async () => {
+      await seedStore(
+        await buildStore({ instances: [A, B], historyKey: crypto.getRandomValues(new Uint8Array(32)) }),
+      );
+      const previous = { status: 'ok' as const, at: '2026-11-18T10:00:00.000Z', version: 'v0.26.0' };
+      const s = await stored();
+      await seedStore({ ...s, instances: s.instances.map((i) => (i.id === B.id ? { ...i, lastCheck: previous } : i)) });
+      const log = await recordEffects();
+      const apiKey = newKey();
+      expect(await configStore.updateInstance(B.id, updInput({ apiKey }))).toEqual({
+        ok: true,
+        value: { previousBaseUrl: B.baseUrl },
+      });
+      expect(log).toEqual([
+        'history.attach',
+        'local.set:homeboxInstances',
+        'session.set:homeboxActivity,homeboxUnlocked',
+      ]);
+      expect((await stored()).instances.find((i) => i.id === B.id)!.lastCheck).toEqual(previous);
+      expect(await configStore.getCredentials(B.id)).toMatchObject({ ok: true, value: { apiKey } });
+      expect(await configStore.getCredentials(A.id)).toMatchObject({ ok: true, value: { apiKey: A.apiKey } });
+
+      expect(
+        await configStore.updateInstance(B.id, updInput(), { probe: async () => ({ ok: true, value: null }) }),
+      ).toMatchObject({ ok: true });
+      expect((await stored()).instances.find((i) => i.id === B.id)!.lastCheck).toEqual(previous);
+    });
+
+    it('a default name follows the new address; a chosen name is kept', async () => {
+      await seedStore(await buildStore({ instances: [A, { ...B, name: 'inventaire.example.org' }] }));
+      await configStore.updateInstance(B.id, updInput({ baseUrl: 'https://autre.example.net' }));
+      expect((await stored()).instances.map((i) => i.name)).toEqual(['Maison', 'autre.example.net']);
+      await configStore.updateInstance(A.id, updInput({ baseUrl: 'https://trois.example.net' }));
+      expect((await stored()).instances.map((i) => i.name)).toEqual(['Maison', 'autre.example.net']);
+    });
+
+    it('the vault replaced, the instance removed or its address taken meanwhile: "configuration changed", nothing written', async () => {
+      for (const change of ['salt', 'removed', 'taken'] as const) {
+        resetBrowser();
+        await seedStore(await buildStore({ instances: [A, B] }));
+        let during = '';
+        const probe = async () => {
+          const s = await stored();
+          if (change === 'salt') await seedStore(await buildStore({ instances: [A, B] }));
+          else if (change === 'removed') await seedStore({ ...s, instances: [s.instances[0]!] });
+          else
+            await seedStore({
+              ...s,
+              instances: [...s.instances, { ...s.instances[0]!, id: 'other', baseUrl: 'https://autre.example.net' }],
+            });
+          during = await local();
+          return { ok: true as const, value: null };
+        };
+        const session = JSON.stringify(await fakeBrowser.storage.session.get(null));
+        await expect(
+          configStore.updateInstance(B.id, updInput({ baseUrl: 'https://autre.example.net' }), { probe }),
+        ).rejects.toThrow('configuration changed');
+        expect(await local()).toBe(during);
+        expect(JSON.stringify(await fakeBrowser.storage.session.get(null))).toBe(session);
+      }
+    });
+  });
+});

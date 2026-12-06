@@ -103,6 +103,51 @@ export interface OpenedVault {
   created?: { check?: Sealed; historyKey?: Sealed };
 }
 
+/** The vault key, or `null` when the derivation fails (unusable salt or parameters). */
+async function deriveOrNull(passphrase: string, vault: Pick<Vault, 'salt' | 'iterations'>): Promise<CryptoKey | null> {
+  try {
+    return await deriveVaultKey(passphrase, vault);
+  } catch {
+    return null;
+  }
+}
+
+/** Opens each sealed key with its own address, in store order; failures are listed in `unreadable`. */
+async function openInstanceKeys(
+  key: CryptoKey,
+  instances: StoredInstance[],
+): Promise<Pick<OpenedVault, 'keys' | 'unreadable'>> {
+  const keys: Record<string, string> = {};
+  const unreadable: string[] = [];
+  for (const instance of instances) {
+    if (instance.key === null) continue;
+    const apiKey = await openApiKeyWith(key, instance.key, instance.baseUrl); // NOSONAR: sequential on purpose (one key opened per instance, in store order)
+    if (apiKey === null) unreadable.push(instance.id);
+    else keys[instance.id] = apiKey;
+  }
+  return { keys, unreadable };
+}
+
+/**
+ * History key as `decryptSecrets`: absent → a new one, `sealed` to be written by the caller; unreadable (or its
+ * sealing failed) → 'unreadable'.
+ */
+async function openOrCreateHistoryKey(
+  key: CryptoKey,
+  stored: Sealed | null | undefined,
+): Promise<{ history: OpenedVault['history']; sealed?: Sealed }> {
+  if (stored === undefined || stored === null) {
+    const fresh = crypto.getRandomValues(new Uint8Array(32));
+    try {
+      return { history: { key: fresh }, sealed: await sealHistoryKey(fresh, key) };
+    } catch {
+      return { history: 'unreadable' };
+    }
+  }
+  const opened = await openHistoryKey(stored, key);
+  return { history: opened ? { key: opened } : 'unreadable' };
+}
+
 /**
  * Opens every key with a single derivation. `null`: wrong passphrase (or nothing to open: legacy key).
  * Rules (contracts/vault-crypto.md): (1) no vault → null; (2) one derivation; (3) check present and wrong → null;
@@ -115,23 +160,12 @@ export async function openVault(
 ): Promise<OpenedVault | null> {
   const vault = store.vault;
   if (!vault) return null;
-  let key: CryptoKey;
-  try {
-    key = await deriveVaultKey(passphrase, vault);
-  } catch {
-    return null;
-  }
+  const key = await deriveOrNull(passphrase, vault);
+  if (!key) return null;
   const hasCheck = vault.check !== undefined && vault.check !== null;
   if (hasCheck && !(await openCheck(key, vault.check))) return null;
 
-  const keys: Record<string, string> = {};
-  const unreadable: string[] = [];
-  for (const instance of store.instances) {
-    if (instance.key === null) continue;
-    const apiKey = await openApiKeyWith(key, instance.key, instance.baseUrl); // NOSONAR: sequential on purpose (one key opened per instance, in store order)
-    if (apiKey === null) unreadable.push(instance.id);
-    else keys[instance.id] = apiKey;
-  }
+  const { keys, unreadable } = await openInstanceKeys(key, store.instances);
 
   const created: NonNullable<OpenedVault['created']> = {};
   if (!hasCheck) {
@@ -140,19 +174,8 @@ export async function openVault(
     created.check = await sealCheck(key);
   }
 
-  let history: OpenedVault['history'];
-  if (vault.historyKey === undefined || vault.historyKey === null) {
-    const fresh = crypto.getRandomValues(new Uint8Array(32));
-    try {
-      created.historyKey = await sealHistoryKey(fresh, key);
-      history = { key: fresh };
-    } catch {
-      history = 'unreadable';
-    }
-  } else {
-    const opened = await openHistoryKey(vault.historyKey, key);
-    history = opened ? { key: opened } : 'unreadable';
-  }
+  const { history, sealed } = await openOrCreateHistoryKey(key, vault.historyKey);
+  if (sealed) created.historyKey = sealed;
 
   return {
     key,

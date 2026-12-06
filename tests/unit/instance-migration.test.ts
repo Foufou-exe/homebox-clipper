@@ -383,4 +383,78 @@ describe('instance migration (016, US1, Q-U1)', () => {
     await seedLegacy();
     expect(await instanceStore.migrate(() => Promise.reject(new Error('legacy step failed')))).toBe('migrated');
   });
+
+  /** Characterization of `runMigration` (Sonar S3776 refactor): the remaining paths and the order of the writes. */
+  describe('runMigration: remaining paths and order of the effects', () => {
+    it('invalid homeboxInstances without homeboxConfig: "none", nothing written, nothing logged', async () => {
+      const spies = consoleSpies();
+      await fakeBrowser.storage.local.set({ homeboxInstances: { v: 9 } });
+      const set = vi.spyOn(fakeBrowser.storage.local, 'set');
+      const remove = vi.spyOn(fakeBrowser.storage.local, 'remove');
+      expect(await instanceStore.migrate()).toBe('none');
+      expect(set).not.toHaveBeenCalled();
+      expect(remove).not.toHaveBeenCalled();
+      expect(spies.flatMap((s) => s.mock.calls)).toEqual([]);
+    });
+
+    it('invalid homeboxInstances with homeboxConfig: "failed", both kept, constant log only', async () => {
+      const spies = consoleSpies();
+      const { legacy } = await seedLegacy();
+      await fakeBrowser.storage.local.set({ homeboxInstances: { v: 9 } });
+      expect(await instanceStore.migrate()).toBe('failed');
+      expect(await local()).toEqual({ homeboxConfig: legacy, homeboxInstances: { v: 9 } });
+      const output = JSON.stringify(spies.flatMap((s) => s.mock.calls));
+      expect(output).toContain('config/migrate');
+      expect(output).not.toContain('homebox.example.com');
+    });
+
+    it('a leftover homeboxConfig that is not an object, or with a malformed address: removed, no permission touched, "resumed"', async () => {
+      for (const leftover of ['texte', { baseUrl: 'pas une adresse' }, { baseUrl: 42 }]) {
+        fakeBrowser.reset();
+        const store = await buildStore({ instances: [A] });
+        await seedStore(store);
+        await fakeBrowser.storage.local.set({ homeboxConfig: leftover });
+        const removeOrigin = vi.spyOn(fakeBrowser.permissions, 'remove').mockResolvedValue(undefined);
+        expect(await instanceStore.migrate()).toBe('resumed');
+        expect(await local()).toEqual({ homeboxInstances: store });
+        expect(removeOrigin).not.toHaveBeenCalled();
+        removeOrigin.mockRestore();
+      }
+    });
+
+    it('order: homeboxInstances set, then lastLocationByInstance set, then homeboxConfig removed, then the origin check', async () => {
+      await seedLegacy();
+      await fakeBrowser.storage.local.set({ lastLocationByInstance: { [LEGACY_URL]: 'loc-1' } });
+      const log: string[] = [];
+      const store = fakeBrowser.storage.local;
+      const origSet = store.set.bind(store);
+      const origRemove = store.remove.bind(store);
+      vi.spyOn(store, 'set').mockImplementation(async (items: Record<string, unknown>) => {
+        log.push(`set:${Object.keys(items).join(',')}`);
+        return origSet(items);
+      });
+      vi.spyOn(store, 'remove').mockImplementation(async (keys: string | string[]) => {
+        log.push(`remove:${([] as string[]).concat(keys).join(',')}`);
+        return origRemove(keys);
+      });
+      const removeOrigin = vi.spyOn(fakeBrowser.permissions, 'remove').mockImplementation((async () => {
+        log.push('permissions.remove');
+      }) as never);
+      expect(await instanceStore.migrate()).toBe('migrated');
+      expect(log).toEqual(['set:homeboxInstances', 'set:lastLocationByInstance', 'remove:homeboxConfig']);
+      // The origin is still used by the migrated instance: never released.
+      expect(removeOrigin).not.toHaveBeenCalled();
+    });
+
+    it('step 2 only (homeboxInstances migrated, table still by origin, no homeboxConfig): "resumed"', async () => {
+      const { legacy } = await seedLegacy();
+      await fakeBrowser.storage.local.remove('homeboxConfig');
+      await fakeBrowser.storage.local.set({
+        homeboxInstances: fromLegacy(legacy),
+        lastLocationByInstance: { [LEGACY_URL]: 'loc-1', other: 'loc-2' },
+      });
+      expect(await instanceStore.migrate()).toBe('resumed');
+      expect((await local()).lastLocationByInstance).toEqual({ migrated: 'loc-1', other: 'loc-2' });
+    });
+  });
 });

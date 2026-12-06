@@ -99,6 +99,63 @@ describe('scripts/check-config.ts', () => {
       expect(r.output).not.toContain('[object Object]');
     });
 
+    // Caractérisation de checkForm (refactor Sonar S3776) : chaque refus, dans l'ordre exact des `fail`.
+    it('checkForm : labels inconnus puis chaque élément du body, dans l’ordre, puis l’avertissement', () => {
+      const dir = copyValid();
+      writeFileSync(
+        join(dir, '.github/DISCUSSION_TEMPLATE/ideas.yml'),
+        [
+          'labels: [bug, inconnu, 42]',
+          'body:',
+          '  - texte',
+          '  - type: autre',
+          '  - type: markdown',
+          '    validations: oui',
+          '  - type: input',
+          '  - type: input',
+          '    id: ""',
+          '  - type: input',
+          '    id: a',
+          '    validations: { required: "yes" }',
+          '  - type: textarea',
+          '    id: a',
+          '  - type: checkboxes',
+          '    id: b',
+          '    validations: { required: true }',
+          '',
+        ].join('\n'),
+      );
+      const r = runAt(dir);
+      expect(r.code).toBe(1);
+      const f = '.github/DISCUSSION_TEMPLATE/ideas.yml';
+      const types = 'markdown, input, textarea, dropdown, checkboxes';
+      expect(r.output.split('\n').filter((l) => l.includes(f))).toEqual(
+        [
+          'label "inconnu" missing from .github/labels.yml',
+          'label "42" missing from .github/labels.yml',
+          `body[0]: invalid type (expected: ${types})`,
+          `body[1]: invalid type (expected: ${types})`,
+          'body[2]: `validations.required` must be a boolean',
+          'body[3]: `id` missing',
+          'body[4]: `id` missing',
+          'body[5]: `validations.required` must be a boolean',
+          'duplicate field id: "a"',
+          'privacy warning missing',
+        ].map((m) => `  - ${f}: ${m}`),
+      );
+    });
+
+    it('checkForm : labels et body absents ou non listes → seul l’avertissement manque', () => {
+      const dir = copyValid();
+      writeFileSync(join(dir, '.github/DISCUSSION_TEMPLATE/ideas.yml'), 'labels: bug\nbody: rien\n');
+      const r = runAt(dir);
+      const f = '.github/DISCUSSION_TEMPLATE/ideas.yml';
+      expect(r.output.split('\n').filter((l) => l.includes(f))).toEqual([
+        `  - ${f}: privacy warning missing`,
+        `  - ${f}: body needs at least one non-markdown field`,
+      ]);
+    });
+
     it('accepte les valeurs scalaires et nulles (comportement inchangé)', () => {
       const dir = copyValid();
       writeFileSync(join(dir, 'src/locales/en.yml'), 'app:\n  a: 1\n  b: true\n  c:\n');

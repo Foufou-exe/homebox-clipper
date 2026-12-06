@@ -6,6 +6,8 @@ import { send, type MessageOf, type MessageType } from '@/shared/messages';
 import type { ConfigView, InstanceView } from '@/shared/types';
 import OptionsApp from '@/ui/options/App.vue';
 import InstancesCard from '@/ui/options/InstancesCard.vue';
+import InstanceForm from '@/ui/options/InstanceForm.vue';
+import ErrorBanner from '@/ui/components/ErrorBanner.vue';
 import { loadCatalog, makeGetMessage, setTestLanguage } from './i18n-harness';
 import { randomUUID } from 'node:crypto';
 
@@ -750,5 +752,262 @@ describe('options: changing the passphrase (016, US5, T089)', () => {
     serve(() => view([inst()], { needsPassphrase: true }));
     const w = await options();
     expect(button(w, fr['passphrase.changeTitle']!)).toBeUndefined();
+  });
+});
+
+/**
+ * Characterization of `InstanceForm` `submit` / `submitEdit` (Sonar S3776 refactor): every refusal, with its code and
+ * its prefix, the order requestOrigin → send, and what is kept, cleared or emitted. Secrets generated at run time.
+ */
+describe('InstanceForm: every path of submit and submitEdit', () => {
+  const newKey = () => `hb_${randomUUID().replaceAll('-', '')}`;
+  type Values = { name?: string; baseUrl?: string; apiKey?: string; passphrase?: string; confirmation?: string };
+  async function form(
+    props: { view: ConfigView; mode?: 'add' | 'edit'; instance?: InstanceView | null },
+    values: Values,
+    replies: Partial<Record<MessageType, unknown>> = {},
+  ) {
+    vi.mocked(send).mockImplementation(((msg: MessageOf<MessageType>) => {
+      order.push(`send:${msg.type}`);
+      const r = replies[msg.type];
+      if (r instanceof Error) return Promise.reject(r);
+      return Promise.resolve(r ?? ok(props.view));
+    }) as never);
+    const w = mount(InstanceForm, { props });
+    for (const [field, value] of Object.entries(values)) await w.get(`input[name="${field}"]`).setValue(value);
+    await w.get('form').trigger('submit');
+    await flushPromises();
+    const banner = w.findComponent(ErrorBanner);
+    const input = (field: string) => (w.find(`input[name="${field}"]`).element as HTMLInputElement | undefined)?.value;
+    return {
+      error: banner.exists() ? { code: banner.props('code'), instance: banner.props('instance') } : null,
+      existing: w.findAll('p.error').map((p) => p.text()),
+      mismatch: w.findAll('p.error').some((p) => p.text() === fr['options.mismatch']),
+      success: w.find('p.success').exists(),
+      done: w.emitted('done') ?? [],
+      apiKey: input('apiKey'),
+      passphrase: input('passphrase'),
+      baseUrl: input('baseUrl'),
+      name: input('name'),
+    };
+  }
+  const two = view([inst(), B]);
+
+  describe('submit (add)', () => {
+    const add = (values: Values, over: Partial<ConfigView> = {}, replies = {}) =>
+      form(
+        { view: { ...two, ...over } },
+        { baseUrl: 'https://trois.example.net', apiKey: newKey(), passphrase: PASSPHRASE, ...values },
+        replies,
+      );
+
+    it('local refusals, in order, with the prefix (shown name when configured); nothing asked, nothing sent', async () => {
+      const long = 'x'.repeat(60);
+      const ten = Array.from({ length: 10 }, (_, i) =>
+        inst({ id: `i${i}`, name: `n${i}`, baseUrl: `https://h${i}.example.com` }),
+      );
+      const cases: [Values, Partial<ConfigView>, string, string | undefined][] = [
+        [{ baseUrl: 'pas une adresse', name: long }, {}, 'INVALID_URL', undefined],
+        [{ name: long, apiKey: '' }, { instances: ten }, 'INSTANCE_LIMIT', long],
+        [{ name: long, apiKey: '' }, {}, 'INSTANCE_NAME_INVALID', long],
+        [{ name: 'maison', apiKey: '' }, {}, 'INSTANCE_NAME_TAKEN', 'maison'],
+        [{ apiKey: '', passphrase: SHORT_PASS }, {}, 'UNAUTHORIZED', 'trois.example.net'],
+        [{ apiKey: `${newKey()} x`, passphrase: SHORT_PASS }, {}, 'UNAUTHORIZED', 'trois.example.net'],
+        [{ passphrase: SHORT_PASS }, {}, 'WEAK_PASSPHRASE', 'trois.example.net'],
+        [{ passphrase: SHORT_PASS }, { configured: false, instances: [] }, 'WEAK_PASSPHRASE', undefined],
+      ];
+      for (const [values, over, code, prefix] of cases) {
+        order = [];
+        const r = await add(values, over);
+        expect(r.error, code).toEqual({ code, instance: prefix });
+        expect(order).toEqual([]);
+        expect(r.done).toEqual([]);
+      }
+    });
+
+    it('INSTANCE_LIMIT without maxInstances in the view: the default limit (10) applies', async () => {
+      const ten = Array.from({ length: 10 }, (_, i) =>
+        inst({ id: `i${i}`, name: `n${i}`, baseUrl: `https://h${i}.example.com` }),
+      );
+      const r = await add({}, { instances: ten, maxInstances: undefined });
+      expect(r.error).toEqual({ code: 'INSTANCE_LIMIT', instance: 'trois.example.net' });
+    });
+
+    it('an address already configured: the existing instance is named, no error, nothing asked', async () => {
+      const r = await add({ baseUrl: 'https://HOMEBOX.example.com/', passphrase: SHORT_PASS });
+      expect(r.existing).toEqual([tr('instances.existing', ['Maison'])]);
+      expect(r.error).toBeNull();
+      expect(order).toEqual([]);
+    });
+
+    it('a new passphrase with a different confirmation: mismatch, nothing asked', async () => {
+      const r = await add({ confirmation: NEXT_PASS }, { configured: false, instances: [] });
+      expect(r.mismatch).toBe(true);
+      expect(r.error).toBeNull();
+      expect(order).toEqual([]);
+    });
+
+    it('permission refused or throwing: PERMISSION_DENIED, nothing sent', async () => {
+      vi.mocked(requestOrigin).mockImplementationOnce(async (o: string) => {
+        order.push(`requestOrigin:${o}`);
+        return false;
+      });
+      let r = await add({});
+      expect(r.error).toEqual({ code: 'PERMISSION_DENIED', instance: 'trois.example.net' });
+      expect(order).toEqual(['requestOrigin:https://trois.example.net']);
+      order = [];
+      vi.mocked(requestOrigin).mockImplementationOnce(async () => {
+        throw new Error('not covered');
+      });
+      r = await add({});
+      expect(r.error).toEqual({ code: 'PERMISSION_DENIED', instance: 'trois.example.net' });
+      expect(order).toEqual([]);
+    });
+
+    it('a refusal of the service worker keeps the input; a send that throws → BAD_MESSAGE', async () => {
+      const apiKey = newKey();
+      let r = await add({ apiKey, name: 'Bureau' }, {}, { 'instance/add': fail('WRONG_PASSPHRASE') });
+      expect(order).toEqual(['requestOrigin:https://trois.example.net', 'send:instance/add']);
+      expect(r.error).toEqual({ code: 'WRONG_PASSPHRASE', instance: 'Bureau' });
+      expect([r.apiKey, r.passphrase, r.name]).toEqual([apiKey, PASSPHRASE, 'Bureau']);
+      expect(r.done).toEqual([]);
+      r = await add({ apiKey }, {}, { 'instance/add': new Error('closed') });
+      expect(r.error).toEqual({ code: 'BAD_MESSAGE', instance: 'trois.example.net' });
+      expect(r.done).toEqual([]);
+    });
+
+    it('saved (ok, or a failed connection test): everything cleared, done with the shown name and the error', async () => {
+      let r = await add({ name: ' Bureau ' });
+      expect(sent('instance/add').at(-1)).toMatchObject({
+        name: 'Bureau',
+        baseUrl: 'https://trois.example.net',
+        newPassphrase: false,
+      });
+      expect([r.apiKey, r.passphrase, r.name, r.baseUrl]).toEqual(['', '', '', '']);
+      expect(r.done).toEqual([[{ name: 'Bureau', error: null }]]);
+      r = await add({}, {}, { 'instance/add': fail('HOMEBOX_UNREACHABLE') });
+      expect(r.done).toEqual([[{ name: 'trois.example.net', error: 'HOMEBOX_UNREACHABLE' }]]);
+      expect(r.error).toBeNull();
+    });
+  });
+
+  describe('submitEdit', () => {
+    const edit = (
+      values: Values,
+      { instance = B, current = two, replies = {} }: { instance?: InstanceView; current?: ConfigView; replies?: object } = {},
+    ) => form({ view: current, mode: 'edit', instance }, { passphrase: PASSPHRASE, ...values }, replies);
+
+    it('local refusals, in order, prefixed with the instance name (none with a single instance); nothing asked, nothing sent', async () => {
+      const bad = `${newKey()} x`;
+      const cases: [Values, InstanceView, ConfigView, string, string | undefined][] = [
+        [{ baseUrl: 'pas une adresse', name: '' }, B, two, 'INVALID_URL', 'Atelier'],
+        [{ baseUrl: 'pas une adresse' }, inst(), view([inst()]), 'INVALID_URL', undefined],
+        [{ name: '', apiKey: bad }, B, two, 'INSTANCE_NAME_INVALID', 'Atelier'],
+        [{ name: 'x'.repeat(60) }, B, two, 'INSTANCE_NAME_INVALID', 'Atelier'],
+        [{ name: 'MAISON', apiKey: bad }, B, two, 'INSTANCE_NAME_TAKEN', 'Atelier'],
+        [{ apiKey: bad, passphrase: SHORT_PASS }, B, two, 'UNAUTHORIZED', 'Atelier'],
+        [{ passphrase: SHORT_PASS }, B, two, 'WEAK_PASSPHRASE', 'Atelier'],
+      ];
+      for (const [values, instance, current, code, prefix] of cases) {
+        order = [];
+        const r = await edit(values, { instance, current });
+        expect(r.error, code).toEqual({ code, instance: prefix });
+        expect(order).toEqual([]);
+      }
+    });
+
+    it('the address of another instance: named; single instance + new key + different confirmation: mismatch', async () => {
+      let r = await edit({ baseUrl: 'https://homebox.example.com', name: '' });
+      expect(r.existing).toEqual([tr('instances.existing', ['Maison'])]);
+      expect(r.error).toBeNull();
+      r = await edit({ apiKey: newKey(), confirmation: NEXT_PASS }, { instance: inst(), current: view([inst()]) });
+      expect(r.mismatch).toBe(true);
+      expect(order).toEqual([]);
+    });
+
+    it('a name alone: instance/rename only, done with the new name; refused → its error; throwing → BAD_MESSAGE', async () => {
+      let r = await edit({ name: 'Garage', passphrase: '' });
+      expect(order).toEqual(['send:instance/rename']);
+      expect(sent('instance/rename').at(-1)).toEqual({ type: 'instance/rename', instanceId: 'inst-b', name: 'Garage' });
+      expect(r.done).toEqual([[{ name: 'Garage', error: null }]]);
+      r = await edit({ name: 'Garage', passphrase: '' }, { replies: { 'instance/rename': fail('INSTANCE_NAME_TAKEN') } });
+      expect(r.error).toEqual({ code: 'INSTANCE_NAME_TAKEN', instance: 'Atelier' });
+      expect(r.done).toEqual([]);
+      r = await edit({ name: 'Garage', passphrase: '' }, { replies: { 'instance/rename': new Error('closed') } });
+      expect(r.error).toEqual({ code: 'BAD_MESSAGE', instance: 'Atelier' });
+    });
+
+    it('a new origin: requested before the update; refused or throwing → PERMISSION_DENIED, nothing sent', async () => {
+      vi.mocked(requestOrigin).mockImplementationOnce(async (o: string) => {
+        order.push(`requestOrigin:${o}`);
+        return false;
+      });
+      order = [];
+      let r = await edit({ baseUrl: 'https://autre.example.net' });
+      expect(order).toEqual(['requestOrigin:https://autre.example.net']);
+      expect(r.error).toEqual({ code: 'PERMISSION_DENIED', instance: 'Atelier' });
+      vi.mocked(requestOrigin).mockImplementationOnce(async () => {
+        throw new Error('not covered');
+      });
+      order = [];
+      r = await edit({ baseUrl: 'https://autre.example.net' });
+      expect(r.error).toEqual({ code: 'PERMISSION_DENIED', instance: 'Atelier' });
+      expect(order).toEqual([]);
+    });
+
+    it('a refusal that keeps the input (UNAUTHORIZED included): error shown, nothing cleared, no rename, no done', async () => {
+      const apiKey = newKey();
+      order = [];
+      const r = await edit({ apiKey, name: 'Garage' }, { replies: { 'instance/update': fail('UNAUTHORIZED') } });
+      expect(order).toEqual(['send:instance/update']);
+      expect(r.error).toEqual({ code: 'UNAUTHORIZED', instance: 'Atelier' });
+      expect([r.apiKey, r.passphrase]).toEqual([apiKey, PASSPHRASE]);
+      expect(r.done).toEqual([]);
+    });
+
+    it('update ok then rename: requestOrigin → update → rename; success, done with the new name, input cleared', async () => {
+      order = [];
+      const r = await edit({ baseUrl: 'https://autre.example.net', apiKey: newKey(), name: 'Garage' });
+      expect(order).toEqual(['requestOrigin:https://autre.example.net', 'send:instance/update', 'send:instance/rename']);
+      expect(r.success).toBe(true);
+      expect(r.error).toBeNull();
+      expect([r.apiKey, r.passphrase]).toEqual(['', '']);
+      expect(r.done).toEqual([[{ name: 'Garage', error: null }]]);
+    });
+
+    it('update ok but the rename refused: input cleared, the rename error, no success, no done', async () => {
+      order = [];
+      const r = await edit(
+        { name: 'Garage', apiKey: newKey() },
+        { replies: { 'instance/rename': fail('INSTANCE_NAME_TAKEN') } },
+      );
+      expect(order).toEqual(['send:instance/update', 'send:instance/rename']);
+      expect(r.error).toEqual({ code: 'INSTANCE_NAME_TAKEN', instance: 'Atelier' });
+      expect(r.success).toBe(false);
+      expect(r.passphrase).toBe('');
+      expect(r.done).toEqual([]);
+    });
+
+    it('connection test failed after saving: cleared, rename still sent, the error shown and in done', async () => {
+      order = [];
+      const r = await edit(
+        { name: 'Garage', apiKey: newKey() },
+        { replies: { 'instance/update': fail('HOMEBOX_UNREACHABLE') } },
+      );
+      expect(order).toEqual(['send:instance/update', 'send:instance/rename']);
+      expect(r.error).toEqual({ code: 'HOMEBOX_UNREACHABLE', instance: 'Atelier' });
+      expect(r.success).toBe(false);
+      expect(r.done).toEqual([[{ name: 'Garage', error: 'HOMEBOX_UNREACHABLE' }]]);
+    });
+
+    it('no rename when the name is unchanged; a send that throws → BAD_MESSAGE', async () => {
+      order = [];
+      let r = await edit({});
+      expect(order).toEqual(['send:instance/update']);
+      expect(r.done).toEqual([[{ name: 'Atelier', error: null }]]);
+      r = await edit({}, { replies: { 'instance/update': new Error('closed') } });
+      expect(r.error).toEqual({ code: 'BAD_MESSAGE', instance: 'Atelier' });
+      expect(r.done).toEqual([]);
+    });
   });
 });
