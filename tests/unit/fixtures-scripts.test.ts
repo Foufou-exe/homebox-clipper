@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { anonymize, leakCheck, parseArgs } from '../../scripts/fixtures/anonymize-amazon';
@@ -144,7 +145,8 @@ describe('reconstruct-amazon and anonymize-amazon: never read a raw page by them
 });
 
 /** A fictional "raw" page (no real data): structure of an order page plus personal-looking values. */
-const RAW = `<!doctype html><html lang="de-de"><head><script>var token = "sk-secret-123";</script><style>.x{}</style></head><body>
+const FAKE_TOKEN = `sk-${randomUUID()}`; // ADAPTED (#165)
+const RAW = `<!doctype html><html lang="de-de"><head><script>var token = "${FAKE_TOKEN}";</script><style>.x{}</style></head><body>
 <div id="nav">Hallo, Erika Musterfrau</div>
 <div id="orderDetails" class="a-section">
   <!-- comment with 999-1234567-7654321 -->

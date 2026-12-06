@@ -6,10 +6,13 @@ import {
   encryptSecrets,
 } from '@/background/config/key-vault';
 import { base64ToBytes, bytesToBase64 } from '@/shared/pdf';
+import { randomUUID } from 'node:crypto';
+
+const WRONG_PASS = randomUUID(); // ADAPTED (#165)
 
 const URL = 'https://homebox.example.com';
-const KEY = 'hb_secret_api_key_a1b2';
-const PASS = 'une phrase de passe solide';
+const KEY = `hb_${randomUUID().replaceAll('-', '')}`; // ADAPTED (#165)
+const PASS = randomUUID(); // ADAPTED (#165)
 const FAST = 1_000;
 const hek = () => crypto.getRandomValues(new Uint8Array(32));
 const b64 = (b: Uint8Array) => bytesToBase64(b);
@@ -95,7 +98,7 @@ describe('key-vault: history key sealed with the same derivation (R10.2)', () =>
 
   it('wrong passphrase: everything is null', async () => {
     const s = await encryptSecrets(KEY, hek(), PASS, URL, FAST);
-    expect(await decryptSecrets(s.encryptedKey, s.historyKey, 'mauvaise phrase', URL)).toBeNull();
+    expect(await decryptSecrets(s.encryptedKey, s.historyKey, WRONG_PASS, URL)).toBeNull();
   });
 
   it("tampered history key: the API key is still returned, the history key is 'unreadable'", async () => {

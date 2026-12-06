@@ -1,8 +1,11 @@
 import { DEFAULT_ITERATIONS, decryptApiKey, encryptApiKey } from '@/background/config/key-vault';
+import { randomUUID } from 'node:crypto';
+
+const WRONG_PASS = randomUUID(); // ADAPTED (#165)
 
 const URL = 'https://homebox.example.com';
-const KEY = 'hb_secret_api_key_a1b2';
-const PASS = 'correct horse battery staple';
+const KEY = `hb_${randomUUID().replaceAll('-', '')}`; // ADAPTED (#165)
+const PASS = randomUUID(); // ADAPTED (#165)
 const FAST = 1_000; // reduced iterations for test speed
 
 describe('key-vault', () => {
@@ -21,7 +24,7 @@ describe('key-vault', () => {
 
   it('wrong passphrase → null', async () => {
     const blob = await encryptApiKey(KEY, PASS, URL, FAST);
-    expect(await decryptApiKey(blob, 'mauvaise phrase', URL)).toBeNull();
+    expect(await decryptApiKey(blob, WRONG_PASS, URL)).toBeNull();
   });
 
   it("modified URL (hijacking attempt) → null", async () => {

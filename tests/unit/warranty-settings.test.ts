@@ -2,6 +2,9 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { configStore } from '@/background/config/config-store';
 import { DEFAULT_WARRANTY_SETTINGS } from '@/shared/warranty';
 import { loadWarrantySettings, parseWarrantySettings, saveWarrantySettings } from '@/ui/warranty-settings';
+import { randomUUID } from 'node:crypto';
+
+const PASS = randomUUID(); // ADAPTED (#165)
 
 describe('parseWarrantySettings: safe reading (011, Q-U6, FR-007)', () => {
   it.each([
@@ -75,7 +78,7 @@ describe('loadWarrantySettings / saveWarrantySettings (011, R8)', () => {
 
   it('the setting survives the deletion of the configuration', async () => {
     await saveWarrantySettings({ v: 1, enabled: false, years: 2 });
-    await configStore.save({ baseUrl: 'https://homebox.example.com', apiKey: 'hb_xxxxxxxx', passphrase: 'une phrase de passe solide' }, 1_000);
+    await configStore.save({ baseUrl: 'https://homebox.example.com', apiKey: 'hb_xxxxxxxx', passphrase: PASS }, 1_000);
     await configStore.delete();
     expect(await loadWarrantySettings()).toEqual({ v: 1, enabled: false, years: 2 });
   });

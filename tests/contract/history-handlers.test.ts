@@ -9,12 +9,13 @@ import { dispatch } from '@/background/router';
 import { bytesToBase64 } from '@/shared/pdf';
 import type { HistoryListView, PendingImport } from '@/shared/types';
 import { draft } from './orchestrator-harness';
+import { randomUUID } from 'node:crypto';
 
 const EXT = 'chrome-extension://abcdefghijklmnop/';
 const call = (msg: unknown) =>
   dispatch(msg, { id: fakeBrowser.runtime.id, url: `${EXT}popup.html` });
 const URL = 'https://homebox.example.com';
-const PASS = 'une phrase de passe solide';
+const PASS = randomUUID(); // ADAPTED (#165)
 const NAME = 'Clavier sans fil Exemple Pro';
 const ORDER = '999-0000000-0000001';
 

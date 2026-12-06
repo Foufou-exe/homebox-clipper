@@ -5,6 +5,7 @@ import { registerConfigHandlers } from '@/background/config/handlers';
 import { activeImports } from '@/background/import/active-imports';
 import { dispatch, setUiActivityHook } from '@/background/router';
 import { A, B, PASSPHRASE, buildStore, seedStore } from '../unit/instances-fixture';
+import { randomUUID } from 'node:crypto';
 
 /**
  * Spec 013, Q-U3, Q-U4: automatic lock seen from the messages (A-2 to A-7, A-14, M-4, M-5).
@@ -13,7 +14,7 @@ import { A, B, PASSPHRASE, buildStore, seedStore } from '../unit/instances-fixtu
 const EXT = 'chrome-extension://abcdefghijklmnop/';
 const URL = 'https://homebox.example.com';
 const KEY = 'hb_xxxxxxxx';
-const PASS = 'une phrase de passe solide';
+const PASS = randomUUID(); // ADAPTED (#165)
 const T0 = new Date('2026-11-18T10:00:00Z').getTime();
 const MIN = 60_000;
 

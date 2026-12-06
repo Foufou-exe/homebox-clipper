@@ -2,10 +2,14 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { configStore, maskKey } from '@/background/config/config-store';
 import type { InstancesStore } from '@/shared/types';
 import { A, B, PASSPHRASE, buildStore, seedStore } from './instances-fixture';
+import { randomUUID } from 'node:crypto';
+
+const SHORT_PASS = randomUUID().slice(0, 5); // ADAPTED (#165)
+const WRONG_PASS = randomUUID(); // ADAPTED (#165)
 
 const URL = 'https://homebox.example.com';
-const KEY = 'hb_secret_api_key_a1b2';
-const PASS = 'une phrase de passe solide';
+const KEY = `hb_${randomUUID().replaceAll('-', '')}`; // ADAPTED (#165)
+const PASS = randomUUID(); // ADAPTED (#165)
 const save = (over: Partial<{ baseUrl: string; apiKey: string; passphrase: string }> = {}) =>
   configStore.save({ baseUrl: URL, apiKey: KEY, passphrase: PASS, ...over }, 1_000);
 
@@ -48,7 +52,7 @@ describe('config-store (encrypted key)', () => {
     expect(await credentials()).toEqual({ ok: false, error: 'LOCKED' });
     expect((await configStore.getView()).locked).toBe(true);
 
-    expect(await configStore.unlock('mauvaise phrase')).toEqual({
+    expect(await configStore.unlock(WRONG_PASS)).toEqual({
       ok: false,
       error: 'WRONG_PASSPHRASE',
     });
@@ -81,7 +85,7 @@ describe('config-store (encrypted key)', () => {
     await save();
     await configStore.lock();
     expect(await configStore.currentKey(PASS)).toEqual({ ok: true, value: KEY });
-    expect(await configStore.currentKey('mauvaise phrase')).toEqual({
+    expect(await configStore.currentKey(WRONG_PASS)).toEqual({
       ok: false,
       error: 'WRONG_PASSPHRASE',
     });
@@ -102,7 +106,7 @@ describe('config-store (encrypted key)', () => {
           id,
           name: 'homebox.example.com',
           baseUrl: URL,
-          maskedKey: 'hb_••••a1b2',
+          maskedKey: `hb_••••${KEY.slice(-4)}` /* ADAPTED (#165) */,
           lastCheck: null,
           keyState: 'ready',
         },
@@ -138,7 +142,7 @@ describe('config-store (encrypted key)', () => {
       expect(await configStore.getView()).toMatchObject({
         needsPassphrase: true,
         locked: false,
-        instances: [{ maskedKey: 'hb_••••a1b2' }],
+        instances: [{ maskedKey: `hb_••••${KEY.slice(-4)}` /* ADAPTED (#165) */ }],
       });
     });
 
@@ -197,7 +201,7 @@ describe('configStore.delete keeps the tag rules (014, Q-U7, US2-9)', () => {
       {
         baseUrl: 'https://homebox.example.com',
         apiKey: 'hb_xxxxxxxx',
-        passphrase: 'une phrase de passe solide',
+        passphrase: PASS,
       },
       1_000,
     );
@@ -262,7 +266,7 @@ describe('config-store: several instances in one vault (016, Q-U4, T010)', () =>
       ct: expect.any(String),
     });
     await configStore.lock();
-    expect(await configStore.unlock('mauvaise phrase de test')).toEqual({
+    expect(await configStore.unlock(WRONG_PASS)).toEqual({
       ok: false,
       error: 'WRONG_PASSPHRASE',
     });
@@ -386,7 +390,7 @@ describe('config-store: several instances in one vault (016, Q-U4, T010)', () =>
             name: 'homebox.example.com',
             baseUrl: URL,
             key: null,
-            maskedKey: 'hb_••••a1b2',
+            maskedKey: `hb_••••${KEY.slice(-4)}` /* ADAPTED (#165) */,
             lastCheck: null,
           },
         ],
@@ -409,7 +413,7 @@ describe('config-store: several instances in one vault (016, Q-U4, T010)', () =>
             name: 'homebox.example.com',
             baseUrl: URL,
             key: null,
-            maskedKey: 'hb_••••a1b2',
+            maskedKey: `hb_••••${KEY.slice(-4)}` /* ADAPTED (#165) */,
             lastCheck: null,
           },
         ],
@@ -542,7 +546,7 @@ describe('configStore.addInstance (016, US2, Q-U2, T058)', () => {
     const before = JSON.stringify(await fakeBrowser.storage.local.get(null));
     const probe = vi.fn();
     expect(
-      await configStore.addInstance(input({ passphrase: 'mauvaise phrase 999' }), { probe }),
+      await configStore.addInstance(input({ passphrase: WRONG_PASS }), { probe }),
     ).toEqual({ ok: false, error: 'WRONG_PASSPHRASE' });
     expect(probe).not.toHaveBeenCalled();
     expect(JSON.stringify(await fakeBrowser.storage.local.get(null))).toBe(before);
@@ -599,7 +603,7 @@ describe('configStore.addInstance (016, US2, Q-U2, T058)', () => {
 });
 
 describe('configStore.changePassphrase (016, US5, Q-U2, T087)', () => {
-  const NEXT = 'nouvelle phrase 456';
+  const NEXT = randomUUID(); // ADAPTED (#165)
   const C = {
     id: 'inst-c',
     name: 'Bureau',
@@ -622,11 +626,11 @@ describe('configStore.changePassphrase (016, US5, Q-U2, T087)', () => {
 
   it('refusals: WEAK_PASSPHRASE (next < 10), WRONG_PASSPHRASE; nothing written', async () => {
     const before = JSON.stringify(await fakeBrowser.storage.local.get(null));
-    expect(await configStore.changePassphrase(PASSPHRASE, 'court', 1_000)).toEqual({
+    expect(await configStore.changePassphrase(PASSPHRASE, SHORT_PASS, 1_000)).toEqual({
       ok: false,
       error: 'WEAK_PASSPHRASE',
     });
-    expect(await configStore.changePassphrase('mauvaise phrase 999', NEXT, 1_000)).toEqual({
+    expect(await configStore.changePassphrase(WRONG_PASS, NEXT, 1_000)).toEqual({
       ok: false,
       error: 'WRONG_PASSPHRASE',
     });

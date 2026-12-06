@@ -4,11 +4,12 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { configStore } from '@/background/config/config-store';
 import { activeImports } from '@/background/import/active-imports';
 import { DEFAULT_LOCK_SETTINGS } from '@/shared/lock-policy';
+import { randomUUID } from 'node:crypto';
 
 /** Spec 013, Q-U3: automatic lock in the configuration store (A-1, A-8 to A-13). Fictitious data only. */
 const URL = 'https://homebox.example.com';
 const KEY = 'hb_xxxxxxxx';
-const PASS = 'une phrase de passe solide';
+const PASS = randomUUID(); // ADAPTED (#165)
 const T0 = new Date('2026-11-18T10:00:00Z').getTime();
 const MIN = 60_000;
 

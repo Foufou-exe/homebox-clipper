@@ -3,6 +3,10 @@ import { resolve } from 'node:path';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { dispatch, register, startRouter } from '@/background/router';
 import { isExtensionPage, setUiActivityHook } from '@/background/router';
+import { randomUUID } from 'node:crypto';
+
+const NEXT_PASS = randomUUID(); // ADAPTED (#165)
+const PASSPHRASE_VALUE = randomUUID(); // ADAPTED (#165)
 
 const BASE = 'chrome-extension://abcdefghijklmnop/';
 
@@ -375,12 +379,12 @@ describe('router — instance/* and session/change-passphrase are reserved to ex
   const handler = vi.fn(async () => ({ ok: true, value: undefined }));
   const id = () => fakeBrowser.runtime.id;
   const MESSAGES = [
-    { type: 'instance/add', baseUrl: 'https://inventaire.example.org', apiKey: 'hb_bbbbbbbb', name: '', passphrase: 'phrase de test 123', newPassphrase: false },
-    { type: 'instance/update', instanceId: 'inst-b', baseUrl: 'https://inventaire.example.org', apiKey: '', passphrase: 'phrase de test 123', newPassphrase: false },
+    { type: 'instance/add', baseUrl: 'https://inventaire.example.org', apiKey: 'hb_bbbbbbbb', name: '', passphrase: PASSPHRASE_VALUE, newPassphrase: false },
+    { type: 'instance/update', instanceId: 'inst-b', baseUrl: 'https://inventaire.example.org', apiKey: '', passphrase: PASSPHRASE_VALUE, newPassphrase: false },
     { type: 'instance/rename', instanceId: 'inst-b', name: 'Atelier' },
     { type: 'instance/test', instanceId: 'inst-b' },
     { type: 'instance/delete', instanceId: 'inst-b' },
-    { type: 'session/change-passphrase', current: 'phrase de test 123', next: 'nouvelle phrase 456' },
+    { type: 'session/change-passphrase', current: PASSPHRASE_VALUE, next: NEXT_PASS },
   ] as const;
 
   beforeEach(() => {

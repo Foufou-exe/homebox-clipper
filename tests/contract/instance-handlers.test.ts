@@ -9,6 +9,13 @@ import * as logger from '@/shared/logger';
 import type { ConfigView, InstancesStore } from '@/shared/types';
 import { A, B, PASSPHRASE, buildStore, seedStore } from '../unit/instances-fixture';
 import { json, mockFetch, networkError } from './fetch-mock';
+import { randomUUID } from 'node:crypto';
+
+const NEXT_PASS = randomUUID(); // ADAPTED (#165)
+const NEXT_PASS_2 = randomUUID(); // ADAPTED (#165)
+const OTHER_PASS = randomUUID(); // ADAPTED (#165)
+const SHORT_PASS = randomUUID().slice(0, 5); // ADAPTED (#165)
+const WRONG_PASS = randomUUID(); // ADAPTED (#165)
 
 /**
  * Spec 016, delivery B, Q-C1: instance management messages (contracts/runtime-messages.md, permissions.md).
@@ -104,7 +111,7 @@ describe('instance/add (016, US2, Q-C1, T057)', () => {
     const before = await snapshot();
     vi.stubGlobal('fetch', mockFetch().fetch);
     expect(await call(add({ passphrase: '' }))).toEqual({ ok: false, error: 'WEAK_PASSPHRASE' });
-    expect(await call(add({ passphrase: 'mauvaise phrase de test' }))).toEqual({
+    expect(await call(add({ passphrase: WRONG_PASS }))).toEqual({
       ok: false,
       error: 'WRONG_PASSPHRASE',
     });
@@ -135,7 +142,7 @@ describe('instance/add (016, US2, Q-C1, T057)', () => {
     const before = await snapshot();
     const m = mockFetch();
     vi.stubGlobal('fetch', m.fetch);
-    expect(await call(add({ passphrase: 'mauvaise phrase de test' }))).toEqual({
+    expect(await call(add({ passphrase: WRONG_PASS }))).toEqual({
       ok: false,
       error: 'WRONG_PASSPHRASE',
     });
@@ -264,7 +271,7 @@ describe('instance/add (016, US2, Q-C1, T057)', () => {
     await seedA();
     vi.stubGlobal('fetch', mockFetch().fetch);
     // New origin, wrong passphrase: released.
-    expect(await call(add({ passphrase: 'mauvaise phrase de test' }))).toEqual({
+    expect(await call(add({ passphrase: WRONG_PASS }))).toEqual({
       ok: false,
       error: 'WRONG_PASSPHRASE',
     });
@@ -275,7 +282,7 @@ describe('instance/add (016, US2, Q-C1, T057)', () => {
       await call(
         add({
           baseUrl: 'https://homebox.example.com/second',
-          passphrase: 'mauvaise phrase de test',
+          passphrase: WRONG_PASS,
         }),
       ),
     ).toEqual({
@@ -305,7 +312,7 @@ describe('instance/add (016, US2, Q-C1, T057)', () => {
     vi.stubGlobal('fetch', mockFetch().fetch);
     expect(
       await call(
-        add({ baseUrl: A.baseUrl, apiKey: A.apiKey, newPassphrase: true, passphrase: 'court' }),
+        add({ baseUrl: A.baseUrl, apiKey: A.apiKey, newPassphrase: true, passphrase: SHORT_PASS }),
       ),
     ).toEqual({
       ok: false,
@@ -418,7 +425,7 @@ describe('instance/add (016, US2, Q-C1, T057)', () => {
     vi.stubGlobal('fetch', homeboxOk().fetch);
     await call(add());
     await call(
-      add({ baseUrl: 'https://autre.example.net', passphrase: 'mauvaise phrase de test' }),
+      add({ baseUrl: 'https://autre.example.net', passphrase: WRONG_PASS }),
     );
     expect(request).not.toHaveBeenCalled();
   });
@@ -443,7 +450,7 @@ describe('instance/add (016, US2, Q-C1, T057)', () => {
     await call(add({ name: 'Atelier' }));
     vi.stubGlobal('fetch', mockFetch(networkError()).fetch);
     await call(add({ baseUrl: 'https://autre.example.net', apiKey: 'hb_cccccccc' }));
-    await call(add({ passphrase: 'mauvaise phrase de test' }));
+    await call(add({ passphrase: WRONG_PASS }));
     await call(add({ baseUrl: 'http://public.example.net' }));
     const text = JSON.stringify([...log.mock.calls, ...logError.mock.calls]);
     for (const secret of [
@@ -455,7 +462,7 @@ describe('instance/add (016, US2, Q-C1, T057)', () => {
       'inst-a',
       'hb_',
       PASSPHRASE,
-      'mauvaise phrase',
+      WRONG_PASS,
     ]) {
       expect(text).not.toContain(secret);
     }
@@ -617,8 +624,8 @@ describe('instance management: rename, test, update, delete (016, US4, Q-C1, T07
       const before = await snapshot();
       const m = mockFetch();
       vi.stubGlobal('fetch', m.fetch);
-      expect(await call(update({ passphrase: 'mauvaise phrase de test' }))).toEqual({ ok: false, error: 'WRONG_PASSPHRASE' });
-      expect(await call(update({ passphrase: 'court' }))).toEqual({ ok: false, error: 'WEAK_PASSPHRASE' });
+      expect(await call(update({ passphrase: WRONG_PASS }))).toEqual({ ok: false, error: 'WRONG_PASSPHRASE' });
+      expect(await call(update({ passphrase: SHORT_PASS }))).toEqual({ ok: false, error: 'WEAK_PASSPHRASE' });
       expect(await call(update({ baseUrl: 'https://HOMEBOX.example.com/' }))).toEqual({ ok: false, error: 'INSTANCE_EXISTS' });
       expect(await call(update({ instanceId: 'inconnue' }))).toEqual({ ok: false, error: 'INSTANCE_NOT_FOUND' });
       expect(await call(update({ baseUrl: 'http://public.example.net' }))).toEqual({ ok: false, error: 'INSECURE_URL' });
@@ -829,7 +836,7 @@ describe('instance management: rename, test, update, delete (016, US4, Q-C1, T07
       { type: 'instance/test', instanceId: B.id },
       { type: 'instance/delete', instanceId: B.id },
       { type: 'instance/update', instanceId: B.id, baseUrl: B.baseUrl, apiKey: '', passphrase: PASSPHRASE, newPassphrase: false },
-      { type: 'session/change-passphrase', current: PASSPHRASE, next: 'nouvelle phrase 456' },
+      { type: 'session/change-passphrase', current: PASSPHRASE, next: NEXT_PASS },
     ]) {
       expect(await dispatch(msg, web)).toEqual({ ok: false, error: 'BAD_MESSAGE' });
     }
@@ -847,22 +854,22 @@ describe('instance management: rename, test, update, delete (016, US4, Q-C1, T07
     await call({ type: 'instance/rename', instanceId: B.id, name: 'Maison' });
     vi.stubGlobal('fetch', mockFetch(networkError()).fetch);
     await call({ type: 'instance/update', instanceId: B.id, baseUrl: 'https://autre.example.net', apiKey: '', passphrase: PASSPHRASE, newPassphrase: false });
-    await call({ type: 'instance/update', instanceId: B.id, baseUrl: B.baseUrl, apiKey: '', passphrase: 'mauvaise phrase de test', newPassphrase: false });
+    await call({ type: 'instance/update', instanceId: B.id, baseUrl: B.baseUrl, apiKey: '', passphrase: WRONG_PASS, newPassphrase: false });
     activeTargets.set(C.id, 1);
     await call({ type: 'instance/delete', instanceId: C.id });
     activeTargets.clear();
     await call({ type: 'instance/delete', instanceId: B.id });
-    await call({ type: 'session/change-passphrase', current: PASSPHRASE, next: 'nouvelle phrase 456' });
-    await call({ type: 'session/change-passphrase', current: 'mauvaise phrase de test', next: 'nouvelle phrase 789' });
+    await call({ type: 'session/change-passphrase', current: PASSPHRASE, next: NEXT_PASS });
+    await call({ type: 'session/change-passphrase', current: WRONG_PASS, next: NEXT_PASS_2 });
     const text = JSON.stringify([...log.mock.calls, ...logError.mock.calls]);
-    for (const secret of ['example.com', 'example.org', 'example.net', 'Atelier', 'Maison', 'Bureau', 'Garage', 'inst-', 'hb_', PASSPHRASE, 'mauvaise phrase', 'nouvelle phrase']) {
+    for (const secret of ['example.com', 'example.org', 'example.net', 'Atelier', 'Maison', 'Bureau', 'Garage', 'inst-', 'hb_', PASSPHRASE, WRONG_PASS, NEXT_PASS]) {
       expect(text).not.toContain(secret);
     }
   });
 });
 
 describe('session/change-passphrase (016, US5, Q-C1, T088)', { timeout: 30_000 }, () => {
-  const NEXT = 'nouvelle phrase 456';
+  const NEXT = randomUUID(); // ADAPTED (#165)
   const C = { id: 'inst-c', name: 'Bureau', baseUrl: 'https://autre.example.net', apiKey: 'hb_cccccccc' };
   const change = (current: string, next: string) => call({ type: 'session/change-passphrase', current, next });
 
@@ -896,8 +903,8 @@ describe('session/change-passphrase (016, US5, Q-C1, T088)', { timeout: 30_000 }
 
   it('WRONG_PASSPHRASE and WEAK_PASSPHRASE: nothing written', async () => {
     const before = await snapshot();
-    expect(await change('mauvaise phrase de test', NEXT)).toEqual({ ok: false, error: 'WRONG_PASSPHRASE' });
-    expect(await change(PASSPHRASE, 'court')).toEqual({ ok: false, error: 'WEAK_PASSPHRASE' });
+    expect(await change(WRONG_PASS, NEXT)).toEqual({ ok: false, error: 'WRONG_PASSPHRASE' });
+    expect(await change(PASSPHRASE, SHORT_PASS)).toEqual({ ok: false, error: 'WEAK_PASSPHRASE' });
     expect(await snapshot()).toBe(before);
   });
 
@@ -916,8 +923,8 @@ describe('session/change-passphrase (016, US5, Q-C1, T088)', { timeout: 30_000 }
     const log = vi.spyOn(logger, 'log');
     const logError = vi.spyOn(logger, 'logError');
     await change(PASSPHRASE, NEXT);
-    await change('mauvaise phrase de test', 'autre phrase 789');
+    await change(WRONG_PASS, OTHER_PASS);
     const text = JSON.stringify([...log.mock.calls, ...logError.mock.calls]);
-    for (const secret of [PASSPHRASE, NEXT, 'mauvaise phrase', 'autre phrase']) expect(text).not.toContain(secret);
+    for (const secret of [PASSPHRASE, NEXT, WRONG_PASS, OTHER_PASS]) expect(text).not.toContain(secret);
   });
 });

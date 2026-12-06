@@ -5,12 +5,15 @@ import { generateHistoryKey, importHistoryKey, seal } from '@/background/history
 import { createHistoryStore } from '@/background/history/history-store';
 import { bytesToBase64 } from '@/shared/pdf';
 import type { ImportHistoryEntry, InstancesStore } from '@/shared/types';
+import { randomUUID } from 'node:crypto';
+
+const WRONG_PASS = randomUUID(); // ADAPTED (#165)
 
 const URL = 'https://homebox.example.com';
-const KEY = 'hb_secret_api_key_a1b2';
+const KEY = `hb_${randomUUID().replaceAll('-', '')}`; // ADAPTED (#165)
 const KEY2 = 'hb_other_api_key_c3d4';
-const PASS = 'une phrase de passe solide';
-const PASS2 = 'une autre phrase de passe';
+const PASS = randomUUID(); // ADAPTED (#165)
+const PASS2 = randomUUID(); // ADAPTED (#165)
 const save = (over: Partial<{ baseUrl: string; apiKey: string; passphrase: string }> = {}) =>
   configStore.save({ baseUrl: URL, apiKey: KEY, passphrase: PASS, ...over }, 1_000);
 
@@ -93,7 +96,7 @@ describe('config-store: history key (R10.2, Q-U31 to Q-U35)', () => {
     it('wrong passphrase at unlock: nothing in session; the passphrase is stored nowhere', async () => {
       await save();
       await configStore.lock();
-      expect(await configStore.unlock('mauvaise phrase')).toEqual({
+      expect(await configStore.unlock(WRONG_PASS)).toEqual({
         ok: false,
         error: 'WRONG_PASSPHRASE',
       });
@@ -145,7 +148,7 @@ describe('config-store: history key (R10.2, Q-U31 to Q-U35)', () => {
     it('the first successful unlock creates and seals the history key with a single derivation', async () => {
       const encryptedKey = await encryptApiKey(KEY, PASS, URL, 1_000);
       await fakeBrowser.storage.local.set({
-        homeboxConfig: { baseUrl: URL, encryptedKey, maskedKey: 'hb_••••a1b2', lastCheck: null },
+        homeboxConfig: { baseUrl: URL, encryptedKey, maskedKey: `hb_••••${KEY.slice(-4)}` /* ADAPTED (#165) */, lastCheck: null },
       });
       expect(await configStore.historyState()).toBe('locked');
       const spy = vi.spyOn(crypto.subtle, 'deriveKey');

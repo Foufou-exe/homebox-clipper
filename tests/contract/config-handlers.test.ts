@@ -2,11 +2,15 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { registerConfigHandlers } from '@/background/config/handlers';
 import { dispatch } from '@/background/router';
 import { json, mockFetch } from './fetch-mock';
+import { randomUUID } from 'node:crypto';
+
+const SHORT_PASS = randomUUID().slice(0, 5); // ADAPTED (#165)
+const WRONG_PASS = randomUUID(); // ADAPTED (#165)
 
 const EXT = 'chrome-extension://abcdefghijklmnop/';
 const URL_A = 'https://homebox.example.com';
-const KEY = 'hb_secret_api_key_a1b2';
-const PASS = 'une phrase de passe solide';
+const KEY = `hb_${randomUUID().replaceAll('-', '')}`; // ADAPTED (#165)
+const PASS = randomUUID(); // ADAPTED (#165)
 
 const call = (msg: unknown) => dispatch(msg, { id: fakeBrowser.runtime.id, url: `${EXT}options.html` });
 // ADAPTED (016, T079): config/save and config/test are withdrawn; the same scenarios go through instance/add (first
@@ -29,7 +33,7 @@ describe('configuration handlers (passphrase)', () => {
 
   // ADAPTED (016, T079): config/save (not configured) → instance/add with a new passphrase.
   it('rejects a passphrase that is too short', async () => {
-    expect(await install({ passphrase: 'court' })).toEqual({
+    expect(await install({ passphrase: SHORT_PASS })).toEqual({
       ok: false,
       error: 'WEAK_PASSPHRASE',
     });
@@ -44,7 +48,7 @@ describe('configuration handlers (passphrase)', () => {
 
     expect(await call({ type: 'session/lock' })).toMatchObject({ locked: true });
     expect(await call({ type: 'instance/test', instanceId: await onlyId() })).toEqual({ ok: false, error: 'LOCKED' });
-    expect(await call({ type: 'session/unlock', passphrase: 'mauvaise phrase' })).toEqual({
+    expect(await call({ type: 'session/unlock', passphrase: WRONG_PASS })).toEqual({
       ok: false,
       error: 'WRONG_PASSPHRASE',
     });
@@ -56,7 +60,7 @@ describe('configuration handlers (passphrase)', () => {
     vi.stubGlobal('fetch', homeboxOk().fetch);
     await install();
 
-    const wrong = await update({ baseUrl: 'https://autre.example.com', apiKey: '', passphrase: 'mauvaise phrase' });
+    const wrong = await update({ baseUrl: 'https://autre.example.com', apiKey: '', passphrase: WRONG_PASS });
     expect(wrong).toEqual({ ok: false, error: 'WRONG_PASSPHRASE' });
 
     const m = homeboxOk();
@@ -85,7 +89,7 @@ describe('configuration handlers with the instances view (016, T011)', () => {
     await install();
     const got = (await call(view)) as { instances: Array<{ id: string; keyState: string }>; defaultInstanceId: string };
     expect(got.instances).toHaveLength(1);
-    expect(got.instances[0]).toMatchObject({ name: 'homebox.example.com', baseUrl: URL_A, maskedKey: 'hb_••••a1b2', keyState: 'ready' });
+    expect(got.instances[0]).toMatchObject({ name: 'homebox.example.com', baseUrl: URL_A, maskedKey: `hb_••••${KEY.slice(-4)}` /* ADAPTED (#165) */, keyState: 'ready' });
     expect(got.defaultInstanceId).toBe(got.instances[0]!.id);
     expect(await call({ type: 'session/open' })).toMatchObject({ defaultInstanceId: got.defaultInstanceId, maxInstances: 10 });
     expect(await call({ type: 'session/lock' })).toMatchObject({ locked: true, instances: [{ keyState: 'locked' }] });

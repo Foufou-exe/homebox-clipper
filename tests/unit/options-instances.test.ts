@@ -7,6 +7,12 @@ import type { ConfigView, InstanceView } from '@/shared/types';
 import OptionsApp from '@/ui/options/App.vue';
 import InstancesCard from '@/ui/options/InstancesCard.vue';
 import { loadCatalog, makeGetMessage, setTestLanguage } from './i18n-harness';
+import { randomUUID } from 'node:crypto';
+
+const NEXT_PASS = randomUUID(); // ADAPTED (#165)
+const OTHER_PASS = randomUUID(); // ADAPTED (#165)
+const SHORT_PASS = randomUUID().slice(0, 5); // ADAPTED (#165)
+const WRONG_PASS = randomUUID(); // ADAPTED (#165)
 
 /** Spec 016, delivery B, Q-U5: the instances in the options (part "add", US2, T059). Fictitious values only. */
 
@@ -21,7 +27,7 @@ vi.mock('@/platform', async (importOriginal) => ({
 
 const fr = loadCatalog('fr');
 const tr = makeGetMessage(fr);
-const PASSPHRASE = 'phrase de test 123';
+const PASSPHRASE = randomUUID(); // ADAPTED (#165)
 
 const inst = (over: Partial<InstanceView> = {}): InstanceView => ({
   id: 'inst-a',
@@ -205,7 +211,7 @@ describe('options: adding an instance (016, US2, T059 b–e)', () => {
     ['a name longer than 50', { name: 'x'.repeat(51) }, 'INSTANCE_NAME_INVALID'],
     ['a name already taken (case ignored)', { name: 'MAISON' }, 'INSTANCE_NAME_TAKEN'],
     ['an empty key', { apiKey: '' }, 'UNAUTHORIZED'],
-    ['a short passphrase', { passphrase: 'court' }, 'WEAK_PASSPHRASE'],
+    ['a short passphrase', { passphrase: SHORT_PASS }, 'WEAK_PASSPHRASE'],
   ])(
     '(b) %s: refused locally, before any permission request or message',
     async (_n, over, code) => {
@@ -252,7 +258,7 @@ describe('options: adding an instance (016, US2, T059 b–e)', () => {
       name: 'Atelier',
       baseUrl: 'https://inventaire.example.org',
       apiKey: 'hb_bbbbbbbb',
-      passphrase: 'mauvaise phrase 1',
+      passphrase: WRONG_PASS,
     });
     await submit(w);
     expect(w.find('form.instance-form').exists()).toBe(true);
@@ -334,7 +340,7 @@ describe('options: adding an instance (016, US2, T059 b–e)', () => {
       baseUrl: 'https://inventaire.example.org',
       apiKey: 'hb_bbbbbbbb',
       passphrase: PASSPHRASE,
-      confirmation: 'autre phrase 123',
+      confirmation: OTHER_PASS,
     });
     await submit(w);
     expect(w.text()).toContain(fr['options.mismatch']);
@@ -698,11 +704,11 @@ describe('options: changing the passphrase (016, US5, T089)', () => {
     expect(form.text()).toContain(fr['passphrase.next']);
     expect(form.text()).toContain(fr['passphrase.confirm']);
     expect(document.activeElement).toBe(form.get('input[name="current"]').element);
-    await fillPass(form, PASSPHRASE, 'nouvelle phrase 456', 'nouvelle phrase 456');
+    await fillPass(form, PASSPHRASE, NEXT_PASS, NEXT_PASS);
     await form.trigger('submit');
     await flushPromises();
     expect(sent('session/change-passphrase')).toEqual([
-      { type: 'session/change-passphrase', current: PASSPHRASE, next: 'nouvelle phrase 456' },
+      { type: 'session/change-passphrase', current: PASSPHRASE, next: NEXT_PASS },
     ]);
     expect(w.get('.passphrase-status').attributes('role')).toBe('status');
     expect(w.get('.passphrase-status').text()).toBe(fr['passphrase.changed']);
@@ -712,7 +718,7 @@ describe('options: changing the passphrase (016, US5, T089)', () => {
     serve(() => view([inst()]));
     const w = await options();
     const form = await open(w);
-    await fillPass(form, PASSPHRASE, 'nouvelle phrase 456', 'autre phrase 789');
+    await fillPass(form, PASSPHRASE, NEXT_PASS, OTHER_PASS);
     await form.trigger('submit');
     await flushPromises();
     expect(form.text()).toContain(fr['options.mismatch']);
@@ -723,7 +729,7 @@ describe('options: changing the passphrase (016, US5, T089)', () => {
     serve(() => view([inst()]), { 'session/change-passphrase': fail('WRONG_PASSPHRASE') });
     const w = await options();
     const form = await open(w);
-    await fillPass(form, 'mauvaise phrase 1', 'nouvelle phrase 456', 'nouvelle phrase 456');
+    await fillPass(form, WRONG_PASS, NEXT_PASS, NEXT_PASS);
     await form.trigger('submit');
     await flushPromises();
     expect(form.get('[role="alert"]').text()).toBe(fr['error.WRONG_PASSPHRASE']);
@@ -734,7 +740,7 @@ describe('options: changing the passphrase (016, US5, T089)', () => {
     serve(() => after, { 'session/change-passphrase': ok({ view: after, reenter: ['inst-b'] }) });
     const w = await options();
     const form = await open(w);
-    await fillPass(form, PASSPHRASE, 'nouvelle phrase 456', 'nouvelle phrase 456');
+    await fillPass(form, PASSPHRASE, NEXT_PASS, NEXT_PASS);
     await form.trigger('submit');
     await flushPromises();
     expect(w.get('.passphrase-status').text()).toBe(tr('instances.reenterAfterChange', ['Atelier']));

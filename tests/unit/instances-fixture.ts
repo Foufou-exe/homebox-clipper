@@ -8,13 +8,14 @@ import {
   sealCheck,
 } from '@/background/config/vault-crypto';
 import type { InstancesStore, StoredInstance } from '@/shared/types';
+import { randomUUID } from 'node:crypto';
 
 /**
  * Shared helpers of spec 016 (multiple HomeBox instances). Fictitious values only: no real address, no real key.
  * Not a test file (no `describe`).
  */
 
-export const PASSPHRASE = 'phrase de test 123';
+export const PASSPHRASE = randomUUID(); // ADAPTED (#165)
 export const FAST = 1_000;
 
 export interface InstanceSeed {

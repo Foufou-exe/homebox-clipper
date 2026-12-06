@@ -9,6 +9,7 @@ import { dispatch, setUiActivityHook } from '@/background/router';
 import type { PendingImport } from '@/shared/types';
 import { draft } from './orchestrator-harness';
 import { A, B, PASSPHRASE, buildStore, seedStore } from '../unit/instances-fixture';
+import { randomUUID } from 'node:crypto';
 
 /**
  * Spec 013, revue T070: an import in progress keeps the keys it captured, but once the inactivity deadline has
@@ -18,7 +19,7 @@ import { A, B, PASSPHRASE, buildStore, seedStore } from '../unit/instances-fixtu
 const EXT = 'chrome-extension://abcdefghijklmnop/';
 const URL = 'https://homebox.example.com';
 const KEY = 'hb_xxxxxxxx';
-const PASS = 'une phrase de passe solide';
+const PASS = randomUUID(); // ADAPTED (#165)
 const T0 = new Date('2026-11-18T10:00:00Z').getTime();
 const MIN = 60_000;
 
