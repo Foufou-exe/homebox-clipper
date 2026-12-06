@@ -1,0 +1,6 @@
+# CodeQL configuration (used by .github/workflows/codeql.yml).
+# tests/ is not analysed: its assertions on fictitious URLs and HTML (e.g. `toContain('github.com/')`)
+# look like incomplete sanitisation to CodeQL but are not security checks.
+name: homebox-clipper
+paths-ignore:
+  - tests
