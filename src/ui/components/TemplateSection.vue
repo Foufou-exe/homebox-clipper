@@ -122,8 +122,8 @@ const checked = (e: Event) => (e.target as HTMLInputElement).checked;
 
 <style scoped>
 .template-section {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: 6px 10px 8px;
   margin: 8px 0;
 }
@@ -149,7 +149,7 @@ const checked = (e: Event) => (e.target as HTMLInputElement).checked;
   width: auto;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .help {
   margin: 2px 0 0;
@@ -161,7 +161,7 @@ const checked = (e: Event) => (e.target as HTMLInputElement).checked;
 }
 .error {
   margin: 2px 0 0;
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 12px;
 }
 </style>

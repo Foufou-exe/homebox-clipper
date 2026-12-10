@@ -104,20 +104,20 @@ const orderNumber = computed({
   flex: 0 0 80px;
 }
 .missing {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
   border-radius: 999px;
   padding: 0 4px;
   margin-left: 4px;
   font-size: 11px;
 }
 .warn {
-  color: var(--warn-fg);
+  color: var(--color-warning-text);
   font-size: 12px;
   margin: 4px 0 0;
 }
 .errors {
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 12px;
   margin: 6px 0 0;
   padding-left: 16px;

@@ -41,18 +41,18 @@ const versions = readVersion();
   font-size: 12px;
 }
 .project-link {
-  color: var(--accent-text);
+  color: var(--color-accent-text);
   text-decoration: underline;
   padding: 4px 8px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
 }
 .project-version {
-  color: var(--muted);
+  color: var(--color-text-muted);
   padding: 4px 0;
 }
 .buttons .project-link {
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   text-decoration: none;
   font-size: 14px;
 }
@@ -60,10 +60,10 @@ const versions = readVersion();
   font-size: 14px;
 }
 .buttons .project-link:hover {
-  border-color: var(--accent);
+  border-color: var(--color-accent);
 }
 a.project-link:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 </style>

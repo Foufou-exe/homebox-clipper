@@ -26,35 +26,35 @@ const status = computed(() => props.instance.lastCheck?.status);
 
 <style scoped>
 .instance {
-  background: var(--bg);
-  border-radius: var(--radius);
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
   padding: 6px 10px;
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
   flex-wrap: wrap;
 }
 .url {
-  color: var(--fg);
+  color: var(--color-text);
   word-break: break-all;
 }
 .dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--muted);
+  background: var(--color-text-muted);
 }
 .dot.ok {
-  background: var(--success-fg);
+  background: var(--color-accent-text);
 }
 .dot.error {
-  background: var(--danger-fg);
+  background: var(--color-danger);
 }
 .http {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
   border-radius: 999px;
   padding: 0 4px;
 }

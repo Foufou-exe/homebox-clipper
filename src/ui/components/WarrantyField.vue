@@ -177,7 +177,7 @@ watch(
 <style scoped>
 .warranty {
   border: none;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-border);
   padding: 8px 0 0;
   margin: 10px 0 0;
   min-width: 0;
@@ -190,14 +190,14 @@ h3 {
 .origin {
   margin: 0 0 4px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .none {
   margin: 0 0 4px;
   font-size: 13px;
 }
 .help {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 12px;
   margin: 4px 0 0;
 }
@@ -205,14 +205,14 @@ h3 {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--fg);
+  color: var(--color-text);
   font-size: 13px;
 }
 .pick input {
   width: auto;
 }
 .errors {
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 12px;
   margin: 6px 0 0;
   padding-left: 16px;

@@ -103,7 +103,7 @@ h2:focus {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--fg);
+  color: var(--color-text);
   font-size: 14px;
   margin: 0;
 }
@@ -111,13 +111,13 @@ h2:focus {
   width: auto;
 }
 .help {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 13px;
   margin: 4px 0 8px;
 }
 .confirm-box {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: 8px 10px;
   margin: 0 0 8px;
   display: flex;
@@ -134,9 +134,9 @@ h2:focus {
   margin: 0;
 }
 .card-announce {
-  background: var(--success-bg);
-  color: var(--success-fg);
-  border-radius: var(--radius);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  border-radius: var(--radius-lg);
   padding: 6px 8px;
   font-size: 13px;
 }

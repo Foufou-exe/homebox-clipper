@@ -64,7 +64,7 @@ async function onChange(event: Event) {
 
 <style scoped>
 .separated {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-border);
   margin-top: 8px;
   padding-top: 8px;
 }
@@ -72,16 +72,16 @@ async function onChange(event: Event) {
   margin: 0 0 2px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--fg);
+  color: var(--color-text);
 }
 .hint {
   margin: 0 0 6px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .kind-label {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .row {
   display: flex;
@@ -91,10 +91,10 @@ async function onChange(event: Event) {
 }
 select {
   font: inherit;
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-input);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   padding: 5px;
 }
 .file input {
@@ -105,19 +105,19 @@ select {
 }
 .file span {
   display: inline-block;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
   padding: 5px 10px;
   cursor: pointer;
 }
 .file:focus-within span {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-focus);
 }
 .inline {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--fg);
+  color: var(--color-text);
 }
 .inline input {
   width: auto;

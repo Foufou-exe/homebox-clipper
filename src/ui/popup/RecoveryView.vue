@@ -207,9 +207,9 @@ async function abandon() {
 
 <style scoped>
 .recovery {
-  background: var(--bg);
-  border-left: 3px solid var(--danger-fg);
-  border-radius: var(--radius);
+  background: var(--color-surface);
+  border-left: 3px solid var(--color-danger);
+  border-radius: var(--radius-lg);
   padding: 8px 10px;
   margin: 8px 0;
 }
@@ -220,7 +220,7 @@ async function abandon() {
   margin: 0 0 6px;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 12px;
 }
 .actions {
@@ -231,11 +231,11 @@ async function abandon() {
   margin: 0 0 6px;
   padding-left: 18px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .doc-failed {
   display: block;
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-weight: 600;
 }
 </style>

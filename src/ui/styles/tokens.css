@@ -1,0 +1,109 @@
+/* HomeBox Clipper : variables de design.
+   Thème sombre par défaut ; data-theme="light" ou "dark" sur <html> (ou sur n'importe quel conteneur) force un thème.
+   Sans data-theme, le thème suit le système. */
+
+:root {
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --radius-sm: 10px;   /* champs */
+  --radius-md: 12px;   /* boutons */
+  --radius-lg: 16px;   /* cartes du popup */
+  --radius-xl: 20px;   /* cartes des réglages */
+  --radius-pill: 999px;
+  --control-height: 44px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --text-xs: 12px; --text-sm: 12.5px; --text-md: 14px; --text-lg: 16px; --text-xl: 20px; --text-2xl: 24px;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0e1210;
+  --color-surface: #161b18;
+  --color-surface-raised: #1f2622;
+  --color-input: #0f1311;
+  --color-border: #303a35;
+  --color-text: #e9f0eb;
+  --color-text-muted: #9db0a4;
+  --color-accent: #54cc9a;
+  --color-on-accent: #04150d;
+  --color-accent-soft: #16332a;
+  --color-accent-text: #54cc9a;
+  --color-warning-bg: #33290f;
+  --color-warning-text: #f2c96b;
+  --color-danger: #ff8f86;
+  --color-danger-bg: #3a1a18;
+  --logo-face-left: #8b9d94;
+  --logo-face-right: #cbd6d0;
+  --logo-floor: #262f2b;
+  --logo-wall-left: #55655d;
+  --logo-wall-right: #3e4b45;
+  --logo-badge: #54cc9a;
+  --logo-badge-plus: #04150d;
+  --color-hover: rgba(128, 140, 134, 0.16);
+  --color-switch-off: #4a5650;
+  --color-switch-knob-on: #04150d;
+  --color-focus: #54cc9a;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f3f6f3;
+  --color-surface: #ffffff;
+  --color-surface-raised: #edf1ee;
+  --color-input: #f8faf8;
+  --color-border: #d6ddd8;
+  --color-text: #121b16;
+  --color-text-muted: #4f5f55;
+  --color-accent: #0c7a55;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e3f4ec;
+  --color-accent-text: #0a6a49;
+  --color-warning-bg: #fdf0cf;
+  --color-warning-text: #7a4d00;
+  --color-danger: #b3261e;
+  --color-danger-bg: #fbe9e7;
+  --logo-face-left: #7f9189;
+  --logo-face-right: #b4c1ba;
+  --logo-floor: #2b3531;
+  --logo-wall-left: #55635c;
+  --logo-wall-right: #434f4a;
+  --logo-badge: #0c7a55;
+  --logo-badge-plus: #ffffff;
+  --color-hover: rgba(80, 100, 90, 0.10);
+  --color-switch-off: #b7c2bc;
+  --color-switch-knob-on: #ffffff;
+  --color-focus: #0c7a55;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --color-bg: #f3f6f3;
+    --color-surface: #ffffff;
+    --color-surface-raised: #edf1ee;
+    --color-input: #f8faf8;
+    --color-border: #d6ddd8;
+    --color-text: #121b16;
+    --color-text-muted: #4f5f55;
+    --color-accent: #0c7a55;
+    --color-on-accent: #ffffff;
+    --color-accent-soft: #e3f4ec;
+    --color-accent-text: #0a6a49;
+    --color-warning-bg: #fdf0cf;
+    --color-warning-text: #7a4d00;
+    --color-danger: #b3261e;
+    --color-danger-bg: #fbe9e7;
+    --logo-face-left: #7f9189;
+    --logo-face-right: #b4c1ba;
+    --logo-floor: #2b3531;
+    --logo-wall-left: #55635c;
+    --logo-wall-right: #434f4a;
+    --logo-badge: #0c7a55;
+    --logo-badge-plus: #ffffff;
+    --color-hover: rgba(80, 100, 90, 0.10);
+    --color-switch-off: #b7c2bc;
+    --color-switch-knob-on: #ffffff;
+    --color-focus: #0c7a55;
+  }
+}

@@ -134,7 +134,7 @@ describe('options: "Help and project" section (US2, FR-002)', () => {
 describe('accessibility and language (US3, FR-009, FR-010, SC-005)', () => {
   it('ProjectLinks.vue defines a visible focus for links', () => {
     const source = read('src/ui/components/ProjectLinks.vue');
-    expect(source).toMatch(/a\.project-link:focus-visible\s*{[^}]*outline:\s*2px solid var\(--accent\)/);
+    expect(source).toMatch(/a\.project-link:focus-visible\s*{[^}]*outline:\s*2px solid var\(--color-focus\)/);
   });
 
   it.each(['fr', 'en'] as const)('texts and accessible names come from the %s catalog', async (lang) => {

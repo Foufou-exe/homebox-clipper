@@ -277,8 +277,8 @@ function openOptions() {
 }
 .project-footer {
   flex-shrink: 0;
-  background: var(--bg);
-  border-top: 1px solid var(--border);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
   padding: 4px 12px;
   font-size: 12px;
   text-align: center;
@@ -291,12 +291,12 @@ function openOptions() {
   margin: 0 0 10px;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .notice {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
-  border-radius: var(--radius);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-radius: var(--radius-sm);
   padding: 6px 8px;
   font-size: 12px;
 }

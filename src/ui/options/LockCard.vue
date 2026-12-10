@@ -81,7 +81,7 @@ h2 {
 }
 .intro,
 .help {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 13px;
 }
 .help {
@@ -96,7 +96,7 @@ h2 {
   gap: 6px;
 }
 legend {
-  color: var(--fg);
+  color: var(--color-text);
   font-size: 14px;
   font-weight: 600;
   padding: 0;
@@ -106,7 +106,7 @@ legend {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--fg);
+  color: var(--color-text);
   font-size: 14px;
   margin: 0;
 }
@@ -114,15 +114,15 @@ legend {
   width: auto;
 }
 .radio input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 .error {
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 13px;
 }
 .success {
-  color: var(--success-fg, var(--fg));
+  color: var(--color-accent-text);
   font-size: 13px;
   margin: 6px 0 0;
 }

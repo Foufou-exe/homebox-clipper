@@ -133,12 +133,12 @@ async function submit() {
   margin: 10px 0;
 }
 .help {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 13px;
   margin: 4px 0 0;
 }
 .error {
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 13px;
 }
 .actions {
@@ -147,9 +147,9 @@ async function submit() {
   margin-top: 12px;
 }
 .passphrase-status {
-  background: var(--success-bg);
-  color: var(--success-fg);
-  border-radius: var(--radius);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: 13px;
 }

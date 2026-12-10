@@ -263,8 +263,8 @@ const isOpen = (i: InstanceView, kind: 'rename' | 'edit') => panel.value?.id ===
   margin-top: 12px;
 }
 .instance-card {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: 8px 10px;
   margin: 0 0 8px;
 }
@@ -274,14 +274,14 @@ const isOpen = (i: InstanceView, kind: 'rename' | 'edit') => panel.value?.id ===
   overflow-wrap: anywhere;
 }
 .masked {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 12px;
   margin: 6px 0 0;
 }
 .key-state {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
-  border-radius: var(--radius);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-radius: var(--radius-sm);
   padding: 4px 8px;
   font-size: 12px;
   margin: 6px 0 0;
@@ -299,7 +299,7 @@ const isOpen = (i: InstanceView, kind: 'rename' | 'edit') => panel.value?.id ===
   min-width: 10em;
 }
 .help {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 13px;
   margin: 4px 0 0;
 }

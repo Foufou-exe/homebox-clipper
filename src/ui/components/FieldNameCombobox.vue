@@ -173,19 +173,19 @@ watch(active, async (index) => {
   padding: 0;
   max-height: 160px;
   overflow-y: auto;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 .option {
   padding: 5px 8px;
   cursor: pointer;
-  color: var(--fg);
+  color: var(--color-text);
   font-size: 13px;
 }
 .option.active {
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 .visually-hidden {
   position: absolute;

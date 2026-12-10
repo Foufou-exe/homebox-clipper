@@ -27,8 +27,8 @@ defineProps<{ subtitle?: string }>();
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: var(--header-bg);
-  color: var(--header-fg);
+  background: var(--color-surface);
+  color: var(--color-text);
   padding: 8px 12px;
 }
 .brand {
@@ -41,11 +41,11 @@ defineProps<{ subtitle?: string }>();
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: #fff;
+  color: var(--color-text);
 }
 .clipper {
   font-weight: 500;
-  color: var(--header-fg);
+  color: var(--color-text);
 }
 .subtitle {
   display: block;
@@ -60,13 +60,13 @@ defineProps<{ subtitle?: string }>();
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent);
+  background: var(--color-accent);
   border: none;
-  color: var(--accent-fg);
+  color: var(--color-on-accent);
   padding: 6px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
 }
 .actions :deep(.header-icon:hover) {
-  background: var(--accent-hover);
+  background: color-mix(in srgb, var(--color-accent) 85%, var(--color-text));
 }
 </style>

@@ -43,7 +43,7 @@ const helpId = `${props.idPrefix}-orderlink-help`;
   width: auto;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .help {
   margin: 2px 0 0;

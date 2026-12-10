@@ -194,11 +194,11 @@ h2 {
 h3 {
   font-size: 14px;
   margin: 12px 0 4px;
-  color: var(--fg);
+  color: var(--color-text);
 }
 .intro,
 .help {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 13px;
 }
 .help {
@@ -208,7 +208,7 @@ h3 {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--fg);
+  color: var(--color-text);
   font-size: 14px;
   margin: 8px 0 0;
 }
@@ -234,7 +234,7 @@ h3 {
   flex: none;
 }
 .arrow {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .add {
   display: flex;
@@ -252,12 +252,12 @@ h3 {
   font-size: 13px;
 }
 .error {
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 13px;
 }
 .success {
   display: block;
-  color: var(--success-fg, var(--fg));
+  color: var(--color-accent-text);
   font-size: 13px;
   margin: 6px 0 0;
 }

@@ -36,14 +36,14 @@ const selected = computed(() => props.instances.find((i) => i.id === target.valu
 }
 .instance-picker label {
   font-size: 13px;
-  color: var(--fg);
+  color: var(--color-text);
 }
 .instance-picker select {
   font: inherit;
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-input);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   padding: 4px;
 }
 .sr-only {

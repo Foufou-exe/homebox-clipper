@@ -274,7 +274,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--fg);
+  color: var(--color-text);
   font-size: 14px;
   margin: 0;
 }
@@ -290,7 +290,7 @@ h2 {
 }
 .intro,
 .help {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 13px;
 }
 .help {
@@ -310,20 +310,20 @@ h2 {
   font-size: 13px;
 }
 .notice {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
-  border-radius: var(--radius);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: 13px;
 }
 .error {
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 13px;
 }
 .success {
-  background: var(--success-bg);
-  color: var(--success-fg);
-  border-radius: var(--radius);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
 }
 .collection-note {
