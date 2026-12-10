@@ -55,4 +55,3 @@ la documentation.
 |----------|-----------------|
 | `bun run setup` | Prépare votre machine : vérification des outils, dépendances, `.env` du HomeBox local, hook `pre-push` facultatif. Peut être relancée sans risque |
 | `bun run zip` | Construit les archives à distribuer dans `.output/` (`homebox-clipper-<version>-chrome.zip`, `-firefox.zip` et `-sources.zip`) |
-| `bun run icons` | Régénère `public/icon/*.png` à partir de `src/assets/logo.svg` (demande `rsvg-convert`) |

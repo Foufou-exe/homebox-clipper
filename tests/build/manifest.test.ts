@@ -72,6 +72,20 @@ describe.each([
     );
   });
 
+  it(t('M6b toolbar icon: light-toolbar variant, built files present'), () => {
+    const action = manifest.action as {
+      default_icon?: Record<string, string>;
+      theme_icons?: { light: string; dark: string }[];
+    };
+    expect(action.default_icon).toEqual({ 16: 'icon/light-16.png', 32: 'icon/light-32.png' });
+    if (browser === 'firefox') expect(action.theme_icons).toHaveLength(2);
+    const files = [
+      ...Object.values(action.default_icon ?? {}),
+      ...(action.theme_icons ?? []).flatMap((i) => [i.light, i.dark]),
+    ];
+    for (const file of files) expect(existsSync(resolve(outDir, dir, file)), file).toBe(true);
+  });
+
   it(t('M7 a single build: name from the catalog, no mode suffix'), () => {
     expect(manifest.name).toBe('__MSG_extName__');
     expect(manifest.description).toBe('__MSG_extDescription__');
@@ -139,7 +153,8 @@ describe('[chrome vs firefox] same permissions model', () => {
       default_locale: m.default_locale,
       name: m.name,
       description: m.description,
-      action: m.action,
+      // theme_icons is Firefox only (dark-toolbar icon, see wxt.config.ts).
+      action: { ...(m.action as object), theme_icons: undefined },
       options_ui: m.options_ui,
     });
     expect(Object.keys(chrome)).not.toHaveLength(0);
