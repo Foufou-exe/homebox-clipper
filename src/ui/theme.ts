@@ -8,7 +8,7 @@ export type ThemePreference = 'auto' | 'light' | 'dark';
 const KEY = 'uiTheme';
 const VALUES: readonly ThemePreference[] = ['auto', 'light', 'dark'];
 
-/** Offered values, in the cycle order of the header button. */
+/** Offered values, in the order of the "Appearance" control. */
 export const THEME_VALUES = VALUES;
 
 /** Displayed label of an appearance (keys `theme.auto|light|dark`). */
@@ -16,7 +16,7 @@ export function themeLabel(pref: ThemePreference): string {
   return t(`theme.${pref}`);
 }
 
-/** Current preference, shared by all components of the page (header button, options). */
+/** Current preference, shared by all components of the page. */
 export const themePreference = ref<ThemePreference>('auto');
 
 function isPreference(x: unknown): x is ThemePreference {
