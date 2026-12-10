@@ -64,7 +64,11 @@ async function save() {
   busy.value = true;
   announce.value = '';
   try {
-    const res = await send({ type: 'template/set-default', instanceId: props.instance.id, templateId: choice.value || null });
+    const res = await send({
+      type: 'template/set-default',
+      instanceId: props.instance.id,
+      templateId: choice.value || null,
+    });
     if (!res?.ok) {
       error.value = res ? res.error : 'TEMPLATES_UNAVAILABLE';
       state.value = 'error';
@@ -92,28 +96,39 @@ watch(
 </script>
 
 <template>
-  <div class="default-template">
+  <div class="default-template row-field">
     <p class="current">
       <span>{{ t('templates.defaultLabel') }}</span>
       <strong>{{ current ? current.name : t('templates.none') }}</strong>
     </p>
     <p v-if="locked" class="muted">{{ t('templates.unlockToChange') }}</p>
     <template v-else>
-      <button type="button" :aria-expanded="open ? 'true' : 'false'" @click="toggle">{{ t('templates.change') }}</button>
+      <button
+        class="change hb-btn hb-btn--secondary"
+        type="button"
+        :aria-expanded="open ? 'true' : 'false'"
+        @click="toggle"
+      >
+        {{ t('templates.change') }}
+      </button>
       <div v-if="open" class="panel">
         <output v-if="state === 'loading'" class="muted">{{ t('templates.loading') }}</output>
         <ErrorBanner v-else-if="state === 'error'" :code="error" :instance="instance.name">
-          <button type="button" @click="loadList">{{ t('templates.retry') }}</button>
+          <button class="hb-btn hb-btn--secondary" type="button" @click="loadList">
+            {{ t('templates.retry') }}
+          </button>
         </ErrorBanner>
         <p v-else-if="state === 'empty'" class="muted">{{ t('templates.noneOnInstance') }}</p>
         <template v-else-if="state === 'ready'">
           <output v-if="missing" class="muted">{{ t('templates.defaultMissing') }}</output>
-          <label :for="selectId">{{ t('templates.defaultLabel') }}</label>
-          <select :id="selectId" v-model="choice">
+          <label class="hb-field__label" :for="selectId">{{ t('templates.defaultLabel') }}</label>
+          <select :id="selectId" v-model="choice" class="hb-input">
             <option value="">{{ t('templates.none') }}</option>
             <option v-for="o in options" :key="o.id" :value="o.id">{{ o.name }}</option>
           </select>
-          <button type="button" :disabled="busy" @click="save">{{ t('templates.save') }}</button>
+          <button class="hb-btn" type="button" :disabled="busy" @click="save">
+            {{ t('templates.save') }}
+          </button>
         </template>
       </div>
     </template>
@@ -122,27 +137,51 @@ watch(
 </template>
 
 <style scoped>
-.default-template {
-  margin: 8px 0;
-  font-size: 13px;
+.row-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-border);
+}
+.row-field > :not(.current):not(.change) {
+  order: 1;
+  flex-basis: 100%;
+  margin: 0;
 }
 .current {
   display: flex;
-  gap: 6px;
-  margin: 0 0 4px;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.current strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
 }
 .panel {
-  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
 }
-.panel label {
-  display: block;
-  margin-bottom: 2px;
+.panel .hb-field__label {
+  margin: 0;
+}
+.panel .hb-input {
+  width: 100%;
 }
 .muted {
   color: var(--color-text-muted);
+  font-size: 13px;
 }
 output.muted {
   display: block;
-  margin: 1em 0;
 }
 </style>

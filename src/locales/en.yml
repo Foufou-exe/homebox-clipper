@@ -77,8 +77,6 @@ theme:
   light: "Light"
   dark: "Dark"
   legend: "Theme"
-  ariaLabel: "Theme: $1. Change theme"
-  title: "Theme: $1"
 
 fields:
   name: "Product name"
@@ -263,6 +261,7 @@ unlock:
 options:
   pageTitle: "HomeBox Clipper — Settings"
   subtitle: "Settings"
+  navLabel: "Settings sections"
   title: "HomeBox instance"
   instancesTitle: "HomeBox instances"
   intro: "The extension talks only to your HomeBox instance. The API key is encrypted with your passphrase and stored locally in this browser; it is never sent anywhere else."

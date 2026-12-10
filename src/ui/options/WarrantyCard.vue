@@ -59,27 +59,39 @@ async function save() {
 </script>
 
 <template>
-  <section class="card">
-    <h2>{{ t('warranty.settings.title') }}</h2>
-    <p class="intro">{{ t('warranty.settings.intro') }}</p>
-    <label class="check">
-      <input type="checkbox" :checked="enabled" :aria-describedby="`${id}-help`" @change="onEnabled" />
-      <span>{{ t('warranty.settings.enable') }}</span>
+  <section class="card hb-card">
+    <div>
+      <h2 class="hb-card__title">{{ t('warranty.settings.title') }}</h2>
+      <p class="intro hb-card__desc">{{ t('warranty.settings.intro') }}</p>
+    </div>
+    <label class="check hb-switch">
+      <input
+        type="checkbox"
+        role="switch"
+        class="hb-switch__input"
+        :checked="enabled"
+        :aria-describedby="`${id}-help`"
+        @change="onEnabled"
+      />
+      <span class="hb-switch__text hb-switch__label">{{ t('warranty.settings.enable') }}</span>
     </label>
-    <label :for="`${id}-years`">{{ t('warranty.settings.years') }}</label>
-    <input
-      :id="`${id}-years`"
-      :value="years"
-      type="number"
-      min="1"
-      max="10"
-      step="1"
-      :disabled="!enabled"
-      :aria-describedby="`${id}-help`"
-      :aria-invalid="invalid ? 'true' : undefined"
-      @input="onYears"
-    />
-    <p :id="`${id}-help`" class="help">{{ t('warranty.settings.help') }}</p>
+    <div class="hb-field">
+      <label class="hb-field__label" :for="`${id}-years`">{{ t('warranty.settings.years') }}</label>
+      <input
+        :id="`${id}-years`"
+        class="hb-input"
+        :value="years"
+        type="number"
+        min="1"
+        max="10"
+        step="1"
+        :disabled="!enabled"
+        :aria-describedby="`${id}-help`"
+        :aria-invalid="invalid ? 'true' : undefined"
+        @input="onYears"
+      />
+      <p :id="`${id}-help`" class="help hb-field__hint">{{ t('warranty.settings.help') }}</p>
+    </div>
     <p v-if="invalid" class="error" role="alert">{{ t('warranty.settings.yearsInvalid') }}</p>
     <p v-if="saveFailed" class="error" role="alert">{{ t('warranty.settings.saveFailed') }}</p>
     <p class="success" role="status">{{ announce }}</p>
@@ -87,39 +99,33 @@ async function save() {
 </template>
 
 <style scoped>
-h2 {
-  font-size: 17px;
-  margin: 0 0 8px;
-}
-.intro,
-.help {
+.intro {
   color: var(--color-text-muted);
-  font-size: 13px;
-}
-.help {
-  margin: 4px 0 0;
 }
 .check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-text);
-  font-size: 14px;
-  margin: 8px 0;
+  margin: 0;
 }
-.check input {
-  width: auto;
+.hb-switch__input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
-input[type='number'] {
-  width: 6em;
+.hb-input:disabled {
+  opacity: 0.6;
+}
+.hb-input[type='number'] {
+  width: 8em;
 }
 .error {
   color: var(--color-danger);
   font-size: 13px;
+  margin: 0;
 }
 .success {
   color: var(--color-accent-text);
   font-size: 13px;
-  margin: 6px 0 0;
+  margin: 0;
+}
+.success:empty {
+  position: absolute;
 }
 </style>

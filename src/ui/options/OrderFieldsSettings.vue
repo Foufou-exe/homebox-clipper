@@ -42,7 +42,11 @@ const ERROR_KEYS = {
   duplicate: 'orderFields.errors.duplicate',
   forbiddenChar: 'orderFields.errors.forbiddenChar',
 } as const;
-const byRole = <T,>(value: T): Record<OrderFieldRole, T> => ({ orderNumber: value, merchant: value, orderUrl: value });
+const byRole = <T,>(value: T): Record<OrderFieldRole, T> => ({
+  orderNumber: value,
+  merchant: value,
+  orderUrl: value,
+});
 
 const enabled = ref(false);
 /** Names in the inputs; those read (the defaults at first use) until the user changes them. */
@@ -112,7 +116,8 @@ function onInput(role: OrderFieldRole, value: string) {
 }
 
 function onBlur(role: OrderFieldRole) {
-  caseHints[role] = suggestionState.value === 'ready' ? caseVariantOf(names[role], suggestions.value) : null;
+  caseHints[role] =
+    suggestionState.value === 'ready' ? caseVariantOf(names[role], suggestions.value) : null;
 }
 
 function useExisting(role: OrderFieldRole) {
@@ -127,7 +132,9 @@ function resetNames() {
 const describedBy = (role: OrderFieldRole) =>
   [
     nameErrors[role] ? errorId(role) : null,
-    suggestionState.value === 'error' && !props.locked && suggestionRole.value === role ? failureId : null,
+    suggestionState.value === 'error' && !props.locked && suggestionRole.value === role
+      ? failureId
+      : null,
   ]
     .filter(Boolean)
     .join(' ') || undefined;
@@ -157,7 +164,11 @@ async function save() {
   try {
     const trimmed = byRole('');
     for (const role of ORDER_FIELD_ROLES) trimmed[role] = names[role].trim();
-    const res = await send({ type: 'order-fields/set', instanceId: props.instance.id, settings: { enabled: enabled.value, names: trimmed } });
+    const res = await send({
+      type: 'order-fields/set',
+      instanceId: props.instance.id,
+      settings: { enabled: enabled.value, names: trimmed },
+    });
     if (!res?.ok) {
       error.value = res ? res.error : 'BAD_MESSAGE';
       return;
@@ -186,11 +197,20 @@ watch(
 
 <template>
   <div ref="root" class="order-fields-settings">
-    <div class="check">
-      <input :id="boxId" v-model="enabled" type="checkbox" :aria-describedby="helpId" />
-      <label :for="boxId">{{ t('orderFields.optionLabel') }}</label>
+    <div class="check hb-switch">
+      <input
+        :id="boxId"
+        v-model="enabled"
+        class="hb-switch__input"
+        type="checkbox"
+        role="switch"
+        :aria-describedby="helpId"
+      />
+      <div class="hb-switch__text">
+        <label class="hb-switch__label" :for="boxId">{{ t('orderFields.optionLabel') }}</label>
+        <p :id="helpId" class="muted help hb-switch__desc">{{ t('orderFields.optionHelp') }}</p>
+      </div>
     </div>
-    <p :id="helpId" class="muted help">{{ t('orderFields.optionHelp') }}</p>
     <ErrorBanner v-if="error" :code="error" :instance="instance.name" />
     <div v-if="enabled || hasNameError" class="names">
       <p v-if="locked" class="muted help">{{ t('orderFields.unlockForSuggestions') }}</p>
@@ -206,45 +226,70 @@ watch(
           @focus="onFocus(role)"
           @blur="onBlur(role)"
         />
-        <p v-if="nameErrors[role]" :id="errorId(role)" class="error" role="alert">{{ t(ERROR_KEYS[nameErrors[role]!]) }}</p>
-        <div v-if="suggestionState === 'error' && !locked && suggestionRole === role" class="failure">
+        <p v-if="nameErrors[role]" :id="errorId(role)" class="error" role="alert">
+          {{ t(ERROR_KEYS[nameErrors[role]!]) }}
+        </p>
+        <div
+          v-if="suggestionState === 'error' && !locked && suggestionRole === role"
+          class="failure"
+        >
           <p :id="failureId" class="error">{{ t(`error.${suggestionError}`) }}</p>
-          <button type="button" @click="loadSuggestions">{{ t('orderFields.retry') }}</button>
+          <button class="hb-btn hb-btn--secondary" type="button" @click="loadSuggestions">
+            {{ t('orderFields.retry') }}
+          </button>
         </div>
         <template v-if="caseHints[role]">
           <output class="case-hint">{{ t('orderFields.caseWarning', [caseHints[role]!]) }}</output>
-          <button type="button" @click="useExisting(role)">{{ t('orderFields.useExisting', [caseHints[role]!]) }}</button>
+          <button class="hb-btn hb-btn--secondary" type="button" @click="useExisting(role)">
+            {{ t('orderFields.useExisting', [caseHints[role]!]) }}
+          </button>
         </template>
       </div>
-      <button type="button" class="link" @click="resetNames">{{ t('orderFields.resetNames') }}</button>
+      <button type="button" class="link hb-btn hb-btn--ghost" @click="resetNames">
+        {{ t('orderFields.resetNames') }}
+      </button>
     </div>
-    <button type="button" :disabled="busy" @click="save">{{ t('orderFields.save') }}</button>
+    <button class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="save">
+      {{ t('orderFields.save') }}
+    </button>
     <output class="announce">{{ announce }}</output>
   </div>
 </template>
 
 <style scoped>
 .order-fields-settings {
-  margin: 8px 0;
-  font-size: 13px;
-}
-.check {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 20px;
 }
-.check input {
-  width: auto;
+.check,
+.names {
+  align-self: stretch;
+}
+.hb-switch__label {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-md);
+  cursor: pointer;
 }
 .muted {
   color: var(--color-text-muted);
 }
-.help {
-  margin: 2px 0 6px;
-  font-size: 12px;
+.hb-switch__desc {
+  margin: 4px 0 0;
+}
+.names,
+.name {
+  align-self: stretch;
 }
 .names {
-  margin: 4px 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
 }
 .error {
   margin: 2px 0 0;

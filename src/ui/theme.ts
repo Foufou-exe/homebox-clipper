@@ -8,7 +8,7 @@ export type ThemePreference = 'auto' | 'light' | 'dark';
 const KEY = 'uiTheme';
 const VALUES: readonly ThemePreference[] = ['auto', 'light', 'dark'];
 
-/** Offered values, in the cycle order of the header button. */
+/** Offered values, in the order of the "Appearance" control. */
 export const THEME_VALUES = VALUES;
 
 /** Displayed label of an appearance (keys `theme.auto|light|dark`). */
@@ -16,14 +16,17 @@ export function themeLabel(pref: ThemePreference): string {
   return t(`theme.${pref}`);
 }
 
-/** Current preference, shared by all components of the page (header button, options). */
+/** Current preference, shared by all components of the page. */
 export const themePreference = ref<ThemePreference>('auto');
 
 function isPreference(x: unknown): x is ThemePreference {
   return typeof x === 'string' && (VALUES as readonly string[]).includes(x);
 }
 
-export function applyTheme(pref: ThemePreference, root: HTMLElement = document.documentElement): void {
+export function applyTheme(
+  pref: ThemePreference,
+  root: HTMLElement = document.documentElement,
+): void {
   themePreference.value = pref;
   if (pref === 'auto') delete root.dataset.theme;
   else root.dataset.theme = pref;
@@ -43,15 +46,12 @@ export async function saveTheme(pref: ThemePreference): Promise<void> {
   await browser.storage.local.set({ [KEY]: pref });
 }
 
-export function nextTheme(pref: ThemePreference): ThemePreference {
-  return VALUES[(VALUES.indexOf(pref) + 1) % VALUES.length] ?? 'auto';
-}
-
 /** Applies the saved theme, then follows its changes (popup and options stay in sync). */
 export async function initTheme(): Promise<void> {
   applyTheme(await loadTheme());
   browser.storage.onChanged.addListener((changes, area) => {
     const change = changes[KEY];
-    if (area === 'local' && change) applyTheme(isPreference(change.newValue) ? change.newValue : 'auto');
+    if (area === 'local' && change)
+      applyTheme(isPreference(change.newValue) ? change.newValue : 'auto');
   });
 }

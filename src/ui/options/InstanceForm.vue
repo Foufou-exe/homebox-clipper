@@ -166,7 +166,8 @@ function addRefusal(typed: string, taken: string[], key: string): ErrorCode | nu
 /** Edit mode: refusal of a new name (empty, too long, or the name of another instance, case ignored). */
 function renameRefusal(typed: string): ErrorCode | null {
   if (typed === '' || typed.length > MAX_NAME_LENGTH) return 'INSTANCE_NAME_INVALID';
-  if (others.value.some((i) => i.name.toLowerCase() === typed.toLowerCase())) return 'INSTANCE_NAME_TAKEN';
+  if (others.value.some((i) => i.name.toLowerCase() === typed.toLowerCase()))
+    return 'INSTANCE_NAME_TAKEN';
   return null;
 }
 
@@ -259,7 +260,12 @@ async function submitEdit() {
 /** Edit mode, once the local checks and the permission passed: `instance/update`, then `instance/rename`. */
 async function saveEdit(
   instance: InstanceView,
-  { baseUrl: target, key, typed, renamed }: { baseUrl: string; key: string; typed: string; renamed: boolean },
+  {
+    baseUrl: target,
+    key,
+    typed,
+    renamed,
+  }: { baseUrl: string; key: string; typed: string; renamed: boolean },
   prefix: string | undefined,
 ) {
   busy.value = true;
@@ -306,110 +312,151 @@ async function rename(typed: string, prefix: string | undefined) {
 
 <template>
   <form
-    :class="editing ? 'instance-edit-form' : 'instance-form'"
+    :class="[editing ? 'instance-edit-form' : 'instance-form', 'form']"
     @submit.prevent="submit"
     @keydown.esc="emit('cancel')"
   >
-    <label :for="id('name')">{{ t('instances.name') }}</label>
-    <input
-      :id="id('name')"
-      ref="nameInput"
-      v-model="name"
-      name="name"
-      type="text"
-      :maxlength="MAX_NAME_LENGTH"
-      autocomplete="off"
-      :aria-describedby="id('nameHelp')"
-    />
-    <p :id="id('nameHelp')" class="help">{{ t('instances.nameHelp') }}</p>
+    <div class="grid">
+      <div class="hb-field">
+        <label class="hb-field__label" :for="id('name')">{{ t('instances.name') }}</label>
+        <input
+          :id="id('name')"
+          ref="nameInput"
+          v-model="name"
+          class="hb-input"
+          name="name"
+          type="text"
+          :maxlength="MAX_NAME_LENGTH"
+          autocomplete="off"
+          :aria-describedby="id('nameHelp')"
+        />
+        <p :id="id('nameHelp')" class="help hb-field__hint">{{ t('instances.nameHelp') }}</p>
+      </div>
 
-    <label :for="id('baseUrl')">{{ t('options.baseUrl') }}</label>
-    <input
-      :id="id('baseUrl')"
-      v-model="baseUrl"
-      name="baseUrl"
-      type="url"
-      required
-      placeholder="https://homebox.example.com"
-      autocomplete="url"
-    />
+      <div class="hb-field">
+        <label class="hb-field__label" :for="id('baseUrl')">{{ t('options.baseUrl') }}</label>
+        <input
+          :id="id('baseUrl')"
+          v-model="baseUrl"
+          class="hb-input"
+          name="baseUrl"
+          type="url"
+          required
+          placeholder="https://homebox.example.com"
+          autocomplete="url"
+        />
+      </div>
 
-    <label :for="id('apiKey')">{{ t('options.apiKey') }}</label>
-    <input
-      :id="id('apiKey')"
-      v-model="apiKey"
-      name="apiKey"
-      type="password"
-      autocomplete="off"
-      spellcheck="false"
-      :placeholder="editing ? instance?.maskedKey : 'hb_…'"
-      :required="!editing"
-      :aria-describedby="id('apiKeyHelp')"
-    />
-    <p :id="id('apiKeyHelp')" class="help">
-      {{ t('options.apiKeyHelp') }}
-      <template v-if="editing">{{ t('options.keepKeyHint') }}</template>
+      <div class="hb-field">
+        <label class="hb-field__label" :for="id('apiKey')">{{ t('options.apiKey') }}</label>
+        <input
+          :id="id('apiKey')"
+          v-model="apiKey"
+          class="hb-input"
+          name="apiKey"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          :placeholder="editing ? instance?.maskedKey : 'hb_…'"
+          :required="!editing"
+          :aria-describedby="id('apiKeyHelp')"
+        />
+        <p :id="id('apiKeyHelp')" class="help hb-field__hint">
+          {{ t('options.apiKeyHelp') }}
+          <template v-if="editing">{{ t('options.keepKeyHint') }}</template>
+        </p>
+      </div>
+
+      <div class="hb-field">
+        <label class="hb-field__label" :for="id('passphrase')">
+          {{ newPassphrase ? t('options.passphraseNew') : t('options.passphraseCurrent') }}
+        </label>
+        <input
+          :id="id('passphrase')"
+          v-model="passphrase"
+          class="hb-input"
+          name="passphrase"
+          type="password"
+          :autocomplete="newPassphrase ? 'new-password' : 'current-password'"
+          :required="!nameOnly"
+          :minlength="MIN_PASSPHRASE_LENGTH"
+          :aria-describedby="id('passphraseHelp')"
+        />
+        <p :id="id('passphraseHelp')" class="help hb-field__hint">
+          <template v-if="newPassphrase">
+            {{
+              t('options.passphraseHelpNew', [String(MIN_PASSPHRASE_LENGTH)])
+            }}
+          </template>
+          <template v-else>{{ t('options.passphraseHelpCurrent') }}</template>
+        </p>
+      </div>
+
+      <div v-if="newPassphrase" class="hb-field">
+        <label class="hb-field__label" :for="id('confirmation')">{{
+          t('options.passphraseConfirm')
+        }}</label>
+        <input
+          :id="id('confirmation')"
+          v-model="confirmation"
+          class="hb-input"
+          name="confirmation"
+          type="password"
+          autocomplete="new-password"
+          required
+          :aria-invalid="mismatch"
+        />
+      </div>
+    </div>
+
+    <p v-if="historyResetWarning" class="notice" role="alert">
+      {{ t('options.historyResetNotice') }}
     </p>
-
-    <label :for="id('passphrase')">
-      {{ newPassphrase ? t('options.passphraseNew') : t('options.passphraseCurrent') }}
-    </label>
-    <input
-      :id="id('passphrase')"
-      v-model="passphrase"
-      name="passphrase"
-      type="password"
-      :autocomplete="newPassphrase ? 'new-password' : 'current-password'"
-      :required="!nameOnly"
-      :minlength="MIN_PASSPHRASE_LENGTH"
-      :aria-describedby="id('passphraseHelp')"
-    />
-    <template v-if="newPassphrase">
-      <label :for="id('confirmation')">{{ t('options.passphraseConfirm') }}</label>
-      <input
-        :id="id('confirmation')"
-        v-model="confirmation"
-        name="confirmation"
-        type="password"
-        autocomplete="new-password"
-        required
-        :aria-invalid="mismatch"
-      />
-    </template>
-    <p :id="id('passphraseHelp')" class="help">
-      <template v-if="newPassphrase">{{ t('options.passphraseHelpNew', [String(MIN_PASSPHRASE_LENGTH)]) }}</template>
-      <template v-else>{{ t('options.passphraseHelpCurrent') }}</template>
+    <p v-if="existing !== null" class="error hb-field__error" role="alert">
+      {{ t('instances.existing', [existing]) }}
     </p>
-
-    <p v-if="historyResetWarning" class="notice" role="alert">{{ t('options.historyResetNotice') }}</p>
-    <p v-if="existing !== null" class="error" role="alert">{{ t('instances.existing', [existing]) }}</p>
-    <p v-if="mismatch" class="error" role="alert">{{ t('options.mismatch') }}</p>
+    <p v-if="mismatch" class="error hb-field__error" role="alert">{{ t('options.mismatch') }}</p>
     <ErrorBanner v-if="error" :code="error" :instance="errorName" />
     <p v-if="success" class="success" role="status">{{ success }}</p>
 
     <div class="actions">
-      <button class="primary" type="submit" :disabled="busy">
+      <button class="primary hb-btn" type="submit" :disabled="busy">
         {{ busy ? t('options.saving') : t('options.saveAndTest') }}
       </button>
-      <slot name="actions" :busy="busy" />
+      <span class="actions-end"><slot name="actions" :busy="busy" /></span>
     </div>
   </form>
 </template>
 
 <style scoped>
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+}
+.hb-field .hb-field__label {
+  margin-top: 0;
+}
 .help {
-  color: var(--color-text-muted);
-  font-size: 13px;
-  margin: 4px 0 0;
+  margin: 6px 0 0;
 }
 .actions {
   display: flex;
-  gap: 8px;
-  margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
-.error {
-  color: var(--color-danger);
-  font-size: 13px;
+.actions-end {
+  margin-left: auto;
+}
+.error,
+.notice,
+.success {
+  margin: 0;
 }
 .notice {
   background: var(--color-warning-bg);

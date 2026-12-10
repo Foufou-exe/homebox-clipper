@@ -16,7 +16,11 @@ const confirming = ref(false);
 const announce = ref('');
 const checkbox = ref<HTMLInputElement | null>(null);
 const keepButton = ref<HTMLButtonElement | null>(null);
-const ids = { box: `history-enable-${useId()}`, help: `history-help-${useId()}`, confirm: `history-off-${useId()}` };
+const ids = {
+  box: `history-enable-${useId()}`,
+  help: `history-help-${useId()}`,
+  confirm: `history-off-${useId()}`,
+};
 
 async function reload(): Promise<void> {
   await list.value?.reload();
@@ -64,24 +68,36 @@ async function turnOff(): Promise<void> {
 </script>
 
 <template>
-  <section class="card history-card">
-    <h2 tabindex="-1">{{ t('options.historyTitle') }}</h2>
-    <label v-if="view" class="toggle" :for="ids.box">
+  <section class="card history-card hb-card">
+    <h2 class="hb-card__title" tabindex="-1">{{ t('options.historyTitle') }}</h2>
+    <label v-if="view" class="toggle hb-switch" :for="ids.box">
       <input
         :id="ids.box"
         ref="checkbox"
         type="checkbox"
+        role="switch"
+        class="hb-switch__input"
         :checked="view.enabled"
         :aria-describedby="ids.help"
         @change="onToggle"
       />
-      {{ t('options.historyEnable') }}
+      <span class="hb-switch__text hb-switch__label">{{ t('options.historyEnable') }}</span>
     </label>
     <p :id="ids.help" class="help">{{ t('options.historyHelp') }}</p>
-    <div v-if="confirming" class="confirm-box" role="group" :aria-labelledby="ids.confirm" @keydown.esc.stop="keep">
+    <div
+      v-if="confirming"
+      class="confirm-box"
+      role="group"
+      :aria-labelledby="ids.confirm"
+      @keydown.esc.stop="keep"
+    >
       <p :id="ids.confirm">{{ t('options.historyDisableConfirm') }}</p>
-      <button class="confirm" type="button" @click="turnOff">{{ t('options.historyDisableYes') }}</button>
-      <button ref="keepButton" class="keep" type="button" @click="keep">{{ t('options.historyKeep') }}</button>
+      <button class="confirm" type="button" @click="turnOff">
+        {{ t('options.historyDisableYes') }}
+      </button>
+      <button ref="keepButton" class="keep" type="button" @click="keep">
+        {{ t('options.historyKeep') }}
+      </button>
     </div>
     <p class="card-announce" role="status">{{ announce }}</p>
     <HistoryList ref="list" :instances="instances" variant="options" @loaded="view = $event" />
@@ -89,37 +105,26 @@ async function turnOff(): Promise<void> {
 </template>
 
 <style scoped>
-.history-card {
-  padding: 16px 20px;
-}
-h2 {
-  font-size: 17px;
-  margin: 0 0 8px;
-}
 h2:focus {
   outline: none;
 }
 .toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-text);
-  font-size: 14px;
   margin: 0;
 }
-.toggle input {
-  width: auto;
+.hb-switch__input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .help {
   color: var(--color-text-muted);
   font-size: 13px;
-  margin: 4px 0 8px;
+  margin: -12px 0 0;
 }
 .confirm-box {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 8px 10px;
-  margin: 0 0 8px;
+  margin: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -132,12 +137,14 @@ h2:focus {
 .card-announce:empty {
   padding: 0;
   margin: 0;
+  position: absolute;
 }
 .card-announce {
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
   border-radius: var(--radius-lg);
   padding: 6px 8px;
+  margin: 0;
   font-size: 13px;
 }
 </style>

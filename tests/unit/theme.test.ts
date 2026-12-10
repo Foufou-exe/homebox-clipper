@@ -1,5 +1,5 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { applyTheme, loadTheme, nextTheme, saveTheme } from '@/ui/theme';
+import { applyTheme, loadTheme, saveTheme } from '@/ui/theme';
 
 describe('light / dark theme', () => {
   beforeEach(() => {
@@ -29,11 +29,5 @@ describe('light / dark theme', () => {
   it('unreadable storage falls back to auto', async () => {
     vi.spyOn(fakeBrowser.storage.local, 'get').mockRejectedValue(new Error('storage down'));
     expect(await loadTheme()).toBe('auto');
-  });
-
-  it('cycle auto → clair → sombre → auto', () => {
-    expect(nextTheme('auto')).toBe('light');
-    expect(nextTheme('light')).toBe('dark');
-    expect(nextTheme('dark')).toBe('auto');
   });
 });

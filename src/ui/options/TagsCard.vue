@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { onMounted, ref, useId } from 'vue';
-import { DEFAULT_TAG_SETTINGS, normalizeTagName, ruleTextError, tagNameError, type TagRule, type TagSettings } from '@/shared/tags';
+import {
+  DEFAULT_TAG_SETTINGS,
+  normalizeTagName,
+  ruleTextError,
+  tagNameError,
+  type TagRule,
+  type TagSettings,
+} from '@/shared/tags';
 import { t } from '@/ui/i18n';
 import { loadTagSettings, saveTagSettings } from '@/ui/tag-settings';
 
@@ -13,7 +20,11 @@ import { loadTagSettings, saveTagSettings } from '@/ui/tag-settings';
 const id = useId();
 const containsField = ref<HTMLInputElement | null>(null);
 
-const copyOf = (s: TagSettings): TagSettings => ({ v: 1, merchantTag: s.merchantTag, rules: s.rules.map((r) => ({ ...r })) });
+const copyOf = (s: TagSettings): TagSettings => ({
+  v: 1,
+  merchantTag: s.merchantTag,
+  rules: s.rules.map((r) => ({ ...r })),
+});
 
 /** Last state written (or read): the display comes back to it after a write failure. */
 let saved: TagSettings = copyOf(DEFAULT_TAG_SETTINGS);
@@ -53,7 +64,10 @@ onMounted(async () => {
 /** Message of an invalid rule, or `null`. */
 function ruleError(contains: string, tag: string): ErrorKey | null {
   const c = ruleTextError(contains);
-  if (c) return c === 'empty' ? 'tags.settings.errors.containsEmpty' : 'tags.settings.errors.containsTooLong';
+  if (c)
+    return c === 'empty'
+      ? 'tags.settings.errors.containsEmpty'
+      : 'tags.settings.errors.containsTooLong';
   const g = tagNameError(tag);
   if (g) return g === 'empty' ? 'tags.settings.errors.tagEmpty' : 'tags.settings.errors.tagTooLong';
   return null;
@@ -95,14 +109,24 @@ async function onRuleChange(ruleId: string, field: 'contains' | 'tag', event: Ev
     announce.value = '';
     return;
   }
-  const normalized = { ...edited, contains: normalizeTagName(edited.contains), tag: normalizeTagName(edited.tag) };
-  await write({ ...copyOf(saved), rules: saved.rules.map((r) => (r.id === ruleId ? normalized : { ...r })) });
+  const normalized = {
+    ...edited,
+    contains: normalizeTagName(edited.contains),
+    tag: normalizeTagName(edited.tag),
+  };
+  await write({
+    ...copyOf(saved),
+    rules: saved.rules.map((r) => (r.id === ruleId ? normalized : { ...r })),
+  });
 }
 
 async function onDelete(ruleId: string) {
   touched = true;
   await ready;
-  await write({ ...copyOf(saved), rules: saved.rules.filter((r) => r.id !== ruleId).map((r) => ({ ...r })) });
+  await write({
+    ...copyOf(saved),
+    rules: saved.rules.filter((r) => r.id !== ruleId).map((r) => ({ ...r })),
+  });
 }
 
 async function onAdd() {
@@ -116,7 +140,11 @@ async function onAdd() {
     return;
   }
   await ready;
-  const rule: TagRule = { id: crypto.randomUUID(), contains: normalizeTagName(contains), tag: normalizeTagName(tag) };
+  const rule: TagRule = {
+    id: crypto.randomUUID(),
+    contains: normalizeTagName(contains),
+    tag: normalizeTagName(tag),
+  };
   if (await write({ ...copyOf(saved), rules: [...saved.rules.map((r) => ({ ...r })), rule] })) {
     newContains.value = '';
     newTag.value = '';
@@ -126,21 +154,34 @@ async function onAdd() {
 </script>
 
 <template>
-  <section class="card">
-    <h2>{{ t('tags.settings.title') }}</h2>
-    <p class="intro">{{ t('tags.settings.intro') }}</p>
-    <label class="check">
-      <input :key="`merchant-${revision}`" type="checkbox" :checked="view.merchantTag" :aria-describedby="`${id}-merchant-help`" @change="onMerchant" />
-      <span>{{ t('tags.settings.merchant') }}</span>
+  <section class="card hb-card">
+    <div>
+      <h2 class="hb-card__title">{{ t('tags.settings.title') }}</h2>
+      <p class="intro hb-card__desc">{{ t('tags.settings.intro') }}</p>
+    </div>
+    <label class="check hb-switch">
+      <input
+        :key="`merchant-${revision}`"
+        type="checkbox"
+        role="switch"
+        class="hb-switch__input"
+        :checked="view.merchantTag"
+        :aria-describedby="`${id}-merchant-help`"
+        @change="onMerchant"
+      />
+      <span class="hb-switch__text hb-switch__label">{{ t('tags.settings.merchant') }}</span>
     </label>
     <p :id="`${id}-merchant-help`" class="help">{{ t('tags.settings.merchantHelp') }}</p>
 
-    <h3>{{ t('tags.settings.rulesTitle') }}</h3>
-    <p :id="`${id}-rules-help`" class="help">{{ t('tags.settings.rulesHelp') }}</p>
+    <div>
+      <h3>{{ t('tags.settings.rulesTitle') }}</h3>
+      <p :id="`${id}-rules-help`" class="help">{{ t('tags.settings.rulesHelp') }}</p>
+    </div>
     <ul v-if="view.rules.length" class="rules">
       <li v-for="(rule, i) in view.rules" :key="`${rule.id}-${revision}`">
         <input
           type="text"
+          class="hb-input"
           :value="rule.contains"
           :aria-label="t('tags.settings.containsFor', [String(i + 1)])"
           :aria-describedby="`${id}-rules-help`"
@@ -150,12 +191,18 @@ async function onAdd() {
         <span class="arrow" aria-hidden="true">→</span>
         <input
           type="text"
+          class="hb-input"
           :value="rule.tag"
           :aria-label="t('tags.settings.tagFor', [String(i + 1)])"
           @input="rule.tag = ($event.target as HTMLInputElement).value"
           @change="onRuleChange(rule.id, 'tag', $event)"
         />
-        <button type="button" :aria-label="t('tags.settings.deleteFor', [String(i + 1)])" @click="onDelete(rule.id)">
+        <button
+          type="button"
+          class="hb-btn hb-btn--secondary"
+          :aria-label="t('tags.settings.deleteFor', [String(i + 1)])"
+          @click="onDelete(rule.id)"
+        >
           {{ t('tags.settings.delete') }}
         </button>
       </li>
@@ -163,22 +210,27 @@ async function onAdd() {
     <p v-else class="help">{{ t('tags.settings.empty') }}</p>
 
     <form class="add" @submit.prevent="onAdd">
-      <div class="field">
-        <label :for="`${id}-contains`">{{ t('tags.settings.contains') }}</label>
+      <div class="field hb-field">
+        <label class="hb-field__label" :for="`${id}-contains`">{{
+          t('tags.settings.contains')
+        }}</label>
         <input
           :id="`${id}-contains`"
           ref="containsField"
           v-model="newContains"
+          class="hb-input"
           name="contains"
           type="text"
           :aria-describedby="`${id}-rules-help`"
         />
       </div>
-      <div class="field">
-        <label :for="`${id}-tag`">{{ t('tags.settings.tag') }}</label>
-        <input :id="`${id}-tag`" v-model="newTag" name="tag" type="text" />
+      <div class="field hb-field">
+        <label class="hb-field__label" :for="`${id}-tag`">{{ t('tags.settings.tag') }}</label>
+        <input :id="`${id}-tag`" v-model="newTag" class="hb-input" name="tag" type="text" />
       </div>
-      <button type="submit">{{ t('tags.settings.add') }}</button>
+      <button type="submit" class="hb-btn hb-btn--secondary hb-btn--block">
+        {{ t('tags.settings.add') }}
+      </button>
     </form>
     <p v-if="error" class="error" role="alert">{{ t(error) }}</p>
     <!-- Native status element: <output> has the implicit "status" role (no redundant explicit role). -->
@@ -187,44 +239,38 @@ async function onAdd() {
 </template>
 
 <style scoped>
-h2 {
-  font-size: 17px;
-  margin: 0 0 8px;
-}
 h3 {
   font-size: 14px;
-  margin: 12px 0 4px;
+  margin: 0 0 4px;
   color: var(--color-text);
 }
 .intro,
 .help {
   color: var(--color-text-muted);
-  font-size: 13px;
 }
 .help {
-  margin: 4px 0 0;
+  font-size: 13px;
+  margin: 0;
 }
 .check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-text);
-  font-size: 14px;
-  margin: 8px 0 0;
+  margin: 0;
 }
-.check input {
-  width: auto;
+.hb-switch__input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .rules {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .rules li {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 4px 0;
+  gap: 8px;
 }
 .rules input {
   flex: 1;
@@ -238,27 +284,22 @@ h3 {
 }
 .add {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px;
-  margin: 10px 0 0;
-}
-.field {
-  display: flex;
   flex-direction: column;
-  flex: 1;
-  min-width: 10em;
-  gap: 2px;
-  font-size: 13px;
+  gap: 12px;
+  margin: 0;
 }
 .error {
   color: var(--color-danger);
   font-size: 13px;
+  margin: 0;
 }
 .success {
   display: block;
   color: var(--color-accent-text);
   font-size: 13px;
-  margin: 6px 0 0;
+  margin: 0;
+}
+.success:empty {
+  position: absolute;
 }
 </style>

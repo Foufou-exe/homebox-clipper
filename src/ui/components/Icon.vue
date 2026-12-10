@@ -1,6 +1,19 @@
 <script setup lang="ts">
-/* Line icons of the 2026 mockup (icons/ui); close, sun, moon and auto have no mockup equivalent and keep their Feather shape. */
-defineProps<{ name: 'settings' | 'lock' | 'sun' | 'moon' | 'auto' | 'chev' | 'history' | 'close' | 'back' | 'ext' | 'trash' | 'check' | 'info'; size?: number }>();
+/* Line icons of the 2026 mockup (icons/ui); close has no mockup equivalent and keeps its Feather shape. */
+defineProps<{
+  name:
+    | 'settings'
+    | 'lock'
+    | 'chev'
+    | 'history'
+    | 'close'
+    | 'back'
+    | 'ext'
+    | 'trash'
+    | 'check'
+    | 'info';
+  size?: number;
+}>();
 </script>
 
 <template>
@@ -23,17 +36,6 @@ defineProps<{ name: 'settings' | 'lock' | 'sun' | 'moon' | 'auto' | 'chev' | 'hi
     <template v-else-if="name === 'lock'">
       <rect x="5" y="11" width="14" height="9" rx="2.5" />
       <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-    </template>
-    <template v-else-if="name === 'sun'">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-    </template>
-    <template v-else-if="name === 'moon'">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-    </template>
-    <template v-else-if="name === 'auto'">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" />
     </template>
     <template v-else-if="name === 'history'">
       <circle cx="12" cy="12" r="9" />
