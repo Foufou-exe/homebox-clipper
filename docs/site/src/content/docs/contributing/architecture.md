@@ -29,14 +29,13 @@ Popup / Options (Vue)  ──typed messages──▶  Service worker  ──HTTP
 
 | Folder | Role |
 |--------|------|
-| `assets/` | Static resources used by the code (SVG logo). The extension icons (PNG, from the 2026 mockup) are in `public/icon/`. |
 | `background/` | Service worker: `config/` (storage, encryption, URL rule, handlers), `homebox/` (typed API client), `import/` (orchestration, duplicates, pending imports), `location/` (location list: `handlers.ts`; memory of the last location per instance: `last-location.ts`), `history/` (local import history: pure projection `entry.ts`, AES-GCM encryption `history-crypto.ts`, encrypted storage and pruning `history-store.ts`, `history/*` handlers), `detect.ts` (injection and detection), `router.ts` (message validation and routing). |
 | `content/` | Per-merchant extractors (`content/merchants/<merchant>/`): `selectors.ts`, `parse.ts`, `extractor.ts`, `download.ts`, plus the `types.ts` contract and the `registry.ts` registry. No secret and no network access except the invoice download. |
 | `entrypoints/` | WXT entry points, deliberately thin: `background.ts`, `popup/`, `options/` and one injectable script per merchant (`amazon.content.ts`, shared by the eight Amazon stores). |
 | `locales/` | Interface text catalogs (`en.yml`, the default and reference, and `fr.yml`), read by `@wxt-dev/i18n`. See [Translations](/homebox-clipper/contributing/translations/). |
 | `platform/` | Browser API abstraction (`browser`, permissions, i18n): the **only** place that imports the browser API in `src/`, to allow a Firefox port. |
 | `shared/` | Types, error codes, internal messages and their validation, PDF utilities, `logger.ts`. |
-| `ui/` | Vue components (`components/`, `popup/`, `options/`), theme (`theme.css`, `theme.ts`), text access (`i18n.ts`). |
+| `ui/` | Vue components (`components/`, `popup/`, `options/`), styles (`styles/`: `tokens.css`, `fonts.css`, `components.css`), fonts (`fonts/`), theme (`theme.css`, `theme.ts`), text access (`i18n.ts`). |
 
 Outside `src/`: `tests/` (see [Testing-and-fixtures](/homebox-clipper/contributing/testing-and-fixtures/)), `public/`, `scripts/`,
 `wxt.config.ts` (manifest and WXT modules).

@@ -220,7 +220,7 @@ Seuls l'identifiant et le nom de la collection choisie et de la dernière lue so
 ## Apparence
 
 Le thème (**Automatique (système)**, **Clair** ou **Sombre**) se choisit dans la section *Apparence* de la
-configuration, ou d'un clic sur le bouton de la barre d'outils de la fenêtre de l'extension.
+configuration.
 
 ## Migration depuis une version qui stockait la clé en clair
 

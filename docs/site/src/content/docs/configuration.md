@@ -220,7 +220,7 @@ Only the identifier and the name of the chosen collection and of the last read o
 ## Appearance
 
 The theme (**Automatic (system)**, **Light** or **Dark**) is chosen in the *Appearance* section of the
-settings, or with one click on the popup toolbar button.
+settings.
 
 ## Upgrading from a version that stored the key in clear text
 

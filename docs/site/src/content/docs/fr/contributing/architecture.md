@@ -29,14 +29,13 @@ Popup / Options (Vue)  ──typed messages──▶  Service worker  ──HTTP
 
 | Dossier | Rôle |
 |---------|------|
-| `assets/` | Ressources statiques utilisées par le code (logo SVG). Les icônes de l'extension (PNG, issues de la maquette 2026) sont dans `public/icon/`. |
 | `background/` | Service worker : `config/` (stockage, chiffrement, règle d'URL, gestionnaires), `homebox/` (client d'API typé), `import/` (orchestration, doublons, imports en attente), `location/` (liste des emplacements : `handlers.ts` ; mémoire du dernier emplacement par instance : `last-location.ts`), `history/` (historique local des imports : projection pure `entry.ts`, chiffrement AES-GCM `history-crypto.ts`, stockage chiffré et élagage `history-store.ts`, gestionnaires `history/*`), `detect.ts` (injection et détection), `router.ts` (validation et routage des messages). |
 | `content/` | Extracteurs par marchand (`content/merchants/<merchant>/`) : `selectors.ts`, `parse.ts`, `extractor.ts`, `download.ts`, plus le contrat `types.ts` et le registre `registry.ts`. Aucun secret et aucun accès réseau, sauf le téléchargement de la facture. |
 | `entrypoints/` | Points d'entrée WXT, volontairement minces : `background.ts`, `popup/`, `options/` et un script injectable par marchand (`amazon.content.ts`, partagé par les huit boutiques Amazon). |
 | `locales/` | Catalogues des textes de l'interface (`en.yml`, par défaut et de référence, et `fr.yml`), lus par `@wxt-dev/i18n`. Voir [Traductions](/homebox-clipper/fr/contributing/translations/). |
 | `platform/` | Abstraction de l'API du navigateur (`browser`, permissions, i18n) : le **seul** endroit qui importe l'API du navigateur dans `src/`, pour permettre un portage Firefox. |
 | `shared/` | Types, codes d'erreur, messages internes et leur validation, utilitaires PDF, `logger.ts`. |
-| `ui/` | Composants Vue (`components/`, `popup/`, `options/`), thème (`theme.css`, `theme.ts`), accès aux textes (`i18n.ts`). |
+| `ui/` | Composants Vue (`components/`, `popup/`, `options/`), styles (`styles/` : `tokens.css`, `fonts.css`, `components.css`), polices (`fonts/`), thème (`theme.css`, `theme.ts`), accès aux textes (`i18n.ts`). |
 
 En dehors de `src/` : `tests/` (voir [Tests et fixtures](/homebox-clipper/fr/contributing/testing-and-fixtures/)), `public/`, `scripts/`,
 `wxt.config.ts` (manifeste et modules WXT).

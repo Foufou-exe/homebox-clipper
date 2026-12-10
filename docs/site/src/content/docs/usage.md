@@ -418,8 +418,8 @@ is no "never" option. The 🔒 button still locks at once. An import in progress
 
 ## Themes
 
-The popup follows the system theme by default. The toolbar button cycles through *Automatic (system)*,
-*Light* and *Dark*; the choice is remembered.
+The popup and the settings page follow the system theme by default. The *Appearance* section of the
+settings page offers *Automatic (system)*, *Light* and *Dark*; the choice is remembered.
 
 ## Help and project
 

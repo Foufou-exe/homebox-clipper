@@ -30,7 +30,7 @@ and want to propose a fix, a feature, a merchant, a translation or a documentati
    - a merchant page: [Tests and fixtures](/homebox-clipper/contributing/testing-and-fixtures/) and
      [Adding a merchant](/homebox-clipper/contributing/adding-a-merchant/);
    - the interface: check it in the light **and** dark themes (colors are CSS variables in
-     `src/ui/theme.css`);
+     `src/ui/styles/tokens.css`);
    - the documentation site: see [Change the documentation](#change-the-documentation).
 
 3. Commit with a message in the [Conventional Commits](https://www.conventionalcommits.org/en/) format.
