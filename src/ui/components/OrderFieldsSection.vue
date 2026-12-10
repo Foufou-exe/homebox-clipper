@@ -67,8 +67,8 @@ function edit(role: 'merchant' | 'orderUrl', e: Event) {
 
 <style scoped>
 .order-fields {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: 6px 10px 8px;
   margin: 8px 0;
 }
@@ -93,7 +93,7 @@ function edit(role: 'merchant' | 'orderUrl', e: Event) {
   font-weight: 600;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .help {
   margin: 2px 0 0;
@@ -104,7 +104,7 @@ function edit(role: 'merchant' | 'orderUrl', e: Event) {
 }
 .error {
   margin: 2px 0 0;
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 12px;
 }
 </style>

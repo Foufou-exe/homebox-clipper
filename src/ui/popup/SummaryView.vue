@@ -1158,7 +1158,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
 <style scoped>
 .target-collection {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
   margin: 4px 0 0;
   overflow-wrap: anywhere;
 }
@@ -1166,7 +1166,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
   margin: 0;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 output.muted {
   display: block;
@@ -1187,7 +1187,7 @@ output.muted {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--fg);
+  color: var(--color-text);
   font-size: 13px;
 }
 .pick input {
@@ -1229,27 +1229,27 @@ output.muted {
 }
 .kind-label {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .kind {
   font: inherit;
   font-size: 12px;
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   padding: 3px;
   max-width: 100%;
 }
 .link {
   border: none;
-  color: var(--accent-text);
+  color: var(--color-accent-text);
   padding: 2px 4px;
 }
 .dialog {
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
   padding: 8px 10px;
   margin: 10px 0;
 }
@@ -1265,7 +1265,7 @@ output.muted {
 }
 .required {
   margin: 6px 0;
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 13px;
 }
 .failed-name {

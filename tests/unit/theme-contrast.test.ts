@@ -1,54 +1,51 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-/** WCAG 2.x contrast between two `hsl(h s% l%)` colors of theme.css. */
+/** WCAG 2.x contrast between two `#rrggbb` colors of tokens.css. */
 function ratio(a: string, b: string): number {
-  const lum = (hsl: string) => {
-    const [h, s, l] = (hsl.match(/[\d.]+/g) ?? []).map(Number) as [number, number, number];
-    const sat = s / 100;
-    const lig = l / 100;
-    const k = (n: number) => (n + h / 30) % 12;
-    const f = (n: number) => lig - sat * Math.min(lig, 1 - lig) * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  const lum = (hex: string) => {
+    const [r, g, b2] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
     const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-    return 0.2126 * lin(f(0)) + 0.7152 * lin(f(8)) + 0.0722 * lin(f(4));
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b2);
   };
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const css = readFileSync(resolve(__dirname, '../../src/ui/theme.css'), 'utf8');
-const variables = (block: string) => Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*(hsl\([^)]*\))/g)].map((m) => [m[1]!, m[2]!]));
+const css = readFileSync(resolve(__dirname, '../../src/ui/styles/tokens.css'), 'utf8');
+const variables = (block: string) => Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)].map((m) => [m[1]!, m[2]!]));
+const [darkStart, lightStart, systemStart] = [':root,\n[data-theme="dark"]', '[data-theme="light"] {', '@media (prefers-color-scheme: light)'].map((m) => css.indexOf(m));
 const blocks = {
-  clair: variables(css.slice(css.indexOf(':root {'), css.indexOf(":root[data-theme='dark']"))),
-  sombre: variables(css.slice(css.indexOf(":root[data-theme='dark']"), css.indexOf('@media (prefers-color-scheme: dark)'))),
-  systeme: variables(css.slice(css.indexOf('@media (prefers-color-scheme: dark)'))),
+  sombre: variables(css.slice(darkStart, lightStart)),
+  clair: variables(css.slice(lightStart, systemStart)),
+  systeme: variables(css.slice(systemStart)),
 };
 
-describe('action text contrast (--accent-text on --bg, WCAG AA 4.5:1)', () => {
+describe('action text contrast (--color-accent-text on --color-surface, WCAG AA 4.5:1)', () => {
   it.each(Object.entries(blocks))('theme %s', (_name, vars) => {
-    expect(vars['--accent-text']).toBeDefined();
-    expect(ratio(vars['--accent-text']!, vars['--bg']!)).toBeGreaterThanOrEqual(4.5);
+    expect(vars['--color-accent-text']).toBeDefined();
+    expect(ratio(vars['--color-accent-text']!, vars['--color-surface']!)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('the "Modifier" (Edit) button (.link) uses --accent-text', () => {
+  it('the "Modifier" (Edit) button (.link) uses --color-accent-text', () => {
     const view = readFileSync(resolve(__dirname, '../../src/ui/popup/SummaryView.vue'), 'utf8');
-    expect(view).toMatch(/\.link\s*{[^}]*color:\s*var\(--accent-text\)/);
+    expect(view).toMatch(/\.link\s*{[^}]*color:\s*var\(--color-accent-text\)/);
   });
 
-  it('project links (.project-link) use --accent-text on a --bg footer (004, FR-011)', () => {
+  it('project links (.project-link) use --color-accent-text on a --color-surface footer (004, FR-011)', () => {
     const links = readFileSync(resolve(__dirname, '../../src/ui/components/ProjectLinks.vue'), 'utf8');
-    expect(links).toMatch(/\.project-link\s*{[^}]*color:\s*var\(--accent-text\)/);
+    expect(links).toMatch(/\.project-link\s*{[^}]*color:\s*var\(--color-accent-text\)/);
     const popup = readFileSync(resolve(__dirname, '../../src/ui/popup/App.vue'), 'utf8');
-    expect(popup).toMatch(/\.project-footer\s*{[^}]*background:\s*var\(--bg\)/);
+    expect(popup).toMatch(/\.project-footer\s*{[^}]*background:\s*var\(--color-surface\)/);
   });
 });
 
 describe('import history status badges (012, Q-U26, WCAG AA 4.5:1)', () => {
   const pairs = [
-    ['complete', '--success-fg', '--success-bg'],
-    ['partial', '--warn-fg', '--warn-bg'],
-    ['running', '--warn-fg', '--warn-bg'],
-    ['failed', '--danger-fg', '--danger-bg'],
+    ['complete', '--color-accent-text', '--color-accent-soft'],
+    ['partial', '--color-warning-text', '--color-warning-bg'],
+    ['running', '--color-warning-text', '--color-warning-bg'],
+    ['failed', '--color-danger', '--color-danger-bg'],
   ] as const;
 
   it.each(Object.entries(blocks).flatMap(([name, vars]) => pairs.map(([status, fg, bg]) => [name, status, vars, fg, bg] as const)))(
@@ -64,7 +61,7 @@ describe('import history status badges (012, Q-U26, WCAG AA 4.5:1)', () => {
       const rule = new RegExp(`\\.badge-${status}[^{]*{[^}]*background:\\s*var\\(${bg}\\)[^}]*color:\\s*var\\(${fg}\\)`);
       expect(src, status).toMatch(rule);
     }
-    expect(src).toMatch(/a:focus-visible\s*{[^}]*outline:\s*2px solid var\(--accent\)/);
+    expect(src).toMatch(/a:focus-visible\s*{[^}]*outline:\s*2px solid var\(--color-focus\)/);
   });
 });
 
@@ -82,13 +79,13 @@ describe('automatic lock card (013, T022)', () => {
   });
 
   it('a visible focus on the radios', () => {
-    expect(style).toMatch(/focus-visible\s*{[^}]*outline:\s*2px solid var\(--accent\)/);
+    expect(style).toMatch(/focus-visible\s*{[^}]*outline:\s*2px solid var\(--color-focus\)/);
   });
 
-  it.each(Object.entries(blocks))('theme %s: the help text (--muted on --bg-card or --bg) is readable', (_name, vars) => {
-    const bg = vars['--bg-card'] ?? vars['--card'] ?? vars['--bg'];
-    expect(ratio(vars['--muted']!, bg!)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(vars['--fg']!, bg!)).toBeGreaterThanOrEqual(4.5);
+  it.each(Object.entries(blocks))('theme %s: the help text (--color-text-muted on --color-surface) is readable', (_name, vars) => {
+    const bg = vars['--color-surface'];
+    expect(ratio(vars['--color-text-muted']!, bg!)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(vars['--color-text']!, bg!)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -100,24 +97,24 @@ describe('update banner (013, T040)', () => {
     expect(style).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/);
   });
 
-  it('the notice uses --chip-fg on --chip-bg, the link --accent-text or --chip-fg', () => {
-    expect(style).toMatch(/\.update-banner\s*{[^}]*background:\s*var\(--chip-bg\)[^}]*color:\s*var\(--chip-fg\)/);
+  it('the notice uses --color-accent-text on --color-accent-soft, the link --color-accent-text or --color-accent-text', () => {
+    expect(style).toMatch(/\.update-banner\s*{[^}]*background:\s*var\(--color-accent-soft\)[^}]*color:\s*var\(--color-accent-text\)/);
   });
 
-  it.each(Object.entries(blocks))('theme %s: --chip-fg on --chip-bg is readable (AA)', (_name, vars) => {
-    expect(ratio(vars['--chip-fg']!, vars['--chip-bg']!)).toBeGreaterThanOrEqual(4.5);
+  it.each(Object.entries(blocks))('theme %s: --color-accent-text on --color-accent-soft is readable (AA)', (_name, vars) => {
+    expect(ratio(vars['--color-accent-text']!, vars['--color-accent-soft']!)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
 describe('version number (013, T055)', () => {
   const links = readFileSync(resolve(__dirname, '../../src/ui/components/ProjectLinks.vue'), 'utf8');
 
-  it('.project-version uses --muted or --fg', () => {
-    expect(links).toMatch(/\.project-version\s*{[^}]*color:\s*var\(--(muted|fg)\)/);
+  it('.project-version uses --color-text-muted or --color-text', () => {
+    expect(links).toMatch(/\.project-version\s*{[^}]*color:\s*var\(--color-(text-muted|text)\)/);
   });
 
-  it.each(Object.entries(blocks))('theme %s: --muted on --bg is readable (AA)', (_name, vars) => {
-    expect(ratio(vars['--muted']!, vars['--bg']!)).toBeGreaterThanOrEqual(4.5);
+  it.each(Object.entries(blocks))('theme %s: --color-text-muted on --color-surface is readable (AA)', (_name, vars) => {
+    expect(ratio(vars['--color-text-muted']!, vars['--color-surface']!)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -129,14 +126,14 @@ describe('tag mentions « new » / « not verified » (014, T029 c, FR-021)', ()
     expect(style).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/);
   });
 
-  it('« new » uses --chip-fg on --chip-bg, « not verified » --warn-fg on --warn-bg', () => {
-    expect(style).toMatch(/\.badge-new\s*{[^}]*background:\s*var\(--chip-bg\)[^}]*color:\s*var\(--chip-fg\)/);
-    expect(style).toMatch(/\.badge-unverified\s*{[^}]*background:\s*var\(--warn-bg\)[^}]*color:\s*var\(--warn-fg\)/);
+  it('« new » uses --color-accent-text on --color-accent-soft, « not verified » --color-warning-text on --color-warning-bg', () => {
+    expect(style).toMatch(/\.badge-new\s*{[^}]*background:\s*var\(--color-accent-soft\)[^}]*color:\s*var\(--color-accent-text\)/);
+    expect(style).toMatch(/\.badge-unverified\s*{[^}]*background:\s*var\(--color-warning-bg\)[^}]*color:\s*var\(--color-warning-text\)/);
   });
 
   it.each(Object.entries(blocks))('theme %s: both mentions are readable (AA)', (_name, vars) => {
-    expect(ratio(vars['--chip-fg']!, vars['--chip-bg']!)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(vars['--warn-fg']!, vars['--warn-bg']!)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(vars['--color-accent-text']!, vars['--color-accent-soft']!)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(vars['--color-warning-text']!, vars['--color-warning-bg']!)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -153,8 +150,8 @@ describe('automatic tags card (014, T046)', () => {
     }
   });
 
-  it.each(Object.entries(blocks))('theme %s: help (--muted) and errors (--danger-fg) readable on --bg', (_name, vars) => {
-    expect(ratio(vars['--muted']!, vars['--bg']!)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(vars['--danger-fg']!, vars['--bg']!)).toBeGreaterThanOrEqual(4.5);
+  it.each(Object.entries(blocks))('theme %s: help (--color-text-muted) and errors (--color-danger) readable on --color-surface', (_name, vars) => {
+    expect(ratio(vars['--color-text-muted']!, vars['--color-surface']!)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(vars['--color-danger']!, vars['--color-surface']!)).toBeGreaterThanOrEqual(4.5);
   });
 });

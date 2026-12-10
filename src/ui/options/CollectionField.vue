@@ -159,7 +159,7 @@ watch(
   margin-bottom: 2px;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 output.muted {
   display: block;

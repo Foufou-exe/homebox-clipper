@@ -176,7 +176,7 @@ const allDone = computed(() => !props.running && props.pendings.every((p) => p.s
 
 <style scoped>
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 output.muted {
   display: block;
@@ -187,9 +187,9 @@ output.muted {
   font-size: 13px;
 }
 .success {
-  background: var(--success-bg);
-  color: var(--success-fg);
-  border-radius: var(--radius);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
 }
 .item p {
@@ -198,12 +198,12 @@ output.muted {
 .photo-result {
   display: block;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .steps {
   margin: 0;
   padding-left: 18px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 </style>

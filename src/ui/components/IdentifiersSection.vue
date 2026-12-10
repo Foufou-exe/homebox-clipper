@@ -64,7 +64,7 @@ function update(key: IdentifierKey, e: Event) {
   font-size: 13px;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .note {
   margin: 2px 0 4px;
@@ -73,6 +73,6 @@ function update(key: IdentifierKey, e: Event) {
 .error {
   margin: 2px 0 4px;
   font-size: 12px;
-  color: var(--danger-fg);
+  color: var(--color-danger);
 }
 </style>

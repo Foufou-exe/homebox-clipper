@@ -253,13 +253,13 @@ legend {
   padding: 0;
   font-size: 13px;
   font-weight: 600;
-  color: var(--fg);
+  color: var(--color-text);
 }
 .help,
 .none {
   margin: 2px 0 4px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .tags {
   list-style: none;
@@ -274,23 +274,23 @@ legend {
   align-items: center;
   gap: 4px;
   font-size: 13px;
-  color: var(--fg);
+  color: var(--color-text);
 }
 .tag input {
   width: auto;
 }
 .badge {
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: 0 4px;
   font-size: 11px;
 }
 .badge-new {
-  background: var(--chip-bg);
-  color: var(--chip-fg);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
 }
 .badge-unverified {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
 }
 .visually-hidden {
   position: absolute;
@@ -303,7 +303,7 @@ legend {
 .add-label {
   display: block;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .list {
   list-style: none;
@@ -311,28 +311,28 @@ legend {
   padding: 0;
   max-height: 160px;
   overflow-y: auto;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 .option {
   padding: 5px 8px;
   cursor: pointer;
-  color: var(--fg);
+  color: var(--color-text);
   font-size: 13px;
 }
 .option.active {
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 .limit {
   margin: 4px 0 0;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .error {
   margin: 4px 0 0;
   font-size: 12px;
-  color: var(--danger-fg);
+  color: var(--color-danger);
 }
 </style>

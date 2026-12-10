@@ -166,9 +166,9 @@ onMounted(() => backButton.value?.focus());
 
 <style scoped>
 .dialog {
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
   padding: 8px 10px;
   margin: 10px 0;
 }
@@ -191,14 +191,14 @@ onMounted(() => backButton.value?.focus());
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--fg);
+  color: var(--color-text);
   font-size: 13px;
 }
 .pick input {
   width: auto;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 12px;
 }
 output.muted {

@@ -23,7 +23,7 @@ const message = computed(() => (props.completion ? completionErrorMessage(props.
 
 <style scoped>
 .banner {
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
   margin: 8px 0;
   font-size: 13px;
@@ -32,12 +32,12 @@ const message = computed(() => (props.completion ? completionErrorMessage(props.
   margin: 0;
 }
 .error {
-  background: var(--danger-bg);
-  color: var(--danger-fg);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 .warning {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
 }
 .actions {
   display: flex;

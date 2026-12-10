@@ -116,9 +116,9 @@ async function apply() {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  background: var(--chip-bg);
-  color: var(--chip-fg);
-  border-radius: var(--radius);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  border-radius: var(--radius-sm);
   padding: 6px 8px;
   margin: 0 0 8px;
   font-size: 12px;
@@ -132,7 +132,7 @@ async function apply() {
   margin: 0;
 }
 .notes {
-  color: var(--chip-fg);
+  color: var(--color-accent-text);
   text-decoration: underline;
   margin-left: 4px;
 }
@@ -140,7 +140,7 @@ async function apply() {
   display: inline-flex;
   border: none;
   background: none;
-  color: var(--chip-fg);
+  color: var(--color-accent-text);
   padding: 2px;
 }
 .apply {
@@ -149,7 +149,7 @@ async function apply() {
 .notes:focus-visible,
 .close:focus-visible,
 .apply:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 </style>

@@ -252,12 +252,12 @@ const instanceName = (entry: HistoryEntryView): string | null =>
 h3 {
   font-size: 13px;
   margin: 8px 0 4px;
-  color: var(--muted);
+  color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
 .entry {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: 6px 8px;
   margin: 0 0 6px;
 }
@@ -272,32 +272,32 @@ h3 {
 }
 .badge {
   flex-shrink: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: 1px 6px;
   font-size: 12px;
 }
 .badge-complete {
-  background: var(--success-bg);
-  color: var(--success-fg);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
 }
 .badge-partial {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
 }
 .badge-running {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
 }
 .badge-failed {
-  background: var(--danger-bg);
-  color: var(--danger-fg);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 .meta {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 10px;
   margin: 4px 0 0;
-  color: var(--muted);
+  color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
 .instance-name,
@@ -327,8 +327,8 @@ h3 {
   margin: 0 0 6px;
 }
 .confirm-box {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: 6px 8px;
   margin: 0 0 8px;
   display: flex;
@@ -348,26 +348,26 @@ h3 {
   margin: 0;
 }
 a {
-  color: var(--accent-text);
+  color: var(--color-accent-text);
 }
 a:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .state {
   font-weight: 600;
   margin: 0 0 4px;
 }
 .notice {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
-  border-radius: var(--radius);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-radius: var(--radius-sm);
   padding: 6px 8px;
 }
 .error {
-  color: var(--danger-fg);
+  color: var(--color-danger);
 }
 </style>

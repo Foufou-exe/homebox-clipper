@@ -51,11 +51,11 @@ const requiredId = 'order-location-required';
 
 <style scoped>
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .required {
   margin: 6px 0 0;
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 13px;
 }
 .help {

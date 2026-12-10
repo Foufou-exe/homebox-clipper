@@ -33,7 +33,7 @@ h2:focus {
   outline: none;
 }
 .intro {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 12px;
   margin: 0 0 8px;
 }

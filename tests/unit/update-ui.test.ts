@@ -168,7 +168,7 @@ describe('UpdateBanner: "Update now" (013, Q-U8, FR-014, FR-015)', () => {
   it('keyboard: visible focus on the link and the buttons', () => {
     const src = readFileSync(resolve(__dirname, '../../src/ui/components/UpdateBanner.vue'), 'utf8');
     const style = src.slice(src.indexOf('<style'));
-    expect(style).toMatch(/focus-visible\s*{[^}]*outline:\s*2px solid var\(--accent\)/);
+    expect(style).toMatch(/focus-visible\s*{[^}]*outline:\s*2px solid var\(--color-focus\)/);
     for (const cls of ['notes', 'close', 'apply']) expect(style, cls).toContain(`.${cls}:focus-visible`);
     const src2 = src.slice(0, src.indexOf('<style'));
     expect(src2).toMatch(/<a[^>]*class="notes"/);

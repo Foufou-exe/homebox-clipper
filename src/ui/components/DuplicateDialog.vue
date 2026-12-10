@@ -133,9 +133,9 @@ defineExpose({ focus: () => cancelButton.value?.focus() });
 <style scoped>
 /* Same look as the dialogs of the summary (`.dialog` there): scoped styles do not reach inside this component. */
 .dialog {
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
   padding: 8px 10px;
   margin: 10px 0;
 }
@@ -143,13 +143,13 @@ defineExpose({ focus: () => cancelButton.value?.focus() });
   margin: 0 0 6px;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .pick {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--fg);
+  color: var(--color-text);
   font-size: 13px;
 }
 .pick input {

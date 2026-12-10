@@ -398,7 +398,7 @@ async function rename(typed: string, prefix: string | undefined) {
 
 <style scoped>
 .help {
-  color: var(--muted);
+  color: var(--color-text-muted);
   font-size: 13px;
   margin: 4px 0 0;
 }
@@ -408,20 +408,20 @@ async function rename(typed: string, prefix: string | undefined) {
   margin-top: 16px;
 }
 .error {
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 13px;
 }
 .notice {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
-  border-radius: var(--radius);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: 13px;
 }
 .success {
-  background: var(--success-bg);
-  color: var(--success-fg);
-  border-radius: var(--radius);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
 }
 </style>

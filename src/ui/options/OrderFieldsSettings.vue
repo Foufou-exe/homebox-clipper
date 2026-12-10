@@ -237,7 +237,7 @@ watch(
   width: auto;
 }
 .muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 .help {
   margin: 2px 0 6px;
@@ -248,7 +248,7 @@ watch(
 }
 .error {
   margin: 2px 0 0;
-  color: var(--danger-fg);
+  color: var(--color-danger);
   font-size: 12px;
 }
 .case-hint {
