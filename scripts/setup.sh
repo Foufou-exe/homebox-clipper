@@ -25,7 +25,6 @@ command -v bun >/dev/null || fail "Bun is required: https://bun.sh (or \"mise in
 ok "Bun $(bun --version)"
 if command -v node >/dev/null; then ok "Node $(node --version)"; else fail "Node.js LTS is required (used by Vite/WXT)"; fi
 if command -v docker >/dev/null; then ok "Docker (local HomeBox instance)"; else warn "Docker not found: the local HomeBox instance (compose.yaml) cannot be started"; fi
-if command -v rsvg-convert >/dev/null; then ok "rsvg-convert (bun run icons)"; else warn "rsvg-convert not found: only needed to regenerate the icons"; fi
 
 echo "2. Dependencies"
 # Lifecycle scripts are skipped (supply-chain hardening); the project's own step runs explicitly.

@@ -24,6 +24,22 @@ export default defineConfig({
       // private addresses is enforced by src/background/config/url-policy.ts.
       'http://*/*',
     ],
+    // `icons` (green tile) comes from public/icon/<size>.png. Toolbar: the outline icon for light toolbars; Firefox
+    // switches to the dark-toolbar variant itself. Chrome keeps one icon: switching needs the colour scheme, which an
+    // MV3 service worker cannot read without the `offscreen` permission, and the light variant stays legible on dark.
+    action: {
+      default_icon: { 16: 'icon/light-16.png', 32: 'icon/light-32.png' },
+      ...(browser === 'firefox'
+        ? {
+            // `light` is the icon shown on a dark theme, `dark` the one shown on a light theme.
+            theme_icons: [16, 32].map((size) => ({
+              light: `icon/dark-${size}.png`,
+              dark: `icon/light-${size}.png`,
+              size,
+            })),
+          }
+        : {}),
+    },
     // Firefox only: fixed add-on id (keeps the data between temporary loads and identifies the
     // add-on on addons.mozilla.org), minimum version, and the data collection declaration (the order
     // page content leaves the browser only to the user's own HomeBox instance, after confirmation).
@@ -54,7 +70,15 @@ export default defineConfig({
       'docs/store/amo-build.md',
     ],
     // Never shipped, even inside an allowed folder: raw fixtures, secrets, private keys and certificates.
-    excludeSources: ['**/raw/**', '**/*.pepper', '**/.env*', '**/*.pem', '**/*.key', '**/*.p12', '**/*.pfx'],
+    excludeSources: [
+      '**/raw/**',
+      '**/*.pepper',
+      '**/.env*',
+      '**/*.pem',
+      '**/*.key',
+      '**/*.p12',
+      '**/*.pfx',
+    ],
   },
   hooks: {
     'build:manifestGenerated': (_wxt, manifest) => {

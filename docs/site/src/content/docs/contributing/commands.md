@@ -53,4 +53,3 @@ The site is not part of `bun run ci`: run `bun run docs:build` yourself after a 
 |---------|--------------|
 | `bun run setup` | Prepares your machine: tools check, dependencies, `.env` of the local HomeBox, optional `pre-push` hook. Safe to re-run |
 | `bun run zip` | Builds the distributable archives into `.output/` (`homebox-clipper-<version>-chrome.zip`, `-firefox.zip` and `-sources.zip`) |
-| `bun run icons` | Regenerates `public/icon/*.png` from `src/assets/logo.svg` (needs `rsvg-convert`) |

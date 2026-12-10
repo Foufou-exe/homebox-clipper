@@ -17,7 +17,6 @@ The same guide, in English and French, with more detail per topic, is on the
 | Docker with Compose | recent (local HomeBox instance) | `docker compose version` |
 | Chrome or Chromium | recent | |
 | Firefox | 140 or later (optional, to test the Firefox build) | |
-| `rsvg-convert` (librsvg) | optional, only for `bun run icons` | |
 
 [mise](https://mise.jdx.dev) installs Bun and Node at the right versions: run `mise install` in the
 project folder (it reads `mise.toml`).
@@ -153,7 +152,6 @@ Every command is run with `bun run <script>`.
 | `bun run homebox:up` | Starts the local HomeBox instance |
 | `bun run homebox:down` | Stops the local HomeBox instance |
 | `bun run homebox:logs` | Follows the HomeBox logs |
-| `bun run icons` | Regenerates `public/icon/*.png` from `src/assets/logo.svg` |
 | `bun run docs:install` | Installs the documentation site dependencies (`docs/site/`, frozen lockfile) |
 | `bun run docs:dev` | Previews the documentation site with live reload |
 | `bun run docs:build` | Builds the documentation site and checks its internal links and anchors |
