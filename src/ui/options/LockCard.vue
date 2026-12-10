@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref, useId } from 'vue';
-import { DEFAULT_LOCK_SETTINGS, LOCK_POLICIES, isLockPolicy, type LockPolicy } from '@/shared/lock-policy';
+import {
+  DEFAULT_LOCK_SETTINGS,
+  LOCK_POLICIES,
+  isLockPolicy,
+  type LockPolicy,
+} from '@/shared/lock-policy';
 import { send } from '@/shared/messages';
 import { t, type MessageKey } from '@/ui/i18n';
 
@@ -57,13 +62,21 @@ async function onChange(event: Event) {
 </script>
 
 <template>
-  <section class="card">
-    <h2>{{ t('lock.settings.title') }}</h2>
-    <p class="intro">{{ t('lock.settings.intro') }}</p>
+  <section class="card hb-card">
+    <div>
+      <h2 class="hb-card__title">{{ t('lock.settings.title') }}</h2>
+      <p class="intro hb-card__desc">{{ t('lock.settings.intro') }}</p>
+    </div>
     <fieldset class="policies" :aria-describedby="`${id}-why ${id}-help`">
       <legend>{{ t('lock.settings.legend') }}</legend>
-      <label v-for="value in LOCK_POLICIES" :key="value" class="radio">
-        <input type="radio" :name="`${id}-policy`" :value="value" :checked="policy === value" @change="onChange" />
+      <label v-for="value in LOCK_POLICIES" :key="value" class="radio hb-choice">
+        <input
+          type="radio"
+          :name="`${id}-policy`"
+          :value="value"
+          :checked="policy === value"
+          @change="onChange"
+        />
         {{ t(LABELS[value]) }}
       </label>
     </fieldset>
@@ -75,43 +88,32 @@ async function onChange(event: Event) {
 </template>
 
 <style scoped>
-h2 {
-  font-size: 17px;
-  margin: 0 0 8px;
-}
 .intro,
 .help {
   color: var(--color-text-muted);
-  font-size: 13px;
 }
 .help {
-  margin: 6px 0 0;
+  font-size: 13px;
+  margin: 0;
 }
 .policies {
   border: none;
   padding: 0;
-  margin: 8px 0 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 legend {
   color: var(--color-text);
   font-size: 14px;
   font-weight: 600;
   padding: 0;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 .radio {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   color: var(--color-text);
-  font-size: 14px;
   margin: 0;
-}
-.radio input {
-  width: auto;
 }
 .radio input:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -120,10 +122,14 @@ legend {
 .error {
   color: var(--color-danger);
   font-size: 13px;
+  margin: 0;
 }
 .success {
   color: var(--color-accent-text);
   font-size: 13px;
-  margin: 6px 0 0;
+  margin: 0;
+}
+.success:empty {
+  position: absolute;
 }
 </style>

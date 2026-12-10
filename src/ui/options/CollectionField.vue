@@ -35,15 +35,22 @@ watch(
 
 /** Known single collection with the default setting: nothing to choose (FR-004). */
 const single = computed(
-  () => !props.instance.collectionInvalid && !setting.value?.chosen && setting.value?.seen?.several === false,
+  () =>
+    !props.instance.collectionInvalid &&
+    !setting.value?.chosen &&
+    setting.value?.seen?.several === false,
 );
 const currentText = computed(() => {
   const s = setting.value;
   if (s?.chosen) return s.chosen.name;
   if (!s?.seen) return t('collections.defaultOfKey');
-  return single.value ? t('collections.onlyOne', [s.seen.name]) : t('collections.defaultOfKeyNamed', [s.seen.name]);
+  return single.value
+    ? t('collections.onlyOne', [s.seen.name])
+    : t('collections.defaultOfKeyNamed', [s.seen.name]);
 });
-const onlyOneInList = computed(() => !!list.value && list.value.collections.length < 2 && !list.value.setting.chosen);
+const onlyOneInList = computed(
+  () => !!list.value && list.value.collections.length < 2 && !list.value.setting.chosen,
+);
 
 function show(res: CollectionList) {
   list.value = res;
@@ -78,7 +85,11 @@ async function save() {
   busy.value = true;
   announce.value = '';
   try {
-    const res = await send({ type: 'instance/set-collection', instanceId: props.instance.id, collectionId: choice.value || null });
+    const res = await send({
+      type: 'instance/set-collection',
+      instanceId: props.instance.id,
+      collectionId: choice.value || null,
+    });
     if (!res?.ok || !res.value) {
       error.value = res && !res.ok ? res.error : 'COLLECTIONS_UNAVAILABLE';
       state.value = 'error';
@@ -105,32 +116,55 @@ watch(
 </script>
 
 <template>
-  <div class="target-collection">
+  <div class="target-collection row-field">
     <p class="current">
       <span>{{ t('collections.label') }}</span>
       <strong>{{ currentText }}</strong>
     </p>
     <!-- M3: an unreadable stored setting refuses the imports until a collection is chosen again. -->
-    <ErrorBanner v-if="instance.collectionInvalid && !list" code="COLLECTION_UNAVAILABLE" :instance="instance.name" />
+    <ErrorBanner
+      v-if="instance.collectionInvalid && !list"
+      code="COLLECTION_UNAVAILABLE"
+      :instance="instance.name"
+    />
     <p v-if="locked" class="muted">{{ t('collections.unlockToChange') }}</p>
     <template v-else-if="!single">
-      <button type="button" :aria-expanded="open ? 'true' : 'false'" @click="toggle">{{ t('collections.change') }}</button>
+      <button
+        class="change hb-btn hb-btn--secondary"
+        type="button"
+        :aria-expanded="open ? 'true' : 'false'"
+        @click="toggle"
+      >
+        {{ t('collections.change') }}
+      </button>
       <div v-if="open" class="panel">
         <output v-if="state === 'loading'" class="muted">{{ t('collections.loading') }}</output>
         <ErrorBanner v-else-if="state === 'error'" :code="error" :instance="instance.name">
-          <button type="button" @click="load">{{ t('collections.retry') }}</button>
+          <button class="hb-btn hb-btn--secondary" type="button" @click="load">
+            {{ t('collections.retry') }}
+          </button>
         </ErrorBanner>
         <template v-else-if="state === 'ready' && list">
-          <ErrorBanner v-if="list.missing" code="COLLECTION_UNAVAILABLE" :instance="instance.name" />
-          <p v-if="onlyOneInList" class="muted">{{ t('collections.onlyOneOnInstance', [list.defaultCollection.name]) }}</p>
+          <ErrorBanner
+            v-if="list.missing"
+            code="COLLECTION_UNAVAILABLE"
+            :instance="instance.name"
+          />
+          <p v-if="onlyOneInList" class="muted">
+            {{ t('collections.onlyOneOnInstance', [list.defaultCollection.name]) }}
+          </p>
           <template v-else>
-            <label :for="selectId">{{ t('collections.label') }}</label>
-            <select :id="selectId" v-model="choice">
-              <option value="">{{ t('collections.defaultOfKeyNamed', [list.defaultCollection.name]) }}</option>
+            <label class="hb-field__label" :for="selectId">{{ t('collections.label') }}</label>
+            <select :id="selectId" v-model="choice" class="hb-input">
+              <option value="">
+                {{ t('collections.defaultOfKeyNamed', [list.defaultCollection.name]) }}
+              </option>
               <option v-for="c in list.collections" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
             <p class="muted">{{ t('collections.help') }}</p>
-            <button type="button" :disabled="busy" @click="save">{{ t('collections.save') }}</button>
+            <button class="hb-btn" type="button" :disabled="busy" @click="save">
+              {{ t('collections.save') }}
+            </button>
           </template>
         </template>
       </div>
@@ -140,29 +174,51 @@ watch(
 </template>
 
 <style scoped>
-.target-collection {
-  margin: 8px 0;
-  font-size: 13px;
+.row-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-border);
+}
+.row-field > :not(.current):not(.change) {
+  order: 1;
+  flex-basis: 100%;
+  margin: 0;
 }
 .current {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 4px;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
   overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.current strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
 }
 .panel {
-  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
 }
-.panel label {
-  display: block;
-  margin-bottom: 2px;
+.panel .hb-field__label {
+  margin: 0;
+}
+.panel .hb-input {
+  width: 100%;
 }
 .muted {
   color: var(--color-text-muted);
+  font-size: 13px;
 }
 output.muted {
   display: block;
-  margin: 1em 0;
 }
 </style>

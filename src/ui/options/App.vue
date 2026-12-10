@@ -22,7 +22,6 @@ import InstanceForm from './InstanceForm.vue';
 import InstancesCard from './InstancesCard.vue';
 import PassphraseCard from './PassphraseCard.vue';
 import ProjectLinks from '@/ui/components/ProjectLinks.vue';
-import ThemeToggle from '@/ui/components/ThemeToggle.vue';
 import UpdateBanner from '@/ui/components/UpdateBanner.vue';
 import { t } from '@/ui/i18n';
 import { THEME_VALUES, saveTheme, themeLabel, themePreference as theme } from '@/ui/theme';
@@ -33,6 +32,17 @@ const error = ref<ErrorCode | null>(null);
 const success = ref<string | null>(null);
 /** Spec 024 (FR-007): the collection named after a successful test, or why it could not be read. */
 const collectionNote = ref<string | null>(null);
+/** Side navigation: plain anchors to the cards; the entry last used is the current one (no scroll-spy). */
+const activeSection = ref('sec-instance');
+const sections = computed(() => [
+  { id: 'sec-instance', label: multi.value ? t('options.instancesTitle') : t('options.title') },
+  { id: 'sec-lock', label: t('lock.settings.title') },
+  { id: 'sec-history', label: t('options.historyTitle') },
+  { id: 'sec-warranty', label: t('warranty.settings.title') },
+  { id: 'sec-tags', label: t('tags.settings.title') },
+  { id: 'sec-appearance', label: t('options.appearance') },
+  { id: 'sec-help', label: t('options.helpTitle') },
+]);
 const historyCard = ref<InstanceType<typeof HistoryCard> | null>(null);
 /**
  * Spec 016: from two instances on, one card per instance (InstancesCard). With a single instance, the page keeps
@@ -131,7 +141,8 @@ async function lock() {
 
 /** Global deletion (every instance), with its own wording from two instances on (US4-9). */
 async function remove() {
-  if (!window.confirm(multi.value ? t('options.confirmDeleteAll') : t('options.confirmDelete'))) return;
+  if (!window.confirm(multi.value ? t('options.confirmDeleteAll') : t('options.confirmDelete')))
+    return;
   await send({ type: 'config/delete' });
   success.value = null;
   error.value = null;
@@ -142,172 +153,245 @@ async function remove() {
 </script>
 
 <template>
-  <AppHeader :subtitle="t('options.subtitle')">
-    <ThemeToggle />
-  </AppHeader>
-  <main class="options">
-    <UpdateBanner />
-    <section class="card">
-      <h1>{{ multi ? t('options.instancesTitle') : t('options.title') }}</h1>
-      <p class="intro">
-        {{ t('options.intro') }}
-      </p>
+  <AppHeader :subtitle="t('options.subtitle')" />
+  <div class="options">
+    <nav class="side-nav" :aria-label="t('options.navLabel')">
+      <a
+        v-for="section in sections"
+        :key="section.id"
+        :href="`#${section.id}`"
+        :aria-current="activeSection === section.id ? 'true' : undefined"
+        @click="activeSection = section.id"
+        @focus="activeSection = section.id"
+      >
+        {{ section.label }}
+      </a>
+    </nav>
+    <main class="sections">
+      <UpdateBanner />
+      <section id="sec-instance" class="card hb-card">
+        <div>
+          <h1 class="hb-card__title">
+            {{ multi ? t('options.instancesTitle') : t('options.title') }}
+          </h1>
+          <p class="intro hb-card__desc">
+            {{ t('options.intro') }}
+          </p>
+        </div>
 
-      <InstanceBadge v-if="view.configured && !multi && current" :instance="current" />
+        <InstanceBadge v-if="view.configured && !multi && current" :instance="current" />
 
-      <p v-if="view.needsPassphrase" class="notice" role="alert">
-        {{ t('options.legacyKeyNotice') }}
-      </p>
+        <p v-if="view.needsPassphrase" class="notice" role="alert">
+          {{ t('options.legacyKeyNotice') }}
+        </p>
 
-      <div v-if="view.configured && !view.needsPassphrase" class="session">
-        <span v-if="view.locked" class="chip">{{ t('options.locked') }}</span>
-        <span v-if="view.locked">{{ t('options.lockedHint') }}</span>
-        <template v-else>
-          <span class="chip">{{ t('options.unlocked') }}</span>
-          <span>{{ t('options.unlockedHint') }}</span>
-          <button v-if="!multi" type="button" :disabled="busy" @click="test">{{ t('options.test') }}</button>
-          <button type="button" :disabled="busy" @click="lock">{{ t('options.lock') }}</button>
-        </template>
-      </div>
+        <div v-if="view.configured && !view.needsPassphrase" class="session">
+          <span v-if="view.locked" class="chip">{{ t('options.locked') }}</span>
+          <span v-if="view.locked">{{ t('options.lockedHint') }}</span>
+          <template v-else>
+            <span class="chip">{{ t('options.unlocked') }}</span>
+            <span class="session-hint">{{ t('options.unlockedHint') }}</span>
+            <button
+              v-if="!multi"
+              type="button"
+              class="hb-btn hb-btn--secondary"
+              :disabled="busy"
+              @click="test"
+            >
+              {{ t('options.test') }}
+            </button>
+            <button type="button" class="hb-btn hb-btn--secondary" :disabled="busy" @click="lock">
+              {{ t('options.lock') }}
+            </button>
+          </template>
+        </div>
 
-      <PassphraseCard v-if="view.configured && !view.needsPassphrase" :view="view" @changed="refresh" />
+        <PassphraseCard
+          v-if="view.configured && !view.needsPassphrase"
+          :view="view"
+          @changed="refresh"
+        />
 
-      <ErrorBanner v-if="error" :code="error">
-        <button v-if="error === 'PERMISSION_DENIED' && view.configured" type="button" @click="requestAccess">
-          {{ t('instances.requestAccess') }}
-        </button>
-      </ErrorBanner>
-      <p v-if="success" class="success" role="status">{{ success }}</p>
-      <p v-if="success && collectionNote" class="collection-note">{{ collectionNote }}</p>
+        <ErrorBanner v-if="error" :code="error">
+          <button
+            v-if="error === 'PERMISSION_DENIED' && view.configured"
+            type="button"
+            class="hb-btn hb-btn--secondary"
+            @click="requestAccess"
+          >
+            {{ t('instances.requestAccess') }}
+          </button>
+        </ErrorBanner>
+        <p v-if="success" class="success" role="status">{{ success }}</p>
+        <p v-if="success && collectionNote" class="collection-note">{{ collectionNote }}</p>
 
-      <InstanceForm v-if="!view.configured" :view="view" @done="onFirstInstance" />
+        <InstanceForm v-if="!view.configured" :view="view" @done="onFirstInstance" />
 
-      <InstanceForm v-else-if="!multi && current" :view="view" mode="edit" :instance="current" plain-ids @done="onSaved">
-        <template #actions="{ busy: saving }">
-          <button type="button" :disabled="saving || busy" @click="remove">{{ t('options.deleteConfig') }}</button>
-        </template>
-      </InstanceForm>
-      <!-- Spec 024: target collection of the single instance (FR-001). -->
-      <CollectionField
-        v-if="view.configured && !multi && current"
-        :instance="current"
-        :locked="view.locked !== false || view.needsPassphrase === true"
-        @changed="refresh"
-      />
-      <!-- Spec 018: default template of the single instance (FR-024). -->
-      <DefaultTemplateField
-        v-if="view.configured && !multi && current"
-        :instance="current"
-        :locked="view.locked !== false || view.needsPassphrase === true"
-      />
-      <!-- Spec 019: order fields setting of the single instance (FR-001). -->
-      <OrderFieldsSettings
-        v-if="view.configured && !multi && current"
-        :instance="current"
-        :locked="view.locked !== false || view.needsPassphrase === true"
-      />
+        <InstanceForm
+          v-else-if="!multi && current"
+          :view="view"
+          mode="edit"
+          :instance="current"
+          plain-ids
+          @done="onSaved"
+        >
+          <template #actions="{ busy: saving }">
+            <button
+              type="button"
+              class="hb-btn hb-btn--danger"
+              :disabled="saving || busy"
+              @click="remove"
+            >
+              {{ t('options.deleteConfig') }}
+            </button>
+          </template>
+        </InstanceForm>
+        <!-- Spec 024: target collection of the single instance (FR-001). -->
+        <CollectionField
+          v-if="view.configured && !multi && current"
+          :instance="current"
+          :locked="view.locked !== false || view.needsPassphrase === true"
+          @changed="refresh"
+        />
+        <!-- Spec 018: default template of the single instance (FR-024). -->
+        <DefaultTemplateField
+          v-if="view.configured && !multi && current"
+          :instance="current"
+          :locked="view.locked !== false || view.needsPassphrase === true"
+        />
+        <!-- Spec 019: order fields setting of the single instance (FR-001). -->
+        <OrderFieldsSettings
+          v-if="view.configured && !multi && current"
+          :instance="current"
+          :locked="view.locked !== false || view.needsPassphrase === true"
+        />
 
-      <!-- Spec 025: link to the order page, setting of the single instance (FR-001). -->
-      <OrderLinkSettings
-        v-if="view.configured && !multi && current"
-        :instance="current"
-        :locked="view.locked !== false || view.needsPassphrase === true"
-      />
+        <!-- Spec 025: link to the order page, setting of the single instance (FR-001). -->
+        <OrderLinkSettings
+          v-if="view.configured && !multi && current"
+          :instance="current"
+          :locked="view.locked !== false || view.needsPassphrase === true"
+        />
 
-      <InstancesCard v-if="view.configured" :view="view" @changed="onChanged" />
+        <InstancesCard v-if="view.configured" :view="view" @changed="onChanged" />
 
-      <div v-if="multi" class="actions">
-        <button type="button" :disabled="busy" @click="remove">{{ t('options.deleteAll') }}</button>
-      </div>
-    </section>
+        <div v-if="multi" class="actions">
+          <button type="button" class="hb-btn hb-btn--danger" :disabled="busy" @click="remove">
+            {{ t('options.deleteAll') }}
+          </button>
+        </div>
+      </section>
 
-    <LockCard />
+      <LockCard id="sec-lock" />
 
-    <HistoryCard ref="historyCard" :instances="view.instances ?? []" />
+      <HistoryCard id="sec-history" ref="historyCard" :instances="view.instances ?? []" />
 
-    <WarrantyCard />
+      <WarrantyCard id="sec-warranty" />
 
-    <TagsCard />
+      <TagsCard id="sec-tags" />
 
-    <section class="card">
-      <h2>{{ t('options.appearance') }}</h2>
-      <fieldset class="themes">
-        <legend class="sr-only">{{ t('theme.legend') }}</legend>
-        <label v-for="value in THEME_VALUES" :key="value" class="radio">
-          <input v-model="theme" type="radio" name="theme" :value="value" @change="onTheme" />
-          {{ themeLabel(value) }}
-        </label>
-      </fieldset>
-    </section>
+      <section id="sec-appearance" class="card hb-card">
+        <h2 class="hb-card__title">{{ t('options.appearance') }}</h2>
+        <fieldset class="hb-segmented">
+          <legend class="hb-sr-only">{{ t('theme.legend') }}</legend>
+          <label v-for="value in THEME_VALUES" :key="value" class="hb-segmented__option">
+            <input v-model="theme" type="radio" name="theme" :value="value" @change="onTheme" />
+            {{ themeLabel(value) }}
+          </label>
+        </fieldset>
+      </section>
 
-    <section class="card">
-      <h2>{{ t('options.helpTitle') }}</h2>
-      <p class="intro">{{ t('options.helpIntro') }}</p>
-      <ProjectLinks variant="buttons" />
-    </section>
-  </main>
+      <section id="sec-help" class="card hb-card">
+        <div>
+          <h2 class="hb-card__title">{{ t('options.helpTitle') }}</h2>
+          <p class="intro hb-card__desc">{{ t('options.helpIntro') }}</p>
+        </div>
+        <ProjectLinks variant="buttons" />
+      </section>
+    </main>
+  </div>
 </template>
 
 <style scoped>
+/* Two columns; below ~720px the wrapped nav stacks above the cards (flex-wrap, no media query). */
 .options {
-  max-width: 560px;
-  margin: 24px auto;
-  padding: 0 16px;
-}
-.options .card {
-  padding: 16px 20px;
-}
-h1,
-h2 {
-  font-size: 17px;
-  margin: 0 0 8px;
-}
-.themes {
-  border: none;
-  padding: 0;
-  margin: 0;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 24px 72px;
   display: flex;
-  gap: 16px;
   flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
 }
-.radio {
+.side-nav {
+  flex: 0 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: sticky;
+  top: 16px;
+}
+.side-nav a {
+  min-height: 44px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--color-text);
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  text-decoration: none;
   font-size: 14px;
-  margin: 0;
-}
-.radio input {
-  width: auto;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-.intro,
-.help {
+  font-weight: 500;
   color: var(--color-text-muted);
-  font-size: 13px;
 }
-.help {
-  margin: 4px 0 0;
+.side-nav a:hover {
+  background: var(--color-hover);
+}
+.side-nav a[aria-current='true'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.side-nav a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.sections {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sections .card {
+  margin: 0;
+  padding: 24px;
+  scroll-margin-top: 16px;
+}
+@media (max-width: 720px) {
+  .side-nav {
+    position: static;
+    flex-basis: 100%;
+  }
+}
+.intro {
+  color: var(--color-text-muted);
 }
 .actions {
   display: flex;
   gap: 8px;
-  margin-top: 16px;
 }
 .session {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px 16px;
   flex-wrap: wrap;
-  margin: 10px 0;
-  font-size: 13px;
+  padding: 14px 16px;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-lg);
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+.session-hint {
+  flex: 1;
 }
 .notice {
   background: var(--color-warning-bg);
@@ -315,20 +399,18 @@ h2 {
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: 13px;
-}
-.error {
-  color: var(--color-danger);
-  font-size: 13px;
+  margin: 0;
 }
 .success {
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
+  margin: 0;
 }
 .collection-note {
   font-size: 13px;
-  margin: 4px 0 0;
+  margin: -12px 0 0;
   overflow-wrap: anywhere;
 }
 </style>

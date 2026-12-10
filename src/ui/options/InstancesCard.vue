@@ -73,7 +73,9 @@ function setError(id: string, code: ErrorCode | null) {
 async function focusAction(id: string, label: string) {
   await nextTick();
   const card = document.querySelector(`[data-instance="${CSS.escape(id)}"]`);
-  const target = [...(card?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === label);
+  const target = [...(card?.querySelectorAll('button') ?? [])].find(
+    (b) => b.textContent?.trim() === label,
+  );
   (target as HTMLButtonElement | undefined)?.focus();
 }
 
@@ -108,7 +110,8 @@ async function saveName(i: InstanceView) {
 
 function openEdit(i: InstanceView) {
   setError(i.id, null);
-  panel.value = panel.value?.id === i.id && panel.value.kind === 'edit' ? null : { id: i.id, kind: 'edit' };
+  panel.value =
+    panel.value?.id === i.id && panel.value.kind === 'edit' ? null : { id: i.id, kind: 'edit' };
 }
 
 async function onEdited(i: InstanceView, { error }: { name: string; error: ErrorCode | null }) {
@@ -127,7 +130,8 @@ async function test(i: InstanceView) {
       announce.value = t('common.instanceError', [i.name, t('options.connected')]);
       // Spec 024 (FR-007): the collection the imports go to, named after the test.
       const target = await readTargetCollection(i.id);
-      if (target && 'name' in target) announce.value += ` ${t('collections.testTarget', [target.name])}`;
+      if (target && 'name' in target)
+        announce.value += ` ${t('collections.testTarget', [target.name])}`;
       else if (target) setError(i.id, target.error);
     } else setError(i.id, res.error);
     emit('changed');
@@ -146,7 +150,10 @@ async function requestAccess(i: InstanceView) {
 
 async function remove(i: InstanceView) {
   // The confirmation names the instance (FR-033); the last one keeps the former message.
-  const question = instances.value.length > 1 ? t('instances.confirmDelete', [i.name]) : t('options.confirmDelete');
+  const question =
+    instances.value.length > 1
+      ? t('instances.confirmDelete', [i.name])
+      : t('options.confirmDelete');
   if (!window.confirm(question)) return;
   setError(i.id, null);
   busy.value = i.id;
@@ -163,7 +170,8 @@ async function remove(i: InstanceView) {
   }
 }
 
-const isOpen = (i: InstanceView, kind: 'rename' | 'edit') => panel.value?.id === i.id && panel.value.kind === kind;
+const isOpen = (i: InstanceView, kind: 'rename' | 'edit') =>
+  panel.value?.id === i.id && panel.value.kind === kind;
 </script>
 
 <template>
@@ -172,7 +180,7 @@ const isOpen = (i: InstanceView, kind: 'rename' | 'edit') => panel.value?.id ===
       <section
         v-for="i in instances"
         :key="i.id"
-        class="instance-card"
+        class="instance-card hb-card"
         role="group"
         :data-instance="i.id"
         :aria-label="t('instances.cardAria', [i.name])"
@@ -180,25 +188,59 @@ const isOpen = (i: InstanceView, kind: 'rename' | 'edit') => panel.value?.id ===
         <h2>{{ i.name }}</h2>
         <InstanceBadge :instance="i" />
         <p class="masked">{{ i.maskedKey }}</p>
-        <p v-if="i.keyState === 'unreadable' || i.keyState === 'missing'" class="key-state" role="status">
+        <p
+          v-if="i.keyState === 'unreadable' || i.keyState === 'missing'"
+          class="key-state"
+          role="status"
+        >
           {{ t('instances.keyUnreadable') }}
         </p>
 
         <ErrorBanner v-if="errors[i.id]" :code="errors[i.id]!" :instance="i.name">
-          <button v-if="errors[i.id] === 'PERMISSION_DENIED'" type="button" @click="requestAccess(i)">
+          <button
+            v-if="errors[i.id] === 'PERMISSION_DENIED'"
+            class="hb-btn hb-btn--secondary"
+            type="button"
+            @click="requestAccess(i)"
+          >
             {{ t('instances.requestAccess') }}
           </button>
         </ErrorBanner>
 
         <div class="card-actions">
-          <button v-if="canTest" type="button" :disabled="busy === i.id" @click="test(i)">{{ t('options.test') }}</button>
-          <button type="button" :aria-expanded="isOpen(i, 'rename') ? 'true' : 'false'" @click="openRename(i)">
+          <button
+            v-if="canTest"
+            class="hb-btn hb-btn--secondary"
+            type="button"
+            :disabled="busy === i.id"
+            @click="test(i)"
+          >
+            {{ t('options.test') }}
+          </button>
+          <button
+            class="hb-btn hb-btn--secondary"
+            type="button"
+            :aria-expanded="isOpen(i, 'rename') ? 'true' : 'false'"
+            @click="openRename(i)"
+          >
             {{ t('instances.rename') }}
           </button>
-          <button type="button" :aria-expanded="isOpen(i, 'edit') ? 'true' : 'false'" @click="openEdit(i)">
+          <button
+            class="hb-btn hb-btn--secondary"
+            type="button"
+            :aria-expanded="isOpen(i, 'edit') ? 'true' : 'false'"
+            @click="openEdit(i)"
+          >
             {{ t('instances.edit') }}
           </button>
-          <button type="button" :disabled="busy === i.id" @click="remove(i)">{{ t('instances.delete') }}</button>
+          <button
+            class="hb-btn hb-btn--ghost danger"
+            type="button"
+            :disabled="busy === i.id"
+            @click="remove(i)"
+          >
+            {{ t('instances.delete') }}
+          </button>
         </div>
         <!-- Spec 024: target collection of this instance only (FR-001). -->
         <CollectionField :instance="i" :locked="!canTest" @changed="emit('changed')" />
@@ -209,19 +251,29 @@ const isOpen = (i: InstanceView, kind: 'rename' | 'edit') => panel.value?.id ===
         <!-- Spec 025: link to the order page, setting of this instance only (FR-001). -->
         <OrderLinkSettings :instance="i" :locked="!canTest" />
 
-        <form v-if="isOpen(i, 'rename')" class="rename" @submit.prevent="saveName(i)" @keydown.esc="panel = null">
-          <label :for="`${uid}-rename-${i.id}`">{{ t('instances.rename') }}</label>
+        <form
+          v-if="isOpen(i, 'rename')"
+          class="rename"
+          @submit.prevent="saveName(i)"
+          @keydown.esc="panel = null"
+        >
+          <label class="hb-field__label" :for="`${uid}-rename-${i.id}`">{{
+            t('instances.rename')
+          }}</label>
           <input
             :id="`${uid}-rename-${i.id}`"
             ref="renameInput"
             v-model="newName"
+            class="hb-input"
             type="text"
             required
             :maxlength="MAX_NAME_LENGTH"
             autocomplete="off"
           />
           <!-- A single field: Enter submits the form too. -->
-          <button type="button" :disabled="busy === i.id" @click="saveName(i)">{{ t('instances.saveName') }}</button>
+          <button class="hb-btn" type="button" :disabled="busy === i.id" @click="saveName(i)">
+            {{ t('instances.saveName') }}
+          </button>
         </form>
 
         <InstanceForm
@@ -240,7 +292,7 @@ const isOpen = (i: InstanceView, kind: 'rename' | 'edit') => panel.value?.id ===
 
     <button
       ref="addButton"
-      class="add"
+      class="add hb-btn hb-btn--secondary"
       type="button"
       :disabled="atLimit"
       :aria-expanded="adding ? 'true' : 'false'"
@@ -249,7 +301,9 @@ const isOpen = (i: InstanceView, kind: 'rename' | 'edit') => panel.value?.id ===
     >
       {{ t('instances.add') }}
     </button>
-    <p v-if="atLimit" :id="limitId" class="help">{{ t('instances.limitReached', [String(max)]) }}</p>
+    <p v-if="atLimit" :id="limitId" class="help hb-field__hint">
+      {{ t('instances.limitReached', [String(max)]) }}
+    </p>
 
     <InstanceForm v-if="adding" :view="view" autofocus @done="onDone" @cancel="close" />
 
@@ -260,52 +314,59 @@ const isOpen = (i: InstanceView, kind: 'rename' | 'edit') => panel.value?.id ===
 
 <style scoped>
 .instances {
-  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.instances > * {
+  margin: 0;
 }
 .instance-card {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: 8px 10px;
-  margin: 0 0 8px;
+  align-self: stretch;
+  gap: 12px;
+  padding: 16px;
+  background: var(--color-surface-raised);
+}
+.instance-card > * {
+  margin: 0;
 }
 .instance-card h2 {
-  font-size: 15px;
-  margin: 0 0 6px;
+  font: 600 var(--text-lg, 16px) / 1.25 var(--font-display);
   overflow-wrap: anywhere;
 }
 .masked {
   color: var(--color-text-muted);
-  font-size: 12px;
-  margin: 6px 0 0;
+  font-size: 13px;
 }
 .key-state {
   background: var(--color-warning-bg);
   color: var(--color-warning-text);
   border-radius: var(--radius-sm);
   padding: 4px 8px;
-  font-size: 12px;
-  margin: 6px 0 0;
+  font-size: 13px;
 }
 .card-actions,
 .rename {
   display: flex;
-  gap: 6px;
+  gap: 10px;
   flex-wrap: wrap;
-  align-items: center;
-  margin-top: 8px;
+  align-items: flex-end;
+}
+.card-actions .danger {
+  margin-left: auto;
+  color: var(--color-danger);
+}
+.rename .hb-field__label {
+  flex-basis: 100%;
+  margin: 0 0 6px;
 }
 .rename input {
   flex: 1;
   min-width: 10em;
 }
-.help {
-  color: var(--color-text-muted);
-  font-size: 13px;
-  margin: 4px 0 0;
-}
 .instances-announce {
   display: block;
   font-size: 13px;
-  margin-top: 6px;
 }
 </style>

@@ -38,7 +38,11 @@ const filtered = computed(() => {
 });
 /** True if the list is actually displayed (open and non-empty). */
 const visible = computed(() => open.value && filtered.value.length > 0);
-const activeId = computed(() => (visible.value && active.value >= 0 && active.value < filtered.value.length ? optionId(active.value) : undefined));
+const activeId = computed(() =>
+  visible.value && active.value >= 0 && active.value < filtered.value.length
+    ? optionId(active.value)
+    : undefined,
+);
 const live = computed(() => {
   if (props.state === 'loading' && open.value) return t('orderFields.suggestionsLoading');
   return visible.value ? t('orderFields.suggestionsCount', [String(filtered.value.length)]) : '';
@@ -117,9 +121,10 @@ watch(active, async (index) => {
 
 <template>
   <div class="field-name-combobox">
-    <label :for="inputId">{{ label }}</label>
+    <label class="hb-field__label" :for="inputId">{{ label }}</label>
     <input
       :id="inputId"
+      class="hb-input"
       role="combobox"
       type="text"
       autocomplete="off"
@@ -162,10 +167,10 @@ watch(active, async (index) => {
 <style scoped>
 .field-name-combobox {
   position: relative;
+  width: 100%;
 }
 .field-name-combobox label {
-  display: block;
-  margin-top: 6px;
+  margin-top: 0;
 }
 .list {
   list-style: none;
@@ -176,12 +181,16 @@ watch(active, async (index) => {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
 }
 .option {
-  padding: 5px 8px;
+  padding: 8px 12px;
   cursor: pointer;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 .option.active {
   background: var(--color-accent);

@@ -25,7 +25,8 @@ const announce = ref('');
 async function load() {
   try {
     const res = await send({ type: 'order-link/get', instanceId: props.instance.id });
-    if (res?.ok && isOrderLinkSettings(res.value?.settings)) enabled.value = res.value.settings.enabled;
+    if (res?.ok && isOrderLinkSettings(res.value?.settings))
+      enabled.value = res.value.settings.enabled;
     else if (res && !res.ok) error.value = res.error;
   } catch {
     // the default (off) stays shown
@@ -60,36 +61,50 @@ onMounted(load);
 
 <template>
   <div class="order-link-settings" :data-locked="locked ? 'true' : undefined">
-    <div class="check">
-      <input :id="boxId" v-model="enabled" type="checkbox" :aria-describedby="helpId" />
-      <label :for="boxId">{{ t('orderLink.optionLabel') }}</label>
+    <div class="check hb-switch">
+      <input
+        :id="boxId"
+        v-model="enabled"
+        class="hb-switch__input"
+        type="checkbox"
+        role="switch"
+        :aria-describedby="helpId"
+      />
+      <div class="hb-switch__text">
+        <label class="hb-switch__label" :for="boxId">{{ t('orderLink.optionLabel') }}</label>
+        <p :id="helpId" class="muted help hb-switch__desc">{{ t('orderLink.optionHelp') }}</p>
+      </div>
     </div>
-    <p :id="helpId" class="muted help">{{ t('orderLink.optionHelp') }}</p>
     <ErrorBanner v-if="error" :code="error" :instance="instance.name" />
-    <button type="button" :disabled="busy" @click="save">{{ t('orderLink.save') }}</button>
+    <button class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="save">
+      {{ t('orderLink.save') }}
+    </button>
     <output class="announce">{{ announce }}</output>
   </div>
 </template>
 
 <style scoped>
 .order-link-settings {
-  margin: 8px 0;
-  font-size: 13px;
-}
-.check {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
 }
-.check input {
-  width: auto;
+.check,
+.names {
+  align-self: stretch;
+}
+.hb-switch__label {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-md);
+  cursor: pointer;
 }
 .muted {
   color: var(--color-text-muted);
 }
-.help {
-  margin: 2px 0 6px;
-  font-size: 12px;
+.hb-switch__desc {
+  margin: 4px 0 0;
 }
 .announce:empty {
   display: none;

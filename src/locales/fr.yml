@@ -77,8 +77,6 @@ theme:
   light: "Clair"
   dark: "Sombre"
   legend: "Thème"
-  ariaLabel: "Thème : $1. Changer de thème"
-  title: "Thème : $1"
 
 fields:
   name: "Nom du produit"
@@ -263,6 +261,7 @@ unlock:
 options:
   pageTitle: "HomeBox Clipper — Configuration"
   subtitle: "Configuration"
+  navLabel: "Sections des réglages"
   title: "Instance HomeBox"
   instancesTitle: "Instances HomeBox"
   intro: "L’extension communique uniquement avec votre instance HomeBox. La clé API est chiffrée avec votre phrase de passe et stockée localement dans ce navigateur ; elle n’est jamais envoyée ailleurs."

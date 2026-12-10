@@ -58,15 +58,23 @@ async function submit() {
   }
   busy.value = true;
   try {
-    const res = await send({ type: 'session/change-passphrase', current: current.value, next: next.value });
+    const res = await send({
+      type: 'session/change-passphrase',
+      current: current.value,
+      next: next.value,
+    });
     if (!res.ok) {
       error.value = res.error;
       return;
     }
     const names = res.value.reenter.map(
-      (reenter) => (res.value.view.instances ?? props.view.instances ?? []).find((i) => i.id === reenter)?.name ?? reenter,
+      (reenter) =>
+        (res.value.view.instances ?? props.view.instances ?? []).find((i) => i.id === reenter)
+          ?.name ?? reenter,
     );
-    status.value = names.length ? t('instances.reenterAfterChange', [names.join(', ')]) : t('passphrase.changed');
+    status.value = names.length
+      ? t('instances.reenterAfterChange', [names.join(', ')])
+      : t('passphrase.changed');
     clear();
     open.value = false;
     emit('changed');
@@ -82,46 +90,67 @@ async function submit() {
 
 <template>
   <div class="passphrase">
-    <button ref="toggleButton" type="button" :aria-expanded="open ? 'true' : 'false'" @click="toggle">
+    <button
+      ref="toggleButton"
+      class="hb-btn hb-btn--secondary"
+      type="button"
+      :aria-expanded="open ? 'true' : 'false'"
+      @click="toggle"
+    >
       {{ t('passphrase.changeTitle') }}
     </button>
     <form v-if="open" class="passphrase-form" @submit.prevent="submit" @keydown.esc="toggle">
-      <label :for="id('current')">{{ t('passphrase.current') }}</label>
-      <input
-        :id="id('current')"
-        ref="currentInput"
-        v-model="current"
-        name="current"
-        type="password"
-        autocomplete="current-password"
-        required
-      />
-      <label :for="id('next')">{{ t('passphrase.next') }}</label>
-      <input
-        :id="id('next')"
-        v-model="next"
-        name="next"
-        type="password"
-        autocomplete="new-password"
-        required
-        :minlength="MIN_PASSPHRASE_LENGTH"
-        :aria-describedby="id('help')"
-      />
-      <label :for="id('confirm')">{{ t('passphrase.confirm') }}</label>
-      <input
-        :id="id('confirm')"
-        v-model="confirm"
-        name="confirm"
-        type="password"
-        autocomplete="new-password"
-        required
-        :aria-invalid="mismatch"
-      />
-      <p :id="id('help')" class="help">{{ t('options.passphraseHelpNew', [String(MIN_PASSPHRASE_LENGTH)]) }}</p>
-      <p v-if="mismatch" class="error" role="alert">{{ t('options.mismatch') }}</p>
+      <div class="grid">
+        <div class="hb-field">
+          <label class="hb-field__label" :for="id('current')">{{ t('passphrase.current') }}</label>
+          <input
+            :id="id('current')"
+            ref="currentInput"
+            v-model="current"
+            class="hb-input"
+            name="current"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <div class="hb-field">
+          <label class="hb-field__label" :for="id('next')">{{ t('passphrase.next') }}</label>
+          <input
+            :id="id('next')"
+            v-model="next"
+            class="hb-input"
+            name="next"
+            type="password"
+            autocomplete="new-password"
+            required
+            :minlength="MIN_PASSPHRASE_LENGTH"
+            :aria-describedby="id('help')"
+          />
+          <p :id="id('help')" class="help hb-field__hint">
+            {{ t('options.passphraseHelpNew', [String(MIN_PASSPHRASE_LENGTH)]) }}
+          </p>
+        </div>
+        <div class="hb-field">
+          <label class="hb-field__label" :for="id('confirm')">{{ t('passphrase.confirm') }}</label>
+          <input
+            :id="id('confirm')"
+            v-model="confirm"
+            class="hb-input"
+            name="confirm"
+            type="password"
+            autocomplete="new-password"
+            required
+            :aria-invalid="mismatch"
+          />
+        </div>
+      </div>
+      <p v-if="mismatch" class="error hb-field__error" role="alert">{{ t('options.mismatch') }}</p>
       <ErrorBanner v-if="error" :code="error" />
       <div class="actions">
-        <button class="primary" type="submit" :disabled="busy">{{ t('passphrase.submit') }}</button>
+        <button class="primary hb-btn" type="submit" :disabled="busy">
+          {{ t('passphrase.submit') }}
+        </button>
       </div>
     </form>
     <p v-if="status" class="passphrase-status" role="status">{{ status }}</p>
@@ -129,22 +158,27 @@ async function submit() {
 </template>
 
 <style scoped>
-.passphrase {
-  margin: 10px 0;
+.passphrase-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
 }
-.help {
-  color: var(--color-text-muted);
-  font-size: 13px;
-  margin: 4px 0 0;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
 }
+.hb-field .hb-field__label {
+  margin-top: 0;
+}
+.help,
 .error {
-  color: var(--color-danger);
-  font-size: 13px;
+  margin: 6px 0 0;
 }
 .actions {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 10px;
 }
 .passphrase-status {
   background: var(--color-accent-soft);
@@ -152,5 +186,6 @@ async function submit() {
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: 13px;
+  margin: 10px 0 0;
 }
 </style>

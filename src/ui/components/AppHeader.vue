@@ -22,7 +22,13 @@ defineProps<{ subtitle?: string }>();
           <polygon points="14.4,22.2 29,14.9 43.6,22.2 29,29.5" style="fill: var(--logo-floor)" />
         </g>
         <circle cx="50" cy="50" r="11.2" style="fill: var(--logo-badge)" />
-        <path d="M50 44.624v10.752M44.624 50h10.752" style="stroke: var(--logo-badge-plus)" stroke-width="2.8" stroke-linecap="round" fill="none" />
+        <path
+          d="M50 44.624v10.752M44.624 50h10.752"
+          style="stroke: var(--logo-badge-plus)"
+          stroke-width="2.8"
+          stroke-linecap="round"
+          fill="none"
+        />
       </svg>
       <span>
         <span class="hb-logo__word name"><b>{{ t('header.brand') }}</b> <span class="clipper">{{ t('header.clipper') }}</span></span>
@@ -51,21 +57,5 @@ defineProps<{ subtitle?: string }>();
 }
 .actions {
   align-items: center;
-}
-/* ThemeToggle (settings) has no hb-icon-btn class: same look, until the settings are redone (#190). */
-.actions :deep(.header-icon) {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-md);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  color: var(--color-text-muted);
-}
-.actions :deep(.header-icon:hover) {
-  background: var(--color-hover);
 }
 </style>
