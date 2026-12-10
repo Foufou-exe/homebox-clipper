@@ -7,6 +7,22 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.16.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.15.7...v0.16.0) (2026-12-10)
+
+
+### Features
+
+* 2026 extension icons, light and dark toolbar variants ([#195](https://github.com/Foufou-exe/homebox-clipper/issues/195)) ([20eaa38](https://github.com/Foufou-exe/homebox-clipper/commit/20eaa3874c68649445512f53ab58fea0b3ecebe3))
+* 2026 identity colour tokens and embedded fonts ([#192](https://github.com/Foufou-exe/homebox-clipper/issues/192)) ([db267cd](https://github.com/Foufou-exe/homebox-clipper/commit/db267cd9724e89c890dd8727ab4169aa705a4c7e))
+* 2026 mockup components and popup screens ([#196](https://github.com/Foufou-exe/homebox-clipper/issues/196)) ([d0a4b2f](https://github.com/Foufou-exe/homebox-clipper/commit/d0a4b2feea7f37175241618192cc50a3dad51cf9))
+* 2026 mockup line icons in the interface ([#194](https://github.com/Foufou-exe/homebox-clipper/issues/194)) ([24811bc](https://github.com/Foufou-exe/homebox-clipper/commit/24811bc244c5502e173291eb46702baf88c592d3))
+* 2026 settings page with side navigation and cards ([#197](https://github.com/Foufou-exe/homebox-clipper/issues/197)) ([2291de6](https://github.com/Foufou-exe/homebox-clipper/commit/2291de6cdf1b7d8d34d055b184b2df91922cf329))
+
+
+### Documentation
+
+* 2026 identity in docs, store screenshots and credits ([#198](https://github.com/Foufou-exe/homebox-clipper/issues/198)) ([b37f76e](https://github.com/Foufou-exe/homebox-clipper/commit/b37f76e350b7688656344b24778caf5df43af789))
+
 ## [0.15.7](https://github.com/Foufou-exe/homebox-clipper/compare/v0.15.6...v0.15.7) (2026-12-06)
 
 
