@@ -23,5 +23,5 @@ SOFTWARE.
 ---
 
 Third-party assets: the logo files derived from the HomeBox logo
-(src/assets/logo.svg and the icons in public/icon/) remain under the
+(the logo drawn in src/ui/components/AppHeader.vue, the icons in public/icon/ and the documentation site logo) remain under the
 AGPL-3.0 license of the HomeBox project (© HomeBox contributors). See README.md.

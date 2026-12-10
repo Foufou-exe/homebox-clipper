@@ -285,7 +285,7 @@ captions are optional and are not part of the store fields.
 
 Useful because extensions with a tile are listed ahead of those without. Avoid text, keep it readable at
 half size, saturated colors, full bleed. Suggestion: the project logo (HomeBox box with "+" badge,
-`src/assets/logo.svg`) centered on the HomeBox blue, with a simple cart-to-box arrow. Marquee (1400x560)
+`public/icon/128.png`) on the green tile of the extension icon, with a simple cart-to-box arrow. Marquee (1400x560)
 is not needed.
 
 ## 6. Submission checklist

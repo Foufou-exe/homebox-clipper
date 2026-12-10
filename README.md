@@ -170,11 +170,12 @@ Privacy: see the **[privacy policy](PRIVACY.md)**.
 
 ## Credits
 
-- The logo reuses the [HomeBox](https://github.com/sysadminsmedia/homebox) box
-  (© HomeBox contributors, AGPL-3.0 license), unmodified, with a "+" badge specific to
-  homebox-clipper added (`src/assets/logo.svg`).
-- The interface colors are those of HomeBox's default theme.
-- Line icons inspired by [Feather Icons](https://feathericons.com) (MIT).
+- The logo is derived from the [HomeBox](https://github.com/sysadminsmedia/homebox) box
+  (© HomeBox contributors, AGPL-3.0 license), redrawn with a "+" badge specific to
+  homebox-clipper (`src/ui/components/AppHeader.vue`, `public/icon/`).
+- Fonts: [Inter](https://github.com/rsms/inter) and [Space Grotesk](https://github.com/floriankarsten/space-grotesk),
+  SIL Open Font License 1.1 (`src/ui/fonts/`).
+- The close icon comes from [Feather Icons](https://feathericons.com) (MIT).
 
 ## License
 

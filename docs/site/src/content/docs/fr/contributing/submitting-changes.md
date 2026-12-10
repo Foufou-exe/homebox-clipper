@@ -31,7 +31,7 @@ documentation.
    - une page de marchand : [Tests et fixtures](/homebox-clipper/fr/contributing/testing-and-fixtures/) et
      [Ajouter un marchand](/homebox-clipper/fr/contributing/adding-a-merchant/) ;
    - l'interface : vérifiez-la dans les thèmes clair **et** sombre (les couleurs sont des variables CSS dans
-     `src/ui/theme.css`) ;
+     `src/ui/styles/tokens.css`) ;
    - le site de documentation : voir [Modifier la documentation](#modifier-la-documentation).
 
 3. Faites un commit avec un message au format [Conventional Commits](https://www.conventionalcommits.org/fr/).

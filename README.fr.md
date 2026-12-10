@@ -175,11 +175,12 @@ Confidentialité : voir la **[politique de confidentialité](PRIVACY.fr.md)**.
 
 ## Crédits
 
-- Le logo reprend la boîte de [HomeBox](https://github.com/sysadminsmedia/homebox)
-  (© contributeurs HomeBox, licence AGPL-3.0), sans modification, à laquelle s'ajoute une pastille
-  « + » propre à homebox-clipper (`src/assets/logo.svg`).
-- Les couleurs de l'interface sont celles du thème par défaut de HomeBox.
-- Icônes au trait inspirées de [Feather Icons](https://feathericons.com) (MIT).
+- Le logo est dérivé de la boîte de [HomeBox](https://github.com/sysadminsmedia/homebox)
+  (© contributeurs HomeBox, licence AGPL-3.0), redessiné avec une pastille « + » propre à
+  homebox-clipper (`src/ui/components/AppHeader.vue`, `public/icon/`).
+- Polices : [Inter](https://github.com/rsms/inter) et [Space Grotesk](https://github.com/floriankarsten/space-grotesk),
+  licence SIL Open Font License 1.1 (`src/ui/fonts/`).
+- L'icône de fermeture vient de [Feather Icons](https://feathericons.com) (MIT).
 
 ## Licence
 

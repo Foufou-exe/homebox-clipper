@@ -417,8 +417,8 @@ pas d'option « jamais ». Le bouton 🔒 verrouille toujours immédiatement. Un
 
 ## Thèmes
 
-La popup suit le thème du système par défaut. Le bouton de la barre d'outils fait défiler *Automatique (système)*,
-*Clair* et *Sombre* ; le choix est mémorisé.
+La popup et la page de configuration suivent le thème du système par défaut. La section *Apparence* de la
+configuration propose *Automatique (système)*, *Clair* et *Sombre* ; le choix est mémorisé.
 
 ## Aide et projet
 
