@@ -98,7 +98,7 @@ describe('SummaryView: one warranty section per product (011, Q-U17, R7, FR-001)
     const w = await mountSummary(purchase([product('a'), product('b')]));
     const card = w.findAll('.line')[0]!;
     const html = card.html();
-    expect(html.indexOf('class="editor"')).toBeLessThan(html.indexOf('class="warranty"'));
+    expect(html.indexOf('class="editor hb-card"')).toBeLessThan(html.indexOf('class="warranty hb-section__content"'));
     await card.get('label.pick input[type="checkbox"]').setValue(false);
     expect(fields(w)).toHaveLength(1);
   });

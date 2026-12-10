@@ -38,6 +38,7 @@ const versions = readVersion();
 }
 .footer {
   justify-content: center;
+  gap: 16px;
   font-size: 12px;
 }
 .project-link {

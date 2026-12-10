@@ -329,7 +329,7 @@ describe('popup: history view (Q-U23, SC-002)', () => {
     expect((summary.element as HTMLElement).closest('[style*="display: none"]')).not.toBeNull();
 
     const back = wrapper.findComponent(HistoryView).find('button');
-    expect(back.text()).toBe('Retour');
+    expect(back.attributes('aria-label')).toBe('Retour');
     await back.trigger('click');
     await flushPromises();
     expect(wrapper.findComponent(HistoryView).exists()).toBe(false);
@@ -562,7 +562,9 @@ describe('HistoryList: delete and clear all (012, US3, Q-U22)', () => {
     serve(ready([historyEntry()]));
     const w = mount(HistoryView, { props: { instances: INSTANCES }, attachTo: document.body });
     await flushPromises();
-    const focusables = w.findAll('button, a[href]').map((e) => e.classes().join(' ') || e.element.tagName);
+    const focusables = w
+      .findAll('button, a[href]')
+      .map((e) => ['back', 'clear-all', 'delete'].find((c) => e.classes().includes(c)) ?? e.element.tagName);
     expect(focusables).toEqual(['back', 'clear-all', 'A', 'delete']);
     w.unmount();
   });

@@ -25,6 +25,7 @@ import EntityTypePicker from '@/ui/components/EntityTypePicker.vue';
 import ErrorBanner from '@/ui/components/ErrorBanner.vue';
 import FieldEditor from '@/ui/components/FieldEditor.vue';
 import InstanceBadge from '@/ui/components/InstanceBadge.vue';
+import Icon from '@/ui/components/Icon.vue';
 import InstancePicker from '@/ui/components/InstancePicker.vue';
 import { defaultInstance } from '@/ui/instances';
 import { displayedCollection } from '@/shared/collections';
@@ -48,7 +49,7 @@ import {
 } from './build-draft';
 import { createTargetLoader } from './target-loader';
 import { DOCUMENT_KIND_KEYS, DOCUMENT_KIND_OPTIONS } from '@/ui/document-kind-keys';
-import { t } from '@/ui/i18n';
+import { errorMessage, t } from '@/ui/i18n';
 import type { PickedDocument } from '@/ui/read-pdf';
 import {
   applyTemplate,
@@ -914,7 +915,19 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
     <p v-if="loading" class="muted" role="status">{{ t('summary.detecting') }}</p>
 
     <template v-else>
-      <ErrorBanner v-if="detectError" :code="detectError" tone="warning" />
+      <div v-if="detectError === 'NOT_AN_ORDER_PAGE'" role="alert">
+        <details class="hb-section not-order">
+          <summary class="hb-section__summary">
+            <span class="hb-section__label">{{ errorMessage(detectError) }}</span>
+            <Icon name="chev" class="hb-section__chev" />
+          </summary>
+          <div class="hb-section__content">
+            <p class="muted">{{ t('summary.supportedStores', [supportedStores]) }}</p>
+            <p class="muted">{{ t('summary.reportHint') }}</p>
+          </div>
+        </details>
+      </div>
+      <ErrorBanner v-else-if="detectError" :code="detectError" tone="warning" />
       <ErrorBanner v-for="w in warnings" :key="w" :code="w" tone="warning" />
       <template v-if="tagState === 'unavailable'">
         <ErrorBanner code="TAGS_UNAVAILABLE" tone="warning" :instance="errorInstance" />
@@ -922,15 +935,11 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
       </template>
       <!-- Spec 018: a template list that cannot be read never blocks an import without template (US5-3). -->
       <ErrorBanner v-if="templateState === 'unavailable'" :code="templateError" tone="warning" :instance="errorInstance">
-        <button type="button" :disabled="submitting || dialog.kind !== 'none'" @click="loadTemplates">{{ t('templates.retry') }}</button>
+        <button class="hb-btn hb-btn--secondary" type="button" :disabled="submitting || dialog.kind !== 'none'" @click="loadTemplates">{{ t('templates.retry') }}</button>
       </ErrorBanner>
       <output v-if="defaultTpl.state === 'unavailable'" class="muted">{{ t('templates.defaultNotApplied') }}</output>
       <output v-if="defaultTpl.state === 'missing'" class="muted">{{ t('templates.defaultMissing') }}</output>
       <p class="visually-hidden" aria-live="polite">{{ templateAnnounce }}</p>
-      <template v-if="detectError === 'NOT_AN_ORDER_PAGE'">
-        <p class="muted">{{ t('summary.supportedStores', [supportedStores]) }}</p>
-        <p class="muted">{{ t('summary.reportHint') }}</p>
-      </template>
       <p v-if="detectError" class="muted">{{ t('summary.manualHint') }}</p>
 
       <OrderLocationField
@@ -945,7 +954,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
       />
 
       <h2 v-if="purchase && multi" class="section-title">{{ t('summary.detectedProducts') }}</h2>
-      <div v-for="line in lines" :key="line.key" class="line card">
+      <div v-for="line in lines" :key="line.key" class="line">
         <label v-if="lines.length > 1" class="pick">
           <input v-model="line.selected" type="checkbox" />
           <span>{{ line.draft.name || t('summary.unnamedProduct') }}</span>
@@ -1008,7 +1017,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
         />
         <ErrorBanner v-if="line.selected && loadFailed.has(line.key)" :code="loadFailed.get(line.key)!.code" tone="warning">
           <p class="failed-name">{{ t('templates.loadFailed', [loadFailed.get(line.key)!.name]) }}</p>
-          <button type="button" :disabled="submitting || dialog.kind !== 'none'" @click="chooseTemplate(line, loadFailed.get(line.key)!.id)">
+          <button class="hb-btn hb-btn--secondary" type="button" :disabled="submitting || dialog.kind !== 'none'" @click="chooseTemplate(line, loadFailed.get(line.key)!.id)">
             {{ t('templates.retry') }}
           </button>
         </ErrorBanner>
@@ -1039,7 +1048,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
             <span class="muted">{{ t('location.productLabel') }} :</span>
             <strong>{{ locationText(line.location) }}</strong>
             <button
-              class="link"
+              class="link hb-link"
               type="button"
               :aria-label="t('location.useOrderFor', [productName(line)])"
               @click="useOrderLocation(line)"
@@ -1048,7 +1057,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
             </button>
           </template>
           <button
-            class="link"
+            class="link hb-link"
             type="button"
             :aria-label="t('location.editFor', [productName(line)])"
             :aria-expanded="editingLines.has(line.key) ? 'true' : 'false'"
@@ -1078,45 +1087,50 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
         :required-message="lines[0] && needsLocation(lines[0]) ? locationRequiredMessage : undefined"
       />
 
-      <h2 class="section-title">{{ t('summary.documentsTitle') }}</h2>
-      <div class="card">
-        <ul class="docs">
-          <li v-for="d in documents" :key="d.doc.id">
-            <label class="pick">
-              <input v-model="d.selected" type="checkbox" />
-              <span>
-                {{ d.doc.label }}
-                <small class="muted">
-                  {{ d.doc.origin === 'detected' ? t('summary.originDetected') : t('summary.originLocal') }}
-                  {{ formatSize(d.doc.size) }}
-                </small>
-              </span>
-            </label>
-            <button v-if="d.doc.origin === 'manual'" class="link" type="button" @click="removeManual(d.doc.id)">
-              {{ t('summary.remove') }}
-            </button>
-            <div class="kind-row">
-              <label :for="`${uid}-kind-${d.doc.id}`" class="kind-label">{{ t('documents.kindShort') }}</label>
-              <select
-                :id="`${uid}-kind-${d.doc.id}`"
-                v-model="d.doc.kind"
-                class="kind"
-                :aria-label="t('documents.kindFor', [d.doc.label])"
-              >
-                <option v-for="k in DOCUMENT_KIND_OPTIONS" :key="k" :value="k">{{ t(DOCUMENT_KIND_KEYS[k].label) }}</option>
-              </select>
-            </div>
-          </li>
-          <li v-if="documents.length === 0" class="muted">{{ t('summary.noDocuments') }}</li>
-        </ul>
-        <DocumentPicker :allow-replace="documents.some((d) => d.doc.origin === 'detected')" @add="onPicked" />
-      </div>
+      <details class="hb-section" :open="documents.length > 0">
+        <summary class="hb-section__summary">
+          <span class="hb-section__label">{{ t('summary.documentsTitle') }}</span>
+          <Icon name="chev" class="hb-section__chev" />
+        </summary>
+        <div class="hb-section__content">
+          <ul class="docs">
+            <li v-for="d in documents" :key="d.doc.id">
+              <label class="pick">
+                <input v-model="d.selected" type="checkbox" />
+                <span>
+                  {{ d.doc.label }}
+                  <small class="muted">
+                    {{ d.doc.origin === 'detected' ? t('summary.originDetected') : t('summary.originLocal') }}
+                    {{ formatSize(d.doc.size) }}
+                  </small>
+                </span>
+              </label>
+              <button v-if="d.doc.origin === 'manual'" class="link hb-link" type="button" @click="removeManual(d.doc.id)">
+                {{ t('summary.remove') }}
+              </button>
+              <div class="kind-row">
+                <label :for="`${uid}-kind-${d.doc.id}`" class="kind-label">{{ t('documents.kindShort') }}</label>
+                <select
+                  :id="`${uid}-kind-${d.doc.id}`"
+                  v-model="d.doc.kind"
+                  class="kind hb-input"
+                  :aria-label="t('documents.kindFor', [d.doc.label])"
+                >
+                  <option v-for="k in DOCUMENT_KIND_OPTIONS" :key="k" :value="k">{{ t(DOCUMENT_KIND_KEYS[k].label) }}</option>
+                </select>
+              </div>
+            </li>
+            <li v-if="documents.length === 0" class="muted">{{ t('summary.noDocuments') }}</li>
+          </ul>
+          <DocumentPicker :allow-replace="documents.some((d) => d.doc.origin === 'detected')" @add="onPicked" />
+        </div>
+      </details>
 
-      <div v-if="dialog.kind === 'no-invoice'" class="dialog" role="alertdialog" aria-labelledby="noinv">
+      <div v-if="dialog.kind === 'no-invoice'" class="dialog hb-card" role="alertdialog" aria-labelledby="noinv">
         <p id="noinv">{{ t('summary.noInvoicePrompt') }}</p>
         <div class="actions">
-          <button class="primary" type="button" @click="checkDuplicates">{{ t('summary.createAnyway') }}</button>
-          <button type="button" @click="dialog = { kind: 'none' }">{{ t('summary.back') }}</button>
+          <button class="primary hb-btn" type="button" @click="checkDuplicates">{{ t('summary.createAnyway') }}</button>
+          <button class="hb-btn hb-btn--secondary" type="button" @click="dialog = { kind: 'none' }">{{ t('summary.back') }}</button>
         </div>
       </div>
 
@@ -1146,20 +1160,44 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
       <ErrorBanner v-if="confirmError" :code="confirmError" :instance="errorInstance" />
 
       <div class="actions footer">
-        <button ref="addButton" class="primary" type="button" :disabled="!canSubmit" @click="onAdd">
+        <button ref="addButton" class="primary hb-btn hb-btn--lg" type="button" :disabled="!canSubmit" @click="onAdd">
           {{ dialog.kind === 'checking' ? t('summary.checking') : t('summary.add') }}
         </button>
-        <button type="button" @click="cancel">{{ t('summary.cancel') }}</button>
+        <button class="hb-btn hb-btn--secondary hb-btn--lg" type="button" @click="cancel">{{ t('summary.cancel') }}</button>
       </div>
     </template>
   </section>
 </template>
 
 <style scoped>
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+/* The global label rule (theme.css) must not add a top margin to the mockup labels. */
+.summary :deep(.hb-field__label),
+.summary :deep(.hb-switch__text) {
+  margin-top: 0;
+}
+.summary :deep(.hb-section),
+.summary :deep(.hb-card) {
+  margin: 0;
+}
+.summary :deep(.hb-section + .hb-section) {
+  margin: 0;
+}
 .target-collection {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
-  margin: 4px 0 0;
+  margin: -8px 0 0;
+  padding: 0 16px;
   overflow-wrap: anywhere;
 }
 .line :deep(.editor) {
@@ -1167,17 +1205,19 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
 }
 .muted {
   color: var(--color-text-muted);
+  margin: 0;
 }
 output.muted {
   display: block;
-  margin: 1em 0;
+}
+.not-order .hb-section__label {
+  font-weight: 600;
 }
 .product-location {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin: 8px 0 2px;
   font-size: 13px;
 }
 .product-location .line-location {
@@ -1186,9 +1226,10 @@ output.muted {
 .pick {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  margin: 0;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 .pick input {
   width: auto;
@@ -1197,7 +1238,7 @@ output.muted {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 6px 0;
+  margin: 0;
 }
 .photo img {
   width: 64px;
@@ -1211,7 +1252,10 @@ output.muted {
 .docs {
   list-style: none;
   padding: 0;
-  margin: 0 0 6px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .docs li {
   display: flex;
@@ -1224,47 +1268,57 @@ output.muted {
   flex-basis: 100%;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding-left: 22px;
 }
 .kind-label {
+  margin: 0;
   font-size: 12px;
   color: var(--color-text-muted);
 }
 .kind {
-  font: inherit;
-  font-size: 12px;
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 3px;
+  width: auto;
   max-width: 100%;
 }
 .link {
   border: none;
+  margin-left: 0;
   color: var(--color-accent-text);
-  padding: 2px 4px;
 }
 .dialog {
-  background: var(--color-surface);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-lg);
-  padding: 8px 10px;
-  margin: 10px 0;
+  border-color: var(--color-accent);
+  padding: 16px;
+  gap: 12px;
+  margin: 0;
 }
 .dialog p {
-  margin: 0 0 6px;
+  margin: 0;
 }
 .actions {
   display: flex;
   gap: 8px;
 }
+.dialog .actions .hb-btn {
+  flex: 1;
+}
+/* Pinned to the bottom of the scroll area (App.vue owns .content): it stays visible while the form scrolls. */
 .footer {
-  margin-top: 12px;
+  position: sticky;
+  bottom: -16px; /* flush with the bottom edge of .content, past its 16px padding */
+  z-index: 1;
+  margin: 0 -16px -16px;
+  padding: 12px 16px;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+}
+.footer .hb-btn {
+  flex: 1;
+}
+.footer .primary {
+  flex: 2;
 }
 .required {
-  margin: 6px 0;
+  margin: 0;
   color: var(--color-danger);
   font-size: 13px;
 }

@@ -4,6 +4,7 @@ import type { LocationChoice, LocationOption } from '@/shared/types';
 import ErrorBanner from '@/ui/components/ErrorBanner.vue';
 import LocationPicker from '@/ui/components/LocationPicker.vue';
 import { t } from '@/ui/i18n';
+import Icon from '@/ui/components/Icon.vue';
 
 /**
  * The order's only location field. A HomeBox object has only one parent: with a single product, it is
@@ -27,26 +28,32 @@ const requiredId = 'order-location-required';
 </script>
 
 <template>
-  <div class="card location-section">
-    <p v-if="state === 'loading'" class="muted" role="status">{{ t('location.loading') }}</p>
-    <template v-else-if="state === 'unavailable'">
-      <ErrorBanner :code="error" tone="warning" :instance="instance" />
-      <p class="muted">{{ t('location.unavailableHint') }}</p>
-    </template>
-    <p v-else-if="options.length === 0" class="muted">{{ t('location.empty') }}</p>
-    <template v-else>
-      <LocationPicker
-        v-model="model"
-        class="order-location"
-        :options="options"
-        :label="multi ? t('location.orderLabel') : t('location.singleLabel')"
-        :described-by="[multi ? helpId : '', requiredMessage ? requiredId : ''].filter(Boolean).join(' ') || undefined"
-        :invalid="!!requiredMessage || invalid"
-      />
-      <p v-if="multi" :id="helpId" class="muted help">{{ t('location.orderHelp') }}</p>
-    </template>
-    <p v-if="requiredMessage" :id="requiredId" class="required" role="alert">{{ requiredMessage }}</p>
-  </div>
+  <details class="hb-section location-section" :open="!!requiredMessage || invalid || state !== 'ready'">
+    <summary class="hb-section__summary">
+      <span class="hb-section__label">{{ multi ? t('location.orderLabel') : t('location.singleLabel') }}</span>
+      <Icon name="chev" class="hb-section__chev" />
+    </summary>
+    <div class="hb-section__content">
+      <p v-if="state === 'loading'" class="muted" role="status">{{ t('location.loading') }}</p>
+      <template v-else-if="state === 'unavailable'">
+        <ErrorBanner :code="error" tone="warning" :instance="instance" />
+        <p class="muted">{{ t('location.unavailableHint') }}</p>
+      </template>
+      <p v-else-if="options.length === 0" class="muted">{{ t('location.empty') }}</p>
+      <template v-else>
+        <LocationPicker
+          v-model="model"
+          class="order-location"
+          :options="options"
+          :label="multi ? t('location.orderLabel') : t('location.singleLabel')"
+          :described-by="[multi ? helpId : '', requiredMessage ? requiredId : ''].filter(Boolean).join(' ') || undefined"
+          :invalid="!!requiredMessage || invalid"
+        />
+        <p v-if="multi" :id="helpId" class="muted help">{{ t('location.orderHelp') }}</p>
+      </template>
+      <p v-if="requiredMessage" :id="requiredId" class="required" role="alert">{{ requiredMessage }}</p>
+    </div>
+  </details>
 </template>
 
 <style scoped>

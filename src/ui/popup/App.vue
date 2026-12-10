@@ -8,7 +8,6 @@ import AppHeader from '@/ui/components/AppHeader.vue';
 import ProjectLinks from '@/ui/components/ProjectLinks.vue';
 import ErrorBanner from '@/ui/components/ErrorBanner.vue';
 import Icon from '@/ui/components/Icon.vue';
-import ThemeToggle from '@/ui/components/ThemeToggle.vue';
 import UpdateBanner from '@/ui/components/UpdateBanner.vue';
 import { t } from '@/ui/i18n';
 import InstanceBadge from '@/ui/components/InstanceBadge.vue';
@@ -181,37 +180,36 @@ function openOptions() {
 <template>
   <div class="popup">
     <AppHeader>
-      <ThemeToggle />
       <button
         v-if="view.configured"
         ref="historyButton"
-        class="header-icon"
+        class="header-icon hb-icon-btn"
         type="button"
         :aria-label="t('history.openAria')"
         :title="t('history.openTitle')"
         :aria-pressed="showHistory"
         @click="openHistory"
       >
-        <Icon name="history" />
+        <Icon name="history" :size="20" />
       </button>
       <button
         v-if="view.configured && !view.locked && !view.needsPassphrase"
-        class="header-icon"
+        class="header-icon hb-icon-btn"
         type="button"
         :aria-label="t('popup.lockAria')"
         :title="t('popup.lockTitle')"
         @click="lock"
       >
-        <Icon name="lock" />
+        <Icon name="lock" :size="20" />
       </button>
       <button
-        class="header-icon"
+        class="header-icon hb-icon-btn"
         type="button"
         :aria-label="t('popup.optionsLabel')"
         :title="t('popup.optionsLabel')"
         @click="openOptions"
       >
-        <Icon name="settings" />
+        <Icon name="settings" :size="20" />
       </button>
     </AppHeader>
 
@@ -225,14 +223,14 @@ function openOptions() {
       />
       <div v-show="!showHistory">
         <!-- Outside the v-if chain below: the notice must never hide the summary. -->
-        <p v-if="view.needsPassphrase && !view.locked && screen !== 'setup'" class="notice" role="alert">
+        <p v-if="view.needsPassphrase && !view.locked && screen !== 'setup'" class="notice hb-banner" role="alert">
           {{ t('popup.unprotectedPrefix') }}
           <button class="link" type="button" @click="openOptions">{{ t('popup.unprotectedLink') }}</button>.
         </p>
 
         <p v-if="screen === 'loading'" class="muted" role="status">{{ t('popup.loading') }}</p>
 
-        <section v-else-if="screen === 'setup'" class="card">
+        <section v-else-if="screen === 'setup'" class="card hb-card">
           <p v-if="view.needsPassphrase">
             {{ t('popup.setupPassphrase') }}
           </p>
@@ -284,21 +282,27 @@ function openOptions() {
   text-align: center;
 }
 .content {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 8px 12px 12px;
+  padding: 12px 16px 16px;
+  scroll-padding-bottom: 96px; /* footer height + margin: a focused field never sits under it */
 }
 .card p {
-  margin: 0 0 10px;
+  margin: 0;
+}
+.card .primary {
+  align-self: flex-start;
 }
 .muted {
   color: var(--color-text-muted);
 }
 .notice {
+  margin: 0 0 12px;
+  font-size: var(--text-sm);
   background: var(--color-warning-bg);
   color: var(--color-warning-text);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  font-size: 12px;
+  border-color: transparent;
 }
 .link {
   border: none;

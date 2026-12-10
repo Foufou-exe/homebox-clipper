@@ -4,6 +4,7 @@ import type { WarrantyDraft } from '@/shared/types';
 import { isValidIsoDate, reconcileWarranty, type NoDefaultReason } from '@/shared/warranty';
 import { t } from '@/ui/i18n';
 import { warrantyErrors } from '@/ui/popup/drafts';
+import Icon from '@/ui/components/Icon.vue';
 
 /**
  * Warranty section of one product on the confirmation screen (spec 011): shows exactly what will be sent
@@ -99,126 +100,125 @@ watch(
 </script>
 
 <template>
-  <fieldset class="warranty">
-    <legend>
-      <h3>{{ t('warranty.title') }}</h3>
-    </legend>
+  <details class="hb-section" :open="errors.length > 0">
+    <summary class="hb-section__summary">
+      <span class="hb-section__label">{{ t('warranty.title') }}</span>
+      <Icon name="chev" class="hb-section__chev" />
+    </summary>
+    <fieldset class="warranty hb-section__content">
+      <legend class="hb-sr-only">
+        <h3>{{ t('warranty.title') }}</h3>
+      </legend>
 
-    <template v-if="model">
-      <!-- Spec 018: a warranty filled from a HomeBox template is labelled « Template » (no extra catalog key). -->
-      <p class="origin">{{ model.origin === 'template' ? t('templates.label') : t(`warranty.origin.${model.origin}`) }}</p>
+      <template v-if="model">
+        <!-- Spec 018: a warranty filled from a HomeBox template is labelled « Template » (no extra catalog key). -->
+        <p class="origin">{{ model.origin === 'template' ? t('templates.label') : t(`warranty.origin.${model.origin}`) }}</p>
 
-      <label :for="`${id}-expires`">{{ t('warranty.expires') }}</label>
-      <input
-        :id="`${id}-expires`"
-        ref="dateInput"
-        type="date"
-        :value="model.expires ?? ''"
-        :disabled="model.lifetime"
-        :aria-label="multi ? t('warranty.expiresFor', [name]) : undefined"
-        :aria-describedby="`${id}-help${noPurchaseDate ? ` ${id}-nodate` : ''}`"
-        @input="edit({ expires: ($event.target as HTMLInputElement).value || null })"
-      />
-      <p v-if="noPurchaseDate && !model.lifetime" :id="`${id}-nodate`" class="help">{{ t('warranty.noPurchaseDate') }}</p>
-      <p v-if="expired" class="help" role="note">{{ t('warranty.expired') }}</p>
+        <div class="hb-field">
+          <label class="hb-field__label" :for="`${id}-expires`">{{ t('warranty.expires') }}</label>
+          <input
+            :id="`${id}-expires`"
+            ref="dateInput"
+            class="hb-input"
+            type="date"
+            :value="model.expires ?? ''"
+            :disabled="model.lifetime"
+            :aria-label="multi ? t('warranty.expiresFor', [name]) : undefined"
+            :aria-describedby="`${id}-help${noPurchaseDate ? ` ${id}-nodate` : ''}`"
+            @input="edit({ expires: ($event.target as HTMLInputElement).value || null })"
+          />
+          <p v-if="noPurchaseDate && !model.lifetime" :id="`${id}-nodate`" class="help">{{ t('warranty.noPurchaseDate') }}</p>
+          <p v-if="expired" class="help" role="note">{{ t('warranty.expired') }}</p>
+        </div>
 
-      <label class="pick">
-        <input
-          type="checkbox"
-          :checked="model.lifetime"
-          :aria-label="multi ? t('warranty.lifetimeFor', [name]) : undefined"
-          :aria-describedby="`${id}-help`"
-          @change="toggleLifetime(($event.target as HTMLInputElement).checked)"
-        />
-        <span>{{ t('warranty.lifetime') }}</span>
-      </label>
+        <label class="pick hb-switch">
+          <input
+            class="hb-switch__input"
+            type="checkbox"
+            :checked="model.lifetime"
+            :aria-label="multi ? t('warranty.lifetimeFor', [name]) : undefined"
+            :aria-describedby="`${id}-help`"
+            @change="toggleLifetime(($event.target as HTMLInputElement).checked)"
+          />
+          <span class="hb-switch__text hb-switch__label">{{ t('warranty.lifetime') }}</span>
+        </label>
 
-      <label :for="`${id}-details`">{{ t('warranty.details') }}</label>
-      <textarea
-        :id="`${id}-details`"
-        :value="model.details"
-        rows="2"
-        maxlength="1000"
-        :aria-label="multi ? t('warranty.detailsFor', [name]) : undefined"
-        :aria-describedby="`${id}-help`"
-        @input="onDetails(($event.target as HTMLTextAreaElement).value)"
-      />
+        <div class="hb-field">
+          <label class="hb-field__label" :for="`${id}-details`">{{ t('warranty.details') }}</label>
+          <textarea
+            :id="`${id}-details`"
+            class="hb-input"
+            :value="model.details"
+            rows="2"
+            maxlength="1000"
+            :aria-label="multi ? t('warranty.detailsFor', [name]) : undefined"
+            :aria-describedby="`${id}-help`"
+            @input="onDetails(($event.target as HTMLTextAreaElement).value)"
+          />
+        </div>
 
-      <p :id="`${id}-help`" class="help">{{ t('warranty.help') }}</p>
-      <p v-if="model.edited" class="help">{{ t('warranty.edited') }}</p>
+        <p :id="`${id}-help`" class="help">{{ t('warranty.help') }}</p>
+        <p v-if="model.edited" class="help">{{ t('warranty.edited') }}</p>
 
-      <ul v-if="errors.length" class="errors" role="alert">
-        <li v-for="e in errors" :key="e">{{ e }}</li>
-      </ul>
+        <ul v-if="errors.length" class="errors" role="alert">
+          <li v-for="e in errors" :key="e">{{ e }}</li>
+        </ul>
 
-      <button type="button" :aria-label="multi ? t('warranty.removeFor', [name]) : undefined" @click="remove">
-        {{ t('warranty.remove') }}
-      </button>
-    </template>
+        <button
+          type="button"
+          class="hb-btn hb-btn--secondary"
+          :aria-label="multi ? t('warranty.removeFor', [name]) : undefined"
+          @click="remove"
+        >
+          {{ t('warranty.remove') }}
+        </button>
+      </template>
 
-    <template v-else>
-      <p class="none">{{ t('warranty.none') }}</p>
-      <p v-if="showReason" :id="`${id}-reason`" class="help reason">{{ t(`warranty.reason.${reason!}`) }}</p>
-      <button
-        ref="addButton"
-        type="button"
-        :aria-label="multi ? t('warranty.addFor', [name]) : undefined"
-        :aria-describedby="showReason ? `${id}-reason` : undefined"
-        @click="add"
-      >
-        {{ t('warranty.add') }}
-      </button>
-    </template>
+      <template v-else>
+        <p class="none">{{ t('warranty.none') }}</p>
+        <p v-if="showReason" :id="`${id}-reason`" class="help reason">{{ t(`warranty.reason.${reason!}`) }}</p>
+        <button
+          ref="addButton"
+          type="button"
+          class="hb-btn hb-btn--secondary"
+          :aria-label="multi ? t('warranty.addFor', [name]) : undefined"
+          :aria-describedby="showReason ? `${id}-reason` : undefined"
+          @click="add"
+        >
+          {{ t('warranty.add') }}
+        </button>
+      </template>
 
-    <p class="sr-only" role="status">{{ announce }}</p>
-  </fieldset>
+      <p class="sr-only" role="status">{{ announce }}</p>
+    </fieldset>
+  </details>
 </template>
 
 <style scoped>
 .warranty {
-  border: none;
-  border-top: 1px solid var(--color-border);
-  padding: 8px 0 0;
-  margin: 10px 0 0;
+  border: 0;
+  margin: 0;
   min-width: 0;
 }
 h3 {
-  display: inline;
   margin: 0;
-  font-size: 13px;
+  font-size: inherit;
 }
-.origin {
-  margin: 0 0 4px;
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-.none {
-  margin: 0 0 4px;
-  font-size: 13px;
-}
+.origin,
+.none,
 .help {
+  margin: 0;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
-  font-size: 12px;
-  margin: 4px 0 0;
-}
-.pick {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-text);
-  font-size: 13px;
-}
-.pick input {
-  width: auto;
 }
 .errors {
   color: var(--color-danger);
   font-size: 12px;
-  margin: 6px 0 0;
+  margin: 0;
   padding-left: 16px;
 }
-button {
-  margin-top: 8px;
+.hb-btn {
+  align-self: flex-start;
 }
 .sr-only {
   position: absolute;

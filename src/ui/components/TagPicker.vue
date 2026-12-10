@@ -12,6 +12,7 @@ import {
 } from '@/shared/tags';
 import type { TagOption } from '@/shared/types';
 import { t } from '@/ui/i18n';
+import Icon from '@/ui/components/Icon.vue';
 
 const props = defineProps<{
   lines: TagLine[];
@@ -176,94 +177,94 @@ watch(active, async (index) => {
 </script>
 
 <template>
-  <fieldset class="tag-picker" :aria-describedby="helpId">
-    <legend>{{ t('tags.title') }}</legend>
-    <p :id="helpId" class="help">{{ t('tags.help') }}</p>
-    <ul v-if="lines.length" class="tags">
-      <li v-for="(line, i) in lines" :key="line.key" class="tag">
-        <input
-          :id="boxId(i)"
-          type="checkbox"
-          :checked="line.checked"
-          :aria-describedby="describedBy(line, i)"
-          @change="toggle(i, $event)"
-        />
-        <label :for="boxId(i)">{{ line.name }}</label>
-        <template v-if="statusOf(line)">
-          <span :id="badgeId(i)" class="badge" :class="`badge-${statusOf(line)}`">{{ t(BADGES[statusOf(line)!].label) }}</span>
-          <span :id="badgeHelpId(i)" class="visually-hidden">{{ t(BADGES[statusOf(line)!].help) }}</span>
-        </template>
-      </li>
-    </ul>
-    <p v-else class="none">{{ t('tags.none') }}</p>
-
-    <div class="add">
-      <label :for="inputId" class="add-label">{{ t('tags.add.label') }}</label>
-      <input
-        :id="inputId"
-        role="combobox"
-        type="text"
-        autocomplete="off"
-        spellcheck="false"
-        aria-autocomplete="list"
-        :aria-label="t('tags.add.labelFor', [productName])"
-        :aria-expanded="visible ? 'true' : 'false'"
-        :aria-controls="listId"
-        :aria-activedescendant="activeId"
-        :placeholder="t('tags.add.placeholder')"
-        :disabled="full"
-        :aria-describedby="full ? limitId : undefined"
-        :value="query"
-        @input="onInput"
-        @blur="close"
-        @keydown="onKeydown"
-      />
-      <!-- ARIA combobox pattern (W3C APG): the mousedown on each option is the pointer equivalent only. -->
-      <ul v-show="visible" :id="listId" class="list" role="listbox" :aria-label="t('tags.add.label')">
-        <li
-          v-for="(item, i) in items"
-          :id="optionId(i)"
-          :key="item.kind === 'existing' ? item.option.id : 'create'"
-          role="option"
-          class="option"
-          :class="{ active: i === active }"
-          :aria-selected="i === active ? 'true' : 'false'"
-          @mousedown.prevent
-          @mouseenter="active = i"
-          @click="choose(i)"
-        >
-          {{ item.kind === 'existing' ? item.option.name : t('tags.add.create', [item.name]) }}
+  <details class="hb-section" :open="!!error">
+    <summary class="hb-section__summary">
+      <span class="hb-section__label">{{ t('tags.title') }}</span>
+      <Icon name="chev" class="hb-section__chev" />
+    </summary>
+    <fieldset class="tag-picker hb-section__content" :aria-describedby="helpId">
+      <legend class="hb-sr-only">{{ t('tags.title') }}</legend>
+      <p :id="helpId" class="help">{{ t('tags.help') }}</p>
+      <ul v-if="lines.length" class="tags">
+        <li v-for="(line, i) in lines" :key="line.key" class="tag">
+          <input
+            :id="boxId(i)"
+            type="checkbox"
+            :checked="line.checked"
+            :aria-describedby="describedBy(line, i)"
+            @change="toggle(i, $event)"
+          />
+          <label :for="boxId(i)">{{ line.name }}</label>
+          <template v-if="statusOf(line)">
+            <span :id="badgeId(i)" class="badge" :class="`badge-${statusOf(line)}`">{{ t(BADGES[statusOf(line)!].label) }}</span>
+            <span :id="badgeHelpId(i)" class="visually-hidden">{{ t(BADGES[statusOf(line)!].help) }}</span>
+          </template>
         </li>
       </ul>
-      <p v-if="full" :id="limitId" class="limit">{{ t('tags.errors.tooMany') }}</p>
-      <p v-if="error && !(full && error === 'tooMany')" class="error" role="alert">{{ t(ERROR_KEYS[error]) }}</p>
-    </div>
-  </fieldset>
+      <p v-else class="none">{{ t('tags.none') }}</p>
+
+      <div class="add hb-field">
+        <label :for="inputId" class="add-label hb-field__label">{{ t('tags.add.label') }}</label>
+        <input
+          :id="inputId"
+          class="hb-input"
+          role="combobox"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          aria-autocomplete="list"
+          :aria-label="t('tags.add.labelFor', [productName])"
+          :aria-expanded="visible ? 'true' : 'false'"
+          :aria-controls="listId"
+          :aria-activedescendant="activeId"
+          :placeholder="t('tags.add.placeholder')"
+          :disabled="full"
+          :aria-describedby="full ? limitId : undefined"
+          :value="query"
+          @input="onInput"
+          @blur="close"
+          @keydown="onKeydown"
+        />
+        <!-- ARIA combobox pattern (W3C APG): the mousedown on each option is the pointer equivalent only. -->
+        <ul v-show="visible" :id="listId" class="list" role="listbox" :aria-label="t('tags.add.label')">
+          <li
+            v-for="(item, i) in items"
+            :id="optionId(i)"
+            :key="item.kind === 'existing' ? item.option.id : 'create'"
+            role="option"
+            class="option"
+            :class="{ active: i === active }"
+            :aria-selected="i === active ? 'true' : 'false'"
+            @mousedown.prevent
+            @mouseenter="active = i"
+            @click="choose(i)"
+          >
+            {{ item.kind === 'existing' ? item.option.name : t('tags.add.create', [item.name]) }}
+          </li>
+        </ul>
+        <p v-if="full" :id="limitId" class="limit">{{ t('tags.errors.tooMany') }}</p>
+        <p v-if="error && !(full && error === 'tooMany')" class="error" role="alert">{{ t(ERROR_KEYS[error]) }}</p>
+      </div>
+    </fieldset>
+  </details>
 </template>
 
 <style scoped>
 .tag-picker {
   position: relative;
   border: none;
-  margin: 8px 0 2px;
-  padding: 0;
+  margin: 0;
   min-width: 0;
-}
-legend {
-  padding: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text);
 }
 .help,
 .none {
-  margin: 2px 0 4px;
-  font-size: 12px;
+  margin: 0;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 .tags {
   list-style: none;
-  margin: 0 0 4px;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
@@ -299,11 +300,6 @@ legend {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-.add-label {
-  display: block;
-  font-size: 12px;
-  color: var(--color-text-muted);
 }
 .list {
   list-style: none;

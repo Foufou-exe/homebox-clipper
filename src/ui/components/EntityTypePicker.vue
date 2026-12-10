@@ -37,10 +37,11 @@ function onSelect(event: Event) {
 </script>
 
 <template>
-  <div class="entity-type-picker">
-    <label :for="inputId">{{ t('entityType.label') }}</label>
+  <div class="entity-type-picker hb-field">
+    <label class="hb-field__label" :for="inputId">{{ t('entityType.label') }}</label>
     <select
       :id="inputId"
+      class="hb-input"
       :value="modelValue ?? ''"
       :disabled="disabled"
       :aria-label="t('entityType.pickerFor', [productName])"
@@ -53,11 +54,7 @@ function onSelect(event: Event) {
 </template>
 
 <style scoped>
-.entity-type-picker {
-  margin: 8px 0 2px;
-}
 .entity-type-picker label {
-  display: block;
-  font-size: 13px;
+  margin-top: 0;
 }
 </style>

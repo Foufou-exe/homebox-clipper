@@ -15,39 +15,36 @@ const helpId = `${props.idPrefix}-orderlink-help`;
 
 <template>
   <div class="order-link">
-    <div class="check">
+    <div class="check hb-switch">
       <input
         :id="boxId"
+        class="hb-switch__input"
         type="checkbox"
         :checked="modelValue"
         :aria-describedby="helpId"
         @change="emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
       />
-      <label :for="boxId">{{ t('orderLink.fieldLabel') }}</label>
+      <label class="hb-switch__text hb-switch__label" :for="boxId">{{ t('orderLink.fieldLabel') }}</label>
     </div>
-    <p :id="helpId" class="muted help">{{ t('orderLink.fieldHelp', [url]) }}</p>
+    <p :id="helpId" class="muted help hb-switch__desc">{{ t('orderLink.fieldHelp', [url]) }}</p>
   </div>
 </template>
 
 <style scoped>
 .order-link {
-  margin: 6px 0;
-  font-size: 13px;
+  padding: 4px 16px;
 }
-.check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.check label {
+  margin: 0;
 }
 .check input {
-  width: auto;
+  padding: 0;
 }
 .muted {
   color: var(--color-text-muted);
 }
 .help {
-  margin: 2px 0 0;
-  font-size: 12px;
+  margin: 4px 0 0 58px;
   overflow-wrap: anywhere;
 }
 </style>

@@ -79,7 +79,7 @@ async function apply() {
 
 <template>
   <div ref="root" class="update-area">
-    <div v-if="notice" class="update-banner" role="status">
+    <div v-if="notice" class="update-banner hb-banner hb-banner--info" role="status">
       <p class="text">
         {{ t('update.notice', [notice]) }}
         <a v-if="notesUrl" class="notes" :href="notesUrl" target="_blank" rel="noopener noreferrer" :aria-label="t('update.notesAria', [notice])">{{
@@ -90,7 +90,7 @@ async function apply() {
         <Icon name="close" :size="16" />
       </button>
     </div>
-    <div v-if="ready" class="update-banner ready">
+    <div v-if="ready" class="update-banner hb-banner hb-banner--info ready">
       <p class="text">{{ t('update.ready', [ready]) }}</p>
       <button
         class="apply"
@@ -118,10 +118,10 @@ async function apply() {
   gap: 4px 8px;
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  margin: 0 0 8px;
-  font-size: 12px;
+  border-color: transparent;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  font-size: var(--text-sm);
 }
 .text {
   flex: 1;

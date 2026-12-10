@@ -53,7 +53,7 @@ defineExpose({ focus: () => cancelButton.value?.focus() });
 </script>
 
 <template>
-  <div class="dialog" role="alertdialog" aria-labelledby="dup" aria-describedby="dup-help">
+  <div class="dialog hb-card" role="alertdialog" aria-labelledby="dup" aria-describedby="dup-help">
     <ErrorBanner id="dup" code="DUPLICATE_SUSPECTED" tone="warning" />
     <p id="dup-help">{{ t('duplicates.help') }}</p>
     <section v-for="(g, gi) in groups" :key="g.key" class="dup-group">
@@ -122,8 +122,8 @@ defineExpose({ focus: () => cancelButton.value?.focus() });
       </ul>
     </template>
     <div class="actions">
-      <button ref="cancelButton" type="button" :disabled="previewing" @click="emit('cancel')">{{ t('summary.cancel') }}</button>
-      <button class="primary" type="button" :disabled="submitting || previewing" @click="emit('primary')">
+      <button ref="cancelButton" class="hb-btn hb-btn--secondary" type="button" :disabled="previewing" @click="emit('cancel')">{{ t('summary.cancel') }}</button>
+      <button class="primary hb-btn" type="button" :disabled="submitting || previewing" @click="emit('primary')">
         {{ duplicatesLabel(groups) }}
       </button>
     </div>
@@ -136,11 +136,12 @@ defineExpose({ focus: () => cancelButton.value?.focus() });
   background: var(--color-surface);
   border: 1px solid var(--color-accent);
   border-radius: var(--radius-lg);
-  padding: 8px 10px;
-  margin: 10px 0;
+  padding: 16px;
+  gap: 12px;
+  margin: 0;
 }
 .dialog p {
-  margin: 0 0 6px;
+  margin: 0;
 }
 .muted {
   color: var(--color-text-muted);
@@ -185,5 +186,10 @@ defineExpose({ focus: () => cancelButton.value?.focus() });
 .actions {
   display: flex;
   gap: 8px;
+}
+.actions .hb-btn {
+  flex: 1;
+  padding: 0 12px;
+  white-space: normal;
 }
 </style>

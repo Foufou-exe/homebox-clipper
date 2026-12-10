@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { MAX_IDENTIFIER_BYTES, type IdentifierKey } from '@/shared/identifiers';
 import { t, type MessageKey } from '@/ui/i18n';
 import { tooLongKeys, type LineIdentifiers } from '@/ui/popup/identifiers';
+import Icon from '@/ui/components/Icon.vue';
 
 /*
  * Manufacturer, model and serial number of one product (spec 027, contracts/ui.md): what will be saved is shown and
@@ -37,42 +38,48 @@ function update(key: IdentifierKey, e: Event) {
 </script>
 
 <template>
-  <fieldset class="identifiers">
-    <legend>{{ t('identifiers.legend') }}</legend>
-    <p v-if="withTemplate" class="muted note">{{ t('identifiers.templateNote') }}</p>
-    <p v-else-if="modelValue.notFound" class="muted note">{{ t('identifiers.notFound') }}</p>
-    <template v-for="k in shown" :key="k">
-      <label :for="inputId(k)">{{ t(LABELS[k]) }}</label>
-      <input
-        :id="inputId(k)"
-        type="text"
-        autocomplete="off"
-        :value="modelValue[k]"
-        :aria-invalid="tooLong.has(k) ? 'true' : undefined"
-        :aria-describedby="describedBy(k)"
-        @input="update(k, $event)"
-      />
-      <p v-if="k === 'serialNumber'" :id="helpId(k)" class="muted note">{{ t('identifiers.serialHelp') }}</p>
-      <p v-if="tooLong.has(k)" :id="errorId(k)" class="error" role="alert">{{ t('identifiers.tooLong', [String(MAX_IDENTIFIER_BYTES)]) }}</p>
-    </template>
-  </fieldset>
+  <details class="hb-section" :open="tooLong.size > 0">
+    <summary class="hb-section__summary">
+      <span class="hb-section__label">{{ t('identifiers.legend') }}</span>
+      <Icon name="chev" class="hb-section__chev" />
+    </summary>
+    <fieldset class="identifiers hb-section__content">
+      <legend class="hb-sr-only">{{ t('identifiers.legend') }}</legend>
+      <p v-if="withTemplate" class="muted note">{{ t('identifiers.templateNote') }}</p>
+      <p v-else-if="modelValue.notFound" class="muted note">{{ t('identifiers.notFound') }}</p>
+      <div v-for="k in shown" :key="k" class="hb-field">
+        <label class="hb-field__label" :for="inputId(k)">{{ t(LABELS[k]) }}</label>
+        <input
+          :id="inputId(k)"
+          class="hb-input"
+          type="text"
+          autocomplete="off"
+          :value="modelValue[k]"
+          :aria-invalid="tooLong.has(k) ? 'true' : undefined"
+          :aria-describedby="describedBy(k)"
+          @input="update(k, $event)"
+        />
+        <p v-if="k === 'serialNumber'" :id="helpId(k)" class="hb-field__hint note">{{ t('identifiers.serialHelp') }}</p>
+        <p v-if="tooLong.has(k)" :id="errorId(k)" class="hb-field__error error" role="alert">{{ t('identifiers.tooLong', [String(MAX_IDENTIFIER_BYTES)]) }}</p>
+      </div>
+    </fieldset>
+  </details>
 </template>
 
 <style scoped>
 .identifiers {
-  margin: 6px 0;
-  font-size: 13px;
+  border: 0;
+  margin: 0;
+  min-width: 0;
 }
 .muted {
   color: var(--color-text-muted);
 }
 .note {
-  margin: 2px 0 4px;
-  font-size: 12px;
+  margin: 0;
+  font-size: var(--text-sm);
 }
 .error {
-  margin: 2px 0 4px;
-  font-size: 12px;
-  color: var(--color-danger);
+  margin: 6px 0 0;
 }
 </style>

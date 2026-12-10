@@ -111,11 +111,12 @@ watch(active, async (index) => {
 </script>
 
 <template>
-  <div class="location-picker">
-    <label :for="inputId">{{ label }}</label>
+  <div class="location-picker hb-field">
+    <label class="hb-field__label" :for="inputId">{{ label }}</label>
     <div class="row">
       <input
         :id="inputId"
+        class="hb-input"
         role="combobox"
         type="text"
         autocomplete="off"
@@ -135,7 +136,7 @@ watch(active, async (index) => {
         @blur="close"
         @keydown="onKeydown"
       />
-      <button v-if="modelValue" type="button" class="remove" :disabled="disabled" @click="emit('update:modelValue', null)">
+      <button v-if="modelValue" type="button" class="remove hb-btn hb-btn--secondary" :disabled="disabled" @click="emit('update:modelValue', null)">
         {{ t('location.remove') }}
       </button>
     </div>
@@ -166,6 +167,9 @@ watch(active, async (index) => {
 <style scoped>
 .location-picker {
   position: relative;
+}
+.location-picker label {
+  margin-top: 0;
 }
 .row {
   display: flex;
