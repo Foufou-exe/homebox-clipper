@@ -33,7 +33,8 @@ const success = ref<string | null>(null);
 /** Spec 024 (FR-007): the collection named after a successful test, or why it could not be read. */
 const collectionNote = ref<string | null>(null);
 /** Side navigation: plain anchors to the cards; the entry last used is the current one (no scroll-spy). */
-const activeSection = ref('sec-instance');
+// Opened on an anchor (#sec-tags…): that entry is the current one.
+const activeSection = ref(location.hash.slice(1) || 'sec-instance');
 const sections = computed(() => [
   { id: 'sec-instance', label: multi.value ? t('options.instancesTitle') : t('options.title') },
   { id: 'sec-lock', label: t('lock.settings.title') },
@@ -162,7 +163,6 @@ async function remove() {
         :href="`#${section.id}`"
         :aria-current="activeSection === section.id ? 'true' : undefined"
         @click="activeSection = section.id"
-        @focus="activeSection = section.id"
       >
         {{ section.label }}
       </a>
@@ -366,7 +366,8 @@ async function remove() {
   padding: 24px;
   scroll-margin-top: 16px;
 }
-@media (max-width: 720px) {
+/* The row wraps under ~860px: from there the nav is stacked above the cards and must not stick over them. */
+@media (max-width: 900px) {
   .side-nav {
     position: static;
     flex-basis: 100%;

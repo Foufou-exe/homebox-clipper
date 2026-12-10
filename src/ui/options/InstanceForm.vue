@@ -453,9 +453,6 @@ async function rename(typed: string, prefix: string | undefined) {
 .actions-end {
   margin-left: auto;
 }
-.actions-end :slotted(button) {
-  color: var(--color-danger);
-}
 .error,
 .notice,
 .success {
