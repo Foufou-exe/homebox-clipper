@@ -4,6 +4,7 @@ import type { ErrorCode } from '@/shared/errors';
 import { send } from '@/shared/messages';
 import type { ConfigView } from '@/shared/types';
 import ErrorBanner from '@/ui/components/ErrorBanner.vue';
+import Icon from '@/ui/components/Icon.vue';
 import InstanceBadge from '@/ui/components/InstanceBadge.vue';
 import { t } from '@/ui/i18n';
 import { defaultInstance } from '@/ui/instances';
@@ -33,22 +34,28 @@ async function unlock() {
 </script>
 
 <template>
+  <InstanceBadge v-if="count <= 1 && instance" :instance="instance" />
   <form class="unlock card" @submit.prevent="unlock">
-    <p v-if="count > 1" class="all-instances">{{ t('unlock.allInstances', [String(count)]) }}</p>
-    <InstanceBadge v-else-if="instance" :instance="instance" />
-    <p>{{ t('unlock.description') }}</p>
-    <label for="unlock-passphrase">{{ t('unlock.passphrase') }}</label>
-    <input
-      id="unlock-passphrase"
-      v-model="passphrase"
-      type="password"
-      autocomplete="current-password"
-      required
-      autofocus
-    />
+    <div class="intro">
+      <span class="lock-tile" aria-hidden="true"><Icon name="lock" :size="30" /></span>
+      <p v-if="count > 1" class="all-instances">{{ t('unlock.allInstances', [String(count)]) }}</p>
+      <p class="description">{{ t('unlock.description') }}</p>
+    </div>
+    <div class="hb-field">
+      <label class="hb-field__label" for="unlock-passphrase">{{ t('unlock.passphrase') }}</label>
+      <input
+        id="unlock-passphrase"
+        v-model="passphrase"
+        class="hb-input"
+        type="password"
+        autocomplete="current-password"
+        required
+        autofocus
+      />
+    </div>
     <ErrorBanner v-if="error" :code="error" />
     <div class="actions">
-      <button class="primary" type="submit" :disabled="busy || passphrase === ''">
+      <button class="primary hb-btn hb-btn--lg hb-btn--block" type="submit" :disabled="busy || passphrase === ''">
         {{ busy ? t('unlock.busy') : t('unlock.submit') }}
       </button>
     </div>
@@ -56,10 +63,44 @@ async function unlock() {
 </template>
 
 <style scoped>
-.unlock p {
-  font-size: 13px;
+.unlock {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 20px;
+  border-radius: var(--radius-xl);
 }
-.actions {
-  margin-top: 10px;
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.lock-tile {
+  width: 68px;
+  height: 68px;
+  border-radius: 22px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.intro p {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+.hb-field {
+  text-align: left;
+}
+.hb-field__label {
+  margin: 0 0 6px;
+}
+.hb-input {
+  height: 48px;
 }
 </style>

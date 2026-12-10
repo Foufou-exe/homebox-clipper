@@ -149,7 +149,7 @@ async function abandon() {
 </script>
 
 <template>
-  <div class="recovery">
+  <div class="recovery hb-banner hb-banner--error">
     <p v-if="named && instance" class="recovery-instance">{{ t('recovery.instance', [instance.name]) }}</p>
     <p v-if="completion && itemGone">{{ t('completion.recoveryGone', [completion.itemName]) }}</p>
     <p v-else-if="completion">
@@ -189,7 +189,7 @@ async function abandon() {
     <div class="actions">
       <button
         v-if="!duplicateBlocked && !itemGone && !typeGone"
-        class="primary"
+        class="primary hb-btn"
         type="button"
         :disabled="busy || manualToReselect.length > 0 || (locationGone && !newLocation)"
         @click="retry(locationGone ? newLocation : undefined)"
@@ -197,27 +197,28 @@ async function abandon() {
         {{ busy ? t('recovery.retrying') : retryLabel }}
       </button>
       <!-- Spec 018 (FR-005): never « without location » for a product with a template. -->
-      <button v-if="locationGone && !duplicateBlocked && !pending.draft.template" type="button" :disabled="busy" @click="retry(null)">
+      <button v-if="locationGone && !duplicateBlocked && !pending.draft.template" class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="retry(null)">
         {{ t('recovery.retryWithoutLocation') }}
       </button>
-      <button type="button" :disabled="busy" @click="abandon">{{ t('recovery.abandon') }}</button>
+      <button class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="abandon">{{ t('recovery.abandon') }}</button>
     </div>
   </div>
 </template>
 
 <style scoped>
 .recovery {
-  background: var(--color-surface);
-  border-left: 3px solid var(--color-danger);
-  border-radius: var(--radius-lg);
-  padding: 8px 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px 14px;
   margin: 8px 0;
+  border-left: 3px solid var(--color-danger);
 }
 .recovery-instance {
   font-weight: 600;
 }
 .recovery p {
-  margin: 0 0 6px;
+  margin: 0;
 }
 .muted {
   color: var(--color-text-muted);
@@ -225,10 +226,11 @@ async function abandon() {
 }
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .docs {
-  margin: 0 0 6px;
+  margin: 0;
   padding-left: 18px;
   font-size: 12px;
   color: var(--color-text-muted);

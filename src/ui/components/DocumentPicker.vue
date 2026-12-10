@@ -45,11 +45,11 @@ async function onChange(event: Event) {
     <div class="row">
       <template v-if="!fixedDocId">
         <label :for="`${id}-kind`" class="kind-label">{{ t('documents.kindShort') }}</label>
-        <select :id="`${id}-kind`" v-model="kind" :aria-describedby="`${id}-hint`">
+        <select :id="`${id}-kind`" v-model="kind" class="hb-input" :aria-describedby="`${id}-hint`">
           <option v-for="k in DOCUMENT_KIND_OPTIONS" :key="k" :value="k">{{ t(DOCUMENT_KIND_KEYS[k].label) }}</option>
         </select>
       </template>
-      <label class="file">
+      <label class="file hb-btn hb-btn--secondary">
         <input ref="input" type="file" accept="application/pdf,.pdf" @change="onChange" />
         <span>{{ t('documents.choose') }}</span>
       </label>
@@ -90,12 +90,11 @@ async function onChange(event: Event) {
   align-items: center;
 }
 select {
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-input);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 5px;
+  width: auto;
+  max-width: 100%;
+}
+label {
+  margin: 0;
 }
 .file input {
   position: absolute;
@@ -103,15 +102,12 @@ select {
   width: 1px;
   height: 1px;
 }
-.file span {
-  display: inline-block;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 5px 10px;
-  cursor: pointer;
+.file {
+  position: relative;
 }
-.file:focus-within span {
+.file:focus-within {
   outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .inline {
   display: flex;

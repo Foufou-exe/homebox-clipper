@@ -104,7 +104,7 @@ onMounted(() => backButton.value?.focus());
 
 <template>
   <div
-    class="dialog completion-dialog"
+    class="dialog completion-dialog hb-card"
     role="alertdialog"
     :aria-labelledby="titleId"
     :aria-describedby="helpId"
@@ -154,10 +154,10 @@ onMounted(() => backButton.value?.focus());
       <p v-if="item.hasLocation" class="muted">{{ t('completion.locationIgnored') }}</p>
     </section>
     <div class="actions">
-      <button ref="backButton" type="button" @click="emit('back')">
+      <button ref="backButton" class="hb-btn hb-btn--secondary" type="button" @click="emit('back')">
         {{ t('completion.back') }}
       </button>
-      <button class="primary" type="button" :disabled="!canConfirm || busy" @click="confirm">
+      <button class="primary hb-btn" type="button" :disabled="!canConfirm || busy" @click="confirm">
         {{ t('completion.confirm') }}
       </button>
     </div>
@@ -169,15 +169,16 @@ onMounted(() => backButton.value?.focus());
   background: var(--color-surface);
   border: 1px solid var(--color-accent);
   border-radius: var(--radius-lg);
-  padding: 8px 10px;
-  margin: 10px 0;
+  padding: 16px;
+  gap: 12px;
+  margin: 0;
 }
 .title {
-  margin: 0 0 6px;
-  font-size: 14px;
+  margin: 0;
+  font: 600 var(--text-lg, 16px) var(--font-display);
 }
 .dialog p {
-  margin: 0 0 6px;
+  margin: 0;
 }
 .completion-item h3 {
   margin: 8px 0 4px;
@@ -208,5 +209,10 @@ output.muted {
 .actions {
   display: flex;
   gap: 8px;
+}
+.actions .hb-btn {
+  flex: 1;
+  padding: 0 12px;
+  white-space: normal;
 }
 </style>

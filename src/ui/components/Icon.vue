@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* Line icons of the 2026 mockup (icons/ui); close, sun, moon and auto have no mockup equivalent and keep their Feather shape. */
-defineProps<{ name: 'settings' | 'lock' | 'sun' | 'moon' | 'auto' | 'pin' | 'plus' | 'history' | 'close'; size?: number }>();
+defineProps<{ name: 'settings' | 'lock' | 'sun' | 'moon' | 'auto' | 'chev' | 'history' | 'close' | 'back' | 'ext' | 'trash' | 'check' | 'info'; size?: number }>();
 </script>
 
 <template>
@@ -35,19 +35,37 @@ defineProps<{ name: 'settings' | 'lock' | 'sun' | 'moon' | 'auto' | 'pin' | 'plu
       <circle cx="12" cy="12" r="9" />
       <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" />
     </template>
-    <template v-else-if="name === 'pin'">
-      <path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z" />
-      <circle cx="12" cy="10" r="2.5" />
-    </template>
-    <template v-else-if="name === 'plus'">
-      <path d="M12 5v14M5 12h14" />
-    </template>
     <template v-else-if="name === 'history'">
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3.5 2" />
     </template>
     <template v-else-if="name === 'close'">
       <path d="M18 6 6 18M6 6l12 12" />
+    </template>
+    <template v-else-if="name === 'back'">
+      <path d="M19 12H5" />
+      <path d="m11 6-6 6 6 6" />
+    </template>
+    <template v-else-if="name === 'ext'">
+      <path d="M14 4h6v6" />
+      <path d="M20 4l-9 9" />
+      <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </template>
+    <template v-else-if="name === 'trash'">
+      <path d="M4 7h16" />
+      <path d="M10 11v6M14 11v6" />
+      <path d="M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12" />
+      <path d="M9 7V4h6v3" />
+    </template>
+    <template v-else-if="name === 'check'">
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </template>
+    <template v-else-if="name === 'chev'">
+      <path d="m6 9 6 6 6-6" />
+    </template>
+    <template v-else-if="name === 'info'">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
     </template>
   </svg>
 </template>

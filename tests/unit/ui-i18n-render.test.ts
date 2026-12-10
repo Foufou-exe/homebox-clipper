@@ -857,7 +857,7 @@ describe('location choice (US2, US3)', () => {
       const html = wrapper.html();
       const orderAt = html.indexOf('order-location');
       expect(orderAt).toBeGreaterThan(-1);
-      expect(orderAt).toBeLessThan(html.indexOf('class="line card"'));
+      expect(orderAt).toBeLessThan(html.indexOf('class="line"'));
       expect(orderPicker(wrapper).props('label')).toBe('Emplacement des produits');
       expect(wrapper.text()).toContain('Chaque objet est rangé à un seul emplacement. Vous pouvez en choisir un autre pour un produit.');
       // The hint is linked to the field.

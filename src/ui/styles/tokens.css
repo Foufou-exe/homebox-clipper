@@ -43,6 +43,7 @@
   --color-hover: rgba(128, 140, 134, 0.16);
   --color-switch-off: #4a5650;
   --color-switch-knob-on: #04150d;
+  --color-switch-knob: #ffffff;
   --color-focus: #54cc9a;
 }
 
@@ -73,6 +74,7 @@
   --color-hover: rgba(80, 100, 90, 0.10);
   --color-switch-off: #b7c2bc;
   --color-switch-knob-on: #ffffff;
+  --color-switch-knob: #ffffff;
   --color-focus: #0c7a55;
 }
 
@@ -104,6 +106,7 @@
     --color-hover: rgba(80, 100, 90, 0.10);
     --color-switch-off: #b7c2bc;
     --color-switch-knob-on: #ffffff;
+    --color-switch-knob: #ffffff;
     --color-focus: #0c7a55;
   }
 }

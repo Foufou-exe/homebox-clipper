@@ -119,11 +119,12 @@ watch(active, async (index) => {
 </script>
 
 <template>
-  <div class="template-picker">
-    <label :for="inputId">{{ t('templates.label') }}</label>
+  <div class="template-picker hb-field">
+    <label class="hb-field__label" :for="inputId">{{ t('templates.label') }}</label>
     <select
       v-if="!many"
       :id="inputId"
+      class="hb-input"
       :value="modelValue ?? ''"
       :disabled="disabled"
       :aria-label="accessibleLabel"
@@ -136,6 +137,7 @@ watch(active, async (index) => {
     <template v-else>
       <input
         :id="inputId"
+        class="hb-input"
         role="combobox"
         type="text"
         autocomplete="off"
@@ -177,11 +179,9 @@ watch(active, async (index) => {
 <style scoped>
 .template-picker {
   position: relative;
-  margin: 8px 0 2px;
 }
 .template-picker label {
-  display: block;
-  font-size: 13px;
+  margin-top: 0;
 }
 .list {
   list-style: none;

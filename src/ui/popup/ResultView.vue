@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import type { ErrorCode } from '@/shared/errors';
 import type { DocumentRef, InstanceView, PendingImport, PhotoStep } from '@/shared/types';
+import Icon from '@/ui/components/Icon.vue';
 import { DOCUMENT_KIND_KEYS } from '@/ui/document-kind-keys';
 import { t } from '@/ui/i18n';
 import { instanceById } from '@/ui/instances';
@@ -111,11 +112,14 @@ const allDone = computed(() => !props.running && props.pendings.every((p) => p.s
     <p v-if="running && pendings.length === 0" role="status">{{ t('result.running') }}</p>
     <p v-for="name in importedTo" :key="name" class="imported-to">{{ t('result.importedTo', [name]) }}</p>
 
-    <p v-if="allDone && pendings.length" class="success" role="status">
-      {{ doneMessage(pendings.filter((p) => !p.draft.complete).length, pendings.filter((p) => p.draft.complete).length) }}
-    </p>
+    <div v-if="allDone && pendings.length" class="success hb-banner hb-banner--success" role="status">
+      <span class="hb-banner__icon" aria-hidden="true"><Icon name="check" :size="18" /></span>
+      <p class="hb-banner__body hb-banner__title">
+        {{ doneMessage(pendings.filter((p) => !p.draft.complete).length, pendings.filter((p) => p.draft.complete).length) }}
+      </p>
+    </div>
 
-    <article v-for="p in pendings" :key="p.id" class="item card">
+    <article v-for="p in pendings" :key="p.id" class="item card hb-card">
       <template v-if="p.status === 'running'">
         <p role="status"><strong>{{ p.draft.name }}</strong> {{ t('result.itemRunning') }}</p>
         <ul class="steps">
@@ -139,11 +143,11 @@ const allDone = computed(() => !props.running && props.pendings.every((p) => p.s
       </template>
 
       <p v-else-if="p.status === 'success'">
-        ✓ <strong>{{ p.draft.name }}</strong>
+        <Icon name="check" :size="16" class="ok" /> <strong>{{ p.draft.name }}</strong>
         <template v-if="p.draft.complete">{{ ' ' }}— {{ t('result.completed') }}</template>
         <template v-else-if="p.draft.documents.length">{{ ' ' }}{{ withDocuments(p) }}</template>
         —
-        <a v-if="itemLink(p)" :href="itemLink(p) ?? undefined" target="_blank" rel="noopener">{{ t('result.openInHomebox') }}</a>
+        <a v-if="itemLink(p)" class="hb-link" :href="itemLink(p) ?? undefined" target="_blank" rel="noopener">{{ t('result.openInHomebox') }}<Icon name="ext" :size="15" class="hb-icon" /></a>
         <small v-if="photoResult(p)" class="photo-result">{{ photoResult(p) }}</small>
         <small v-if="locationResult(p)" class="photo-result">{{ locationResult(p) }}</small>
         <small v-if="collectionResult(p)" class="photo-result">{{ collectionResult(p) }}</small>
@@ -187,13 +191,31 @@ output.muted {
   font-size: 13px;
 }
 .success {
+  margin: 8px 0;
   background: var(--color-accent-soft);
+}
+.success p {
+  margin: 0;
+}
+.item {
+  gap: 8px;
+  padding: 14px;
+  margin: 8px 0;
+  border-radius: var(--radius-lg);
+}
+.ok {
+  display: inline-block;
+  vertical-align: -3px;
   color: var(--color-accent-text);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
+}
+.hb-link {
+  display: inline-flex;
+  min-height: 0;
+  margin: 0 0 0 4px;
+  padding: 2px 6px;
 }
 .item p {
-  margin: 6px 0;
+  margin: 0;
 }
 .photo-result {
   display: block;

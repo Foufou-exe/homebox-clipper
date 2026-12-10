@@ -13,7 +13,7 @@ const message = computed(() => (props.completion ? completionErrorMessage(props.
 </script>
 
 <template>
-  <div class="banner" :class="tone ?? 'error'" role="alert">
+  <div class="banner hb-banner" :class="[tone ?? 'error', `hb-banner--${tone ?? 'error'}`]" role="alert">
     <p>{{ instance ? t('common.instanceError', [instance, message]) : message }}</p>
     <div v-if="$slots.default" class="actions">
       <slot />
@@ -23,10 +23,14 @@ const message = computed(() => (props.completion ? completionErrorMessage(props.
 
 <style scoped>
 .banner {
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px 14px;
   margin: 8px 0;
-  font-size: 13px;
+  font-size: var(--text-md);
+  font-weight: 600;
+  border-color: transparent;
 }
 .banner p {
   margin: 0;
@@ -42,7 +46,7 @@ const message = computed(() => (props.completion ? completionErrorMessage(props.
 .actions {
   display: flex;
   gap: 6px;
-  margin-top: 6px;
+  font-weight: 500;
   flex-wrap: wrap;
 }
 </style>

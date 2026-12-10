@@ -110,7 +110,7 @@ describe('SummaryView: proposed tags (US1-1, US1-5, US1-6, FR-001, FR-003)', () 
       true,
     );
     const html = w.get('.line').html();
-    expect(html.indexOf('class="warranty"')).toBeLessThan(html.indexOf('class="tag-picker"'));
+    expect(html.indexOf('class="warranty hb-section__content"')).toBeLessThan(html.indexOf('class="tag-picker hb-section__content"'));
   });
 
   it('tag/list is sent once at mount, without blocking the display', async () => {

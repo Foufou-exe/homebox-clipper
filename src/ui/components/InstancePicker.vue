@@ -17,9 +17,9 @@ const selected = computed(() => props.instances.find((i) => i.id === target.valu
 </script>
 
 <template>
-  <div class="instance-picker">
-    <label for="instance-target">{{ t('summary.instanceTarget') }}</label>
-    <select id="instance-target" v-model="target" :disabled="submitting" aria-describedby="instance-target-badge">
+  <div class="instance-picker hb-field">
+    <label class="hb-field__label" for="instance-target">{{ t('summary.instanceTarget') }}</label>
+    <select id="instance-target" v-model="target" class="hb-input" :disabled="submitting" aria-describedby="instance-target-badge">
       <option v-for="i in instances" :key="i.id" :value="i.id">{{ t('summary.instanceOption', [i.name, hostOf(i.baseUrl)]) }}</option>
     </select>
     <InstanceBadge v-if="selected" id="instance-target-badge" :instance="selected" />
@@ -29,22 +29,10 @@ const selected = computed(() => props.instances.find((i) => i.id === target.valu
 
 <style scoped>
 .instance-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
   margin: 0 0 8px;
 }
 .instance-picker label {
-  font-size: 13px;
-  color: var(--color-text);
-}
-.instance-picker select {
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-input);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 4px;
+  margin-top: 0;
 }
 .sr-only {
   position: absolute;
