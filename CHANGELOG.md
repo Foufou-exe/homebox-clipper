@@ -7,6 +7,18 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.16.1](https://github.com/Foufou-exe/homebox-clipper/compare/v0.16.0...v0.16.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* green tile as the toolbar icon ([#202](https://github.com/Foufou-exe/homebox-clipper/issues/202)) ([9dde07f](https://github.com/Foufou-exe/homebox-clipper/commit/9dde07fdfdfff3e60ae2e1af979a30516bc123b3))
+
+
+### Documentation
+
+* real use case store screenshots (French set, personal data masked) ([#200](https://github.com/Foufou-exe/homebox-clipper/issues/200)) ([2d80653](https://github.com/Foufou-exe/homebox-clipper/commit/2d80653396df4d629c7aa83a6c6bd6a2296f3fe9))
+
 ## [0.16.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.15.7...v0.16.0) (2026-12-10)
 
 
