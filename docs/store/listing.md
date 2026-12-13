@@ -255,7 +255,10 @@ Labels above follow the dashboard categories as documented; confirm the exact wo
 
 ## 5. Screenshots (3 to 5, 1280x800 preferred, 640x400 accepted)
 
-Full bleed, square corners, no padding. Use a throwaway Chrome profile and fictitious data only: no real
+Full bleed, square corners, no padding. The French set shows a real use case (real orders, personal data
+replaced then blurred before the capture); the masking rules are in
+[screenshots/README.md](./screenshots/README.md). The English set and any new fictitious set follow the rules
+below. Use a throwaway Chrome profile and fictitious data only: no real
 name, address, order number, API key, instance address, invoice or photo of the user. Use a test
 HomeBox instance (see `docs/local-homebox.md`) at `http://localhost:3100`, an order page built from
 a fixture or an Amazon test account with a harmless product, an invoice PDF made of dummy values, and a
