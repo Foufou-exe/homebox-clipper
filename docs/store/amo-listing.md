@@ -242,10 +242,11 @@ No real data, key or account is provided: create your own in the demo instance. 
 ## 8. Screenshots
 
 Reuse the ten files of [screenshots/](./screenshots) (1280x800, `-en` and `-fr`): they were taken from the
-Chrome build, and the interface is identical in Firefox. Fictitious data only (see
-[screenshots/README.md](./screenshots/README.md)). If Firefox screenshots are made, apply the same rules: a
-throwaway profile, a test HomeBox at `http://localhost:3100`, order `000-0000000-0000000`, seller
-`Example Seller`, no real name, address, key, instance, invoice or photo.
+Chrome build, and the interface is identical in Firefox. The French set shows real orders with personal
+data masked, the English set fictitious data (see [screenshots/README.md](./screenshots/README.md)). If
+Firefox screenshots are made, apply the same rules: a throwaway profile deleted afterwards, and either
+fictitious data (order `000-0000000-0000000`, seller `Example Seller`) or real data replaced then blurred,
+checked with OCR; never a readable name, address, card, order number, key or collection name.
 
 ## 9. Submission checklist
 
