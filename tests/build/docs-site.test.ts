@@ -91,7 +91,8 @@ describe('[docs] site project: separate, pinned, private', () => {
     expect(config).not.toMatch(
       /fonts\.googleapis|googletagmanager|plausible|umami|analytics\.js|gtag/,
     );
-    expect(config).not.toMatch(/head:\s*\[/);
+    // `head` may only add inert <meta> tags (Search Console ownership proof), never a script or a link.
+    for (const [, tag] of config.matchAll(/tag:\s*['"`](\w+)/g)) expect(tag).toBe('meta');
     const hosts = [...config.matchAll(/https?:\/\/([^/'"`\s]+)/g)].map((m) => m[1]);
     for (const host of hosts) expect(host).toMatch(/^(github\.com|foufou-exe\.github\.io)$/);
   });
