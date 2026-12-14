@@ -15,7 +15,7 @@
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Foufou-exe_homebox-clipper&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Foufou-exe_homebox-clipper)
 [![Documentation](https://img.shields.io/badge/docs-website-2ea44f)](https://foufou-exe.github.io/homebox-clipper/)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)
-![Chrome / Chromium](https://img.shields.io/badge/Chrome%20%2F%20Chromium-supported-success)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/hkhmendcbagphbjhjkblgaeneaafnmid?logo=googlechrome&logoColor=white&label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/homebox-clipper/hkhmendcbagphbjhjkblgaeneaafnmid)
 ![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-FF7139)
 ![Status: beta](https://img.shields.io/badge/status-beta-orange)
 
