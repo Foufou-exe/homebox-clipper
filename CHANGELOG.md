@@ -7,6 +7,14 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.16.2](https://github.com/Foufou-exe/homebox-clipper/compare/v0.16.1...v0.16.2) (2026-12-14)
+
+
+### Documentation
+
+* Chrome Web Store badge in the README ([#208](https://github.com/Foufou-exe/homebox-clipper/issues/208)) ([e24e98f](https://github.com/Foufou-exe/homebox-clipper/commit/e24e98fe9351fdd2de9220058c25ff6c369b340b))
+* link the Chrome Web Store listing in the install guides ([#206](https://github.com/Foufou-exe/homebox-clipper/issues/206)) ([32abb79](https://github.com/Foufou-exe/homebox-clipper/commit/32abb79d1d091788620de0eb9936c588141a46c4))
+
 ## [0.16.1](https://github.com/Foufou-exe/homebox-clipper/compare/v0.16.0...v0.16.1) (2026-12-13)
 
 
