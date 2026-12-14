@@ -25,6 +25,8 @@ export default defineConfig({
       description: 'Import your online purchases into your HomeBox inventory, invoice included.',
       logo: { src: './src/assets/logo.svg', alt: 'HomeBox Clipper' },
       favicon: '/favicon.svg',
+      // Google Search Console ownership proof, required by the Chrome Web Store for the listing's homepage URL.
+      head: [{ tag: 'meta', attrs: { name: 'google-site-verification', content: 'N8FWvD-gf3mQ2vbSq0pidTbrXChqldqSr1E8JZFNz9c' } }],
       defaultLocale: 'root',
       locales: {
         root: { label: 'English', lang: 'en' },
