@@ -39,7 +39,7 @@ Next: [Configuration](/homebox-clipper/configuration/).
 
 Requirements: **Firefox 140 or later** on desktop. The archive from GitHub is **not signed by Mozilla**: it can
 only be loaded temporarily, and Firefox removes it when it restarts. A durable installation comes from
-Firefox Add-ons (addons.mozilla.org), once the add-on is published there.
+Firefox Add-ons (addons.mozilla.org), where the add-on is under review by Mozilla.
 
 1. Download `homebox-clipper-<version>-firefox.zip` from the
    [latest release](https://github.com/Foufou-exe/homebox-clipper/releases/latest) (or build it, see

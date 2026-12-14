@@ -94,8 +94,8 @@ charger en mode développeur. Pour Firefox, voir [Firefox](#firefox) ci-dessous.
 
 Nécessite **Firefox 140 ou ultérieur** sur ordinateur (Firefox pour Android n'est pas pris en charge).
 
-- **Depuis Firefox Add-ons (addons.mozilla.org)** : bientôt ; le lien sera ajouté ici une fois l'extension
-  publiée.
+- **Depuis Firefox Add-ons (addons.mozilla.org)** : l'extension est en cours de validation par Mozilla ; le
+  lien sera ajouté ici une fois qu'elle sera publiée.
 - **Chargement temporaire, depuis une release** : téléchargez `homebox-clipper-<version>-firefox.zip` depuis
   la [dernière release](https://github.com/Foufou-exe/homebox-clipper/releases/latest) (vérifiez-le avec le
   fichier `.sha256`), puis ouvrez `about:debugging#/runtime/this-firefox`, cliquez sur **Charger un module

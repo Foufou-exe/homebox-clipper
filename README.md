@@ -90,8 +90,8 @@ developer mode. For Firefox, see [Firefox](#firefox) below.
 
 Requires **Firefox 140 or later** on desktop (Firefox for Android is not supported).
 
-- **From Firefox Add-ons (addons.mozilla.org)**: coming soon; the link will be added here once the add-on is
-  published.
+- **From Firefox Add-ons (addons.mozilla.org)**: the add-on is under review by Mozilla; the link will be
+  added here once it is published.
 - **Temporary loading, from a release**: download `homebox-clipper-<version>-firefox.zip` from the
   [latest release](https://github.com/Foufou-exe/homebox-clipper/releases/latest) (check it with the `.sha256`
   file), then open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and select the

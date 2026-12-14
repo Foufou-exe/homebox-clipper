@@ -42,7 +42,8 @@ la chargent plutôt en mode développeur, depuis une release ou depuis les sourc
 
 Prérequis : **Firefox 140 ou plus récent** sur ordinateur. L'archive provenant de GitHub n'est **pas signée par
 Mozilla** : elle ne peut être chargée que temporairement, et Firefox la retire à son redémarrage. Une
-installation durable passe par Firefox Add-ons (addons.mozilla.org), une fois le module publié à cet endroit.
+installation durable passe par Firefox Add-ons (addons.mozilla.org), où le module est en cours de validation
+par Mozilla.
 
 1. Téléchargez `homebox-clipper-<version>-firefox.zip` depuis la
    [dernière release](https://github.com/Foufou-exe/homebox-clipper/releases/latest) (ou compilez-le, voir
