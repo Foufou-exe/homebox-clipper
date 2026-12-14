@@ -77,8 +77,9 @@ La liste à jour (pris en charge, partiels, prévus, demandés) est dans
 
 ## Installation
 
-L'extension n'est pas encore publiée sur le Chrome Web Store : installez-la depuis une release, ou
-compilez-la vous-même, puis chargez-la en mode développeur. Pour Firefox, voir [Firefox](#firefox) ci-dessous.
+**Chrome (et navigateurs Chromium)** : installez-la depuis le
+[Chrome Web Store](https://chromewebstore.google.com/detail/homebox-clipper/hkhmendcbagphbjhjkblgaeneaafnmid). Vous pouvez aussi l'installer depuis une release, ou la compiler vous-même, puis la
+charger en mode développeur. Pour Firefox, voir [Firefox](#firefox) ci-dessous.
 
 ### Depuis une release (sans compilation)
 

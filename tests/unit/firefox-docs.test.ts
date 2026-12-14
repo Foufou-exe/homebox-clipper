@@ -25,10 +25,10 @@ const effective = (doc: string, label: RegExp, months: string[]) => {
 };
 
 /** Hosts allowed in the privacy and store documents: project, Mozilla and tooling links, the one Amazon store cited as an example, plus fictitious or local addresses. */
-const ALLOWED_HOST = /(^|\.)(example\.com|localhost|github\.com|githubusercontent\.com|mozilla\.org|shields\.io|bun\.sh|www\.amazon\.de|127\.0\.0\.1)$/;
+const ALLOWED_HOST = /(^|\.)(example\.com|localhost|github\.com|githubusercontent\.com|mozilla\.org|chromewebstore\.google\.com|shields\.io|bun\.sh|www\.amazon\.de|127\.0\.0\.1)$/;
 /** Same, plus the tooling and documentation hosts used by the guides (not instance addresses). */
 // ADAPTED (028): the documentation website host (foufou-exe.github.io) is allowed in the guides.
-const ALLOWED_HOST_GUIDES = /(^|\.)(example\.com|foufou-exe\.github\.io|localhost|github\.com|githubusercontent\.com|mozilla\.org|shields\.io|bun\.sh|nodejs\.org|mise\.jdx\.dev|sonarcloud\.io|feathericons\.com|keepachangelog\.com|conventionalcommits\.org|semver\.org|chrome\.google\.com|console\.cloud\.google\.com|developers\.google\.com|www\.googleapis\.com|developer\.chrome\.com|127\.0\.0\.1|192\.0\.2\.10)$/;
+const ALLOWED_HOST_GUIDES = /(^|\.)(example\.com|foufou-exe\.github\.io|localhost|github\.com|githubusercontent\.com|mozilla\.org|shields\.io|bun\.sh|nodejs\.org|mise\.jdx\.dev|sonarcloud\.io|feathericons\.com|keepachangelog\.com|conventionalcommits\.org|semver\.org|chrome\.google\.com|chromewebstore\.google\.com|console\.cloud\.google\.com|developers\.google\.com|www\.googleapis\.com|developer\.chrome\.com|127\.0\.0\.1|192\.0\.2\.10)$/;
 /** Hosts of the URLs in a text; the wildcard patterns of the manifest (a star as host) are not addresses. */
 const hostsOf = (text: string) =>
   [...text.matchAll(/https?:\/\/([^/\s`'")<>\]:]+)/g)].map((m) => m[1]!.toLowerCase()).filter((h) => h !== '*');

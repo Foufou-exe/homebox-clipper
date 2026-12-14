@@ -6,8 +6,9 @@ description: "Install HomeBox Clipper in Chrome or Firefox, from a release or fr
 **Who this page is for**: anyone who wants to use HomeBox Clipper in Chrome (or a Chromium browser) or in
 Firefox. At the end, the extension icon is in your toolbar and its settings page is open.
 
-The extension is not yet published on the Chrome Web Store: you load it in developer mode. The simplest
-way is to download a ready-made archive from a release; you do not need to build anything.
+The simplest way, in Chrome, is to install the extension from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/homebox-clipper/hkhmendcbagphbjhjkblgaeneaafnmid): click **Add to Chrome**, then pin its icon. The sections below load it in developer
+mode instead, from a release or from the sources.
 
 ## Before you start
 

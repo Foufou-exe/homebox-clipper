@@ -74,8 +74,9 @@ The up-to-date list (supported, partial, planned, requested) is in
 
 ## Installation
 
-The extension is not yet published on the Chrome Web Store: install it from a release, or build it
-yourself, then load it in developer mode. For Firefox, see [Firefox](#firefox) below.
+**Chrome (and Chromium browsers)**: install it from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/homebox-clipper/hkhmendcbagphbjhjkblgaeneaafnmid). You can also install it from a release, or build it yourself, then load it in
+developer mode. For Firefox, see [Firefox](#firefox) below.
 
 ### From a release (no build)
 
