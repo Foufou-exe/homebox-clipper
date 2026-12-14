@@ -7,6 +7,13 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.16.3](https://github.com/Foufou-exe/homebox-clipper/compare/v0.16.2...v0.16.3) (2026-12-14)
+
+
+### Documentation
+
+* Google Search Console verification tag on the docs site ([#210](https://github.com/Foufou-exe/homebox-clipper/issues/210)) ([3ad1800](https://github.com/Foufou-exe/homebox-clipper/commit/3ad18009dfbc78da0658cd73bdbfb67dafe837f0))
+
 ## [0.16.2](https://github.com/Foufou-exe/homebox-clipper/compare/v0.16.1...v0.16.2) (2026-12-14)
 
 
