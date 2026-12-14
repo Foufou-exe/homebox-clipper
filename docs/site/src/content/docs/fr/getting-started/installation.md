@@ -7,8 +7,9 @@ description: "Installez HomeBox Clipper dans Chrome ou Firefox, depuis une relea
 dans Firefox. À la fin, l'icône de l'extension est dans votre barre d'outils et sa page de configuration est
 ouverte.
 
-L'extension n'est pas encore publiée sur le Chrome Web Store : vous la chargez en mode développeur. Le plus
-simple est de télécharger une archive prête à l'emploi depuis une release ; vous n'avez rien à compiler.
+Le plus simple, dans Chrome, est d'installer l'extension depuis le
+[Chrome Web Store](https://chromewebstore.google.com/detail/homebox-clipper/hkhmendcbagphbjhjkblgaeneaafnmid) : cliquez sur **Ajouter à Chrome**, puis épinglez son icône. Les sections ci-dessous
+la chargent plutôt en mode développeur, depuis une release ou depuis les sources.
 
 ## Avant de commencer
 
@@ -41,7 +42,8 @@ simple est de télécharger une archive prête à l'emploi depuis une release ; 
 
 Prérequis : **Firefox 140 ou plus récent** sur ordinateur. L'archive provenant de GitHub n'est **pas signée par
 Mozilla** : elle ne peut être chargée que temporairement, et Firefox la retire à son redémarrage. Une
-installation durable passe par Firefox Add-ons (addons.mozilla.org), une fois le module publié à cet endroit.
+installation durable passe par Firefox Add-ons (addons.mozilla.org), où le module est en cours de validation
+par Mozilla.
 
 1. Téléchargez `homebox-clipper-<version>-firefox.zip` depuis la
    [dernière release](https://github.com/Foufou-exe/homebox-clipper/releases/latest) (ou compilez-le, voir
