@@ -2,9 +2,7 @@
 
 <div align="center">
 
-<img src="public/icon/128.png" alt="" width="96" height="96">
-
-# homebox-clipper
+<img src="docs/brand/banner.fr.svg" alt="HomeBox Clipper" width="100%">
 
 **Transformez un achat en ligne en objet d'inventaire [HomeBox](https://github.com/sysadminsmedia/homebox), facture comprise, en un clic.**
 
