@@ -2,6 +2,7 @@ import { fail, ok } from '@/shared/errors';
 import { sendToTab } from '@/shared/messages';
 import type { DetectedPurchase } from '@/shared/types';
 import { AMAZON_SCRIPT, detect } from '@/background/detect';
+import { MERCHANTS } from '@/content/merchants/registry';
 
 const tab = { url: '' };
 const executeScript = vi.fn(async (opts: unknown) => {
@@ -21,7 +22,7 @@ vi.mock('@/shared/messages', async (importOriginal) => ({
   sendToTab: vi.fn(),
 }));
 
-const found = <T,>(value: T) => ({ value, selector: 'x' });
+const found = <T>(value: T) => ({ value, selector: 'x' });
 const purchase = (documents: DetectedPurchase['documents']): DetectedPurchase => ({
   source: 'amazon.com',
   pageUrl: 'https://www.amazon.com/your-orders/order-details',
@@ -60,10 +61,13 @@ describe('detect: one script for the 8 stores (006, FR-001, FR-010)', () => {
     tab.url = url;
     vi.mocked(sendToTab).mockResolvedValue(ok(purchase([])) as never);
     expect((await detect(1)).ok).toBe(true);
-    expect(executeScript).toHaveBeenCalledWith({ target: { tabId: 1 }, files: ['/content-scripts/amazon.js'] });
+    expect(executeScript).toHaveBeenCalledWith({
+      target: { tabId: 1 },
+      files: ['/content-scripts/amazon.js'],
+    });
   });
 
-  it.each(['https://www.amazon.ca/your-orders/order-details', 'http://www.amazon.de/x', 'https://www.amazon.com.evil.example/x'])(
+  it.each(['http://www.amazon.de/x', 'chrome://extensions/'])(
     '%s: NOT_AN_ORDER_PAGE without injection',
     async (url) => {
       tab.url = url;
@@ -71,6 +75,18 @@ describe('detect: one script for the 8 stores (006, FR-001, FR-010)', () => {
       expect(executeScript).not.toHaveBeenCalled();
     },
   );
+
+  // ADAPTED (184): an https host without a merchant module is now read by the generic extractor (same script); it is
+  // never an Amazon store, and a page that gives nothing stays NOT_AN_ORDER_PAGE.
+  it.each([
+    'https://www.amazon.ca/your-orders/order-details',
+    'https://www.amazon.com.evil.example/x',
+  ])('%s: no Amazon store, NOT_AN_ORDER_PAGE when the page gives nothing', async (url) => {
+    tab.url = url;
+    expect(MERCHANTS.some((m) => m.matchesUrl(new URL(url)))).toBe(false);
+    vi.mocked(sendToTab).mockResolvedValue(fail('NOT_AN_ORDER_PAGE') as never);
+    expect(await detect(1)).toEqual(fail('NOT_AN_ORDER_PAGE'));
+  });
 
   it('Amazon.com without PDF: INVOICE_MISSING warning, the import stays possible (US2)', async () => {
     tab.url = 'https://www.amazon.com/your-orders/order-details';
@@ -100,7 +116,9 @@ describe('detect: INVOICE_MISSING with delivery notes (007, Q-U12, R2.5)', () =>
   });
   it('an invoice alone, or with a delivery note → no INVOICE_MISSING', async () => {
     expect(await warningsFor([doc('invoice', 0)])).not.toContain('INVOICE_MISSING');
-    expect(await warningsFor([doc('invoice', 0), doc('delivery_note', 1)])).not.toContain('INVOICE_MISSING');
+    expect(await warningsFor([doc('invoice', 0), doc('delivery_note', 1)])).not.toContain(
+      'INVOICE_MISSING',
+    );
   });
   it('no document → INVOICE_MISSING, as today', async () => {
     expect(await warningsFor([])).toContain('INVOICE_MISSING');

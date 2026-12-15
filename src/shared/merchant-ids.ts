@@ -12,4 +12,5 @@ export type AmazonStoreId =
   | 'amazon.co.uk'
   | 'amazon.com';
 
-export type MerchantId = AmazonStoreId; // NOSONAR: seam for future merchant families
+/** `generic`: a page without a merchant module, read by the generic extractor (issue #184). Never in the catalogue. */
+export type MerchantId = AmazonStoreId | 'generic';

@@ -26,7 +26,9 @@ product, price, date, order number, seller and PDF invoice, then creates the ite
 instance. You review, you confirm, it is filed away. **Supported stores:** Amazon.fr (supported) and
 Amazon.de, Amazon.es, Amazon.it, Amazon.com.be, Amazon.nl, Amazon.co.uk and Amazon.com (testing:
 checked on reconstructed test pages, not yet on a real order page). More merchants are planned and the
-architecture is built to add them easily: see [MERCHANTS.md](MERCHANTS.md).
+architecture is built to add them easily: see [MERCHANTS.md](MERCHANTS.md). On another site's order page
+(https), a generic detection suggests the order number, the date and the invoice links of that site, to be
+checked.
 
 > [!NOTE]
 > Nothing is ever sent without your confirmation, and nothing is sent anywhere other than **your**
@@ -35,7 +37,9 @@ architecture is built to add them easily: see [MERCHANTS.md](MERCHANTS.md).
 ## Features
 
 - **Automatic detection** of an Amazon order on its detail page, in the language of the page; prices in
-  pounds or dollars are kept as is, with a warning before confirmation (no currency conversion).
+  pounds or dollars are kept as is, with a warning before confirmation (no currency conversion). On another
+  site's order page (https), a **generic detection** only suggests the order number, the date and the invoice links
+  of the same site, to be checked; the product and price are entered by you.
 - **Editable summary** before anything is sent, with undetected fields flagged.
 - **3-step import** (item, invoice PDF, photo); multi-item orders, manual PDF attachment and **duplicate detection**, including similar names, and completing the existing item instead (attachments, missing tags, empty fields only, after a confirmation listing the changes).
 - **Error recovery**: if a document could not be sent, retry without creating a duplicate.
@@ -122,7 +126,7 @@ Then in `chrome://extensions`: enable **Developer mode**, click **Load unpacked*
 2. In the extension (⚙ / *Options*): enter your instance address, the API key and a
    **passphrase** (at least 10 characters, impossible to recover if forgotten), then
    **Test and save**.
-3. Open the detail page of an order at a supported merchant, then open the extension.
+3. Open the detail page of an order at a supported merchant (or, for suggestions to check, at another https site), then open the extension.
 
 HTTPS is required, except for a local network address (HTTP accepted with a warning), e.g.
 `https://homebox.example.com` or `http://localhost:3100`.

@@ -266,7 +266,13 @@ selected documents attached.
 
 ## Manual entry
 
-On a page that is not an Amazon order (product page, another site), the extension shows "No purchase
+On another site's order page, the extension tries a generic detection: when it finds an order number or a
+date next to a known label ("Order #", "N° de commande", "Bestellnummer"...) or a link to an invoice on the same
+site, it pre-fills them and lists the documents, with a notice that they are only suggestions. Invoice links are
+checked; other PDFs of the page are listed unchecked. The product name and price are always yours to enter. Check
+every value before confirming.
+
+On a page that is not an Amazon order and where nothing is found (product page, another site), the extension shows "No purchase
 detected on this page.", the list of the supported Amazon stores (with "(testing)" after the stores still
 in testing) and an invitation to report a badly detected page with the Support link, then offers an empty
 form. Fill it in and, if needed, attach a PDF from your

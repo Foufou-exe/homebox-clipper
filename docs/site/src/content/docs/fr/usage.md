@@ -267,7 +267,13 @@ documents sélectionnés joints.
 
 ## Saisie manuelle
 
-Sur une page qui n'est pas une commande Amazon (page produit, autre site), l'extension affiche « Aucun achat
+Sur la page de commande d'un autre site, l'extension tente une détection générique : si elle trouve un numéro de
+commande ou une date à côté d'un libellé connu (« N° de commande », « Order # », « Bestellnummer »…) ou un lien vers
+une facture du même site, elle les pré-remplit et liste les documents, avec un avertissement : ce ne sont que des
+suggestions. Les liens de facture sont cochés ; les autres PDF de la page sont listés décochés. Le nom et le prix du
+produit sont toujours à saisir. Vérifiez chaque valeur avant de confirmer.
+
+Sur une page qui n'est pas une commande Amazon et où rien n'est trouvé (page produit, autre site), l'extension affiche « Aucun achat
 détecté sur cette page. », la liste des boutiques Amazon prises en charge (avec « (en test) » après les boutiques encore
 en test) et une invitation à signaler une page mal détectée avec le lien Support, puis propose un formulaire vide. Remplissez-le et, si besoin, joignez un PDF depuis votre
 ordinateur avec **Choisir un PDF…** (type : *Facture*, *Manuel*, *Garantie*, *Bon de livraison* ou *Bon de commande*).

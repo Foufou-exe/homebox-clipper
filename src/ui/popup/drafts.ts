@@ -107,7 +107,8 @@ export function draftFrom(purchase: DetectedPurchase, product: DetectedProduct |
   const date = purchase.orderDate.value;
   const imageUrl = product?.imageUrl.value ?? null;
   const store = storeOf(purchase);
-  const storeName = store?.displayName ?? purchase.source;
+  // Generic detection (issue #184): no store in the catalogue, the host of the page names it.
+  const storeName = store?.displayName ?? new URL(purchase.pageUrl).hostname.replace(/^www\./, '');
   return {
     name: product?.name.value ?? '',
     description: defaultDescription(date, storeName),

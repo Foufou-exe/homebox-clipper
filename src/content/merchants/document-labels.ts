@@ -4,11 +4,11 @@
  */
 
 /** Invoices keep their historical names byte for byte; delivery notes get their own prefix and identifier. */
-const LABEL_PREFIX = { invoice: 'facture', delivery_note: 'bon-de-livraison' } as const;
+const LABEL_PREFIX = { invoice: 'facture', delivery_note: 'bon-de-livraison', order_document: 'document' } as const;
 
 /** `index` 0 has no suffix; index `i` gets `-<i+1>`. */
 export function documentLabel(
-  kind: 'invoice' | 'delivery_note',
+  kind: keyof typeof LABEL_PREFIX,
   merchantSlug: string,
   orderNumber: string | null,
   index: number,
@@ -34,4 +34,15 @@ const NOT_A_DELIVERY_NOTE =
  */
 export function isDeliveryNoteText(text: string): boolean {
   return DELIVERY_NOTE_TERMS.test(text) && !NOT_A_DELIVERY_NOTE.test(text);
+}
+
+/** Whole words only: « facturation » or « Rechnungsadresse » are not invoice links. */
+const INVOICE_TERMS = /\b(?:factures?|invoices?|rechnung(?:en)?|facturas?|fattur[ae]|factuur|facturen)\b/i;
+/** A link containing one of these is not an invoice: return label, credit note, printable summary, address (FR-006). */
+export const NOT_AN_INVOICE =
+  /retour|return|\brma\b|[ée]tiquette|label|avoir|credit|cr[ée]dito|gutschrift|creditnota|rectificativ|r[ée]capitulatif|summary|imprimable|printable|adresse|address|direcci[oó]n|indirizzo|adres\b/i;
+
+/** Invoice link recognised by its text, for a page without a merchant module (issue #184). */
+export function isInvoiceText(text: string): boolean {
+  return INVOICE_TERMS.test(text) && !NOT_AN_INVOICE.test(text);
 }
