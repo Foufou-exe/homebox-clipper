@@ -28,6 +28,8 @@ export async function downloadDocument(
   } catch {
     return fail('DOWNLOAD_REFUSED');
   }
+  // A redirect must not leave the allowed origin (`res.url` is empty only for a synthetic response).
+  if (res.url && new URL(res.url).origin !== allowedOrigin) return fail('DOWNLOAD_REFUSED', res.status);
   if (res.url.includes('/ap/signin')) return fail('DOWNLOAD_REFUSED', res.status);
   if (res.status === 401 || res.status === 403) return fail('DOWNLOAD_REFUSED', res.status);
   if (!res.ok) return fail('INVOICE_UNAVAILABLE', res.status);

@@ -1,13 +1,15 @@
 import { downloadDocument } from '@/content/merchants/amazon/download';
 import { AMAZON_STORES } from '@/content/merchants/amazon/stores';
 import { extractWithLookups } from '@/content/merchants/extract-all';
+import { GENERIC_EXTRACTOR } from '@/content/merchants/generic';
 import { MERCHANTS } from '@/content/merchants/registry';
 import { browser } from '@/platform';
 import { fail, ok } from '@/shared/errors';
 import { isMessage } from '@/shared/messages';
 
 /**
- * Script injected on demand (scripting.executeScript, R9) in the active tab of an Amazon store.
+ * Script injected on demand (scripting.executeScript, R9) in the active tab of an Amazon store, or of any https page
+ * without a merchant module (generic extractor, issue #184).
  * It has no access to storage or to the HomeBox configuration (principle I).
  */
 export default defineContentScript({
@@ -25,7 +27,9 @@ export default defineContentScript({
 
       // The store is always the one of the tab (exact origin), never a value read from the message.
       const pageUrl = new URL(location.href);
-      const merchant = MERCHANTS.find((m) => m.matchesUrl(pageUrl));
+      // No merchant module: the generic extractor (issue #184), still bound to the exact origin of the tab.
+      const merchant =
+        MERCHANTS.find((m) => m.matchesUrl(pageUrl)) ?? (GENERIC_EXTRACTOR.matchesUrl(pageUrl) ? GENERIC_EXTRACTOR : undefined);
 
       if (raw.type === 'amazon/extract') {
         if (!merchant?.isOrderPage(document, pageUrl)) {

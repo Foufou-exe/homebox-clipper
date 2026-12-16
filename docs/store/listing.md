@@ -73,12 +73,12 @@ PRIVACY AND SECURITY
 - Your API key is stored encrypted with your passphrase (AES-GCM, PBKDF2 with 600,000 iterations), is never sent to Amazon or to any intermediary server, and is never written to logs.
 - A short import history (200 entries, 12 months) is kept only in your browser, encrypted with the same passphrase. You can clear it or turn it off at any time.
 - You choose when the extension locks again: when the browser closes (default), after 15 minutes, 1 hour or 4 hours of inactivity, or every time it is opened. There is no "never" option, so that the decrypted key is never left readable. No network request is made to check for updates.
-- No broad permission: the extension has no permanent access to any website. It reads the Amazon tab only when you open it, and asks access to the exact address of each of your HomeBox instances only (1 to 10 HomeBox instances, one passphrase, each key sent only to its own instance).
+- No broad permission: the extension has no permanent access to any website. It reads the current tab only when you open it, and asks access to the exact address of each of your HomeBox instances only (1 to 10 HomeBox instances, one passphrase, each key sent only to its own instance).
 - HTTPS is required, except for local network addresses (with a warning).
 - Open source (MIT license): https://github.com/Foufou-exe/homebox-clipper
 
 SUPPORTED STORES
-Amazon.fr today; Amazon.de, Amazon.es, Amazon.it, Amazon.com.be, Amazon.nl, Amazon.co.uk and Amazon.com in testing (checked on test pages, report any wrong detection). Prices in pounds or dollars are kept as is, without currency conversion. More merchants are planned; request yours on GitHub.
+Amazon.fr today; Amazon.de, Amazon.es, Amazon.it, Amazon.com.be, Amazon.nl, Amazon.co.uk and Amazon.com in testing (checked on test pages, report any wrong detection). On another shop's order page (https), the extension suggests the order number, the date and the invoice, for you to check. Prices in pounds or dollars are kept as is, without currency conversion. More merchants are planned; request yours on GitHub.
 
 HomeBox Clipper is an independent project, not affiliated with Amazon or the HomeBox team. Use of data complies with the Chrome Web Store User Data Policy, including the Limited Use requirements. Privacy policy: https://github.com/Foufou-exe/homebox-clipper/blob/main/PRIVACY.md
 ```
@@ -114,12 +114,12 @@ CONFIDENTIALITÉ ET SÉCURITÉ
 - Votre clé API est stockée chiffrée avec votre phrase de passe (AES-GCM, PBKDF2 avec 600 000 itérations), n'est jamais envoyée à Amazon ni à un serveur intermédiaire, et n'est jamais écrite dans les journaux.
 - Un court historique des imports (200 entrées, 12 mois) est conservé uniquement dans votre navigateur, chiffré avec la même phrase de passe. Vous pouvez l'effacer ou le désactiver à tout moment.
 - Vous choisissez quand l'extension se verrouille : à la fermeture du navigateur (par défaut), après 15 minutes, 1 heure ou 4 heures d'inactivité, ou à chaque ouverture. Il n'y a pas d'option « jamais », pour que la clé déchiffrée ne reste jamais lisible. Aucun appel réseau n'est fait pour vérifier les mises à jour.
-- Aucune permission large : l'extension n'a aucun accès permanent à un site. Elle lit l'onglet Amazon uniquement quand vous l'ouvrez, et ne demande l'accès qu'à l'adresse exacte de chacune de vos instances HomeBox (1 à 10 instances HomeBox, une seule phrase de passe, chaque clé n'est envoyée qu'à sa propre instance).
+- Aucune permission large : l'extension n'a aucun accès permanent à un site. Elle lit l'onglet courant uniquement quand vous l'ouvrez, et ne demande l'accès qu'à l'adresse exacte de chacune de vos instances HomeBox (1 à 10 instances HomeBox, une seule phrase de passe, chaque clé n'est envoyée qu'à sa propre instance).
 - HTTPS obligatoire, sauf pour les adresses du réseau local (avec un avertissement).
 - Open source (licence MIT) : https://github.com/Foufou-exe/homebox-clipper
 
 MARCHANDS PRIS EN CHARGE
-Amazon.fr aujourd'hui ; Amazon.de, Amazon.es, Amazon.it, Amazon.com.be, Amazon.nl, Amazon.co.uk et Amazon.com en test (vérifiées sur des pages de test, signalez toute détection erronée). Un prix en livres ou en dollars est gardé tel quel, sans conversion de devise. D'autres marchands sont prévus ; demandez le vôtre sur GitHub.
+Amazon.fr aujourd'hui ; Amazon.de, Amazon.es, Amazon.it, Amazon.com.be, Amazon.nl, Amazon.co.uk et Amazon.com en test (vérifiées sur des pages de test, signalez toute détection erronée). Sur la page de commande d'une autre boutique (https), l'extension suggère le numéro, la date et la facture, à vérifier. Un prix en livres ou en dollars est gardé tel quel, sans conversion de devise. D'autres marchands sont prévus ; demandez le vôtre sur GitHub.
 
 HomeBox Clipper est un projet indépendant, non affilié à Amazon ni à l'équipe HomeBox. L'utilisation des données respecte la Chrome Web Store User Data Policy, y compris les exigences de Limited Use. Politique de confidentialité : https://github.com/Foufou-exe/homebox-clipper/blob/main/PRIVACY.fr.md
 ```
@@ -131,13 +131,13 @@ HomeBox Clipper est un projet indépendant, non affilié à Amazon ni à l'équi
 EN:
 
 ```
-Import an Amazon purchase from a supported store (name, price, date, order number, seller, quantity, invoice and photo) into the user's own self-hosted HomeBox inventory, after the user reviews and confirms it.
+Import a purchase into the user's own self-hosted HomeBox inventory, after the user reviews and confirms it: full details from a supported Amazon store (name, price, date, order number, seller, quantity, invoice and photo), or, on another shop's order page, a suggested order number, date and invoice for the user to check.
 ```
 
 FR :
 
 ```
-Importer un achat Amazon d'une boutique prise en charge (nom, prix, date, numéro de commande, vendeur, quantité, facture et photo) dans l'inventaire HomeBox auto-hébergé de l'utilisateur, après relecture et confirmation de sa part.
+Importer un achat dans l'inventaire HomeBox auto-hébergé de l'utilisateur, après relecture et confirmation de sa part : tous les détails depuis une boutique Amazon prise en charge (nom, prix, date, numéro de commande, vendeur, quantité, facture et photo), ou, sur la page de commande d'une autre boutique, une suggestion de numéro, de date et de facture à vérifier.
 ```
 
 ### Permission justifications
@@ -164,13 +164,13 @@ Conserve les adresses des instances HomeBox de l'utilisateur (1 à 10 instances 
 EN:
 
 ```
-Grants temporary access to the Amazon order tab only when the user clicks the extension icon, so the purchase can be read and the invoice downloaded from that page, and the product page of each ordered product read on the same store (without cookies) to propose its manufacturer and model. It avoids any permanent host permission for Amazon.
+Grants temporary access to the current tab only when the user clicks the extension icon. On a supported Amazon order page, the purchase is read and the invoice downloaded from that page, and the product page of each ordered product is read on the same store (without cookies) to propose its manufacturer and model. On an https page of another site, the page is read locally to suggest the order number, the order date and the invoice links of that same site, which the user checks before anything is sent. Nothing is read in the background or on other tabs. It avoids any permanent host permission.
 ```
 
 FR :
 
 ```
-Donne un accès temporaire à l'onglet de commande Amazon uniquement quand l'utilisateur clique sur l'icône de l'extension, pour lire l'achat et télécharger la facture depuis cette page, et lire sur la même boutique (sans cookie) la page produit de chaque produit commandé pour proposer son fabricant et son modèle. Cela évite toute permission d'hôte permanente pour Amazon.
+Donne un accès temporaire à l'onglet courant uniquement quand l'utilisateur clique sur l'icône de l'extension. Sur une page de commande Amazon prise en charge, l'achat est lu et la facture téléchargée depuis cette page, et la page produit de chaque produit commandé est lue sur la même boutique (sans cookie) pour proposer son fabricant et son modèle. Sur une page https d'un autre site, la page est lue localement pour suggérer le numéro et la date de commande et les liens de facture de ce même site, que l'utilisateur vérifie avant tout envoi. Rien n'est lu en arrière-plan ni dans les autres onglets. Cela évite toute permission d'hôte permanente.
 ```
 
 **scripting**
@@ -178,13 +178,13 @@ Donne un accès temporaire à l'onglet de commande Amazon uniquement quand l'uti
 EN:
 
 ```
-Used with activeTab to inject the extension's own bundled detection script (scripting.executeScript with a packaged file) into the Amazon order tab at the moment the user opens the extension. No remote or dynamically built code is injected.
+Used with activeTab to inject the extension's own bundled detection script (scripting.executeScript with a packaged file) into the current tab at the moment the user opens the extension: an Amazon order page, or an https page of another site for the generic detection. No remote or dynamically built code is injected.
 ```
 
 FR :
 
 ```
-Utilisée avec activeTab pour injecter le script de détection fourni dans l'extension (scripting.executeScript avec un fichier packagé) dans l'onglet de commande Amazon au moment où l'utilisateur ouvre l'extension. Aucun code distant ni construit dynamiquement n'est injecté.
+Utilisée avec activeTab pour injecter le script de détection fourni dans l'extension (scripting.executeScript avec un fichier packagé) dans l'onglet courant au moment où l'utilisateur ouvre l'extension : une page de commande Amazon, ou une page https d'un autre site pour la détection générique. Aucun code distant ni construit dynamiquement n'est injecté.
 ```
 
 **Host permissions (optional: `https://*/*` and `http://*/*`)**

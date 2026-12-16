@@ -27,7 +27,9 @@ facture PDF, puis crée l'objet dans votre instance HomeBox. Vous vérifiez, vou
 rangé. **Boutiques :** Amazon.fr (prise en charge) et Amazon.de, Amazon.es, Amazon.it,
 Amazon.com.be, Amazon.nl, Amazon.co.uk et Amazon.com (en test : vérifiées sur des pages de test
 reconstituées, pas encore sur une vraie page de commande). D'autres marchands sont prévus et
-l'architecture est faite pour en ajouter facilement : voir [MERCHANTS.fr.md](MERCHANTS.fr.md).
+l'architecture est faite pour en ajouter facilement : voir [MERCHANTS.fr.md](MERCHANTS.fr.md). Sur la page de
+commande d'un autre site (https), une détection générique propose le numéro de commande, la date et les liens de
+facture de ce site, à vérifier.
 
 > [!NOTE]
 > Rien n'est jamais envoyé sans votre confirmation, et rien n'est envoyé ailleurs qu'à **votre**
@@ -37,7 +39,9 @@ l'architecture est faite pour en ajouter facilement : voir [MERCHANTS.fr.md](MER
 
 - **Détection automatique** d'une commande Amazon sur sa page de détail, dans la langue de la page ; un
   prix en livres ou en dollars est gardé tel quel, avec un avertissement avant confirmation (aucune
-  conversion de devise).
+  conversion de devise). Sur la page de commande d'un autre site (https), une **détection générique** propose
+  seulement le numéro de commande, la date et les liens de facture du même site, à vérifier ; le produit et le prix
+  sont à saisir.
 - **Résumé modifiable** avant tout envoi, avec les champs non détectés signalés.
 - **Import en 3 étapes** (objet, facture PDF, photo) ; commandes multi-articles, **ajout manuel** d'un PDF et **détection des doublons**, y compris les noms proches.
 - **Reprise sur erreur** : si un document n'a pas pu être envoyé, réessayez sans créer de doublon.
@@ -127,7 +131,7 @@ l'extension non empaquetée** et sélectionnez `.output/chrome-mv3/`. Guide comp
 2. Dans l'extension (⚙ / *Options*) : saisissez l'adresse de votre instance, la clé API et une
    **phrase de passe** (10 caractères au moins, impossible à récupérer en cas d'oubli), puis
    **Tester et enregistrer**.
-3. Ouvrez la page de détail d'une commande chez un marchand pris en charge, puis l'extension.
+3. Ouvrez la page de détail d'une commande chez un marchand pris en charge (ou, pour des suggestions à vérifier, sur un autre site https), puis l'extension.
 
 HTTPS est exigé, sauf pour une adresse du réseau local (HTTP accepté avec un avertissement), par
 exemple `https://homebox.example.com` ou `http://localhost:3100`.

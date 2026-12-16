@@ -46,7 +46,7 @@ Si vous utilisez HTTPS pour vous connecter à HomeBox, le certificat doit être 
 
 | Message affiché | Code | Cause probable | Solution |
 |-----------------|------|----------------|----------|
-| Aucun achat détecté sur cette page. | `NOT_AN_ORDER_PAGE` | Une page autre que « Détails de la commande » (liste des commandes, page produit), un site non pris en charge, ou une injection impossible. | Ouvrez la page **Détails de la commande**, ou utilisez la saisie manuelle ([Utilisation](/homebox-clipper/fr/usage/)). |
+| Aucun achat détecté sur cette page. | `NOT_AN_ORDER_PAGE` | Une page autre que « Détails de la commande » (liste des commandes, page produit), un autre site où ni numéro de commande ni lien de facture n'a été trouvé, ou une injection impossible. | Ouvrez la page **Détails de la commande**, ou utilisez la saisie manuelle ([Utilisation](/homebox-clipper/fr/usage/)). |
 | Produit impossible à identifier : complétez les informations. | `PRODUCT_NOT_FOUND` | Le nom du produit n'a pas été détecté (mise en page modifiée) ou est vide. | Saisissez le nom à la main (champ obligatoire). Signalez la page mal détectée. |
 | Aucune facture détectée. | `INVOICE_MISSING` | La commande n'affiche aucun lien de facture (vendeur tiers, commande récente). | Joignez le PDF à la main, ou créez l'objet sans facture. |
 

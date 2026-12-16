@@ -46,7 +46,7 @@ If you are using HTTPS to connect to homebox, the certificate needs to be set up
 
 | Message shown | Code | Probable cause | Fix |
 |---------------|------|----------------|-----|
-| No purchase detected on this page. | `NOT_AN_ORDER_PAGE` | A page other than "Order Details" (order list, product page), unsupported site, or injection impossible. | Open the **Order Details** page, or use manual entry ([Usage](/homebox-clipper/usage/)). |
+| No purchase detected on this page. | `NOT_AN_ORDER_PAGE` | A page other than "Order Details" (order list, product page), another site where no order number nor invoice link was found, or injection impossible. | Open the **Order Details** page, or use manual entry ([Usage](/homebox-clipper/usage/)). |
 | Could not identify the product. Fill in the details manually. | `PRODUCT_NOT_FOUND` | The product name was not detected (changed layout) or is empty. | Type the name by hand (required field). Report the badly detected page. |
 | No invoice detected. | `INVOICE_MISSING` | The order shows no invoice link (third-party seller, recent order). | Attach the PDF by hand, or create the item without an invoice. |
 

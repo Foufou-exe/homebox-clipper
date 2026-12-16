@@ -50,7 +50,7 @@ entry, which works even while locked) and its interrupted imports.
 | Booby-trapped image URL (modified merchant page) | The URL is checked twice (at extraction, then in the service worker): `https`, host **strictly equal** to the merchant's (`m.media-amazon.com`), no port or credentials. Redirects refused. |
 | Booby-trapped file passed off as a photo (HTML, SVG, GIF) | Only JPEG, PNG and WebP (byte signature checked) of 5 MB at most are sent; the type sent comes from the signature, not from the response header. |
 | The decrypted key stays in memory while the computer is left unattended | **Automatic lock** (settings): after 15 minutes, 1 hour or 4 hours of inactivity, or every time the extension is opened; no "never" option. Without the `alarms` permission, the browser cannot wake the extension at a fixed time: the expiry is **lazy**. The key is erased at the first use of the extension after the deadline (opening the popup or the settings, any message, or a restart of its service worker), **before** it can be read: no path reads the key without checking the deadline first. Until that moment the key stays in browser memory only, never on disk. No duration survives a browser restart. |
-| Booby-trapped file passed off as an invoice | Only real PDFs (`%PDF-` signature) of 15 MB at most are sent; download limited to the exact origin of the Amazon store of the order (for example `https://www.amazon.de`); a link to another store or site is refused. |
+| Booby-trapped file passed off as an invoice | Only real PDFs (`%PDF-` signature) of 15 MB at most are sent; download limited to the exact origin of the Amazon store of the order (for example `https://www.amazon.de`), or of the page on another site (generic detection); a link to another store or site is refused. |
 
 ## Where data is stored
 
@@ -113,7 +113,7 @@ The extension keeps a short history of the imports you confirmed, **only in this
 | Permission | Why |
 |------------|-----|
 | `storage` | Remember the address, the encrypted key, the theme and the state of in-progress imports. |
-| `activeTab` | Read the Amazon tab **only when you open the extension**. No permanent access to Amazon. |
+| `activeTab` | Read the current tab (Amazon, or another https site for the generic detection) **only when you open the extension**. No permanent access to any site. |
 | `scripting` | Inject the detection code into that tab, at that moment. |
 | Access to your instances (**optional**, `https://*/*` and `http://*/*`) | Requested at runtime for **the exact origin** of each instance you configure, removed as soon as no instance uses it (deleting an instance, changing its address, deleting the settings). The wildcard is never granted wholesale; the restriction of HTTP to the local network is enforced by the code. |
 

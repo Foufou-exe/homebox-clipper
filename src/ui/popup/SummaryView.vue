@@ -609,7 +609,9 @@ onMounted(async () => {
   const built = products.length ? products.map((p) => lineFor(p.key, p)) : [lineFor('manual', null)];
   reconcileTags(built);
   lines.value = built;
-  documents.value = res.value.purchase.documents.map((doc) => ({ doc, selected: true }));
+  // Generic detection (issue #184): a PDF of unknown nature is suggested unchecked; only an invoice link is checked.
+  const generic = res.value.purchase.source === 'generic';
+  documents.value = res.value.purchase.documents.map((doc) => ({ doc, selected: !generic || doc.kind === 'invoice' }));
   linesReady = true;
   applyDefault();
 });
@@ -941,6 +943,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
       <output v-if="defaultTpl.state === 'missing'" class="muted">{{ t('templates.defaultMissing') }}</output>
       <p class="visually-hidden" aria-live="polite">{{ templateAnnounce }}</p>
       <p v-if="detectError" class="muted">{{ t('summary.manualHint') }}</p>
+      <p v-if="purchase?.source === 'generic'" class="muted generic-hint">{{ t('summary.genericHint') }}</p>
 
       <OrderLocationField
         v-if="multi"
