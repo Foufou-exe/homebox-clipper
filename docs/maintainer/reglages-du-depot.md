@@ -12,10 +12,9 @@ où ils se trouvent et ce qui se passe s'ils manquent.
 | Nom | Où (dans **Settings**) | Utilisé par | S'il manque | Procédure |
 |-----|------------------------|-------------|-------------|-----------|
 | `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID` | **Environments** → `chrome-web-store` | job `chrome-web-store` de `release.yml` | Job ignoré avec une notice ; la release se fait quand même | [Publier une version](publier-une-version.md#chrome-web-store--configuration-unique) |
+| `AMO_JWT_ISSUER`, `AMO_JWT_SECRET` | **Environments** → `amo` | job `firefox-amo` de `release.yml` | Job ignoré avec une notice ; la release se fait quand même | [Publier une version](publier-une-version.md#envoi-automatique--configuration-unique) |
 | `WIKI_TOKEN` | **Environments** → `wiki` | `wiki.yml` | Job ignoré avec une notice, terminé avec succès | [Publier la documentation](publier-la-documentation.md#publication-automatique) |
 | `SONAR_TOKEN` | **Secrets and variables** → **Actions** (secret de dépôt) | `sonarqube.yml` | L'analyse SonarQube Cloud ne peut pas s'authentifier | [Mettre à jour l'outillage](environnement-de-developpement.md#analyse-sonarqube-cloud) |
-
-Aucun secret n'existe pour addons.mozilla.org : la soumission Firefox est manuelle.
 
 ## Réglages GitHub
 
