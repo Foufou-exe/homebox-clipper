@@ -15,6 +15,13 @@
 
 <!-- "Closes #…" or "Refs #…". Open an issue first for large changes. -->
 
+## AI assistance
+
+- [ ] No AI tool was used
+- [ ] AI tools helped write this change (code, tests or text)
+
+Tools and models: <!-- e.g. "Claude Code (Claude Opus 5.5)", "GitHub Copilot (GPT-5)". Leave empty if none. -->
+
 ## Checks
 
 - [ ] `bun run ci` passes locally (typecheck, lint, tests, build, manifest)

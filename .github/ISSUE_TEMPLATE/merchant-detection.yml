@@ -53,6 +53,24 @@ body:
       placeholder: "0.2.0"
     validations:
       required: true
+  - type: dropdown
+    id: ai-assistance
+    attributes:
+      label: AI assistance
+      description: Did an AI tool help write this issue?
+      options:
+        - "No"
+        - "Yes, partly"
+        - "Yes, mostly"
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: ai-tools
+    attributes:
+      label: AI tools and models
+      description: If an AI tool helped, which one and which model.
+      placeholder: "Claude Code (Claude Opus 5.5)"
   - type: checkboxes
     id: privacy
     attributes:
