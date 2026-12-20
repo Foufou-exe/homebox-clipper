@@ -5,7 +5,8 @@
  * suggestion.
  */
 import type { DocumentRef, Field } from '@/shared/types';
-import { cleanText, parseOrderDate } from './amazon/parse';
+import { shopHost } from '@/shared/shop-host';
+import { cleanText, parseOrderDate, parsePrice } from './amazon/parse';
 import type { PageLanguage } from './amazon/stores';
 import { NOT_AN_INVOICE, documentId, documentLabel, isInvoiceText } from './document-labels';
 import type { MerchantExtractor } from './types';
@@ -41,6 +42,21 @@ const ORDER_DATE_LABELS: Readonly<Record<PageLanguage, string>> = {
   it: "data\\s+(?:dell'|del\\s+)?ordine|ordine\\s+effettuato\\s+il",
   nl: 'besteldatum|besteld\\s+op|orderdatum',
 };
+
+/**
+ * Labels written before the total of the order, per language. Never « Sous-total »: the label must not follow a
+ * letter or a hyphen. A qualifier such as « (TVA incluse) » or « TTC » may sit between the label and the amount.
+ */
+const TOTAL_LABELS: Readonly<Record<PageLanguage, string>> = {
+  fr: 'montant\\s+total|total\\s+ttc|total',
+  en: 'order\\s+total|grand\\s+total|total',
+  de: 'gesamtbetrag|gesamtsumme',
+  es: 'importe\\s+total|total',
+  it: 'importo\\s+totale|totale',
+  nl: 'totaalbedrag|totaal',
+};
+const CUR = '(?:€|\\$|£|EUR|USD|GBP)';
+const TOTAL_TAIL = new RegExp(`^(?:\\s*\\([^)]{0,30}\\)|\\s+ttc\\b)?\\s*:?\\s*((?:${CUR}\\s*)?\\d(?:[\\d.,\\s]*\\d)?\\s*(?:${CUR})?)`, 'i');
 
 /** Visible text of the page, one space between text nodes so that « Order # » and « 123 » never stick together. */
 function pageText(doc: Document): string {
@@ -78,9 +94,25 @@ function orderDateOf(text: string, doc: Document): string | null {
   return null;
 }
 
+/**
+ * Total of the order, read next to a known label with the price parser of the Amazon stores. Several different
+ * amounts (one per parcel, a cart total next to the order total) mean doubt: nothing is proposed.
+ */
+function totalOf(text: string): { amount: number; currency: string } | null {
+  const seen = new Map<string, { amount: number; currency: string }>();
+  for (const [lang, labels] of Object.entries(TOTAL_LABELS) as [PageLanguage, string][]) {
+    for (const m of text.matchAll(new RegExp(`(?<![\\p{L}-])(?:${labels})(?!\\p{L})`, 'giu'))) {
+      const tail = TOTAL_TAIL.exec(text.slice(m.index + m[0].length, m.index + m[0].length + 60));
+      const price = tail?.[1] ? parsePrice(tail[1], lang) : null;
+      if (price) seen.set(`${price.amount} ${price.currency}`, price);
+    }
+  }
+  return seen.size === 1 ? [...seen.values()][0] ?? null : null;
+}
+
 /** Same-origin links whose text names an invoice, or that point to a PDF; in page order, without duplicates. */
 function documentsOf(doc: Document, pageUrl: URL, orderNumber: string | null): DocumentRef[] {
-  const slug = pageUrl.hostname.replace(/^www\./, '');
+  const slug = shopHost(pageUrl.hostname);
   const seen = new Set<string>();
   const docs: DocumentRef[] = [];
   let invoices = 0;
@@ -135,12 +167,14 @@ export const GENERIC_EXTRACTOR: MerchantExtractor = {
   extract(doc, pageUrl) {
     const text = pageText(doc);
     const orderNumber = orderNumberOf(text);
+    const total = totalOf(text);
     return {
       source: 'generic',
       pageUrl: pageUrl.origin + pageUrl.pathname,
       orderNumber: found(orderNumber, 'text:order-number-label'),
       orderDate: found(orderDateOf(text, doc), 'text:order-date-label'),
       seller: NOT_FOUND,
+      total: total ? { value: total, selector: 'text:total-label' } : NOT_FOUND,
       products: [],
       documents: documentsOf(doc, pageUrl, orderNumber),
     };

@@ -124,3 +124,23 @@ describe('detect: INVOICE_MISSING with delivery notes (007, Q-U12, R2.5)', () =>
     expect(await warningsFor([])).toContain('INVOICE_MISSING');
   });
 });
+
+describe('detect: PRODUCT_NOT_FOUND banner (issue #184)', () => {
+  const noProduct = (source: DetectedPurchase['source'], url: string): DetectedPurchase => ({
+    ...purchase([]),
+    source,
+    pageUrl: url,
+    products: [],
+  });
+  it('Amazon without a product keeps the banner; the generic source does not repeat the notice of the popup', async () => {
+    tab.url = 'https://www.amazon.com/your-orders/order-details';
+    vi.mocked(sendToTab).mockResolvedValue(ok(noProduct('amazon.com', tab.url)) as never);
+    const amazon = await detect(1);
+    expect(amazon.ok && amazon.value.warnings).toContain('PRODUCT_NOT_FOUND');
+
+    tab.url = 'https://secure.shop.example.com/orders/1';
+    vi.mocked(sendToTab).mockResolvedValue(ok(noProduct('generic', tab.url)) as never);
+    const generic = await detect(1);
+    expect(generic.ok && generic.value.warnings).not.toContain('PRODUCT_NOT_FOUND');
+  });
+});

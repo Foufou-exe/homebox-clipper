@@ -3,11 +3,13 @@ import { resolve } from 'node:path';
 import { flushPromises, mount } from '@vue/test-utils';
 import { isInvoiceText } from '@/content/merchants/document-labels';
 import { GENERIC_EXTRACTOR } from '@/content/merchants/generic';
+import { shopHost } from '@/shared/shop-host';
 import { merchantFor } from '@/content/merchants/registry';
 import { Window } from 'happy-dom';
 import { ok } from '@/shared/errors';
 import { send } from '@/shared/messages';
 import type { ConfigView } from '@/shared/types';
+import { t } from '@/ui/i18n';
 import SummaryView from '@/ui/popup/SummaryView.vue';
 import { loadFixture } from './fixtures';
 
@@ -120,6 +122,27 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
     expect(purchase.documents).toEqual([]);
   });
 
+  it.each([
+    ['order-fr.html', 'https://www.boutique.example.com/c/1', 127.99, 'EUR'],
+    ['order-de.html', 'https://shop.example.de/b/1', 1249, 'EUR'],
+    ['order-en.html', 'https://store.example.org/o/1', 64.5, 'USD'],
+  ])('%s: total read at its label, sub-total and shipping ignored', (name, url, amount, currency) => {
+    expect(read(name, url).purchase.total).toMatchObject({ value: { amount, currency } });
+  });
+
+  it('no total on a page without one, nor when the totals differ or are before tax', () => {
+    expect(read('order-it-no-invoice.html', 'https://negozio.example.it/o/7').purchase.total?.value).toBeNull();
+    expect(read('not-an-order-nl.html', 'https://blog.example.nl/tips').purchase.total?.value).toBeNull();
+    const totalOf = (html: string) => {
+      const window = new Window({ url: 'https://shop.example.com/orders/1' });
+      window.document.write(html);
+      return GENERIC_EXTRACTOR.extract(window.document as unknown as Document, new URL('https://shop.example.com/orders/1')).total?.value;
+    };
+    expect(totalOf('<p>Total HT 100,00 €</p><p>Subtotal 5,00 €</p><p>Total 12 articles</p>')).toBeNull();
+    expect(totalOf('<p>Total 10,00 €</p><p>Total 12,00 €</p>')).toBeNull();
+    expect(totalOf('<p>Total 1 299,99 €</p><p>Total TTC : 1 299,99 €</p>')).toEqual({ amount: 1299.99, currency: 'EUR' });
+  });
+
   it('a page that is not an order (blog with a PDF) is not an order page', () => {
     const { isOrder, purchase } = read('not-an-order-nl.html', 'https://blog.example.nl/tips');
     expect(isOrder).toBe(false);
@@ -141,9 +164,9 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
     const url = new URL('https://shop.example.com/orders/1');
     expect(GENERIC_EXTRACTOR.isOrderPage(doc, url)).toBe(true);
     expect(GENERIC_EXTRACTOR.extract(doc, url).documents.map((d) => d.label)).toEqual([
-      'document-shop.example.com-12345.pdf',
-      'document-shop.example.com-12345-2.pdf',
-      'document-shop.example.com-12345-3.pdf',
+      'document-example.com-12345.pdf',
+      'document-example.com-12345-2.pdf',
+      'document-example.com-12345-3.pdf',
     ]);
   });
 
@@ -162,6 +185,19 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
     expect(GENERIC_EXTRACTOR.matchesUrl(new URL('http://shop.example.com/'))).toBe(false);
     expect(GENERIC_EXTRACTOR.matchesUrl(new URL('chrome://extensions/'))).toBe(false);
   });
+});
+
+describe('shopHost (issue #184)', () => {
+  it.each([
+    ['secure.fnac.com', 'fnac.com'],
+    ['www.example.co.uk', 'example.co.uk'],
+    ['www.secure.fnac.com', 'fnac.com'],
+    ['boutique.example.com', 'boutique.example.com'],
+    ['example.com', 'example.com'],
+    ['www.com', 'www.com'],
+    ['shop.co.uk', 'shop.co.uk'],
+    ['shop.example.com', 'example.com'],
+  ])('%s -> %s', (host, name) => expect(shopHost(host)).toBe(name));
 });
 
 describe('generic detection in the summary: a suggestion, never silent (issue #184)', () => {
@@ -211,5 +247,25 @@ describe('generic detection in the summary: a suggestion, never silent (issue #1
       ).checked;
     expect(checked('facture-boutique.example.com-CMD-000123.pdf')).toBe(true);
     expect(checked('document-boutique.example.com-CMD-000123.pdf')).toBe(false);
+  });
+
+  it('suggests the order total and the shop name taken from the host, both flagged "suggested"', async () => {
+    const { purchase } = read('order-fr.html', 'https://secure.boutique.example.com/commandes/CMD-000123');
+    vi.mocked(send).mockImplementation(((msg: { type: string }) => {
+      if (msg.type === 'detect/run') return Promise.resolve(ok({ purchase, warnings: [] }));
+      if (msg.type === 'duplicate/check')
+        return Promise.resolve(ok({ matches: [], similar: [], moreSimilar: false, incomplete: false }));
+      if (msg.type === 'template/list')
+        return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' }));
+      return Promise.resolve(ok({ locations: [], lastUsedId: null }));
+    }) as never);
+    const w = mount(SummaryView, { props: { tabId: 1, config } });
+    await flushPromises();
+
+    const values = w.findAll('input').map((i) => (i.element as HTMLInputElement).value);
+    expect(values).toContain('127.99');
+    expect(values).toContain('boutique.example.com');
+    expect(w.text()).not.toContain('secure.boutique');
+    expect(w.findAll('.missing').filter((b) => b.text() === t('fields.suggested'))).toHaveLength(2);
   });
 });

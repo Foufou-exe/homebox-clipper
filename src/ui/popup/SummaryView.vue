@@ -61,6 +61,7 @@ import {
   isTemplateDetail,
   mergeChangedDetail,
   missingFields,
+  suggestedFields,
   proposalFor,
   removeTemplate,
   tagLinesFor,
@@ -973,7 +974,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
           </div>
         </div>
         <p v-else-if="line.selected && line.product" class="photo muted">{{ t('summary.photoNone') }}</p>
-        <FieldEditor v-if="line.selected" v-model="line.draft" :missing="missingFields(purchase, line.product)" />
+        <FieldEditor v-if="line.selected" v-model="line.draft" :missing="missingFields(purchase, line.product)" :suggested="suggestedFields(purchase, line.product)" />
         <EntityTypePicker
           v-if="line.selected && entityTypeView"
           :options="entityTypeView.types"
