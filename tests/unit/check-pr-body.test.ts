@@ -62,6 +62,14 @@ describe('checkPrBody', () => {
     expect(checkPrBody(body, template)).toEqual([expect.stringContaining('Type of change')]);
   });
 
+  it('strips comments rebuilt by a previous pass (fails closed)', () => {
+    const body = tick(template, NO_AI).replace(
+      '## Related issue',
+      '<!<!-- -->--\n- [x] Bug fix\n-->\n## Related issue',
+    );
+    expect(checkPrBody(body, template)).toEqual([expect.stringContaining('Type of change')]);
+  });
+
   it('rejects an empty description', () => {
     for (const body of ['', '  \n', '<!-- only a comment -->']) {
       expect(checkPrBody(body, template)).toEqual([expect.stringContaining('empty')]);

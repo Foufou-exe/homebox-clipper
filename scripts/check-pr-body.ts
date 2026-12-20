@@ -8,7 +8,16 @@ import { readFileSync } from 'node:fs';
 const NO_AI = 'No AI tool was used';
 const AI_USED = 'AI tools helped write this change';
 
-const stripComments = (text: string): string => text.replaceAll(/<!--[\s\S]*?-->/g, '');
+/** Repeated until stable: one pass over `<!<!-- -->-- … -->` would leave a new comment behind. */
+function stripComments(text: string): string {
+  let previous: string;
+  let current = text;
+  do {
+    previous = current;
+    current = current.replaceAll(/<!--[\s\S]*?-->/g, '');
+  } while (current !== previous);
+  return current;
+}
 
 /** Template placeholders and the contributor's own notes live in comments: they never count. */
 const normalize = (text: string): string => stripComments(text.replaceAll('\r\n', '\n'));
