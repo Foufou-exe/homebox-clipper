@@ -7,6 +7,15 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.17.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.16.3...v0.17.0) (2026-12-20)
+
+
+### Features
+
+* ajout du job firefox-amo pour la soumission automatique à addons.mozilla.org ([86982d9](https://github.com/Foufou-exe/homebox-clipper/commit/86982d91af3505501de890787de2bb4e96040078))
+* generic invoice detection on sites without a merchant module ([#213](https://github.com/Foufou-exe/homebox-clipper/issues/213)) ([1a40928](https://github.com/Foufou-exe/homebox-clipper/commit/1a4092826c8c30b12e2e99c5cc26aa2a05ac552f))
+* submit each release to addons.mozilla.org automatically ([#215](https://github.com/Foufou-exe/homebox-clipper/issues/215)) ([86982d9](https://github.com/Foufou-exe/homebox-clipper/commit/86982d91af3505501de890787de2bb4e96040078))
+
 ## [0.16.3](https://github.com/Foufou-exe/homebox-clipper/compare/v0.16.2...v0.16.3) (2026-12-14)
 
 
