@@ -27,11 +27,12 @@ où ils se trouvent et ce qui se passe s'ils manquent.
 | *Private vulnerability reporting* | **Settings** → **Code security** | Signalement privé des failles décrit dans `SECURITY.md`. Si le dépôt ne le permet pas, la solution de repli de `SECURITY.md` s'applique. |
 | Labels | `.github/labels.yml` puis `sh scripts/sync-labels.sh` | Labels cités par les modèles de tickets ([détails](environnement-de-developpement.md#synchroniser-les-labels-github)) |
 | Fusion par **squash uniquement** (merge commit et rebase désactivés) | **Settings** → **General** → **Pull Requests** | Release-please lit le titre de la PR, devenu le commit sur `main`, pour le CHANGELOG et la version |
-| Ruleset **Protect main** : PR obligatoire, check `check` (CI) obligatoire, fils de discussion résolus, historique linéaire, push en force et suppression interdits ; rôle *Admin* en contournement | **Settings** → **Rules** → **Rulesets** | Personne ne pousse sur `main` sans PR. Le contournement sert aux PR où `check` ne tourne pas : PR de documentation seule (`paths-ignore`) et PR de release-please (créées avec `GITHUB_TOKEN`) |
+| Ruleset **Protect main** : PR obligatoire, checks `check` (CI) et `pr-template` obligatoires, fils de discussion résolus, historique linéaire, push en force et suppression interdits ; rôle *Admin* en contournement | **Settings** → **Rules** → **Rulesets** | Personne ne pousse sur `main` sans PR. Le contournement sert aux PR où `check` ne tourne pas : PR de documentation seule (`paths-ignore`) et PR de release-please (créées avec `GITHUB_TOKEN`) |
 | *Deployment branches* limitées à `main` pour `amo` et `chrome-web-store` | **Settings** → **Environments** | Seul `main` peut lire les secrets de publication |
 | *Push protection* du secret scanning | **Settings** → **Code security** | Un push contenant un secret connu est refusé |
 | Permissions par défaut des workflows en lecture ; *Allow GitHub Actions to create and approve pull requests* **coché** | **Settings** → **Actions** → **General** | Release-please crée sa PR de release avec `GITHUB_TOKEN` : décocher la case le bloque. Le ruleset n'exige aucune approbation, donc un workflow qui approuve une PR ne contourne rien |
 | `.github/CODEOWNERS` | Dépôt | Chaque PR demande la revue du mainteneur |
+| Check `pr-template` (workflow `pr-template.yml`), obligatoire dans **Protect main** | **Settings** → **Rules** → **Rulesets** | Bloque la fusion d'une PR dont la description ne suit pas le modèle. Les PR de Dependabot sautent le job, ce qui compte comme réussi ; celles de release-please ne déclenchent aucun workflow, donc se fusionnent avec le contournement admin, comme pour `check` |
 
 ## Quota GitHub Actions
 

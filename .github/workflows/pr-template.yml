@@ -1,0 +1,32 @@
+name: PR template
+
+# Fails a pull request whose description does not follow .github/PULL_REQUEST_TEMPLATE.md.
+# No `paths-ignore`: a documentation-only pull request must follow the template too.
+# Bot pull requests (release-please, Dependabot) are skipped: they have no template.
+# No `pull_request_target`, no `schedule`, no matrix. The description is passed through `env`
+# only, never interpolated in `run:` (script injection).
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-template-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-template:
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun scripts/check-pr-body.ts
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
