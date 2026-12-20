@@ -5,11 +5,12 @@ import { t } from '@/ui/i18n';
 import { fieldErrors } from '@/ui/popup/drafts';
 
 const draft = defineModel<ImportDraft>({ required: true });
-const props = defineProps<{ missing?: string[] }>();
+const props = defineProps<{ missing?: string[]; suggested?: string[] }>();
 
 const id = useId();
 const today = new Date().toISOString().slice(0, 10);
 const errors = computed(() => fieldErrors(draft.value, today));
+const isSuggested = (field: string) => props.suggested?.includes(field) ?? false;
 const isMissing = (field: string) => props.missing?.includes(field) ?? false;
 
 const price = computed({
@@ -44,6 +45,7 @@ const orderNumber = computed({
         <label class="hb-field__label" :for="`${id}-price`">
           {{ t('fields.price', [draft.currency]) }}
           <span v-if="isMissing('purchasePrice')" class="missing">{{ t('fields.notDetected') }}</span>
+          <span v-if="isSuggested('purchasePrice')" class="missing">{{ t('fields.suggested') }}</span>
         </label>
         <div class="hb-field__control">
           <input :id="`${id}-price`" v-model="price" class="hb-input" inputmode="decimal" />
@@ -80,6 +82,7 @@ const orderNumber = computed({
       <label class="hb-field__label" :for="`${id}-seller`">
         {{ t('fields.seller') }}
         <span v-if="isMissing('purchaseFrom')" class="missing">{{ t('fields.notDetected') }}</span>
+        <span v-if="isSuggested('purchaseFrom')" class="missing">{{ t('fields.suggested') }}</span>
       </label>
       <input :id="`${id}-seller`" v-model="draft.purchaseFrom" class="hb-input" maxlength="255" />
     </div>

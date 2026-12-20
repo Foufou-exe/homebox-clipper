@@ -1,4 +1,4 @@
-import { MERCHANTS } from '@/content/merchants/registry';
+import { merchantFor } from '@/content/merchants/registry';
 import { browser } from '@/platform';
 import { fail, ok, type ErrorCode, type Result } from '@/shared/errors';
 import { sendToTab, type DetectResult } from '@/shared/messages';
@@ -25,7 +25,8 @@ export async function detect(tabId: number): Promise<Result<DetectResult>> {
   } catch {
     return fail('NOT_AN_ORDER_PAGE');
   }
-  if (!MERCHANTS.some((m) => m.matchesUrl(url))) return fail('NOT_AN_ORDER_PAGE');
+  // Without a merchant module, the same script falls back to the generic extractor (issue #184).
+  if (!merchantFor(url)) return fail('NOT_AN_ORDER_PAGE');
 
   if (!(await injectExtractor(tabId))) return fail('NOT_AN_ORDER_PAGE');
 
@@ -38,7 +39,8 @@ export async function detect(tabId: number): Promise<Result<DetectResult>> {
   if (!res?.ok) return res ?? fail('NOT_AN_ORDER_PAGE');
 
   const warnings: ErrorCode[] = [];
-  if (!res.value.products.some((p) => p.name.value !== null)) warnings.push('PRODUCT_NOT_FOUND');
+  // Generic detection: the notice of the popup already says to enter the product (issue #184).
+  if (res.value.source !== 'generic' && !res.value.products.some((p) => p.name.value !== null)) warnings.push('PRODUCT_NOT_FOUND');
   // Only an invoice settles the question: a delivery note alone is not an invoice (spec 007, R2.5).
   if (!res.value.documents.some((d) => d.kind === 'invoice')) warnings.push('INVOICE_MISSING');
   return ok({ purchase: res.value, warnings });

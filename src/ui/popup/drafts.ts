@@ -1,3 +1,4 @@
+import { shopHost } from '@/shared/shop-host';
 import { MERCHANT_CATALOG } from '@/content/merchants/catalog';
 import { formatDate, t } from '@/ui/i18n';
 import type {
@@ -107,13 +108,16 @@ export function draftFrom(purchase: DetectedPurchase, product: DetectedProduct |
   const date = purchase.orderDate.value;
   const imageUrl = product?.imageUrl.value ?? null;
   const store = storeOf(purchase);
-  const storeName = store?.displayName ?? purchase.source;
+  // Generic detection (issue #184): no store in the catalogue, the host of the page names it.
+  const suggested = product ? null : purchase.total?.value;
+  const storeName = store?.displayName ?? shopHost(new URL(purchase.pageUrl).hostname);
   return {
     name: product?.name.value ?? '',
     description: defaultDescription(date, storeName),
-    purchasePrice: product?.unitPrice.value ?? null,
+    // Generic detection, no product read: the order total is suggested for the single product to enter.
+    purchasePrice: product?.unitPrice.value ?? suggested?.amount ?? null,
     // Price not detected: currency of the store (GBP on Amazon.co.uk), never a conversion (R9).
-    currency: product?.currency.value ?? store?.defaultCurrency ?? 'EUR',
+    currency: product?.currency.value ?? suggested?.currency ?? store?.defaultCurrency ?? 'EUR',
     purchaseDate: date,
     purchaseFrom: purchase.seller.value ?? storeName,
     orderNumber: purchase.orderNumber.value,
@@ -133,11 +137,19 @@ export function missingFields(purchase: DetectedPurchase | null, product: Detect
   if (!purchase) return [];
   const missing: string[] = [];
   if (!product || product.name.value === null) missing.push('name');
-  if (!product || product.unitPrice.value === null) missing.push('purchasePrice');
+  if ((!product || product.unitPrice.value === null) && !suggestedFields(purchase, product).includes('purchasePrice')) {
+    missing.push('purchasePrice');
+  }
   if (purchase.orderDate.value === null) missing.push('purchaseDate');
   if (purchase.orderNumber.value === null) missing.push('orderNumber');
-  if (purchase.seller.value === null) missing.push('purchaseFrom');
+  if (purchase.seller.value === null && !suggestedFields(purchase, product).includes('purchaseFrom')) missing.push('purchaseFrom');
   return missing;
+}
+
+/** Generic detection (issue #184): fields filled with a guess (host as shop name, order total), flagged « suggested ». */
+export function suggestedFields(purchase: DetectedPurchase | null, product: DetectedProduct | null): string[] {
+  if (purchase?.source !== 'generic') return [];
+  return [...(purchase.seller.value === null ? ['purchaseFrom'] : []), ...(!product && purchase.total?.value ? ['purchasePrice'] : [])];
 }
 
 /** Errors of the main fields (everything but the warranty, which shows its own). */

@@ -2,7 +2,7 @@
 
 # Politique de confidentialité
 
-**homebox-clipper** (l'« extension », publiée sous le nom « HomeBox Clipper ») · Date d'effet : **23 novembre 2026**
+**homebox-clipper** (l'« extension », publiée sous le nom « HomeBox Clipper ») · Date d'effet : **15 décembre 2026**
 
 En bref : l'extension n'a **aucun serveur, aucun compte, aucune statistique et aucune télémétrie**. Les
 données qu'elle traite vont de votre navigateur vers **votre propre** instance HomeBox, uniquement au
@@ -22,8 +22,9 @@ personne qui l'héberge pour vous) maîtrisez** : vous êtes responsable de ces 
 |--------|---------|----------|-------------|
 | Détails de l'achat lus sur la page de commande ouverte d'une boutique Amazon prise en charge (Amazon.fr, .de, .es, .it, .com.be, .nl, .co.uk, .com) : nom du produit, prix, quantité, date d'achat, numéro de commande, vendeur, adresse de la page de commande, adresse de la photo du produit | Page « Détails de la commande » de cette boutique Amazon, lue **uniquement quand vous ouvrez l'extension** sur cet onglet | Préremplir le récapitulatif que vous relisez et modifiez | Affichés dans la fenêtre de l'extension ; envoyés à **votre instance HomeBox** après votre confirmation (hors la recherche de doublons décrite à la ligne suivante) |
 | Numéro de commande et jusqu'à 3 mots du nom de chaque produit coché | Le récapitulatif que vous relisez | Signaler les objets déjà présents dans votre inventaire ou au nom proche | Recherchés sur **votre instance HomeBox** dès que vous cliquez sur « Ajouter », avant votre choix dans la fenêtre de doublon et même si vous annulez ensuite ; rien n'est stocké ni journalisé ; aucun autre destinataire. Si l'option des champs de commande est activée, le numéro de commande est aussi envoyé comme filtre de champ à **votre instance HomeBox**, et au plus 5 objets existants de même nom peuvent être relus pour confirmation ; toujours rien de stocké ni journalisé, aucun autre destinataire |
+| Numéro et date de commande, et liens vers des factures PDF du même site, proposés sur une page d'**un autre site** (https uniquement ; détection générique, aucune nouvelle permission) | Texte visible et liens de la page ouverte, lus **uniquement quand vous ouvrez l'extension** sur cet onglet, en local, quand aucun module de boutique ne correspond à la page | Préremplir le numéro et la date de commande et lister les documents comme suggestions à vérifier ; le nom et le prix du produit restent à saisir | Affichés dans la fenêtre de l'extension ; envoyés à **votre instance HomeBox** après votre confirmation. Rien n'est envoyé ailleurs ; le texte de la page n'est pas conservé. Les pages en `http` ne sont pas lues |
 | L'objet HomeBox que vous choisissez de compléter au lieu de créer un doublon (son nom, sa quantité, ses notes, ses champs personnalisés, ses tags, les noms de ses pièces jointes, ses valeurs d'achat et de garantie) | **Votre instance HomeBox**, lu seulement après votre choix « Compléter » dans la fenêtre de doublon, puis de nouveau juste avant la mise à jour | Calculer et afficher ce que le complément ajouterait, puis n'écrire que les ajouts que vous avez confirmés, sans jamais écraser une valeur déjà renseignée | Lu puis mis à jour **sur votre instance HomeBox uniquement**, après votre confirmation ; rien de l'objet n'est stocké hors de l'import en cours ni journalisé ; aucun autre destinataire. L'historique des imports note seulement que l'objet a été « complété » |
-| Facture PDF | Téléchargée uniquement depuis l'origine de la boutique de la commande (par exemple `https://www.amazon.de`), avec votre propre session sur cette boutique, ou PDF choisi sur votre ordinateur | La joindre à l'objet HomeBox | Envoyée à votre instance HomeBox après votre confirmation |
+| Facture PDF | Téléchargée uniquement depuis l'origine de la boutique de la commande (par exemple `https://www.amazon.de`) ou, avec la détection générique, de la page ouverte, avec votre propre session sur ce site, ou PDF choisi sur votre ordinateur | La joindre à l'objet HomeBox | Envoyée à votre instance HomeBox après votre confirmation |
 | Photo du produit | Téléchargée depuis le serveur d'images d'Amazon (`m.media-amazon.com`) sans cookie, sans référent ni clé API, uniquement si sa case est cochée | La joindre comme image principale de l'objet | Envoyée à votre instance HomeBox après votre confirmation ; jamais conservée par l'extension |
 | Adresse et nom d'affichage de l'instance HomeBox (1 à 10 instances) | Vous les saisissez dans les paramètres | Savoir où envoyer l'import ; distinguer les instances | Stockés localement dans le navigateur (`homeboxInstances`) |
 | Clé API HomeBox, une par instance | Vous la saisissez dans les paramètres | Authentifier les requêtes vers cette instance | Stockée **chiffrée** localement (AES-GCM 256, clé dérivée de votre phrase de passe avec PBKDF2-SHA256, 600 000 itérations, l'adresse de l'instance liée à sa clé) ; envoyée uniquement à **sa propre** instance |
@@ -45,8 +46,8 @@ personne qui l'héberge pour vous) maîtrisez** : vous êtes responsable de ces 
 | Historique des imports : nom du produit, boutique, numéro de commande, dates d'import et d'achat, adresse de l'instance HomeBox, identifiant de l'objet, résultat (complet, partiel, échoué) et ce qui manque (facture, manuel, garantie, bon de livraison, documents, photo, détails d'achat) | Chaque import que vous confirmez | Retrouver un objet importé, l'ouvrir dans HomeBox et repérer un import incomplet | Stocké localement, **chiffré avec votre phrase de passe** ; jamais envoyé ailleurs (activé par défaut, désactivable) |
 
 L'extension ne lit **pas** votre adresse de livraison, votre moyen de paiement, votre historique de
-navigation, ni aucune page autre que la page de commande Amazon sur laquelle vous l'ouvrez et, pour proposer le
-fabricant et le modèle, la page produit Amazon de chaque produit de cette commande (même boutique, sans cookie). La
+navigation, ni aucune page autre que la page sur laquelle vous l'ouvrez (une page de commande Amazon ou, pour la détection générique, une page https d'un autre site)
+et, pour proposer le fabricant et le modèle, la page produit Amazon de chaque produit de cette commande (même boutique, sans cookie). La
 facture PDF est transmise telle quelle : elle peut contenir des informations imprimées par Amazon sur le
 document, comme votre nom ou votre adresse ; elle ne part que vers votre instance HomeBox.
 
@@ -95,11 +96,12 @@ instances et ce qui leur est rattaché.
 
 ## Aucun transfert à des tiers
 
-- L'extension ne contacte que : (1) la page de la boutique Amazon sur laquelle vous l'avez ouverte (son
-  origine exacte, par exemple `https://www.amazon.de`), pour télécharger votre facture, et le serveur
-  d'images d'Amazon (`m.media-amazon.com`) pour la photo du produit, au moment de l'import ; (2) **vos**
+- L'extension ne contacte que : (1) la page sur laquelle vous l'avez ouverte, uniquement à son origine exacte (par
+  exemple `https://www.amazon.de`, ou le site d'une page traitée par la détection générique), pour télécharger la
+  facture PDF choisie, et le serveur d'images d'Amazon (`m.media-amazon.com`) pour la photo du produit d'une
+  commande Amazon, au moment de l'import ; (2) **vos**
   instances HomeBox, chacune uniquement pour les opérations qui la visent (une clé API n'est jamais envoyée à
-  une autre instance que la sienne). Elle ne contacte jamais une autre boutique Amazon que celle de la commande.
+  une autre instance que la sienne). Elle ne contacte jamais une autre boutique Amazon que celle de la commande, ni un autre site que la page sur laquelle vous l'ouvrez.
 - Les tags proposés n'ajoutent **aucun nouveau destinataire** : la liste des tags est lue sur votre instance
   HomeBox (`GET /api/v1/tags`) et les tags absents y sont créés (`POST /api/v1/tags`) uniquement après votre
   confirmation. Aucune requête n'est faite à la boutique pour les tags : l'enseigne vient de l'extension elle-même.
@@ -195,7 +197,7 @@ ne sont pas lues par des humains, et l'extension n'a ni serveur, ni compte, ni s
 - **Déclaration de collecte de données.** Firefox demande à chaque extension de déclarer, dans son manifeste
   (`data_collection_permissions`), les données qu'elle collecte ou transmet. HomeBox Clipper déclare une
   catégorie obligatoire : `websiteContent` (contenu de sites web). Elle signifie que le texte et l'adresse de
-  la photo du produit de la page de commande Amazon que vous ouvrez, ainsi que la facture PDF, sont lus à votre
+  la photo du produit de la page de commande Amazon que vous ouvrez (ou le numéro, la date de commande et les liens de facture d'une page https d'un autre site, pour la détection générique), ainsi que la facture PDF, sont lus à votre
   clic et ne quittent le navigateur **que vers votre propre instance HomeBox**, après votre confirmation de
   l'import. Rien ne va vers l'auteur ni vers un tiers, et il n'y a aucune télémétrie ; la déclaration décrit ce
   seul flux, pas un transfert de données vers nous.

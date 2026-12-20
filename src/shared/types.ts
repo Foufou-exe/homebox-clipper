@@ -83,6 +83,8 @@ export interface DetectedPurchase {
   /** YYYY-MM-DD */
   orderDate: Field<string>;
   seller: Field<string>;
+  /** Total of the order read on the page (generic detection only, issue #184); a suggestion for the single product. */
+  total?: Field<{ amount: number; currency: string }>;
   products: DetectedProduct[];
   documents: DocumentRef[];
 }

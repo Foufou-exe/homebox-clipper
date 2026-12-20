@@ -52,7 +52,7 @@ interrompus.
 | URL d'image piégée (page marchande modifiée) | L'URL est vérifiée deux fois (à l'extraction, puis dans le service worker) : `https`, hôte **strictement égal** à celui du marchand (`m.media-amazon.com`), sans port ni identifiants. Redirections refusées. |
 | Fichier piégé présenté comme une photo (HTML, SVG, GIF) | Seuls les JPEG, PNG et WebP (signature d'octets vérifiée) de 5 Mo au plus sont envoyés ; le type envoyé provient de la signature, pas de l'en-tête de la réponse. |
 | La clé déchiffrée reste en mémoire alors que l'ordinateur est laissé sans surveillance | **Verrouillage automatique** (réglages) : après 15 minutes, 1 heure ou 4 heures d'inactivité, ou à chaque ouverture de l'extension ; pas d'option « jamais ». Sans la permission `alarms`, le navigateur ne peut pas réveiller l'extension à une heure fixe : l'expiration est **paresseuse**. La clé est effacée à la première utilisation de l'extension après l'échéance (ouverture de la fenêtre ou des réglages, n'importe quel message, ou redémarrage de son service worker), **avant** de pouvoir être lue : aucun chemin ne lit la clé sans vérifier d'abord l'échéance. Jusque-là, la clé reste en mémoire du navigateur uniquement, jamais sur le disque. Aucune durée ne survit à un redémarrage du navigateur. |
-| Fichier piégé présenté comme une facture | Seuls les vrais PDF (signature `%PDF-`) de 15 Mo au plus sont envoyés ; téléchargement limité à l'origine exacte de la boutique Amazon de la commande (par exemple `https://www.amazon.de`) ; un lien vers une autre boutique ou un autre site est refusé. |
+| Fichier piégé présenté comme une facture | Seuls les vrais PDF (signature `%PDF-`) de 15 Mo au plus sont envoyés ; téléchargement limité à l'origine exacte de la boutique Amazon de la commande (par exemple `https://www.amazon.de`), ou de la page sur un autre site (détection générique) ; un lien vers une autre boutique ou un autre site est refusé. |
 
 ## Où les données sont stockées
 
@@ -118,7 +118,7 @@ L'extension conserve un court historique des imports que vous avez confirmés, *
 | Permission | Pourquoi |
 |------------|----------|
 | `storage` | Mémoriser l'adresse, la clé chiffrée, le thème et l'état des imports en cours. |
-| `activeTab` | Lire l'onglet Amazon **uniquement quand vous ouvrez l'extension**. Aucun accès permanent à Amazon. |
+| `activeTab` | Lire l'onglet courant (Amazon, ou un autre site https pour la détection générique) **uniquement quand vous ouvrez l'extension**. Aucun accès permanent à aucun site. |
 | `scripting` | Injecter le code de détection dans cet onglet, à ce moment-là. |
 | Accès à vos instances (**facultatif**, `https://*/*` et `http://*/*`) | Demandé à l'exécution pour **l'origine exacte** de chaque instance que vous configurez, retiré dès qu'aucune instance ne l'utilise (suppression d'une instance, changement de son adresse, suppression de la configuration). Le joker n'est jamais accordé en bloc ; la restriction de HTTP au réseau local est appliquée par le code. |
 

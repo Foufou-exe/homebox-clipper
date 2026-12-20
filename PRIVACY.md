@@ -2,7 +2,7 @@
 
 # Privacy policy
 
-**homebox-clipper** (the "extension", published as "HomeBox Clipper") · Effective date: **23 November 2026**
+**homebox-clipper** (the "extension", published as "HomeBox Clipper") · Effective date: **15 December 2026**
 
 In short: the extension has **no server, no account, no analytics and no telemetry**. The data it
 handles goes from your browser to **your own** HomeBox instance, only when you click "Add to HomeBox",
@@ -20,9 +20,10 @@ control**; you are the controller of that data. Project page:
 | Data | Source | Purpose | Where it goes |
 |------|--------|---------|---------------|
 | Purchase details read from the order page of a supported Amazon store (Amazon.fr, .de, .es, .it, .com.be, .nl, .co.uk, .com) you have open: product name, price, quantity, purchase date, order number, seller, order page address, product photo address | The "Order Details" page of that Amazon store, read **only when you open the extension** on that tab | Pre-fill the summary you review and edit | Shown in the popup; sent to **your HomeBox instance** after you confirm (except the duplicate search described in the next row) |
+| Order number and order date, and links to invoice PDFs of the same site, suggested on a page of **another site** (https only; generic detection, no new permission) | Visible text and links of the page you have open, read **only when you open the extension** on that tab, locally, when no specific store module matches the page | Pre-fill the order number and date and list the documents as suggestions to check; the product name and price stay yours to enter | Shown in the popup; sent to **your HomeBox instance** after you confirm. Nothing is sent anywhere else; the text of the page is not kept. Pages in `http` are not read |
 | Order number and up to 3 words of the name of each checked product | The summary you review | Flag items already in your inventory or with a similar name | Searched on **your HomeBox instance** as soon as you click "Add", before you choose in the duplicate window and even if you then cancel; nothing is stored or logged; no other recipient. If the order-fields option is on, the order number is also sent as a custom-field filter to **your HomeBox instance**, and at most 5 existing items with the same name may be read back to confirm; still nothing stored or logged, no other recipient |
 | The HomeBox item you choose to complete instead of creating a duplicate (its name, quantity, notes, custom fields, tags, attachment names, purchase and warranty values) | **Your HomeBox instance**, read only after you choose "Complete" in the duplicate window, then again just before the update | Compute and show what completing the item would add, then write only the additions you confirmed, never overwriting a value already set | Read and then updated **on your HomeBox instance only**, after you confirm; nothing of the item is stored outside the import in progress or logged; no other recipient. The import history only records that the item was "completed" |
-| PDF invoice | Downloaded only from the origin of the store of the order (for example `https://www.amazon.de`), with your own session on that store, or a PDF you pick from your computer | Attach it to the HomeBox item | Sent to your HomeBox instance after you confirm |
+| PDF invoice | Downloaded only from the origin of the store of the order (for example `https://www.amazon.de`) or, with the generic detection, of the page you opened, with your own session on that site, or a PDF you pick from your computer | Attach it to the HomeBox item | Sent to your HomeBox instance after you confirm |
 | Product photo | Downloaded from Amazon's image server (`m.media-amazon.com`) without cookies, referrer or API key, only if its box is checked | Attach it as the item's main image | Sent to your HomeBox instance after you confirm; never kept by the extension |
 | HomeBox instance address and display name (1 to 10 instances) | You enter them in the settings | Know where to send the import; tell the instances apart | Stored locally in the browser (`homeboxInstances`) |
 | HomeBox API key, one per instance | You enter it in the settings | Authenticate requests to that instance | Stored **encrypted** locally (AES-GCM 256, key derived from your passphrase with PBKDF2-SHA256, 600,000 iterations, the address of the instance bound to its key); sent only to **its own** instance |
@@ -44,8 +45,8 @@ control**; you are the controller of that data. Project page:
 | Import history: product name, store, order number, import and purchase dates, HomeBox instance address, item identifier, result (complete, partial, failed) and what is missing (invoice, manual, warranty, delivery note, documents, photo, purchase details) | Each import you confirm | Let you find an imported item, open it in HomeBox and spot an incomplete import | Stored locally, **encrypted with your passphrase**; never sent anywhere (on by default, can be turned off) |
 
 The extension does **not** read your delivery address, your payment method, your browsing history or
-any page other than the Amazon order page you open it on and, to propose the manufacturer and model, the Amazon
-product page of each product of that order (same store, without cookies). The invoice PDF is sent as it is: it may
+any page other than the page you open it on (an Amazon order page or, for the generic detection, an https page of another site)
+and, to propose the manufacturer and model, the Amazon product page of each product of that order (same store, without cookies). The invoice PDF is sent as it is: it may
 contain information printed by Amazon on the document, such as your name or address; it goes only to
 your HomeBox instance.
 
@@ -90,11 +91,12 @@ settings** with a single one) erases every instance and what is attached to them
 
 ## No transfer to third parties
 
-- The extension contacts only: (1) the Amazon store page you opened it on (its exact origin, for
-  example `https://www.amazon.de`), to download your invoice, and Amazon's image server
-  (`m.media-amazon.com`) for the product photo, at the moment of import; (2) **your** HomeBox
+- The extension contacts only: (1) the page you opened it on, only at its exact origin (for
+  example `https://www.amazon.de`, or the site of a page handled by the generic detection), to download the
+  invoice PDF you chose, and Amazon's image server (`m.media-amazon.com`) for the product photo of an Amazon order,
+  at the moment of import; (2) **your** HomeBox
   instances, each one only for the operations that target it (an API key is never sent to another
-  instance than its own). It never contacts another Amazon store than the one of the order.
+  instance than its own). It never contacts another Amazon store than the one of the order, nor another site than the page you opened it on.
 - Suggested tags add **no new recipient**: the tag list is read from your HomeBox instance
   (`GET /api/v1/tags`) and missing tags are created there (`POST /api/v1/tags`) only after your
   confirmation. No request is made to the store for tags: the store brand comes from the extension itself.
@@ -182,7 +184,7 @@ the extension has no server, no account, no analytics and no telemetry.
 - **Data collection declaration.** Firefox asks every extension to declare, in its manifest
   (`data_collection_permissions`), the data it collects or transmits. HomeBox Clipper declares one required
   category: `websiteContent` (website content). It means that the text and the product photo of the
-  Amazon order page you open, and the invoice PDF, are read at your click and leave the browser **only towards
+  Amazon order page you open (or the order number, date and invoice links of an https page of another site, for the generic detection), and the invoice PDF, are read at your click and leave the browser **only towards
   your own HomeBox instance**, after you confirm the import. Nothing goes to the author or to any third party,
   and there is no telemetry; the declaration describes this single flow, not a data transfer to us.
 - **Access to websites.** No access to any website is granted at installation. The extension reads the active

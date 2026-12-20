@@ -3,6 +3,7 @@ import { storeForPageUrl } from '@/content/merchants/catalog';
 import { getMessage } from '@/platform/i18n';
 import type { ErrorCode } from '@/shared/errors';
 import { orderLinkUrl } from '@/shared/order-link';
+import { shopHost } from '@/shared/shop-host';
 import type { ImportDraft, PendingImport } from '@/shared/types';
 import type { StepContext } from './context';
 
@@ -15,7 +16,7 @@ const linkPresent = (read: EntityOut, url: string): boolean =>
 
 /** Spec 025 (FR-008): localized title, the merchant name (or the host of the address), never the order number. */
 function orderLinkTitle(draft: ImportDraft, url: string): string {
-  const name = storeForPageUrl(draft.pageUrl)?.displayName ?? new URL(url).hostname;
+  const name = storeForPageUrl(draft.pageUrl)?.displayName ?? shopHost(new URL(url).hostname);
   return getMessage('orderLink.title', [name]).slice(0, 255);
 }
 
