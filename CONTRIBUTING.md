@@ -124,6 +124,8 @@ browser, no browser, start page. Copy `web-ext.config.example.ts` to start.
 4. **Run `bun run ci` before every push.** GitHub CI runs the same check on pull requests, but catching
    errors locally is faster. The `pre-push` hook does it for you if you installed it.
 5. Push the branch and open a **pull request** to `main`. Fill in the template.
+   A check (`PR template`) fails if the description does not follow it: keep every section, tick a type of
+   change and exactly one AI assistance box.
    - The pull request is squash-merged: **its title is what counts**, so write it in the same
      Conventional Commits format (`fix: …`).
    - If you change the manifest (permissions, `host_permissions`, CSP), say so and justify it.

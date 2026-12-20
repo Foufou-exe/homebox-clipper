@@ -32,6 +32,7 @@ où ils se trouvent et ce qui se passe s'ils manquent.
 | *Push protection* du secret scanning | **Settings** → **Code security** | Un push contenant un secret connu est refusé |
 | Permissions par défaut des workflows en lecture ; *Allow GitHub Actions to create and approve pull requests* **coché** | **Settings** → **Actions** → **General** | Release-please crée sa PR de release avec `GITHUB_TOKEN` : décocher la case le bloque. Le ruleset n'exige aucune approbation, donc un workflow qui approuve une PR ne contourne rien |
 | `.github/CODEOWNERS` | Dépôt | Chaque PR demande la revue du mainteneur |
+| Check `pr-template` (workflow `pr-template.yml`) | **Settings** → **Rules** → **Rulesets** | Facultatif : l'ajouter aux checks obligatoires du ruleset **Protect main** pour bloquer la fusion d'une PR dont la description ne suit pas le modèle. Les PR de Dependabot sautent le job, ce qui compte comme réussi ; celles de release-please ne déclenchent aucun workflow, donc se fusionnent avec le contournement admin, comme pour `check` |
 
 ## Quota GitHub Actions
 
