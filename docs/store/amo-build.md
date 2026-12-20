@@ -16,7 +16,8 @@ release and submitted to addons.mozilla.org. It explains how to rebuild the Fire
 2. `bun install --frozen-lockfile --ignore-scripts`, then `bunx wxt prepare` (same steps as the CI).
 3. `bunx wxt zip -b firefox` (or `bun run zip` to build Chrome and Firefox).
 4. The add-on is `.output/homebox-clipper-<version>-firefox.zip`; its unpacked content is `.output/firefox-mv3/`.
-   It is identical to the submitted file (same SHA-256).
+   Its content is identical to the submitted add-on (the submission tool repacks the same files, so the
+   archive itself may differ byte for byte).
 
 ## Bundler
 

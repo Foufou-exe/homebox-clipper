@@ -24,6 +24,9 @@ Store et sur addons.mozilla.org (AMO).
 - Pour l'envoi automatique au Chrome Web Store : l'environnement `chrome-web-store` et ses cinq secrets
   (voir [Chrome Web Store : configuration unique](#chrome-web-store--configuration-unique)). Sans eux, la
   release fonctionne quand même, seul l'envoi au store est ignoré.
+- Pour l'envoi automatique à AMO : l'environnement `amo` et ses deux secrets (voir
+  [addons.mozilla.org](#addonsmozillaorg)). Sans eux, la release fonctionne quand même, seul l'envoi à
+  AMO est ignoré.
 - Pour Firefox : un compte Mozilla avec accès au module sur AMO.
 
 ## Publier une version, pas à pas
@@ -55,20 +58,26 @@ Store et sur addons.mozilla.org (AMO).
 5. Attendez la fin du job `chrome-web-store`.
    - **Résultat attendu** : il est vert (archive envoyée et soumise à la relecture de Google), ou ignoré
      avec une notice si les secrets ne sont pas configurés.
-6. Ouvrez la page de la release et vérifiez les notes, les trois archives avec leurs fichiers `.sha256`
+6. Attendez la fin du job `firefox-amo`.
+   - **Résultat attendu** : il est vert (version envoyée à AMO, en attente de relecture par Mozilla), ou
+     ignoré avec une notice si les secrets ne sont pas configurés. Sa dernière ligne de journal indique
+     `submitted to addons.mozilla.org`. Retrouvez la version dans le
+     [Developer Hub](https://addons.mozilla.org/developers/addons), onglet **Manage Status & Versions**.
+7. Ouvrez la page de la release et vérifiez les notes, les trois archives avec leurs fichiers `.sha256`
    et la section Checksums.
-7. Vérifiez que l'archive Chrome se charge :
+8. Vérifiez que l'archive Chrome se charge :
    1. téléchargez `homebox-clipper-X.Y.Z-chrome.zip` et son `.sha256`, puis lancez
       `sha256sum -c homebox-clipper-X.Y.Z-chrome.zip.sha256` ;
    2. décompressez l'archive ;
    3. dans `chrome://extensions`, activez le **mode développeur**, cliquez sur **Charger l'extension non
       empaquetée** et choisissez le dossier décompressé.
    - **Résultat attendu** : l'extension apparaît avec le numéro de la nouvelle version.
-8. Vérifiez que l'archive Firefox se charge : `sha256sum -c` sur son `.sha256`, puis dans
+9. Vérifiez que l'archive Firefox se charge : `sha256sum -c` sur son `.sha256`, puis dans
    `about:debugging#/runtime/this-firefox`, **Charger un module complémentaire temporaire…** sur le fichier
    `-firefox.zip`.
-9. Soumettez la version Firefox sur AMO (voir [addons.mozilla.org](#addonsmozillaorg)).
-10. Si la documentation a changé, vérifiez qu'elle est publiée : voir
+10. Si le job `firefox-amo` a été ignoré, soumettez la version Firefox à la main sur AMO (voir
+    [addons.mozilla.org](#addonsmozillaorg)).
+11. Si la documentation a changé, vérifiez qu'elle est publiée : voir
     [Publier le site de documentation et le wiki](publier-la-documentation.md).
 
 ### Pourquoi tout est dans le même workflow
@@ -76,8 +85,8 @@ Store et sur addons.mozilla.org (AMO).
 Un tag créé avec le `GITHUB_TOKEN` par défaut ne déclenche pas d'autre workflow : la compilation est donc
 dans `release.yml`. Le jeton du job `publish` est limité à `contents: write` (plus
 `pull-requests: write` pour le bot et `discussions: write` pour l'annonce). Les seuls autres secrets sont
-les cinq de l'environnement `chrome-web-store`. Il n'y a ni job ni secret pour AMO : la soumission Firefox
-est manuelle.
+les cinq de l'environnement `chrome-web-store` et les deux de l'environnement `amo`. Les deux jobs d'envoi
+(`chrome-web-store` et `firefox-amo`) sont indépendants : l'échec de l'un ne bloque ni l'autre ni la release.
 
 ## Si une release échoue
 
@@ -86,6 +95,7 @@ est manuelle.
 | Une vérification du job `publish` échoue | Le tag et la release existent déjà, sans archive. Corrigez la cause sur `main`, puis **Actions** → **Release** → **Run workflow** avec le tag existant (par exemple `v0.3.0`) : le workflow recompile depuis ce tag et rattache les fichiers. |
 | La correction doit faire partie du code publié | Supprimez la release et le tag, corrigez sur `main`, et laissez Release Please les recréer. |
 | Le job `chrome-web-store` échoue (jeton expiré, refus du store, envoi encore en cours…) ou a été ignoré | Corrigez la cause, puis relancez **Release** → **Run workflow** avec le tag existant. Le store refuse une version qui n'est pas supérieure à celle qu'il a déjà : si l'envoi avait réussi, faites seulement la soumission à la relecture depuis la console. |
+| Le job `firefox-amo` échoue (clés refusées, version déjà présente ou non supérieure, validation AMO…) ou a été ignoré | Lisez l'erreur dans le journal (la validation AMO y est détaillée). Corrigez la cause, puis relancez **Release** → **Run workflow** avec le tag existant ; si la version existe déjà sur AMO, soumettez-la plutôt à la main. Une clé API révoquée ou régénérée se remplace dans les secrets de l'environnement `amo`. |
 | Le job échoue avec `invalid_grant` | Le refresh token a expiré : l'application OAuth est probablement restée en *Testing*. Refaites les étapes 3 (point 4) et 4 de la configuration Chrome Web Store, puis remplacez le secret `CWS_REFRESH_TOKEN`. |
 | Une entrée du journal est fausse après la fusion | Voir la procédure `BEGIN_COMMIT_OVERRIDE` de Release Please sur la pull request fusionnée ; ne modifiez pas `CHANGELOG.md` à la main. |
 
@@ -174,8 +184,13 @@ cinq secrets n'existent pas, il est ignoré avec une notice. Les forks ne les on
 
 ## addons.mozilla.org
 
-Le module Firefox est soumis **à la main** à addons.mozilla.org (AMO) : rien n'est automatisé et aucun
-secret AMO n'est stocké dans le dépôt. Les textes à coller sont dans
+Après chaque release, le job `firefox-amo` envoie à addons.mozilla.org (AMO) l'archive Firefox et l'archive
+des sources de la release, sur le canal `listed`, avec `web-ext sign` (version épinglée dans `release.yml`,
+`AMO_WEBEXT_VERSION`). Il ne publie pas lui-même : il n'attend pas la relecture (`--approval-timeout 0`) ;
+Mozilla relit la version puis la publie. Les notes de version AMO sont celles de la release GitHub (anglais,
+sans la section Checksums). L'archive Firefox de la release est décompressée puis ré-empaquetée par
+`web-ext` : le contenu est identique, pas l'octet près. La **première** soumission et les mises à jour de la
+fiche restent manuelles. Les textes à coller sont dans
 [`docs/store/amo-listing.md`](../store/amo-listing.md) (fiche en anglais et en français, justification
 des permissions, déclaration de collecte de données, notes pour le relecteur, liste de contrôle). La
 reconstruction pour les relecteurs est décrite dans [`docs/store/amo-build.md`](../store/amo-build.md).
@@ -199,9 +214,27 @@ La politique de confidentialité est `PRIVACY.md` / `PRIVACY.fr.md`.
 7. Soumettez.
    - **Résultat attendu** : Mozilla relit le module (de quelques heures à quelques jours) puis le publie.
 
-### Versions suivantes
+### Envoi automatique : configuration unique
 
-À chaque release :
+1. Connectez-vous au [Developer Hub](https://addons.mozilla.org/developers/) avec le compte propriétaire
+   du module, puis ouvrez la page des
+   [clés API](https://addons.mozilla.org/developers/addon/api/key/) et cliquez sur
+   **Generate new credentials**.
+2. Copiez le **JWT issuer** (`user:…`) et le **JWT secret**. Le secret n'est affiché qu'une fois et se
+   traite comme un mot de passe : jamais dans une issue, un commit ou une discussion.
+3. Dans le dépôt : **Settings** → **Environments** → **New environment**, nommé exactement `amo`.
+   Facultatif : cochez **Required reviewers** pour approuver chaque envoi.
+4. Ajoutez ces deux **secrets d'environnement** (noms exacts) :
+
+| Secret | Contenu |
+|--------|---------|
+| `AMO_JWT_ISSUER` | JWT issuer (étape 2) |
+| `AMO_JWT_SECRET` | JWT secret (étape 2) |
+
+**Résultat attendu** : à la release suivante, le job `firefox-amo` n'est plus ignoré. Tant que les deux
+secrets n'existent pas, il est ignoré avec une notice (les forks ne les ont jamais).
+
+### Versions suivantes (envoi manuel, si le job a été ignoré ou a échoué)
 
 1. Envoyez le nouveau `-firefox.zip` comme nouvelle version du même module.
 2. Joignez le `-sources.zip` de la même release.
@@ -212,5 +245,6 @@ La politique de confidentialité est `PRIVACY.md` / `PRIVACY.fr.md`.
 
 | Symptôme | Que faire |
 |----------|-----------|
+| Le job `firefox-amo` est vert mais la version n'apparaît pas comme publiée | C'est normal : Mozilla relit la version (de quelques heures à quelques jours). Suivez-la dans le Developer Hub. |
 | Le validateur AMO signale une erreur bloquante | Ne soumettez pas. Corrigez dans une pull request, publiez une nouvelle version, puis recommencez. |
 | Le relecteur ne peut pas reconstruire l'archive | Vérifiez que `docs/store/amo-build.md` correspond toujours à la version de Bun du projet. |

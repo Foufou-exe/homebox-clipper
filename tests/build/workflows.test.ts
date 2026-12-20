@@ -49,7 +49,7 @@ describe('[workflows] ci.yml: both browsers in a single job', () => {
   });
 });
 
-describe('[workflows] release.yml: three archives, Chrome Web Store job untouched', () => {
+describe('[workflows] release.yml: three archives, Chrome Web Store job untouched, addons.mozilla.org job', () => {
   const release = read('release.yml');
 
   it('no schedule, no matrix', () => {
@@ -63,6 +63,26 @@ describe('[workflows] release.yml: three archives, Chrome Web Store job untouche
     expect(cws).toContain("--pattern 'homebox-clipper-*-chrome.zip.sha256'");
     expect(cws).not.toMatch(/firefox/i);
     expect(cws).not.toMatch(/sources/i);
+  });
+
+  it('the firefox-amo job: own environment, pinned web-ext, secrets only through the environment, no wait for review', () => {
+    const amo = job(release, 'firefox-amo');
+    expect(amo).toContain('needs: [release-please, publish]');
+    expect(amo).toContain('environment: amo');
+    expect(amo).toMatch(/^ {4}timeout-minutes: \d+$/m);
+    expect(amo).toMatch(/AMO_WEBEXT_VERSION: \d+\.\d+\.\d+$/m);
+    expect(amo).toContain('web-ext@${AMO_WEBEXT_VERSION}');
+    expect(amo).toContain('--channel listed');
+    expect(amo).toContain('--approval-timeout 0');
+    expect(amo).toContain('--upload-source-code "$SOURCES_ZIP"');
+    expect(amo).toContain('WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}');
+    expect(amo).toContain('WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}');
+    expect(amo).toContain('sha256sum -c');
+    expect(code(amo)).not.toMatch(/--api-(key|secret)/);
+    expect(code(amo)).not.toMatch(/set -x/);
+    // Independent store jobs: neither one waits for the other.
+    expect(amo).not.toContain('chrome-web-store');
+    expect(job(release, 'chrome-web-store')).not.toContain('firefox-amo');
   });
 
   it('the publish job builds and checks the Firefox and source archives', () => {

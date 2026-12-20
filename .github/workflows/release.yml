@@ -14,8 +14,14 @@ name: Release
 # for review (Chrome Web Store API v2, plain curl calls, no third-party action). It runs in the GitHub
 # environment `chrome-web-store`, which holds the secrets; if they are missing it is skipped with a notice.
 #
+# The `firefox-amo` job (independent of the Chrome one) submits the released Firefox archive and the
+# source archive to addons.mozilla.org on the `listed` channel with a pinned `web-ext sign`. It runs in the
+# GitHub environment `amo` (secrets AMO_JWT_ISSUER and AMO_JWT_SECRET); if they are missing it is skipped
+# with a notice. It does not wait for Mozilla's review: the version then shows up as awaiting review.
+#
 # Triggers: push on main (no paths-ignore: `docs:` commits feed the changelog) and on demand.
-# No `schedule`, no matrix, no secret other than GITHUB_TOKEN and the `chrome-web-store` environment ones.
+# No `schedule`, no matrix, no secret other than GITHUB_TOKEN and the `chrome-web-store` and `amo`
+# environment ones.
 on:
   push:
     branches: [main]
@@ -364,3 +370,96 @@ jobs:
               echo "::error::Unexpected submission state: $state"
               exit 1 ;;
           esac
+
+  firefox-amo:
+    needs: [release-please, publish]
+    # Same condition as the Chrome job; the two store jobs do not depend on each other.
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Holds the secrets; the maintainer can add required reviewers on it for a manual approval.
+    environment: amo
+    permissions:
+      contents: read # `gh release download` / `gh release view` on this repository only
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || needs.release-please.outputs.tag_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # web-ext version pinned on purpose (supply chain); bump it by hand. Its install scripts are not run.
+      AMO_WEBEXT_VERSION: 10.10.0
+      NPM_CONFIG_IGNORE_SCRIPTS: 'true'
+    steps:
+      # Secrets cannot be used in a job-level `if`, so the check is a step. Missing secrets are not an
+      # error: the job ends successfully without doing anything.
+      - name: Check the addons.mozilla.org secrets
+        id: check
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          missing=""
+          for name in AMO_JWT_ISSUER AMO_JWT_SECRET; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::addons.mozilla.org step skipped: missing secret(s) in the 'amo' environment:$missing."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate the tag format
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid tag '$TAG' (expected vX.Y.Z)."
+            exit 1
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          node-version: lts/*
+      # The release archives are submitted as they are: nothing is rebuilt here.
+      - name: Download the release archives
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          mkdir -p "$RUNNER_TEMP/amo"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/amo" \
+            --pattern "homebox-clipper-${version}-firefox.zip" --pattern "homebox-clipper-${version}-firefox.zip.sha256" \
+            --pattern "homebox-clipper-${version}-sources.zip" --pattern "homebox-clipper-${version}-sources.zip.sha256"
+          (cd "$RUNNER_TEMP/amo" && sha256sum -c ./*.sha256)
+          # `web-ext sign` takes a folder, not a zip: unpack the checked Firefox archive.
+          mkdir -p "$RUNNER_TEMP/amo/extension"
+          unzip -q "$RUNNER_TEMP/amo/homebox-clipper-${version}-firefox.zip" -d "$RUNNER_TEMP/amo/extension"
+          manifest_version="$(jq -r '.version' "$RUNNER_TEMP/amo/extension/manifest.json")"
+          if [ "$manifest_version" != "$version" ]; then
+            echo "::error::firefox manifest.json version ${manifest_version} != ${version}"
+            exit 1
+          fi
+          echo "SOURCES_ZIP=$RUNNER_TEMP/amo/homebox-clipper-${version}-sources.zip" >> "$GITHUB_ENV"
+      # web-ext sign (https://extensionworkshop.com/documentation/develop/web-ext-command-reference/#web-ext-sign):
+      # on the `listed` channel it adds a version to the existing listing. `--approval-timeout 0` does not
+      # wait for Mozilla's review (it can take days). The API key and secret reach web-ext only through the
+      # WEB_EXT_API_KEY / WEB_EXT_API_SECRET variables (never on the command line); no `set -x`.
+      # Release notes: the notes of the GitHub release (English), without the Checksums section.
+      - name: Submit to addons.mozilla.org
+        if: steps.check.outputs.enabled == 'true'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          set -euo pipefail
+          args=(--channel listed --no-input --approval-timeout 0
+            --source-dir "$RUNNER_TEMP/amo/extension"
+            --artifacts-dir "$RUNNER_TEMP/amo/artifacts"
+            --upload-source-code "$SOURCES_ZIP")
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body \
+            | sed '/^## Checksums$/,$d' > "$RUNNER_TEMP/amo/notes.md"
+          if [ -n "$(tr -d '[:space:]' < "$RUNNER_TEMP/amo/notes.md")" ]; then
+            jq -n --rawfile notes "$RUNNER_TEMP/amo/notes.md" \
+              '{version: {release_notes: {"en-US": ($notes | .[0:4000])}}}' > "$RUNNER_TEMP/amo/metadata.json"
+            args+=(--amo-metadata "$RUNNER_TEMP/amo/metadata.json")
+          fi
+          echo "Submitting $TAG to addons.mozilla.org (listed channel)"
+          npx --yes "web-ext@${AMO_WEBEXT_VERSION}" sign "${args[@]}"
+          echo "::notice::$TAG submitted to addons.mozilla.org; waiting for Mozilla's review."
