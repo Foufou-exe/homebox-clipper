@@ -24,7 +24,7 @@
 **Supported stores:** Amazon.fr (supported); Amazon.de, .es, .it, .com.be, .nl, .co.uk and .com (testing: checked on reconstructed test pages, not yet on a real order page). On another site's order page (https), a generic detection suggests the order number, the date and the invoice links, to be checked. The full list and how to request a store: [MERCHANTS.md](MERCHANTS.md).
 
 > [!NOTE]
-> Nothing is ever sent without your confirmation, and nothing is sent anywhere other than **your** HomeBox instance.
+> Nothing is written to HomeBox without your confirmation, and the imported data goes only to **your** HomeBox instance. To read the order, the extension may also query the store's own site when you open it (product pages, invoice menus).
 
 ## 🎬 Demo
 
@@ -34,19 +34,46 @@ This is a **demo**: a real Amazon.fr order imported from start to finish into Ho
 
 ## 📸 Screenshots
 
-| Title | Screenshot | Description |
-| --- | --- | --- |
-| **Detection and summary** | <img src="docs/screenshots/en/1-detection.png" alt="Amazon.fr order page with the extension popup showing the detected product, price, date, order number, seller and photo" width="400"> | On the order detail page, the popup detects the product, price, date, order number, seller and photo. The summary can be edited before anything is sent. |
-| **Import result** | <img src="docs/screenshots/en/2-import-result.png" alt="Extension popup after the import: item added to HomeBox with its invoice and photo, location Home > Office, and an Open in HomeBox link" width="400"> | After the import, the popup confirms that the item was added to HomeBox with its invoice and photo, in the chosen location (Home > Office), with an "Open in HomeBox" link. |
-| **Item in HomeBox** | <img src="docs/screenshots/en/3-homebox-item.png" alt="The item created in HomeBox, with its name, Amazon tag, purchase date, model number, a note holding the order number, and the product photo (the invoice is attached too)" width="400"> | The item as created in HomeBox: name, Amazon tag, purchase date, model number, a note with the order number and the product photo. The invoice is attached to the item too. |
-| **Duplicate detection** | <img src="docs/screenshots/en/4-duplicate.png" alt="Extension popup warning that a similar item already exists in HomeBox, with a choice between creating a new item or completing the existing one" width="400"> | Opened again on the same order, the popup warns that "A similar item already exists in HomeBox" (same order number and same name). You choose between creating a new item or completing the existing one; nothing is created before your choice. |
-| **Import history** | <img src="docs/screenshots/en/5-history.png" alt="Import history showing the latest imports with their result and a link to each item" width="400"> | The latest imports with their result and a link to the item, kept only in your browser. |
-| **Dark theme** | <img src="docs/screenshots/en/6-dark.png" alt="The import summary in the dark theme" width="400"> | The same summary in the dark theme (the theme can be light, dark or automatic). |
+**Detection and summary**
+
+<img src="docs/screenshots/en/1-detection.png" alt="Amazon.fr order page with the extension popup showing the detected product, price, date, order number, seller and photo" width="640">
+
+On the order detail page, the popup detects the product, price, date, order number, seller and photo. The summary can be edited before anything is sent.
+
+**Import result**
+
+<img src="docs/screenshots/en/2-import-result.png" alt="Extension popup after the import: item added to HomeBox with its invoice and photo, location Home > Office, and an Open in HomeBox link" width="640">
+
+After the import, the popup confirms that the item was added to HomeBox with its invoice and photo, in the chosen location (Home > Office), with an "Open in HomeBox" link.
+
+**Item in HomeBox**
+
+<img src="docs/screenshots/en/3-homebox-item.png" alt="The item created in HomeBox, with its name, Amazon tag, purchase date, model number, a note holding the order number, and the product photo (the invoice is attached too)" width="640">
+
+The item as created in HomeBox: name, Amazon tag, purchase date, model number, a note with the order number and the product photo. The invoice is attached to the item too.
+
+**Duplicate detection**
+
+<img src="docs/screenshots/en/4-duplicate.png" alt="Extension popup warning that a similar item already exists in HomeBox, with a choice between creating a new item or completing the existing one" width="640">
+
+Opened again on the same order, the popup warns that "A similar item already exists in HomeBox" (same order number and same name). You choose between creating a new item or completing the existing one; nothing is created before your choice.
+
+**Import history**
+
+<img src="docs/screenshots/en/5-history.png" alt="Import history showing the latest imports with their result and a link to each item" width="640">
+
+The latest imports with their result and a link to the item, kept only in your browser.
+
+**Dark theme**
+
+<img src="docs/screenshots/en/6-dark.png" alt="The import summary in the dark theme" width="640">
+
+The same summary in the dark theme (the theme can be light, dark or automatic).
 
 ## 💡 Why homebox-clipper
 
 - It replaces typing each purchase into HomeBox by hand: product, price, date, order number, invoice and photo are filled in for you.
-- No intermediary server and no broad permission: the extension talks only to your instance, and access is requested for its exact address.
+- No intermediary server and no broad permission: the extension talks only to your instance and to the store whose order page you opened. Access to your instance is requested for its exact address.
 - What it does not do: no currency conversion (prices in pounds or dollars are kept as is, with a warning), and it works from the order detail page only. On other sites, the product and price are typed by you.
 
 ## ✨ Features

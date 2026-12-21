@@ -2,11 +2,11 @@
 
 `homebox-clipper-demo.gif` (English interface) and `homebox-clipper-demo.fr.gif` (French interface) are the
 animations shown in the "Demo" section of `README.md` and `README.fr.md` (about 18 s each). The screenshots
-of the "Screenshots" table are in `docs/screenshots/en/` and `docs/screenshots/fr/` (1280x800, same names).
+of the "Screenshots" section are in `docs/screenshots/en/` and `docs/screenshots/fr/` (1280x800, same names).
 
 They come from a **real Amazon.fr order of the maintainer**, imported with the real extension into a throwaway
-HomeBox instance (`bun run e2e:up`, http://localhost:3101). The product, the price and the dates are real and
-readable.
+HomeBox instance (`bun run e2e:up`, http://localhost:3101). The products, the prices and the dates are real and
+readable: this is a deliberate choice of the maintainer, so that the demo is representative of real use.
 
 ## Masking
 

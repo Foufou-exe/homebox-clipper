@@ -40,10 +40,14 @@ la chargent plutôt en mode développeur, depuis une release ou depuis les sourc
 
 ## Charger l'extension dans Firefox
 
-Prérequis : **Firefox 140 ou plus récent** sur ordinateur. L'archive provenant de GitHub n'est **pas signée par
-Mozilla** : elle ne peut être chargée que temporairement, et Firefox la retire à son redémarrage. Une
-installation durable passe par Firefox Add-ons (addons.mozilla.org), où le module est en cours de validation
-par Mozilla.
+Prérequis : **Firefox 140 ou plus récent** sur ordinateur.
+
+**Recommandé** : installez le module depuis [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/homebox-clipper/).
+Il est signé par Mozilla et reste installé au redémarrage de Firefox. Poursuivez ensuite avec la
+[Configuration](/homebox-clipper/fr/configuration/).
+
+**Pour tester une archive** : celle de GitHub n'est **pas signée par Mozilla**. Elle ne peut être chargée que
+temporairement, et Firefox la retire à son redémarrage.
 
 1. Téléchargez `homebox-clipper-<version>-firefox.zip` depuis la
    [dernière release](https://github.com/Foufou-exe/homebox-clipper/releases/latest) (ou compilez-le, voir

@@ -24,7 +24,7 @@
 **Boutiques :** Amazon.fr (prise en charge) ; Amazon.de, .es, .it, .com.be, .nl, .co.uk et .com (en test : vérifiées sur des pages de test reconstituées, pas encore sur une vraie page de commande). Sur la page de commande d'un autre site (https), une détection générique propose le numéro de commande, la date et les liens de facture, à vérifier. La liste complète et la façon de demander une boutique : [MERCHANTS.fr.md](MERCHANTS.fr.md).
 
 > [!NOTE]
-> Rien n'est jamais envoyé sans votre confirmation, et rien n'est envoyé ailleurs qu'à **votre** instance HomeBox.
+> Rien n'est écrit dans HomeBox sans votre confirmation, et les données importées ne vont que vers **votre** instance HomeBox. Pour lire la commande, l'extension peut aussi interroger le site de la boutique quand vous l'ouvrez (pages produit, menus de facture).
 
 ## 🎬 Démo
 
@@ -34,19 +34,46 @@ Ceci est une **démo** : une vraie commande Amazon.fr importée de bout en bout 
 
 ## 📸 Captures d'écran
 
-| Titre | Capture | Description |
-| --- | --- | --- |
-| **Détection et résumé** | <img src="docs/screenshots/fr/1-detection.png" alt="Page de commande Amazon.fr avec la fenêtre de l'extension montrant le produit, le prix, la date, le numéro de commande, le vendeur et la photo détectés" width="400"> | Sur la page de détail de la commande, la fenêtre de l'extension détecte le produit, le prix, la date, le numéro de commande, le vendeur et la photo. Le résumé est modifiable avant tout envoi. |
-| **Résultat de l'import** | <img src="docs/screenshots/fr/2-import-result.png" alt="Fenêtre de l'extension après l'import : objet ajouté à HomeBox avec sa facture et sa photo, emplacement Maison > Bureau, lien pour l'ouvrir dans HomeBox" width="400"> | Après l'import, la fenêtre confirme que l'objet a été ajouté à HomeBox avec sa facture et sa photo, dans l'emplacement choisi (Maison › Bureau), avec un lien pour l'ouvrir dans HomeBox. |
-| **Objet dans HomeBox** | <img src="docs/screenshots/fr/3-homebox-item.png" alt="L'objet créé dans HomeBox, avec son nom, son tag Amazon, sa date d'achat, son numéro de modèle, une note contenant le numéro de commande et la photo du produit (la facture est aussi jointe)" width="400"> | La fiche telle que créée dans HomeBox : nom, tag Amazon, date d'achat, numéro de modèle, note avec le numéro de commande et photo du produit. La facture est aussi jointe à l'objet. |
-| **Détection des doublons** | <img src="docs/screenshots/fr/4-duplicate.png" alt="Fenêtre de l'extension signalant qu'un objet similaire existe déjà dans HomeBox, avec le choix entre créer un nouvel objet ou compléter l'existant" width="400"> | Rouverte sur la même commande, la fenêtre signale qu'un objet similaire existe déjà dans HomeBox (même numéro de commande et même nom). Vous choisissez entre créer un nouvel objet ou compléter l'existant ; rien n'est créé avant votre choix. |
-| **Historique des imports** | <img src="docs/screenshots/fr/5-history.png" alt="Historique des imports : derniers imports avec leur résultat et un lien vers chaque objet" width="400"> | Les derniers imports avec leur résultat et un lien vers l'objet, conservés uniquement dans votre navigateur. |
-| **Thème sombre** | <img src="docs/screenshots/fr/6-dark.png" alt="Le résumé de l'import dans le thème sombre" width="400"> | Le même résumé dans le thème sombre (le thème peut être clair, sombre ou automatique). |
+**Détection et résumé**
+
+<img src="docs/screenshots/fr/1-detection.png" alt="Page de commande Amazon.fr avec la fenêtre de l'extension montrant le produit, le prix, la date, le numéro de commande, le vendeur et la photo détectés" width="640">
+
+Sur la page de détail de la commande, la fenêtre de l'extension détecte le produit, le prix, la date, le numéro de commande, le vendeur et la photo. Le résumé est modifiable avant tout envoi.
+
+**Résultat de l'import**
+
+<img src="docs/screenshots/fr/2-import-result.png" alt="Fenêtre de l'extension après l'import : objet ajouté à HomeBox avec sa facture et sa photo, emplacement Maison > Bureau, lien pour l'ouvrir dans HomeBox" width="640">
+
+Après l'import, la fenêtre confirme que l'objet a été ajouté à HomeBox avec sa facture et sa photo, dans l'emplacement choisi (Maison › Bureau), avec un lien pour l'ouvrir dans HomeBox.
+
+**Objet dans HomeBox**
+
+<img src="docs/screenshots/fr/3-homebox-item.png" alt="L'objet créé dans HomeBox, avec son nom, son tag Amazon, sa date d'achat, son numéro de modèle, une note contenant le numéro de commande et la photo du produit (la facture est aussi jointe)" width="640">
+
+La fiche telle que créée dans HomeBox : nom, tag Amazon, date d'achat, numéro de modèle, note avec le numéro de commande et photo du produit. La facture est aussi jointe à l'objet.
+
+**Détection des doublons**
+
+<img src="docs/screenshots/fr/4-duplicate.png" alt="Fenêtre de l'extension signalant qu'un objet similaire existe déjà dans HomeBox, avec le choix entre créer un nouvel objet ou compléter l'existant" width="640">
+
+Rouverte sur la même commande, la fenêtre signale qu'un objet similaire existe déjà dans HomeBox (même numéro de commande et même nom). Vous choisissez entre créer un nouvel objet ou compléter l'existant ; rien n'est créé avant votre choix.
+
+**Historique des imports**
+
+<img src="docs/screenshots/fr/5-history.png" alt="Historique des imports : derniers imports avec leur résultat et un lien vers chaque objet" width="640">
+
+Les derniers imports avec leur résultat et un lien vers l'objet, conservés uniquement dans votre navigateur.
+
+**Thème sombre**
+
+<img src="docs/screenshots/fr/6-dark.png" alt="Le résumé de l'import dans le thème sombre" width="640">
+
+Le même résumé dans le thème sombre (le thème peut être clair, sombre ou automatique).
 
 ## 💡 Pourquoi homebox-clipper
 
 - Il remplace la saisie manuelle de chaque achat dans HomeBox : produit, prix, date, numéro de commande, facture et photo sont remplis pour vous.
-- Aucun serveur intermédiaire et aucune permission générale : l'extension ne parle qu'à votre instance, et l'accès est demandé pour son adresse exacte.
+- Aucun serveur intermédiaire et aucune permission générale : l'extension ne communique qu'avec votre instance et avec la boutique dont vous avez ouvert la page de commande. L'accès à votre instance est demandé pour son adresse exacte.
 - Ce qu'il ne fait pas : aucune conversion de devise (un prix en livres ou en dollars est gardé tel quel, avec un avertissement), et il fonctionne depuis la page de détail d'une commande uniquement. Sur les autres sites, le produit et le prix sont à saisir.
 
 ## ✨ Fonctionnalités
