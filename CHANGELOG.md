@@ -7,6 +7,15 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.17.1](https://github.com/Foufou-exe/homebox-clipper/compare/v0.17.0...v0.17.1) (2026-12-21)
+
+
+### Documentation
+
+* align the contributor skills with the merchant guide and e2e scenarios ([#224](https://github.com/Foufou-exe/homebox-clipper/issues/224)) ([da4403e](https://github.com/Foufou-exe/homebox-clipper/commit/da4403e1a8700a2ee4f6864e6d3f3eeea836920f))
+* remove stale references from the contributor skills ([#223](https://github.com/Foufou-exe/homebox-clipper/issues/223)) ([c38af75](https://github.com/Foufou-exe/homebox-clipper/commit/c38af75c47993c31833ae9e4c6e0edbec7588937))
+* restructure the README, real-order demo and screenshots, Buy Me a Coffee ([#219](https://github.com/Foufou-exe/homebox-clipper/issues/219)) ([fe30cbe](https://github.com/Foufou-exe/homebox-clipper/commit/fe30cbe629fb3cf1bbd994a473b9f79e1a583110))
+
 ## [0.17.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.16.3...v0.17.0) (2026-12-20)
 
 
