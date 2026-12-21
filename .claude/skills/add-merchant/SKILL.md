@@ -11,9 +11,9 @@ and run the commands yourself.
 
 Scope of this version: phases 0 to 5 (capture and anonymization) and the rules of phases 6 to 8. Writing the
 extractor, the integration and the documentation edits are described only at the level of the rules below.
-**Track B (a merchant that is not a store of an existing family such as Amazon) needs a generalization of the
-extension code that is the subject of a separate specification: say so to the contributor, produce the
-fixture, and stop there.** Track A is a new store of an existing family (for example another Amazon domain).
+**For Track B (a merchant that is not a store of an existing family such as Amazon), this skill stops after the
+fixture: say so to the contributor, and point to `docs/site/src/content/docs/contributing/adding-a-merchant.md`,
+which explains how to write the new merchant module.** Track A is a new store of an existing family (for example another Amazon domain).
 
 ## Privacy model (read first)
 
@@ -101,7 +101,7 @@ Propose, and run only after explicit agreement: `rm -r "$CAP"`, `agent-browser -
 - Adding a merchant must not change the confirmation flow, the HomeBox client or the manifest: no new permission. If another origin or a permission seems necessary, stop and write the justification for the maintainer.
 - Documents: verify a download with the `%PDF-` signature and the MIME type, without printing the content.
 - Final checklist: `bun run ci` green, `bun run fixtures:check` exits 0, `git status` shows no capture, `CHANGELOG.md` untouched, no snapshot regenerated. PR title: `feat: support the order pages of <shop>`. Commit, push and PR belong to the contributor.
-- The optional E2E step exists only if the files are present in the repository (check with `ls`, never with a git reference).
+- Optional: the end-to-end scenarios of `e2e/scenarios/`, run with the `e2e-agent-browser` skill.
 
 ## References
 

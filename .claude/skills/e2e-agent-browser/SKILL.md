@@ -92,7 +92,7 @@ The profile is only deleted by `bun run e2e:down --all`.
 
 - Discover the scenarios: `ls e2e/scenarios/S*.md` (`_template.md` is ignored). Read the front matter of each
   (`priority`, `depends_on`).
-- Requested filter: « P1 » ⇒ priority P1; « P1 and P2 »; « all »; or a list (« S04 »). No filter given: P1. Add the
+- Requested filter: « P1 » ⇒ priority P1; « P1 and P2 »; « all »; or a list (« S02 »). No filter given: P1. Add the
   dependencies (`depends_on`) of a requested scenario.
 - Order: dependencies (`depends_on`) first, then by scenario number.
 - A dependency that is not PASS in this run ⇒ SKIPPED (with the reason).
