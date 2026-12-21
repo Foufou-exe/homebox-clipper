@@ -41,7 +41,7 @@ fixture, and stop there.** Track A is a new store of an existing family (for exa
 1. Ask for explicit agreement, in plain words: what the assistant will see (skeleton, then fixture), where the capture lives (`CAP`), and that deletion will be proposed at the end. **Without agreement: manual mode** (see `references/capture-with-agent-browser.md`).
 2. Check the tools: `agent-browser --version` (0.45 or later), `agent-browser doctor`, `bun --version`. If one is missing, give the install instructions and stop.
 3. Run `bun run ci` once as a baseline and note the result.
-4. Choose the track: A (new store of an existing family) or B (new family: stop after the fixture, see above). Rediscover the integration points with `references/merchant-integration-points.md` when it exists in this version, otherwise with `graphify query "merchant registry"` or `grep -rn "AMAZON_SCRIPT\|amazon/extract\|MerchantId" src`.
+4. Choose the track: A (new store of an existing family) or B (new family: stop after the fixture, see above). Rediscover the integration points with `graphify query "merchant registry"` or `grep -rn "AMAZON_SCRIPT\|amazon/extract\|MerchantId" src`.
 5. Create the capture folder outside the repository: `CAP="$(mktemp -d)"; chmod 700 "$CAP"`. Never inside the repository.
 
 ## Phase 1 - Session and login (gate 2)

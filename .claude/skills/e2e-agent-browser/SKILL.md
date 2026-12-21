@@ -3,7 +3,7 @@ name: e2e-agent-browser
 description: Run the end-to-end scenarios of homebox-clipper (e2e/scenarios/S*.md) with agent-browser against the disposable HomeBox instance in Docker, on the production build in Chrome for Testing, and write a PASS/FAIL report with screenshots. Use when asked to "run the e2e tests", "run the P1 scenarios", "run S02", "exécute les tests e2e", or to check the import flow end to end in a real browser.
 ---
 
-# AI-driven end-to-end tests (spec 029)
+# AI-driven end-to-end tests
 
 You run Markdown scenarios (`e2e/scenarios/S<NN>-*.md`) the way a user would: Chrome for Testing with the **built**
 extension (`.output/chrome-mv3`), a **disposable** HomeBox instance on `http://localhost:3101`, **fictitious** Amazon
@@ -38,7 +38,7 @@ extension, as shown by Chrome for Testing.
 - Docker: only the `homebox-clipper-e2e` project (`e2e:*` scripts, or `docker compose -p homebox-clipper-e2e …` when a
   scenario asks for it). Never touch any other container, image or volume.
 - No commit, push, publication or sending of the report. No GitHub Actions workflow.
-- Never modify `src/`, `wxt.config.ts`, the manifest, the scenarios, the fixtures or the tools during a run (FR-015):
+- Never modify `src/`, `wxt.config.ts`, the manifest, the scenarios, the fixtures or the tools during a run:
   a deviation is a FAIL (product) or BLOCKED (environment), never a silent fix.
 - Never `bun run dev` nor the WXT dev server: production build only (`bun run build`).
 - graphify rule: if you need to understand source code (`graphify-out/graph.json` exists), run
@@ -62,7 +62,7 @@ Every line must be « OK ». Otherwise conclude BLOCKED and give the command sho
 | Extension build | `bun run build` (you may run it yourself) |
 
 Instance already used by a previous run (imported items): suggest `bun run e2e:reset` to the contributor before S02
-(a fresh instance gives reproducible verdicts, SC-006). `e2e:reset` generates a new key: S01 must then run again (it
+(a fresh instance gives reproducible verdicts). `e2e:reset` generates a new key: S01 must then run again (it
 updates the key of the existing instance).
 
 ## 2. Browser
@@ -94,7 +94,7 @@ The profile is only deleted by `bun run e2e:down --all`.
   (`priority`, `depends_on`).
 - Requested filter: « P1 » ⇒ priority P1; « P1 and P2 »; « all »; or a list (« S04 »). No filter given: P1. Add the
   dependencies (`depends_on`) of a requested scenario.
-- Fixed order: S01, S02, S03, S05, S07, S10, S09, S04, S06, S08, S11, S12, S13, then any other scenario by number.
+- Order: dependencies (`depends_on`) first, then by scenario number.
 - A dependency that is not PASS in this run ⇒ SKIPPED (with the reason).
 
 ## 4. Running a scenario
@@ -150,7 +150,7 @@ For each scenario, in the order of its sections:
 - **Duplicates**: in a scenario that does not test duplicates, if the duplicates window opens with **similar** items
   only, choose the action that creates a new item and note it under « Remarques » (not a failure); an unexpected
   **certain** duplicate is a FAIL.
-- **Network (FR-018)**: at the end of an import scenario, `agent-browser --session hbc-e2e network requests`:
+- **Network**: at the end of an import scenario, `agent-browser --session hbc-e2e network requests`:
   - the document and the extension requests (Fetch/XHR) of the merchant tab must target the routed
     `https://www.amazon.<tld>` origin;
   - the page's own sub-resources (images, favicon) towards a known Amazon image host (`imageHosts` of
@@ -164,7 +164,7 @@ For each scenario, in the order of its sections:
 ## 5. Report
 
 Folder `e2e/.reports/<YYYYMMDD-HHMMSS>/` (git-ignored): `report.md` + `captures/`. The report is written in French,
-like the scenarios (contracts/run-output.md):
+like the scenarios:
 
 ```markdown
 # Rapport e2e — <AAAA-MM-JJ HH:MM>

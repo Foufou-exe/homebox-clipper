@@ -68,11 +68,10 @@ describe('add-merchant skill: structure (part 1)', () => {
     expect(read('references/capture-with-agent-browser.md')).toContain('auth save');
   });
 
-  it('references only files that exist or are announced for a later increment', () => {
+  it('references only files that exist', () => {
     const cited = [...skill.matchAll(/`((?:references|templates)\/[\w.-]+)`/g)].map((m) => m[1]!);
     expect(cited.length).toBeGreaterThan(3);
-    const later = new Set(['references/merchant-integration-points.md']);
-    for (const rel of cited.filter((c) => !later.has(c))) {
+    for (const rel of cited) {
       expect(existsSync(join(SKILL_DIR, rel)), rel).toBe(true);
     }
   });
