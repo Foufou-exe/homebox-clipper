@@ -6,7 +6,7 @@ description: "Step-by-step guide to support a new online shop."
 **Who this page is for**: contributors who want the extension to read the order pages of a new online
 shop. At the end, the popup detects a purchase on that shop and `bun run ci` passes.
 
-A merchant is an independent module: you add a folder, an entry point and a line in the registry.
+A merchant is an independent module: you add a folder, its catalog entry and a line in the registry.
 Neither the HomeBox client, nor the import orchestrator, nor the interface has to change.
 
 ## Before you start
@@ -54,18 +54,22 @@ merchant, parameterized by a table: `amazon/stores.ts`; page-language texts in `
 | `selectors.ts` | The **only** file containing selectors. For each field, an ordered list from the most specific to the most general. |
 | `parse.ts` | Pure parsing functions (price, dates, order number, quantity). |
 | `extractor.ts` | The object implementing `MerchantExtractor`, with the fallback-selector helper. |
-| `download.ts` | Invoice download in the page context (first-party cookies), PDF and size check. |
 
-Rules: a selector that fails falls through to the next; an origin different from the merchant's is refused
-at download; no DOM dependency outside this folder.
+Rules: a selector that fails falls through to the next; no DOM dependency outside this folder.
 
-## 3. Injectable entry point
+## 3. Injected script: nothing to create
 
-Create `src/entrypoints/<merchant>.content.ts` modeled on `amazon.content.ts`:
-`registration: 'runtime'` (never a static script), `matches` limited to the merchant's pages, listening to
-extraction and download messages (`sender.id` checked, message validated). The script is injected on
-demand, when the popup opens, thanks to `activeTab`. Look in `src/background/detect.ts` to see how the
-detected merchant's script is injected (today the `AMAZON_SCRIPT` constant).
+All merchants share one script, `src/entrypoints/amazon.content.ts` (the name is historical). The service
+worker injects it on demand, when the popup opens, thanks to `activeTab`: `injectExtractor` in
+`src/background/detect.ts` always loads this file, for detection and for the invoice download. The script
+then picks the extractor in `MERCHANTS` whose `matchesUrl` is true for the page, so the declaration of
+step 4 is enough. Do not create a `<merchant>.content.ts`: nothing would inject it. Leave the `matches` of the
+script as they are too: they play no part in this injection.
+
+Invoices go through the shared `downloadDocument` (`src/content/merchants/amazon/download.ts`): it runs in the
+page context (first-party cookies), refuses any origin other than the page's, and checks the PDF and its
+size. If your shop needs something else (invoices on another domain, for example), describe it in the issue
+or the pull request before writing code: the shared script has to change.
 
 No host permission must be added to the manifest: if your merchant seems to require one, say so and
 justify it in the pull request.
@@ -74,6 +78,10 @@ justify it in the pull request.
 
 `src/content/merchants/registry.ts` exports `MERCHANTS`, the list of extractors. Add yours: the service
 worker keeps the first extractor whose `matchesUrl` is true for the active tab.
+
+Also add its identifier to `MerchantId` (`src/shared/merchant-ids.ts`) and its entry to `MERCHANT_CATALOG`
+(`src/content/merchants/catalog.ts`), which the interface reads. Today `MERCHANTS` and `MERCHANT_CATALOG`
+are built from `AMAZON_STORES` only: append yours to them.
 
 ### Warranty (optional)
 
