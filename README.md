@@ -24,7 +24,7 @@
 **Supported stores:** Amazon.fr (supported); Amazon.de, .es, .it, .com.be, .nl, .co.uk and .com (testing: checked on reconstructed test pages, not yet on a real order page). On another site's order page (https), a generic detection suggests the order number, the date and the invoice links, to be checked. The full list and how to request a store: [MERCHANTS.md](MERCHANTS.md).
 
 > [!NOTE]
-> Nothing is written to HomeBox without your confirmation, and the imported data goes only to **your** HomeBox instance. To read the order, the extension may also query the store's own site when you open it (product pages, invoice menus); during the import, it downloads the selected invoice from the store and the product photo from Amazon's image server (`m.media-amazon.com`, without cookies, if its box is checked). Details: [PRIVACY.md](PRIVACY.md).
+> Nothing is written to HomeBox without your confirmation, and the imported data goes only to **your** HomeBox instance. The extension also contacts the store and its image server to read the order and show the photo, some of it as soon as you open it: what is requested, and when, is in the [privacy policy](PRIVACY.md).
 
 ## 🎬 Demo
 

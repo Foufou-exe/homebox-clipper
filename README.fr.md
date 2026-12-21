@@ -24,7 +24,7 @@
 **Boutiques :** Amazon.fr (prise en charge) ; Amazon.de, .es, .it, .com.be, .nl, .co.uk et .com (en test : vérifiées sur des pages de test reconstituées, pas encore sur une vraie page de commande). Sur la page de commande d'un autre site (https), une détection générique propose le numéro de commande, la date et les liens de facture, à vérifier. La liste complète et la façon de demander une boutique : [MERCHANTS.fr.md](MERCHANTS.fr.md).
 
 > [!NOTE]
-> Rien n'est écrit dans HomeBox sans votre confirmation, et les données importées ne vont que vers **votre** instance HomeBox. Pour lire la commande, l'extension peut aussi interroger le site de la boutique quand vous l'ouvrez (pages produit, menus de facture) ; pendant l'import, elle télécharge la facture choisie depuis la boutique et la photo du produit depuis le serveur d'images d'Amazon (`m.media-amazon.com`, sans cookie, si sa case est cochée). Détails : [PRIVACY.fr.md](PRIVACY.fr.md).
+> Rien n'est écrit dans HomeBox sans votre confirmation, et les données importées ne vont que vers **votre** instance HomeBox. L'extension contacte aussi la boutique et son serveur d'images pour lire la commande et afficher la photo, en partie dès que vous l'ouvrez : le détail des requêtes et de leur moment est dans la [politique de confidentialité](PRIVACY.fr.md).
 
 ## 🎬 Démo
 
