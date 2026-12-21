@@ -1,23 +1,29 @@
-# Demo GIF
+# Demo GIFs and screenshots
 
-`homebox-clipper-demo.gif` is the animation shown in the "Demo" section of `README.md` and
-`README.fr.md` (about 18 s, 960 px wide, under 2 MB).
+`homebox-clipper-demo.gif` (English interface) and `homebox-clipper-demo.fr.gif` (French interface) are the
+animations shown in the "Demo" section of `README.md` and `README.fr.md` (about 18 s each). The screenshots
+of the "Screenshots" table are in `docs/screenshots/en/` and `docs/screenshots/fr/` (1280x800, same names).
 
-Since the 2026 interface (#180) it is the **fully fictitious variant**: order `000-0000000-0000000`, seller
-`Example Seller`, generated picture and invoice, throwaway HomeBox instance shown as `https://homebox.example.com`.
-No personal data is recorded, so nothing needs masking.
+They come from a **real Amazon.fr order of the maintainer**, imported with the real extension into a throwaway
+HomeBox instance (`bun run e2e:up`, http://localhost:3101). The product, the price and the dates are real and
+readable.
+
+## Masking
+
+Personal data is masked before each capture: the text is replaced with fictitious values, then blurred
+(account name, address, order number replaced by `000-0000000-0000000`, payment method). Captures are taken
+over CDP on the page window only, never the address bar. Every image and every GIF frame is checked with OCR
+(`tesseract`) before commit. **Never commit an unmasked capture.**
 
 ## Regenerate
 
-A real screen recording (as used before #180) has no automatic generator: record the screen, then crop, mask
-(every piece of personal data under an opaque box) and convert with
-`ffmpeg` (`palettegen` / `paletteuse`), and check every frame of the result before committing it.
-
-A fully fictitious variant (order `000-0000000-0000000`, seller `Example Seller`, generated picture and
-invoice, throwaway HomeBox instance exposed as `https://homebox.example.com`) can be regenerated with the
-local, git-ignored script `specs/003-photo-and-location/qa-harness/readme-demo.mjs`:
+The generator is local and git-ignored: `specs/readme-capture/capture.mjs`. It needs `bun run build`, Docker
+and Chrome for Testing.
 
 ```sh
-bun install --frozen-lockfile --ignore-scripts && bunx wxt prepare && bun run build
-QA_REPO="$PWD" node specs/003-photo-and-location/qa-harness/readme-demo.mjs
+bun run build
+node specs/readme-capture/capture.mjs
 ```
+
+Sign in to Amazon in the test window, then create the signal file the script waits for. The test profile
+holds your Amazon session: delete it afterwards.

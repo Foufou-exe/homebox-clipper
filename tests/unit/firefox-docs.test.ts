@@ -28,7 +28,8 @@ const effective = (doc: string, label: RegExp, months: string[]) => {
 const ALLOWED_HOST = /(^|\.)(example\.com|localhost|github\.com|githubusercontent\.com|mozilla\.org|chromewebstore\.google\.com|shields\.io|bun\.sh|www\.amazon\.de|127\.0\.0\.1)$/;
 /** Same, plus the tooling and documentation hosts used by the guides (not instance addresses). */
 // ADAPTED (028): the documentation website host (foufou-exe.github.io) is allowed in the guides.
-const ALLOWED_HOST_GUIDES = /(^|\.)(example\.com|foufou-exe\.github\.io|localhost|github\.com|githubusercontent\.com|mozilla\.org|shields\.io|bun\.sh|nodejs\.org|mise\.jdx\.dev|sonarcloud\.io|feathericons\.com|keepachangelog\.com|conventionalcommits\.org|semver\.org|chrome\.google\.com|chromewebstore\.google\.com|console\.cloud\.google\.com|developers\.google\.com|www\.googleapis\.com|developer\.chrome\.com|127\.0\.0\.1|192\.0\.2\.10)$/;
+// ADAPTED (readme-restructure): the Buy Me a Coffee support link (buymeacoffee.com) is allowed in the guides.
+const ALLOWED_HOST_GUIDES = /(^|\.)(example\.com|foufou-exe\.github\.io|localhost|github\.com|githubusercontent\.com|mozilla\.org|shields\.io|bun\.sh|nodejs\.org|mise\.jdx\.dev|sonarcloud\.io|buymeacoffee\.com|feathericons\.com|keepachangelog\.com|conventionalcommits\.org|semver\.org|chrome\.google\.com|chromewebstore\.google\.com|console\.cloud\.google\.com|developers\.google\.com|www\.googleapis\.com|developer\.chrome\.com|127\.0\.0\.1|192\.0\.2\.10)$/;
 /** Hosts of the URLs in a text; the wildcard patterns of the manifest (a star as host) are not addresses. */
 const hostsOf = (text: string) =>
   [...text.matchAll(/https?:\/\/([^/\s`'")<>\]:]+)/g)].map((m) => m[1]!.toLowerCase()).filter((h) => h !== '*');
@@ -100,7 +101,7 @@ describe('Firefox documentation, privacy and AMO listing (017, FR-024 à FR-026,
 describe('Firefox documentation, install, release and contribution guides (017, FR-012, FR-027, T060)', () => {
   it('README.md: badge, temporary loading, unsigned archive, Firefox 140', () => {
     const doc = prose('README.md');
-    expect(doc).toContain('Firefox-140%2B');
+    expect(doc).toContain('img.shields.io/amo/v/homebox-clipper'); // ADAPTED (readme-restructure): the AMO badge replaces the Firefox 140+ badge
     expect(doc).toContain('about:debugging#/runtime/this-firefox');
     expect(doc).toContain('Load Temporary Add-on');
     expect(doc).toContain('.output/firefox-mv3/');
@@ -113,7 +114,7 @@ describe('Firefox documentation, install, release and contribution guides (017, 
 
   it('README.fr.md: the same elements in French', () => {
     const doc = prose('README.fr.md');
-    expect(doc).toContain('Firefox-140%2B');
+    expect(doc).toContain('img.shields.io/amo/v/homebox-clipper'); // ADAPTED (readme-restructure): the AMO badge replaces the Firefox 140+ badge
     expect(doc).toContain('about:debugging#/runtime/this-firefox');
     expect(doc).toContain('Charger un module complémentaire temporaire');
     expect(doc).toContain('.output/firefox-mv3/');
