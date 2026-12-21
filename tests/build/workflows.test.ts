@@ -41,6 +41,10 @@ describe('[workflows] ci.yml: both browsers in a single job', () => {
     expect(code(ci)).toMatch(/^ {6}- run: bun run ci$/m);
   });
 
+  it('no path filter on pull_request: `check` is required, it must report on a documentation-only pull request too', () => {
+    expect(code(ci)).toMatch(/^ {2}pull_request:\n {4}branches: \[main\]\n {2}push:$/m);
+  });
+
   it('triggers: pull_request, push, workflow_dispatch; superseded pull request runs are cancelled', () => {
     expect(code(ci)).toMatch(/^ {2}pull_request:$/m);
     expect(code(ci)).toMatch(/^ {2}push:$/m);
