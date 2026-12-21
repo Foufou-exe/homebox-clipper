@@ -24,7 +24,7 @@
 **Supported stores:** Amazon.fr (supported); Amazon.de, .es, .it, .com.be, .nl, .co.uk and .com (testing: checked on reconstructed test pages, not yet on a real order page). On another site's order page (https), a generic detection suggests the order number, the date and the invoice links, to be checked. The full list and how to request a store: [MERCHANTS.md](MERCHANTS.md).
 
 > [!NOTE]
-> Nothing is written to HomeBox without your confirmation, and the imported data goes only to **your** HomeBox instance. To read the order, the extension may also query the store's own site when you open it (product pages, invoice menus).
+> Nothing is written to HomeBox without your confirmation, and the imported data goes only to **your** HomeBox instance. To read the order, the extension may also query the store's own site when you open it (product pages, invoice menus); during the import, it downloads the selected invoice from the store and the product photo from Amazon's image server (`m.media-amazon.com`, without cookies, if its box is checked). Details: [PRIVACY.md](PRIVACY.md).
 
 ## 🎬 Demo
 
@@ -73,7 +73,7 @@ The same summary in the dark theme (the theme can be light, dark or automatic).
 ## 💡 Why homebox-clipper
 
 - It replaces typing each purchase into HomeBox by hand: product, price, date, order number, invoice and photo are filled in for you.
-- No intermediary server and no broad permission: the extension talks only to your instance and to the store whose order page you opened. Access to your instance is requested for its exact address.
+- No intermediary server and no broad permission: the extension talks only to your instance, to the store whose order page you opened and, for the product photo, to Amazon's image server. Access to your instance is requested for its exact address.
 - What it does not do: no currency conversion (prices in pounds or dollars are kept as is, with a warning), and it works from the order detail page only. On other sites, the product and price are typed by you.
 
 ## ✨ Features

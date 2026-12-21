@@ -24,7 +24,7 @@
 **Boutiques :** Amazon.fr (prise en charge) ; Amazon.de, .es, .it, .com.be, .nl, .co.uk et .com (en test : vérifiées sur des pages de test reconstituées, pas encore sur une vraie page de commande). Sur la page de commande d'un autre site (https), une détection générique propose le numéro de commande, la date et les liens de facture, à vérifier. La liste complète et la façon de demander une boutique : [MERCHANTS.fr.md](MERCHANTS.fr.md).
 
 > [!NOTE]
-> Rien n'est écrit dans HomeBox sans votre confirmation, et les données importées ne vont que vers **votre** instance HomeBox. Pour lire la commande, l'extension peut aussi interroger le site de la boutique quand vous l'ouvrez (pages produit, menus de facture).
+> Rien n'est écrit dans HomeBox sans votre confirmation, et les données importées ne vont que vers **votre** instance HomeBox. Pour lire la commande, l'extension peut aussi interroger le site de la boutique quand vous l'ouvrez (pages produit, menus de facture) ; pendant l'import, elle télécharge la facture choisie depuis la boutique et la photo du produit depuis le serveur d'images d'Amazon (`m.media-amazon.com`, sans cookie, si sa case est cochée). Détails : [PRIVACY.fr.md](PRIVACY.fr.md).
 
 ## 🎬 Démo
 
@@ -73,7 +73,7 @@ Le même résumé dans le thème sombre (le thème peut être clair, sombre ou a
 ## 💡 Pourquoi homebox-clipper
 
 - Il remplace la saisie manuelle de chaque achat dans HomeBox : produit, prix, date, numéro de commande, facture et photo sont remplis pour vous.
-- Aucun serveur intermédiaire et aucune permission générale : l'extension ne communique qu'avec votre instance et avec la boutique dont vous avez ouvert la page de commande. L'accès à votre instance est demandé pour son adresse exacte.
+- Aucun serveur intermédiaire et aucune permission générale : l'extension ne communique qu'avec votre instance, avec la boutique dont vous avez ouvert la page de commande et, pour la photo du produit, avec le serveur d'images d'Amazon. L'accès à votre instance est demandé pour son adresse exacte.
 - Ce qu'il ne fait pas : aucune conversion de devise (un prix en livres ou en dollars est gardé tel quel, avec un avertissement), et il fonctionne depuis la page de détail d'une commande uniquement. Sur les autres sites, le produit et le prix sont à saisir.
 
 ## ✨ Fonctionnalités
