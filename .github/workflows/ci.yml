@@ -5,19 +5,21 @@ name: CI
 # Triggers: pull requests to main (including forks, read-only token), merges on main, on demand.
 # No `pull_request_target`, no `schedule`, no matrix.
 # bun run ci builds and checks both browsers (Chrome then Firefox) in this single job.
+# No `paths-ignore` on pull_request: `check` is a required check, and a workflow that never starts leaves it
+# pending forever. A documentation-only pull request starts the job, which then skips everything after `changes`.
 on:
   pull_request:
     branches: [main]
-    paths-ignore: &docs
+  push:
+    branches: [main]
+    # Same list as the `changes` step below.
+    paths-ignore:
       - '**.md'
       - 'docs/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/labels.yml'
       - '.env.example'
       - 'compose.yaml'
-  push:
-    branches: [main]
-    paths-ignore: *docs
   workflow_dispatch:
 
 permissions:
@@ -36,12 +38,35 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The merge commit of the pull request and its parents: enough to list the changed files.
+          fetch-depth: 2
+      # Same list as `paths-ignore` above. If git fails, the step fails and so does the check.
+      - name: Detect a documentation-only pull request
+        id: changes
+        if: github.event_name == 'pull_request'
+        run: |
+          changed="$(git diff --name-only --no-renames HEAD^1 HEAD -- . \
+            ':(exclude,glob)**/*.md' \
+            ':(exclude)docs/' \
+            ':(exclude).github/ISSUE_TEMPLATE/' \
+            ':(exclude).github/labels.yml' \
+            ':(exclude).env.example' \
+            ':(exclude)compose.yaml')"
+          if [ -z "$changed" ]; then
+            echo 'docs_only=true' >> "$GITHUB_OUTPUT"
+            echo 'Documentation only: the full check is skipped.'
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.changes.outputs.docs_only != 'true'
         with:
           node-version: lts/*
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: steps.changes.outputs.docs_only != 'true'
       - run: bun install --frozen-lockfile --ignore-scripts
+        if: steps.changes.outputs.docs_only != 'true'
       # Lifecycle scripts are skipped (supply-chain hardening); run the project's own step explicitly.
       - name: Generate WXT types
+        if: steps.changes.outputs.docs_only != 'true'
         run: bunx wxt prepare
       - run: bun run ci
+        if: steps.changes.outputs.docs_only != 'true'

@@ -1,5 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 
 /**
  * Spec 017 (Firefox support), user instructions on GitHub Actions: Chrome and Firefox are built and checked in the
@@ -46,6 +48,74 @@ describe('[workflows] ci.yml: both browsers in a single job', () => {
     expect(code(ci)).toMatch(/^ {2}push:$/m);
     expect(code(ci)).toMatch(/^ {2}workflow_dispatch:$/m);
     expect(code(ci)).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' }}");
+  });
+});
+
+describe('[workflows] ci.yml: the required check also reports on a documentation-only pull request', () => {
+  const ci = read('ci.yml');
+  const steps = job(ci, 'check').split(/\n(?= {6}- )/).slice(1);
+  const at = steps.findIndex((s) => s.includes('id: changes'));
+
+  /** Runs the real script of the `changes` step on a merge commit that touches `files`. */
+  function docsOnly(files: string[]): boolean {
+    const script = steps[at]!.split('run: |\n')[1]!;
+    const dir = mkdtempSync(join(tmpdir(), 'ci-changes-'));
+    const output = join(dir, '.git', 'step-output');
+    // The variables git sets inside a hook (pre-push) would point these commands at the project itself.
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+    const git = (...args: string[]) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: dir, env, stdio: 'pipe' });
+    try {
+      git('init', '-q', '-b', 'main');
+      writeFileSync(join(dir, 'moved.ts'), 'export const a = 1;\n');
+      git('add', '-A');
+      git('commit', '-q', '-m', 'base');
+      git('switch', '-q', '-c', 'pr');
+      for (const file of files) {
+        mkdirSync(dirname(join(dir, file)), { recursive: true });
+        if (file === 'docs/moved.ts') git('mv', 'moved.ts', file);
+        else writeFileSync(join(dir, file), 'x\n');
+      }
+      git('add', '-A');
+      git('commit', '-q', '-m', 'change');
+      git('switch', '-q', 'main');
+      git('merge', '-q', '--no-ff', '--no-edit', 'pr');
+      writeFileSync(output, '');
+      execFileSync('bash', ['-e', '-c', script], { cwd: dir, env: { ...env, GITHUB_OUTPUT: output }, stdio: 'pipe' });
+      return readFileSync(output, 'utf8').trim() === 'docs_only=true';
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it('paths-ignore stays on push only, never on pull_request', () => {
+    const on = code(ci.slice(ci.indexOf('\non:'), ci.indexOf('\npermissions:')));
+    expect(on.slice(0, on.indexOf('  push:'))).not.toContain('paths');
+    expect(on.slice(on.indexOf('  push:'))).toContain('paths-ignore:');
+  });
+
+  it('the checkout has the parents of the merge commit, and every step after `changes` is skipped', () => {
+    expect(steps.slice(0, at).join('\n')).toContain('fetch-depth: 2');
+    const after = steps.slice(at + 1);
+    expect(after.length).toBeGreaterThan(0);
+    for (const step of after) expect(step).toContain("if: steps.changes.outputs.docs_only != 'true'");
+  });
+
+  it.each([
+    [['README.md', '.claude/skills/x/SKILL.md', 'docs/site/a.mdx', '.github/ISSUE_TEMPLATE/bug.yml']],
+    [['.github/labels.yml', '.env.example', 'compose.yaml']],
+  ])('documentation only: %j', (files) => {
+    expect(docsOnly(files)).toBe(true);
+  });
+
+  it.each([
+    [['src/a.ts']],
+    [['README.md', 'package.json']],
+    [['.github/workflows/ci.yml']],
+    [['tests/docs/a.ts']],
+    [['docs/moved.ts']],
+  ])('full check: %j', (files) => {
+    expect(docsOnly(files)).toBe(false);
   });
 });
 
