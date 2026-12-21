@@ -6,7 +6,7 @@ description: "Guide pas à pas pour prendre en charge une nouvelle boutique en l
 **Public visé** : les contributeurs qui veulent que l'extension lise les pages de commande d'une nouvelle
 boutique en ligne. À la fin, la popup détecte un achat sur cette boutique et `bun run ci` passe.
 
-Un marchand est un module indépendant : vous ajoutez un dossier, un point d'entrée et une ligne dans le registre.
+Un marchand est un module indépendant : vous ajoutez un dossier, son entrée dans le catalogue et une ligne dans le registre.
 Ni le client HomeBox, ni l'orchestrateur d'import, ni l'interface n'ont à changer.
 
 ## Avant de commencer
@@ -54,18 +54,23 @@ marchand, paramétré par une table : `amazon/stores.ts` ; textes selon la langu
 | `selectors.ts` | Le **seul** fichier contenant des sélecteurs. Pour chaque champ, une liste ordonnée du plus spécifique au plus général. |
 | `parse.ts` | Fonctions d'analyse pures (prix, dates, numéro de commande, quantité). |
 | `extractor.ts` | L'objet qui implémente `MerchantExtractor`, avec l'utilitaire de sélecteurs de repli. |
-| `download.ts` | Téléchargement de la facture dans le contexte de la page (cookies first-party), vérification du PDF et de la taille. |
 
-Règles : un sélecteur qui échoue passe au suivant ; une origine différente de celle du marchand est refusée
-au téléchargement ; aucune dépendance au DOM en dehors de ce dossier.
+Règles : un sélecteur qui échoue passe au suivant ; aucune dépendance au DOM en dehors de ce dossier.
 
-## 3. Point d'entrée injectable
+## 3. Script injecté : rien à créer
 
-Créez `src/entrypoints/<merchant>.content.ts` sur le modèle de `amazon.content.ts` :
-`registration: 'runtime'` (jamais un script statique), `matches` limité aux pages du marchand, à l'écoute des messages
-d'extraction et de téléchargement (`sender.id` vérifié, message validé). Le script est injecté à la
-demande, à l'ouverture du popup, grâce à `activeTab`. Regardez `src/background/detect.ts` pour voir comment le script du marchand
-détecté est injecté (aujourd'hui la constante `AMAZON_SCRIPT`).
+Tous les marchands partagent un seul script, `src/entrypoints/amazon.content.ts` (le nom est historique). Le
+service worker l'injecte à la demande, à l'ouverture de la popup, grâce à `activeTab` : `injectExtractor`, dans
+`src/background/detect.ts`, charge toujours ce fichier, pour la détection comme pour le téléchargement de la
+facture. Le script choisit ensuite dans `MERCHANTS` l'extracteur dont `matchesUrl` est vrai pour la page : la
+déclaration de l'étape 4 suffit donc. Ne créez pas de `<merchant>.content.ts` : rien ne l'injecterait.
+Laissez aussi les `matches` du script tels quels : ils ne jouent aucun rôle dans cette injection.
+
+Les factures passent par la fonction commune `downloadDocument` (`src/content/merchants/amazon/download.ts`) :
+elle s'exécute dans le contexte de la page (cookies first-party), refuse toute origine autre que celle de la
+page, et vérifie le PDF et sa taille. Si votre boutique a besoin d'autre chose (des factures sur un autre
+domaine, par exemple), décrivez-le dans le ticket ou la pull request avant d'écrire du code : le script commun
+devra changer.
 
 Aucune permission d'hôte ne doit être ajoutée au manifeste : si votre marchand semble en exiger une, dites-le et
 justifiez-le dans la pull request.
@@ -74,6 +79,10 @@ justifiez-le dans la pull request.
 
 `src/content/merchants/registry.ts` exporte `MERCHANTS`, la liste des extracteurs. Ajoutez le vôtre : le service
 worker retient le premier extracteur dont `matchesUrl` est vrai pour l'onglet actif.
+
+Ajoutez aussi son identifiant à `MerchantId` (`src/shared/merchant-ids.ts`) et son entrée à `MERCHANT_CATALOG`
+(`src/content/merchants/catalog.ts`), que lit l'interface. Aujourd'hui, `MERCHANTS` et `MERCHANT_CATALOG` sont
+construits uniquement à partir de `AMAZON_STORES` : ajoutez-y les vôtres.
 
 ### Garantie (facultatif)
 
