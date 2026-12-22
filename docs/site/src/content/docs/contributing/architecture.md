@@ -143,7 +143,9 @@ only).
 
 ### Manufacturer, model and serial number (spec 027)
 
-The injected script (`amazon/extract`) runs `extractWithLookups` (`src/content/merchants/extract-all.ts`): the page
+The injected script (`amazon/extract`) runs `extractPage` (`src/content/merchants/extract-all.ts`). If the merchant
+finds several orders on the page (`extractOrders`), it returns them all and the popup asks which one to import
+(`OrderFlow.vue`). Otherwise it runs `extractWithLookups`: the page
 extraction, then, in parallel, `resolveDocuments` and the optional `resolveProductIdentifiers` of the merchant
 contract. For Amazon, `src/content/merchants/amazon/product-details.ts` reads `<origin>/dp/<ASIN>` for each
 distinct ASIN (10 at most, 3 at a time, 8 s each and 10 s for the whole lookup, 5 MB counted on the streamed body,

@@ -33,6 +33,7 @@ Defined in `src/content/merchants/types.ts`:
 | `isOrderPage(doc, pageUrl)` | True if the document is an order details page (DOM marker, or known path and readable order number). |
 | `extract(doc, pageUrl)` | **Pure** extraction: no network, no side effect, never throws. Returns a `DetectedPurchase`. |
 | `resolveDocuments(doc, pageUrl, fetchSameOrigin)` | Resolves the real PDF URLs ("Invoice" menu, etc.), same origin only. |
+| `extractOrders(doc, pageUrl)` | **Optional**: all the orders of a page that lists several (see below). |
 
 Each extracted field is a `Field<T>`: either a value, or explicitly absent (with a reason). The core of the
 extension depends only on this contract, never on the DOM.
@@ -43,6 +44,22 @@ worker rechecks the URL before the `fetch`. **CORS question**: the photo is retr
 `fetch` from the service worker, with no added permission; the merchant's CDN must therefore answer with a
 suitable `Access-Control-Allow-Origin` header. Otherwise the photo fails cleanly (`PHOTO_UNAVAILABLE`) and
 a decision specific to that merchant is needed before adding any access.
+
+### A page that lists several orders
+
+If the shop shows several orders on one page, add the optional `extractOrders(doc, pageUrl)`. Pure like
+`extract`, it returns one `DetectedPurchase` per order, in page order. With two orders or more, the popup asks
+which one to import, then opens the usual summary; with one or none, `extract` is used as usual.
+
+- Search each field **inside the block of its order**, never in the whole page: otherwise an invoice or a date
+  ends up on the wrong order.
+- Never drop an order that you cannot read: return it with `not_found` fields. The list flags it.
+- `isOrderPage` must accept this page.
+- `documents` must be complete: with several orders, `resolveDocuments` and `resolveProductIdentifiers` are not
+  called.
+- Set `total` if the page shows it: the list displays it.
+
+Test that the products and invoices of two orders never mix; `tests/unit/several-orders.test.ts` is an example.
 
 ## 2. Create the module
 

@@ -1,6 +1,6 @@
 import { downloadDocument } from '@/content/merchants/amazon/download';
 import { AMAZON_STORES } from '@/content/merchants/amazon/stores';
-import { extractWithLookups } from '@/content/merchants/extract-all';
+import { extractPage } from '@/content/merchants/extract-all';
 import { GENERIC_EXTRACTOR } from '@/content/merchants/generic';
 import { MERCHANTS } from '@/content/merchants/registry';
 import { browser } from '@/platform';
@@ -37,7 +37,7 @@ export default defineContentScript({
           return false;
         }
         // Spec 027: the invoice menus and the product pages are read in parallel; a failure of one never affects the other.
-        void extractWithLookups(merchant, document, pageUrl, fetch.bind(window)).then((purchase) => sendResponse(ok(purchase)));
+        void extractPage(merchant, document, pageUrl, fetch.bind(window)).then((found) => sendResponse(ok(found)));
         return true;
       }
 

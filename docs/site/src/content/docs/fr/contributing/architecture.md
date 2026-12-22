@@ -148,7 +148,9 @@ d'accès, statut et durée uniquement).
 
 ### Fabricant, modèle et numéro de série (spec 027)
 
-Le script injecté (`amazon/extract`) exécute `extractWithLookups` (`src/content/merchants/extract-all.ts`) :
+Le script injecté (`amazon/extract`) exécute `extractPage` (`src/content/merchants/extract-all.ts`). Si le marchand
+trouve plusieurs commandes sur la page (`extractOrders`), il les renvoie toutes et la popup demande laquelle importer
+(`OrderFlow.vue`). Sinon, il exécute `extractWithLookups` :
 l'extraction de la page, puis, en parallèle, `resolveDocuments` et le `resolveProductIdentifiers` facultatif du
 contrat de marchand. Pour Amazon, `src/content/merchants/amazon/product-details.ts` lit `<origin>/dp/<ASIN>` pour
 chaque ASIN distinct (10 au plus, 3 à la fois, 8 s chacun et 10 s pour l'ensemble de la recherche, 5 Mo comptés sur

@@ -13,7 +13,7 @@ import { t } from '@/ui/i18n';
 import InstanceBadge from '@/ui/components/InstanceBadge.vue';
 import { defaultInstance, instanceById } from '@/ui/instances';
 import ResultView from './ResultView.vue';
-import SummaryView from './SummaryView.vue';
+import OrderFlow from './OrderFlow.vue';
 import HistoryView from './HistoryView.vue';
 import UnlockView from './UnlockView.vue';
 
@@ -240,7 +240,7 @@ function openOptions() {
 
         <UnlockView v-else-if="screen === 'locked'" :config="view" @unlocked="onUnlocked" />
 
-        <SummaryView v-else-if="screen === 'summary' && tabId !== null" :tab-id="tabId" :config="view" @submit="onSubmit" />
+        <OrderFlow v-else-if="screen === 'summary' && tabId !== null" :tab-id="tabId" :config="view" @submit="onSubmit" />
 
         <template v-else-if="screen === 'result'">
           <InstanceBadge v-if="resultInstance" :instance="resultInstance" />
