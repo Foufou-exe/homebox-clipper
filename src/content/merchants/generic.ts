@@ -39,11 +39,11 @@ const SHORT_NUMBER = new RegExp(
   String.raw`(?<![\p{L}\d])${SHORT_ORDER_LABELS.number}\s?:?\s?([a-z0-9][a-z0-9_-]{5,39})(?![\p{L}\d/_-])`,
   'giu',
 );
-/** What makes the « N° » that follows something else than an order; « facture » only in the same element. */
-const NOT_AN_ORDER = new RegExp(
-  String.raw`(?<!\p{L})(?:${SHORT_ORDER_LABELS.invoice}[.:]? ?|(?:${SHORT_ORDER_LABELS.other.join('|')})[.:]?\s?)$`,
-  'iu',
-);
+/**
+ * What makes the « N° » that follows something else than an order. On the same line only (see `pageText`): a link
+ * « Suivre mon colis » says nothing of the order number below it.
+ */
+const NOT_AN_ORDER = new RegExp(String.raw`(?<!\p{L})(?:${SHORT_ORDER_LABELS.notAnOrder.join('|')})[.:]? ?$`, 'iu');
 const SHORT_DATE = new RegExp(String.raw`^\s?[-–|,·]?\s?${SHORT_ORDER_LABELS.date}\s(?=\d)`, 'i');
 
 /** Labels written before the order date, per language: the date is read with the month names of that language. */
@@ -73,18 +73,44 @@ const SHORT_TOTAL_LABELS = { fr: SHORT_ORDER_LABELS.total } as const;
 const CUR = '(?:€|\\$|£|EUR|USD|GBP)';
 const TOTAL_TAIL = new RegExp(`^(?:\\s*\\([^)]{0,30}\\)|\\s+ttc\\b)?\\s*:?\\s*((?:${CUR}\\s*)?\\d(?:[\\d.,\\s]*\\d)?\\s*(?:${CUR})?)`, 'i');
 
-/** Visible text of the page, one line per text node so that « Order # » and « 123 » never stick together. */
+/** Next sibling a reader sees: comments and blanks are skipped, a `<br>` is not. */
+function nextVisible(node: Node): Node | null {
+  let next = node.nextSibling;
+  while (next && (next.nodeType === 8 || (next.nodeType === 3 && !cleanText(next.nodeValue ?? '')))) next = next.nextSibling;
+  return next;
+}
+
+/**
+ * True when two consecutive texts read as one label: at most one of them is in bold, and nothing separates them.
+ * Never a `<span>`: pages often show it as a block, and joining two lines could mix two orders.
+ */
+function sameLabel(previous: Node, node: Node): boolean {
+  const inline = (n: Node) => (n.parentElement?.matches('b,strong,em,i') ? n.parentElement : null);
+  const next = nextVisible(previous);
+  if (next) return next === node || next === inline(node);
+  const bold = inline(previous);
+  return bold !== null && nextVisible(bold) === node;
+}
+
+/**
+ * Visible text of the page, one line per text node so that « Order # » and « 123 » never stick together. A word in
+ * bold stays on the line of the text it belongs to: « Facture <b>N° 123</b> » names an invoice.
+ */
 function pageText(doc: Document): string {
-  const parts: string[] = [];
+  let text = '';
+  let previous: Node | null = null;
   const walker = doc.createTreeWalker(
     doc.body ?? doc.documentElement,
     4 /* NodeFilter.SHOW_TEXT */,
   );
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (!node.parentElement?.closest('script,style,noscript,template'))
-      parts.push(cleanText(node.nodeValue ?? ''));
+    const parent = node.parentElement;
+    const part = cleanText(node.nodeValue ?? '');
+    if (!part || parent?.closest('script,style,noscript,template')) continue;
+    text += `${previous && sameLabel(previous, node) ? ' ' : '\n'}${part}`;
+    previous = node;
   }
-  return parts.filter(Boolean).join('\n');
+  return text.trimStart();
 }
 
 /** Distinct order numbers next to a full label. */
