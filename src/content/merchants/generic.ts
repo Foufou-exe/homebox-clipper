@@ -73,6 +73,22 @@ const SHORT_TOTAL_LABELS = { fr: SHORT_ORDER_LABELS.total } as const;
 const CUR = '(?:€|\\$|£|EUR|USD|GBP)';
 const TOTAL_TAIL = new RegExp(`^(?:\\s*\\([^)]{0,30}\\)|\\s+ttc\\b)?\\s*:?\\s*((?:${CUR}\\s*)?\\d(?:[\\d.,\\s]*\\d)?\\s*(?:${CUR})?)`, 'i');
 
+/** Next sibling a reader sees: comments and blanks are skipped, a `<br>` is not. */
+function nextVisible(node: Node): Node | null {
+  let next = node.nextSibling;
+  while (next && (next.nodeType === 8 || (next.nodeType === 3 && !cleanText(next.nodeValue ?? '')))) next = next.nextSibling;
+  return next;
+}
+
+/** True when two consecutive texts read as one label: at most one of them is in bold, and nothing separates them. */
+function sameLabel(previous: Node, node: Node): boolean {
+  const inline = (n: Node) => (n.parentElement?.matches('b,strong,em,i,span') ? n.parentElement : null);
+  const next = nextVisible(previous);
+  if (next) return next === node || next === inline(node);
+  const bold = inline(previous);
+  return bold !== null && nextVisible(bold) === node;
+}
+
 /**
  * Visible text of the page, one line per text node so that « Order # » and « 123 » never stick together. A word in
  * bold stays on the line of the text it belongs to: « Facture <b>N° 123</b> » names an invoice.
@@ -88,8 +104,7 @@ function pageText(doc: Document): string {
     const parent = node.parentElement;
     const part = cleanText(node.nodeValue ?? '');
     if (!part || parent?.closest('script,style,noscript,template')) continue;
-    const sameLine = previous !== null && parent?.previousSibling === previous && parent.matches('b,strong,em,i,span');
-    text += `${sameLine ? ' ' : '\n'}${part}`;
+    text += `${previous && sameLabel(previous, node) ? ' ' : '\n'}${part}`;
     previous = node;
   }
   return text.trimStart();
