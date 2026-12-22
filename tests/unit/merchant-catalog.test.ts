@@ -3,9 +3,12 @@ import { resolve } from 'node:path';
 import { MERCHANT_CATALOG, storeForPageUrl } from '@/content/merchants/catalog';
 import { AMAZON_STORES } from '@/content/merchants/amazon/stores';
 
+/** The Amazon entries; the other shops have their own tests. */
+const AMAZON_ENTRIES = MERCHANT_CATALOG.filter((e) => e.id.startsWith('amazon.'));
+
 describe('MERCHANT_CATALOG (reduced view of AMAZON_STORES)', () => {
   it('same order, id, displayName, origin, status and defaultCurrency as the table', () => {
-    expect(MERCHANT_CATALOG.map((e) => [e.id, e.displayName, e.origin, e.status, e.defaultCurrency])).toEqual(
+    expect(AMAZON_ENTRIES.map((e) => [e.id, e.displayName, e.origin, e.status, e.defaultCurrency])).toEqual(
       AMAZON_STORES.map((s) => [s.id, s.displayName, s.origin, s.status, s.defaultCurrency]),
     );
   });
@@ -27,7 +30,7 @@ describe('MERCHANT_CATALOG (reduced view of AMAZON_STORES)', () => {
   });
 
   it('country and ownSellers are the same as in the table, store by store (011)', () => {
-    expect(MERCHANT_CATALOG.map((e) => [e.country, e.ownSellers])).toEqual(
+    expect(AMAZON_ENTRIES.map((e) => [e.country, e.ownSellers])).toEqual(
       AMAZON_STORES.map((s) => [s.country, s.ownSellers]),
     );
   });
@@ -86,7 +89,7 @@ describe('tagName: store brand proposed as a tag (014, Q-U9, E1)', () => {
   const AMAZON_X8 = ['Amazon', 'Amazon', 'Amazon', 'Amazon', 'Amazon', 'Amazon', 'Amazon', 'Amazon'];
 
   it('the eight catalog entries carry the brand « Amazon »', () => {
-    expect(MERCHANT_CATALOG.map((e) => e.tagName)).toEqual(AMAZON_X8);
+    expect(AMAZON_ENTRIES.map((e) => e.tagName)).toEqual(AMAZON_X8);
   });
 
   it('the eight stores of the table carry the brand « Amazon »', () => {

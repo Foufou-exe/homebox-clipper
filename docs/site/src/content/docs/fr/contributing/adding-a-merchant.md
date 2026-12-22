@@ -100,8 +100,8 @@ justifiez-le dans la pull request.
 worker retient le premier extracteur dont `matchesUrl` est vrai pour l'onglet actif.
 
 Ajoutez aussi son identifiant à `MerchantId` (`src/shared/merchant-ids.ts`) et son entrée à `MERCHANT_CATALOG`
-(`src/content/merchants/catalog.ts`), que lit l'interface. Aujourd'hui, `MERCHANTS` et `MERCHANT_CATALOG` sont
-construits uniquement à partir de `AMAZON_STORES` : ajoutez-y les vôtres.
+(`src/content/merchants/catalog.ts`), que lit l'interface. Les deux listes contiennent
+les boutiques Amazon (construites à partir de `AMAZON_STORES`), puis les autres : ajoutez la vôtre, comme `boulanger/`.
 
 ### Garantie (facultatif)
 

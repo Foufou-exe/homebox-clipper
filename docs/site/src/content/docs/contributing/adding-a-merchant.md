@@ -97,8 +97,8 @@ justify it in the pull request.
 worker keeps the first extractor whose `matchesUrl` is true for the active tab.
 
 Also add its identifier to `MerchantId` (`src/shared/merchant-ids.ts`) and its entry to `MERCHANT_CATALOG`
-(`src/content/merchants/catalog.ts`), which the interface reads. Today `MERCHANTS` and `MERCHANT_CATALOG`
-are built from `AMAZON_STORES` only: append yours to them.
+(`src/content/merchants/catalog.ts`), which the interface reads. Both lists hold the
+Amazon stores (built from `AMAZON_STORES`), then the other shops: append yours, as `boulanger/` does.
 
 ### Warranty (optional)
 

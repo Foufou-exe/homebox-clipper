@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { anonymizePage, MissingContentError, runAnonymize } from '../../scripts/fixtures/anonymize-page';
 import { ConfigError, parseConfig, parseConfigText } from '../../scripts/fixtures/lib/anonymize-config';
+import { skeletonOf } from '../../scripts/fixtures/page-skeleton';
 import { runCheck } from '../../scripts/fixtures/check-fixture';
 
 const ROOT = resolve(__dirname, '../..');
@@ -155,6 +156,29 @@ describe('anonymizePage', () => {
     const cfg = parseConfig({ ...CONFIG, links: [{ pattern: '^/p/z', fictional: '/p/leakvalue' }] });
     const page = '<div id="orderDetails"><p>Facture</p><p class="x">/p/leakvalue</p><a href="/p/z">z</a></div>';
     expect(anonymizePage(page, cfg).leaks).toBeGreaterThan(0);
+  });
+});
+
+describe('anonymizePage: a page listing several orders', () => {
+  const [first, second] = ['A111BC22222', 'D333EF44444'];
+  const list = `<ul id="orderDetails"><li>N° ${first}</li><li>N° ${second}</li><li>Suivi ${first}</li><li>Facture</li></ul>`;
+  const config = parseConfig({
+    ...CONFIG,
+    keepLabels: ['N°', 'Facture'],
+    orderNumber: { pattern: '[A-Z]\\d{3}[A-Z]{2}\\d{5}', fictional: '999-0000000-{n:7}' },
+  });
+
+  it('gives each order its own number, and keeps the text around it only when it is a declared label', () => {
+    const { html, leaks, checkFindings } = anonymizePage(list, config, 7);
+    expect(html).toContain('<li>N° 999-0000000-0000007</li><li>N° 999-0000000-0000008</li><li>999-0000000-0000007</li>');
+    expect(html).not.toContain(first);
+    expect({ leaks, checkFindings }).toEqual({ leaks: 0, checkFindings: 0 });
+  });
+
+  it('reads what follows a style or a script nested in an svg', () => {
+    const svg = '<svg><defs><style>.a{fill:red}</style><script>1</script></defs></svg>';
+    expect(anonymizePage(svg + list, config).html).toContain('N° 999-0000000-0000002');
+    expect(skeletonOf(svg + list).text).toContain('"Aaaaaaa"');
   });
 });
 

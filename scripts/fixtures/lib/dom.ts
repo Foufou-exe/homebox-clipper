@@ -1,6 +1,19 @@
 /** DOM helpers shared by the page-skeleton and anonymize-page tools. */
+import { Window } from 'happy-dom';
 
 const NON_VISIBLE = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE']);
+
+/**
+ * Parses a capture, declarative shadow roots included. Scripts and styles are dropped first: happy-dom loses
+ * the rest of the page after a `<style>` or a `<script>` nested in an `<svg>`.
+ */
+export function parseCapture(html: string): Document {
+  const window = new Window();
+  window.document.write(html.replace(/<(script|style)\b(?:[^>]*[^/>])?>[\s\S]*?<\/\1\s*>/gi, ''));
+  const doc = window.document as unknown as Document;
+  flattenShadowTemplates(doc);
+  return doc;
+}
 
 /**
  * Unwraps declarative shadow roots (`<template shadowrootmode>`, as written by `getHTML({serializableShadowRoots})`)

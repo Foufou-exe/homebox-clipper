@@ -22,9 +22,9 @@ export interface CatalogEntry {
   readonly tagName: string;
 }
 
-/** Same order as AMAZON_STORES. */
-export const MERCHANT_CATALOG: readonly CatalogEntry[] = AMAZON_STORES.map(
-  ({ id, displayName, origin, status, defaultCurrency, country, ownSellers, tagName }) => ({
+/** The Amazon stores in the order of AMAZON_STORES, then the other shops. */
+export const MERCHANT_CATALOG: readonly CatalogEntry[] = [
+  ...AMAZON_STORES.map(({ id, displayName, origin, status, defaultCurrency, country, ownSellers, tagName }) => ({
     id,
     displayName,
     origin,
@@ -33,8 +33,18 @@ export const MERCHANT_CATALOG: readonly CatalogEntry[] = AMAZON_STORES.map(
     country,
     ownSellers,
     tagName,
-  }),
-);
+  })),
+  {
+    id: 'boulanger.com',
+    displayName: 'Boulanger',
+    origin: 'https://www.boulanger.com',
+    status: 'testing',
+    defaultCurrency: 'EUR',
+    country: 'FR',
+    ownSellers: ['Boulanger'],
+    tagName: 'Boulanger',
+  },
+];
 
 /** Entry whose origin is exactly that of the URL; null if the URL is absent, invalid or unknown (never a suffix). */
 export function storeForPageUrl(url: string | null): CatalogEntry | null {
