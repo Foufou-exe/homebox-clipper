@@ -293,11 +293,9 @@ export const SHORT_ORDER_LABELS = {
   date: 'le',
   /** « Montant : 49,90 € » */
   total: String.raw`montant(?=\s?:)`,
-  /** Before « N° », in the same element: the number of an invoice. */
-  invoice: 'facture',
-  /** Before « N° »: a company, customer, parcel, article, contract or case number. */
-  other: [
-    'siret', 'siren', 'rcs', 'tva', 'client', 'suivi', 'colis', 'tél', 'tel', 'téléphone', 'telephone', 'fax',
+  /** Before « N° », in the same element: the number of an invoice, a company, a customer, a parcel, a case… */
+  notAnOrder: [
+    'facture', 'siret', 'siren', 'rcs', 'tva', 'client', 'suivi', 'colis', 'tél', 'tel', 'téléphone', 'telephone', 'fax',
     'article', 'réf', 'ref', 'référence', 'reference', 'série', 'serie', 'livraison', 'devis', 'contrat', 'dossier',
   ],
 } as const;

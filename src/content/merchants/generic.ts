@@ -39,11 +39,11 @@ const SHORT_NUMBER = new RegExp(
   String.raw`(?<![\p{L}\d])${SHORT_ORDER_LABELS.number}\s?:?\s?([a-z0-9][a-z0-9_-]{5,39})(?![\p{L}\d/_-])`,
   'giu',
 );
-/** What makes the « N° » that follows something else than an order; « facture » only in the same element. */
-const NOT_AN_ORDER = new RegExp(
-  String.raw`(?<!\p{L})(?:${SHORT_ORDER_LABELS.invoice}[.:]? ?|(?:${SHORT_ORDER_LABELS.other.join('|')})[.:]?\s?)$`,
-  'iu',
-);
+/**
+ * What makes the « N° » that follows something else than an order. On the same line only (see `pageText`): a link
+ * « Suivre mon colis » says nothing of the order number below it.
+ */
+const NOT_AN_ORDER = new RegExp(String.raw`(?<!\p{L})(?:${SHORT_ORDER_LABELS.notAnOrder.join('|')})[.:]? ?$`, 'iu');
 const SHORT_DATE = new RegExp(String.raw`^\s?[-–|,·]?\s?${SHORT_ORDER_LABELS.date}\s(?=\d)`, 'i');
 
 /** Labels written before the order date, per language: the date is read with the month names of that language. */
@@ -79,7 +79,7 @@ const TOTAL_TAIL = new RegExp(`^(?:\\s*\\([^)]{0,30}\\)|\\s+ttc\\b)?\\s*:?\\s*((
  */
 function pageText(doc: Document): string {
   let text = '';
-  let previous: Element | null = null;
+  let previous: Node | null = null;
   const walker = doc.createTreeWalker(
     doc.body ?? doc.documentElement,
     4 /* NodeFilter.SHOW_TEXT */,
@@ -88,9 +88,9 @@ function pageText(doc: Document): string {
     const parent = node.parentElement;
     const part = cleanText(node.nodeValue ?? '');
     if (!part || parent?.closest('script,style,noscript,template')) continue;
-    const sameLine = previous !== null && parent?.parentElement === previous && parent.matches('b,strong,em,i,span');
+    const sameLine = previous !== null && parent?.previousSibling === previous && parent.matches('b,strong,em,i,span');
     text += `${sameLine ? ' ' : '\n'}${part}`;
-    previous = parent;
+    previous = node;
   }
   return text.trimStart();
 }

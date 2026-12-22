@@ -172,6 +172,8 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
       ['both label formats, only the second one has an invoice', `<h2>Commande n° EX0000001</h2>${order('EX0000002', '12', '20,00')}`],
       ['both label formats, second one undated', '<p>Commande n° EX0000001</p><p>N° EX0000002</p><p>Montant : 20,00 €</p><a href="/2.pdf">Facture</a>'],
       ['two undated titles, one invoice', '<h2>N° EX0000001</h2><h2>N° EX0000002</h2><a href="/2.pdf">Facture</a>'],
+      ['a line break between "Facture" and the next number', `<h2>N° EX0000001</h2><p>Le 12/03/2026</p><a href="/1.pdf">Facture</a><p>Facture<br><strong>N° EX0000002</strong></p><p>Le 14/03/2026</p><a href="/2.pdf">Facture</a>`],
+      ['a parcel link right before the next number', `${order('EX0000001', '12', '20,00')}<a href="/suivi">Suivre mon colis</a>${order('EX0000002', '14', '30,00')}`],
       ['an invoice link right before the next number', '<a href="/1.pdf">Facture</a><b>N° EX0000001</b> Le 12/03/2026 <a href="/2.pdf">Facture</a><b>N° EX0000002</b> Le 14/03/2026'],
     ])('several orders, %s: nothing is proposed, documents included', async (_name, html) => {
       expect(await summary(html)).toEqual(NOTHING);
@@ -219,6 +221,10 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
     it('an invoice number in bold is not the order number, and its PDF stays available', async () => {
       const html = '<h2>Facture <strong>N° FA000001</strong></h2><p>Le 12/03/2026</p><a href="/1.pdf">Télécharger la facture</a>';
       expect(await summary(html)).toEqual([true, null, null, null, 1]);
+    });
+
+    it.each(['Suivre mon dossier', 'Service client'])('a "%s" link before the order does not hide it', async (label) => {
+      expect(await summary(`<a href="/aide">${label}</a>${order('EX0000001', '12', '20,00')}`)).toEqual([true, 'EX0000001', '2026-03-12', 20, 1]);
     });
 
     it('a case number next to the amount does not hide the order', async () => {
