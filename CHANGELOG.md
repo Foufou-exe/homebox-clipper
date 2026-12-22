@@ -7,6 +7,13 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.18.1](https://github.com/Foufou-exe/homebox-clipper/compare/v0.18.0...v0.18.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* ignore invoice and case numbers in the generic detection ([#231](https://github.com/Foufou-exe/homebox-clipper/issues/231)) ([b585a0f](https://github.com/Foufou-exe/homebox-clipper/commit/b585a0ff30d31a5bfec5429dd6b91cf706f592c3)), refs [#227](https://github.com/Foufou-exe/homebox-clipper/issues/227)
+
 ## [0.18.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.17.1...v0.18.0) (2026-12-22)
 
 
