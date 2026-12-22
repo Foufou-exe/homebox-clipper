@@ -3,9 +3,9 @@
 # Feuille de route des marchands
 
 homebox-clipper importe un achat en ligne depuis la page « Vos commandes » d'un marchand vers votre
-instance [HomeBox](https://github.com/sysadminsmedia/homebox) auto-hébergée. Un marchand est
-supporté aujourd'hui, Amazon, sur huit boutiques : Amazon.fr (supported, prise en charge) et Amazon.de,
-.es, .it, .com.be, .nl, .co.uk et .com (testing, en test). Cette page est la feuille de route : les sites de commande les
+instance [HomeBox](https://github.com/sysadminsmedia/homebox) auto-hébergée. Deux marchands
+sont lus aujourd'hui : Amazon, sur huit boutiques, Amazon.fr (supported, prise en charge) et Amazon.de,
+.es, .it, .com.be, .nl, .co.uk et .com (testing, en test), et Boulanger (testing, en test). Cette page est la feuille de route : les sites de commande les
 plus connus, la France d'abord, puis pays par pays, classés par priorité.
 
 Votre boutique n'y figure pas ? [Demandez-la](https://github.com/Foufou-exe/homebox-clipper/issues/new?template=merchant-request.yml).
@@ -15,7 +15,7 @@ Votre boutique n'y figure pas ? [Demandez-la](https://github.com/Foufou-exe/home
 | Statut | Signification |
 |--------|---------------|
 | ✅ supported | Fonctionne aujourd'hui et figure dans le registre des marchands de l'extension |
-| 🟡 testing | Activé (en test), vérifié seulement sur des pages de test reconstituées, pas encore sur une vraie page de commande anonymisée : signalez toute détection erronée |
+| 🟡 testing | Activé (en test), mais vérifié sur peu de pages : pages de test reconstituées seulement, ou une seule vraie page anonymisée (voir les notes). Signalez toute détection erronée |
 | 🧪 planned (next) | Décidé, prochain sur la liste |
 | 📋 backlog | Candidat, non planifié |
 
@@ -47,6 +47,7 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
 | Amazon Pays-Bas | `www.amazon.nl` | 🟡 testing | P1 | Mêmes champs qu'Amazon.fr ; pages de test reconstituées seulement ; langues de page : néerlandais, anglais |
 | Amazon Royaume-Uni | `www.amazon.co.uk` | 🟡 testing | P1 | Mêmes champs qu'Amazon.fr ; pages de test reconstituées seulement ; langues de page : anglais ; prix en GBP, sans conversion |
 | Amazon États-Unis | `www.amazon.com` | 🟡 testing | P1 | Mêmes champs qu'Amazon.fr ; pages de test reconstituées seulement ; langues de page : anglais ; prix en USD, sans conversion ; facture souvent HTML seulement |
+| Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Page de la liste des commandes (« Mes achats »), une commande choisie à la fois ; nom, prix, date, numéro de commande, total, photo ; ni facture, ni vendeur, ni quantité |
 
 **Support partiel :** _None yet._ (aucun pour l'instant)
 
@@ -57,7 +58,7 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
 | Amazon.fr | `www.amazon.fr` | ✅ supported | P1 | Marketplace et ventes en propre |
 | Cdiscount | `www.cdiscount.com` | 📋 backlog | P1 | Marketplace ; facture PDF à vérifier |
 | Fnac | `www.fnac.com` | 📋 backlog | P1 | Ventes en propre et marketplace ; facture PDF à vérifier |
-| Boulanger | `www.boulanger.com` | 📋 backlog | P1 | Électroménager et électronique, usage garantie fort |
+| Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Électroménager et électronique, usage garantie fort |
 | Darty | `www.darty.com` | 📋 backlog | P2 | Même groupe que Fnac ; électroménager et électronique |
 | Leroy Merlin | `www.leroymerlin.fr` | 📋 backlog | P2 | Bricolage et maison ; commandes en ligne et en magasin |
 | Decathlon | `www.decathlon.fr` | 📋 backlog | P2 | Matériel de sport ; ventes en propre et marketplace |

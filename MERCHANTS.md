@@ -3,9 +3,9 @@
 # Merchants roadmap
 
 homebox-clipper imports an online purchase from a merchant's "Your orders" page into your
-self-hosted [HomeBox](https://github.com/sysadminsmedia/homebox). One merchant is supported
-today, Amazon, on eight stores: Amazon.fr (supported) and Amazon.de, .es, .it, .com.be, .nl, .co.uk
-and .com (testing). This page is the roadmap: the best-known order sites, France first, then
+self-hosted [HomeBox](https://github.com/sysadminsmedia/homebox). Two merchants are read
+today: Amazon, on eight stores, Amazon.fr (supported) and Amazon.de, .es, .it, .com.be, .nl, .co.uk
+and .com (testing), and Boulanger (testing). This page is the roadmap: the best-known order sites, France first, then
 country by country, ranked by priority.
 
 Your store is not listed? [Request it](https://github.com/Foufou-exe/homebox-clipper/issues/new?template=merchant-request.yml).
@@ -15,7 +15,7 @@ Your store is not listed? [Request it](https://github.com/Foufou-exe/homebox-cli
 | Status | Meaning |
 |--------|---------|
 | ✅ supported | Works today and is listed in the extension's merchant registry |
-| 🟡 testing | Enabled, checked on reconstructed test pages only, not yet on a real anonymized order page: please report any wrong detection |
+| 🟡 testing | Enabled, but checked on few pages: reconstructed test pages only, or a single real anonymized page (see the notes). Please report any wrong detection |
 | 🧪 planned (next) | Decided, next in line |
 | 📋 backlog | Candidate, not scheduled |
 
@@ -41,6 +41,7 @@ on real pages, not promises. See [Sources](#sources).
 | Amazon Netherlands | `www.amazon.nl` | 🟡 testing | P1 | Same fields as Amazon.fr; reconstructed test pages only; page languages: Dutch, English |
 | Amazon United Kingdom | `www.amazon.co.uk` | 🟡 testing | P1 | Same fields as Amazon.fr; reconstructed test pages only; page languages: English; price in GBP, no conversion |
 | Amazon United States | `www.amazon.com` | 🟡 testing | P1 | Same fields as Amazon.fr; reconstructed test pages only; page languages: English; price in USD, no conversion; invoice often HTML only |
+| Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Order list page ("Mes achats"), one order chosen at a time; name, price, date, order number, total, photo; no invoice, seller or quantity |
 
 **Partial support:** _None yet._
 
@@ -56,7 +57,7 @@ a sourced line (official text read) before any default duration is proposed.
 | Amazon.fr | `www.amazon.fr` | ✅ supported | P1 | Marketplace and own sales |
 | Cdiscount | `www.cdiscount.com` | 📋 backlog | P1 | Marketplace; PDF invoice to check |
 | Fnac | `www.fnac.com` | 📋 backlog | P1 | Own sales plus marketplace; PDF invoice to check |
-| Boulanger | `www.boulanger.com` | 📋 backlog | P1 | Home appliances and electronics, strong warranty use case |
+| Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Home appliances and electronics, strong warranty use case |
 | Darty | `www.darty.com` | 📋 backlog | P2 | Same group as Fnac; appliances and electronics |
 | Leroy Merlin | `www.leroymerlin.fr` | 📋 backlog | P2 | DIY and home; online and in-store orders |
 | Decathlon | `www.decathlon.fr` | 📋 backlog | P2 | Sports gear; own sales plus marketplace |

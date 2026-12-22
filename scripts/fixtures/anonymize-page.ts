@@ -11,11 +11,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Window } from 'happy-dom';
 import { checkText } from './check-fixture';
 import { type AnonymizeConfig, ConfigError, parseConfigText, renderTemplate } from './lib/anonymize-config';
 import { EXIT_FINDINGS, EXIT_OK, EXIT_USAGE } from './lib/findings';
-import { flattenShadowTemplates, visibleText } from './lib/dom';
+import { parseCapture, visibleText } from './lib/dom';
 import { isFictionalShape } from './lib/fictional';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -46,7 +45,8 @@ export class MissingContentError extends Error {}
 
 interface Ctx {
   config: AnonymizeConfig;
-  order: string;
+  firstOrder: number;
+  orders: Map<string, string>;
   counts: Counts;
   products: Map<string, number>;
   links: Map<string, number>;
@@ -133,6 +133,13 @@ function priceLike(value: string, ctx: Ctx): string {
   return digitsTo(value, String((ctx.prices % 9) + 1));
 }
 
+/** Same order number, same fictional number; the first one of the page is `--order-index`. */
+function fictionalOrder(number: string, ctx: Ctx): string {
+  const known = ctx.orders.get(number) ?? renderTemplate('999-0000000-{n:7}', ctx.firstOrder + ctx.orders.size);
+  ctx.orders.set(number, known);
+  return known;
+}
+
 function textForKind(rule: AnonymizeConfig['kinds'][number], value: string, ctx: Ctx): string {
   switch (rule.kind) {
     case 'product':
@@ -147,7 +154,7 @@ function textForKind(rule: AnonymizeConfig['kinds'][number], value: string, ctx:
     case 'seller':
       return 'Vendeur Fictif';
     case 'orderNumber':
-      return ctx.order;
+      return fictionalOrder(value, ctx);
     default:
       return 'Texte fictif';
   }
@@ -157,8 +164,12 @@ function generatedText(node: Text, ctx: Ctx): string | null {
   const value = clean(node.data);
   if (value === '' || !/[\p{L}\p{N}]/u.test(value)) return null;
   if (ctx.config.keepLabels.includes(value)) return null;
-  const order = ctx.config.orderNumber;
-  if (order && new RegExp(order.pattern.source).test(value)) return ctx.order;
+  const number = ctx.config.orderNumber?.pattern.exec(value)?.[0];
+  if (number !== undefined) {
+    const fictional = fictionalOrder(number, ctx);
+    const label = clean(value.replace(number, ''));
+    return ctx.config.keepLabels.includes(label) ? value.replace(number, fictional) : fictional;
+  }
   const parent = node.parentElement;
   const rule = ctx.config.kinds.find((k) => parent?.closest(k.selector));
   if (rule) return textForKind(rule, value, ctx);
@@ -222,7 +233,7 @@ function leakCount(captureValues: Set<string>, fixture: Element, ctx: Ctx): numb
   const allowed = new Set([...ctx.config.keepLabels, ...ctx.config.expectLabels, ...samples, '#']);
   let leaks = 0;
   for (const v of valuesOf(fixture.ownerDocument, fixture)) {
-    const fictional = FILLERS.has(v) || /^(?:Texte|Produit) fictif \d+$/.test(v) || isFictionalShape(v) || v === ctx.order;
+    const fictional = FILLERS.has(v) || /^(?:Texte|Produit) fictif \d+$/.test(v) || isFictionalShape(v);
     if (captureValues.has(v) && !allowed.has(v) && !fictional && !/^https:\/\/[^/]+\/images\/fictional-\d+\.jpg$/.test(v)) {
       leaks += 1;
     }
@@ -240,17 +251,15 @@ const page = (lang: string, body: string) =>
 
 /** Anonymizes a captured page. Throws `MissingContentError` when an expected label is absent. */
 export function anonymizePage(rawHtml: string, config: AnonymizeConfig, orderIndex = 1): PageResult {
-  const window = new Window();
-  window.document.write(rawHtml);
-  const doc = window.document as unknown as Document;
-  flattenShadowTemplates(doc);
+  const doc = parseCapture(rawHtml);
   if (missingLabels(doc, config.expectLabels) > 0) throw new MissingContentError('expected content missing from the capture');
   const root = (config.root ? doc.querySelector(config.root) : doc.body) as Element | null;
   if (!root) throw new MissingContentError('root selector matches nothing in the capture');
   const captureValues = valuesOf(doc, root);
   const ctx: Ctx = {
     config,
-    order: renderTemplate('999-0000000-{n:7}', orderIndex),
+    firstOrder: orderIndex,
+    orders: new Map(),
     counts: { textsReplaced: 0, attributesDropped: 0, elementsRemoved: 0 },
     products: new Map(),
     links: new Map(),

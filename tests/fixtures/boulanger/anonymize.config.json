@@ -1,0 +1,17 @@
+{
+  "merchant": "boulanger",
+  "lang": "fr",
+  "root": ".ordersList",
+  "removeSelectors": [],
+  "keepLabels": ["N°", "Le", "Montant :", "Montant", "Achat en ligne", "Télécharger la facture"],
+  "orderNumber": { "pattern": "[A-Z]\\d{3}[A-Z]{2}\\d{5}", "fictional": "999-0000000-{n:7}" },
+  "kinds": [
+    { "selector": ".productLabel", "kind": "product" },
+    { "selector": ".productPrice", "kind": "price" },
+    { "selector": "time", "kind": "date", "sample": "15/03/2024" }
+  ],
+  "links": [{ "pattern": "^/ref/\\d+", "fictional": "/ref/{n:7}" }],
+  "imageHosts": ["boulanger.scene7.com"],
+  "dataAttributes": ["data-testid"],
+  "expectLabels": ["Télécharger la facture"]
+}

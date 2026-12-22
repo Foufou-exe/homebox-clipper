@@ -29,6 +29,7 @@ Start from `templates/anonymize.config.json.tmpl`. All values come from `skeleto
 2. `removeSelectors`: every component with address, payment, buyer, contact, gifts, ads, actions.
 3. `keepLabels`: interface labels you need as anchors for parsing (exact text); every other text is replaced.
 4. `orderNumber.pattern`: the **shape** of the number as seen (`99-9999999-9999999` shape -> `\d{3}-\d{7}-\d{7}`).
+   Each order of the page gets its own fictional number; the text around it stays only if it is in `keepLabels` (`N°`).
 5. `kinds`: selector -> `product | price | date | quantity | seller | orderNumber | filler`. A `date` needs a
    `sample` in the page's format (from the shape, e.g. `99 aaaa 9999`), never the real date.
 6. `links`: path pattern of product and invoice links -> fictional template (`{n:K}` is a counter on K digits).

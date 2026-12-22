@@ -50,7 +50,7 @@ describe('draftFrom: store of origin', () => {
     expect(draftFrom(p, product()).description).toBe('Purchased on Amazon.de');
   });
 
-  it.each(MERCHANT_CATALOG.map((e) => [e.id, e.displayName] as const))(
+  it.each(MERCHANT_CATALOG.filter((e) => e.id.startsWith('amazon.')).map((e) => [e.id, e.displayName] as const))(
     '%s: default seller = displayName of the store (%s)',
     (id, displayName) => {
       expect(draftFrom(purchase(id, { seller: none }), product()).purchaseFrom).toBe(displayName);

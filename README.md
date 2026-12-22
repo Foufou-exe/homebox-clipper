@@ -21,7 +21,7 @@
 
 **homebox-clipper** is a browser extension: from the order page of an online store, it detects the product, price, date, order number, seller and PDF invoice, then creates the item in your HomeBox instance. You review, you confirm, it is filed away.
 
-**Supported stores:** Amazon.fr (supported); Amazon.de, .es, .it, .com.be, .nl, .co.uk and .com (testing: checked on reconstructed test pages, not yet on a real order page). On another site's order page (https), a generic detection suggests the order number, the date and the invoice links, to be checked. The full list and how to request a store: [MERCHANTS.md](MERCHANTS.md).
+**Supported stores:** Amazon.fr (supported); Amazon.de, .es, .it, .com.be, .nl, .co.uk and .com (testing: checked on reconstructed test pages, not yet on a real order page); Boulanger (testing: order list page, without the invoice). On another site's order page (https), a generic detection suggests the order number, the date and the invoice links, to be checked. The full list and how to request a store: [MERCHANTS.md](MERCHANTS.md).
 
 > [!NOTE]
 > Nothing is written to HomeBox without your confirmation, and the imported data goes only to **your** HomeBox instance. The extension also contacts the store and its image server to read the order and show the photo, some of it as soon as you open it: what is requested, and when, is in the [privacy policy](PRIVACY.md).
@@ -73,7 +73,7 @@ The same summary in the dark theme (the theme can be light, dark or automatic).
 ## 💡 Why homebox-clipper
 
 - It replaces typing each purchase into HomeBox by hand: product, price, date, order number, invoice and photo are filled in for you.
-- No intermediary server and no broad permission: the extension talks only to your instance, to the store whose order page you opened and, for the product photo, to Amazon's image server. Access to your instance is requested for its exact address.
+- No intermediary server and no broad permission: the extension talks only to your instance, to the store whose order page you opened and, for the product photo, to that store's image server. Access to your instance is requested for its exact address.
 - What it does not do: no currency conversion (prices in pounds or dollars are kept as is, with a warning), and it works from the order detail page only. On other sites, the product and price are typed by you.
 
 ## ✨ Features

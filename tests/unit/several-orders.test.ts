@@ -70,7 +70,7 @@ describe('detection of a page with several orders', () => {
   });
 
   it('the Amazon stores still read one order per page', () => {
-    expect(MERCHANTS.filter((m) => m.extractOrders)).toEqual([]);
+    expect(MERCHANTS.filter((m) => m.id.startsWith('amazon.') && m.extractOrders)).toEqual([]);
   });
 });
 

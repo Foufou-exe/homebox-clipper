@@ -7,8 +7,7 @@
  *   bun scripts/fixtures/page-skeleton.ts <capture.html> [--root <css>] [--max-depth <n>] > skeleton.txt
  */
 import { readFileSync } from 'node:fs';
-import { Window } from 'happy-dom';
-import { flattenShadowTemplates } from './lib/dom';
+import { parseCapture } from './lib/dom';
 
 const SKIPPED = new Set(['script', 'style', 'noscript', 'template', 'head', 'title', 'meta', 'link']);
 const SAFE_TOKEN = /^[A-Za-z][A-Za-z0-9_-]{0,60}$/;
@@ -101,10 +100,7 @@ export interface SkeletonResult {
 }
 
 export function skeletonOf(html: string, options: SkeletonOptions = {}): SkeletonResult {
-  const window = new Window();
-  window.document.write(html);
-  const doc = window.document as unknown as Document;
-  flattenShadowTemplates(doc);
+  const doc = parseCapture(html);
   const root = (options.root ? doc.querySelector(options.root) : doc.body) ?? doc.body;
   const maxDepth = options.maxDepth ?? 60;
   const lines: string[] = [];
