@@ -7,6 +7,14 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.18.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.17.1...v0.18.0) (2026-12-22)
+
+
+### Features
+
+* choose which order to import when a page lists several ([#228](https://github.com/Foufou-exe/homebox-clipper/issues/228)) ([d05e3f5](https://github.com/Foufou-exe/homebox-clipper/commit/d05e3f5e497bd08a27d7a342cbc94e47efc7e4f7)), refs [#227](https://github.com/Foufou-exe/homebox-clipper/issues/227)
+* support the order pages of Boulanger ([#230](https://github.com/Foufou-exe/homebox-clipper/issues/230)) ([94cd82c](https://github.com/Foufou-exe/homebox-clipper/commit/94cd82cb0e1b14908e661436f2b7d3d50d52023e)), refs [#57](https://github.com/Foufou-exe/homebox-clipper/issues/57)
+
 ## [0.17.1](https://github.com/Foufou-exe/homebox-clipper/compare/v0.17.0...v0.17.1) (2026-12-21)
 
 
