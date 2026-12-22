@@ -174,6 +174,7 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
       ['two undated titles, one invoice', '<h2>N° EX0000001</h2><h2>N° EX0000002</h2><a href="/2.pdf">Facture</a>'],
       ['a line break between "Facture" and the next number', `<h2>N° EX0000001</h2><p>Le 12/03/2026</p><a href="/1.pdf">Facture</a><p>Facture<br><strong>N° EX0000002</strong></p><p>Le 14/03/2026</p><a href="/2.pdf">Facture</a>`],
       ['a line break after a bold "Facture"', `${order('EX0000001', '12', '20,00')}<p><strong>Facture</strong><br>N° EX0000002</p><p>Le 14/03/2026</p>`],
+      ['a "Facture" span shown as a block', `${order('EX0000001', '12', '20,00')}<div><span style="display: block">Facture</span>N° EX0000002<p>Le 14/03/2026</p><a href="/2.pdf">PDF</a></div>`],
       ['a parcel link right before the next number', `${order('EX0000001', '12', '20,00')}<a href="/suivi">Suivre mon colis</a>${order('EX0000002', '14', '30,00')}`],
       ['an invoice link right before the next number', '<a href="/1.pdf">Facture</a><b>N° EX0000001</b> Le 12/03/2026 <a href="/2.pdf">Facture</a><b>N° EX0000002</b> Le 14/03/2026'],
     ])('several orders, %s: nothing is proposed, documents included', async (_name, html) => {

@@ -80,9 +80,12 @@ function nextVisible(node: Node): Node | null {
   return next;
 }
 
-/** True when two consecutive texts read as one label: at most one of them is in bold, and nothing separates them. */
+/**
+ * True when two consecutive texts read as one label: at most one of them is in bold, and nothing separates them.
+ * Never a `<span>`: pages often show it as a block, and joining two lines could mix two orders.
+ */
 function sameLabel(previous: Node, node: Node): boolean {
-  const inline = (n: Node) => (n.parentElement?.matches('b,strong,em,i,span') ? n.parentElement : null);
+  const inline = (n: Node) => (n.parentElement?.matches('b,strong,em,i') ? n.parentElement : null);
   const next = nextVisible(previous);
   if (next) return next === node || next === inline(node);
   const bold = inline(previous);
