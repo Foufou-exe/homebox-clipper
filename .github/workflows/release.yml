@@ -64,7 +64,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ASSIGNEE: ${{ github.repository_owner }}
-          PR: ${{ fromJSON(steps.rp.outputs.pr).number }}
+          # `env` is read before `if`: without a release PR, fromJSON('') would fail the job.
+          PR: ${{ fromJSON(steps.rp.outputs.pr || '{}').number }}
         run: |
           gh api --silent "repos/$GITHUB_REPOSITORY/issues/$PR/assignees" -f "assignees[]=$ASSIGNEE"
 
