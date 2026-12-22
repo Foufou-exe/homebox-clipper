@@ -146,10 +146,10 @@ export function missingFields(purchase: DetectedPurchase | null, product: Detect
   return missing;
 }
 
-/** Generic detection (issue #184): fields filled with a guess (host as shop name, order total), flagged « suggested ». */
+/** Fields filled with a guess, flagged « suggested »: host as shop name (generic detection, issue #184), order total. */
 export function suggestedFields(purchase: DetectedPurchase | null, product: DetectedProduct | null): string[] {
-  if (purchase?.source !== 'generic') return [];
-  return [...(purchase.seller.value === null ? ['purchaseFrom'] : []), ...(!product && purchase.total?.value ? ['purchasePrice'] : [])];
+  if (!purchase) return [];
+  return [...(purchase.source === 'generic' && purchase.seller.value === null ? ['purchaseFrom'] : []), ...(!product && purchase.total?.value ? ['purchasePrice'] : [])];
 }
 
 /** Errors of the main fields (everything but the warranty, which shows its own). */

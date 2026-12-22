@@ -19,6 +19,13 @@ export interface MerchantExtractor {
   isOrderPage(doc: Document, pageUrl: URL): boolean;
   /** Pure extraction, with no network access or side effect. Never throws. */
   extract(doc: Document, pageUrl: URL): DetectedPurchase;
+  /**
+   * Issue #227, optional: every order of a page that lists several, in page order, each with its own products and
+   * documents. Pure like `extract`, never throws; an order that cannot be read is returned with `not_found` fields,
+   * never dropped. `isOrderPage` must accept that page. With fewer than two orders, `extract` is used instead; with
+   * two or more, neither `resolveDocuments` nor `resolveProductIdentifiers` runs: `documents` must be complete.
+   */
+  extractOrders?(doc: Document, pageUrl: URL): DetectedPurchase[];
   /** Resolves the real PDF URLs (e.g. the "Facture" menu). Same origin only. */
   resolveDocuments(doc: Document, pageUrl: URL, fetchSameOrigin: typeof fetch): Promise<DocumentRef[]>;
   /**

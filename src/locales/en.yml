@@ -164,6 +164,15 @@ summary:
   photoNone: "No photo available for this product."
   photoLoadFailed: "The photo could not be displayed: it will not be uploaded."
 
+orders:
+  title: "Which order do you want to import?"
+  help: "This page lists several orders. Choose one: you can check it before anything is sent."
+  number: "Order $1"
+  noNumber: "Order without a detected number"
+  moreProducts: "$1 (other products: $2)"
+  unreadable: "This order could not be read. You can enter its details yourself."
+  back: "Back to the orders"
+
 duplicates:
   help: "Check the items below before creating. Nothing is created until you choose."
   safeTitle: "Certain duplicate"

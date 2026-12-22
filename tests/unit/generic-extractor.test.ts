@@ -143,6 +143,69 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
     expect(totalOf('<p>Total 1 299,99 €</p><p>Total TTC : 1 299,99 €</p>')).toEqual({ amount: 1299.99, currency: 'EUR' });
   });
 
+  describe('short labels and several orders (issue #227)', () => {
+    const url = new URL('https://boutique.example.com/achats');
+    const parse = (html: string) => {
+      const window = new Window({ url: url.href });
+      window.document.write(html);
+      return window.document as unknown as Document;
+    };
+    const order = (n: string, day: string, amount: string) =>
+      `<h2>N° ${n}</h2><p>Le ${day}/03/2026</p><p>Montant : ${amount} €</p><a href="/f/${n}.pdf">Télécharger la facture</a>`;
+    const summary = async (html: string) => {
+      const doc = parse(html);
+      const p = GENERIC_EXTRACTOR.extract(doc, url);
+      const documents = await GENERIC_EXTRACTOR.resolveDocuments(doc, url, fetch);
+      expect(documents).toEqual(p.documents);
+      return [GENERIC_EXTRACTOR.isOrderPage(doc, url), p.orderNumber.value, p.orderDate.value, p.total?.value?.amount ?? null, documents.length];
+    };
+    const NOTHING = [false, null, null, null, 0];
+
+    it('one order: "N° …", "Le …" and "Montant :" are read', async () => {
+      expect(await summary(order('EX0000001', '12', '49,90'))).toEqual([true, 'EX0000001', '2026-03-12', 49.9, 1]);
+    });
+
+    it.each([
+      ['short labels', order('EX0000001', '12', '49,90') + order('EX0000002', '14', '10,00')],
+      ['short labels, second one undated', `${order('EX0000001', '12', '49,90')}<h2>N° EX0000002</h2><a href="/f/2.pdf">Facture</a>`],
+      ['full labels', '<p>Commande n° 100001</p><a href="/1.pdf">Facture</a><p>Commande n° 100002</p><a href="/2.pdf">Facture</a><p>Total 10,00 €</p>'],
+    ])('several orders, %s: nothing is proposed, documents included', async (_name, html) => {
+      expect(await summary(html)).toEqual(NOTHING);
+    });
+
+    it.each([
+      ['no amount nor invoice', '<p>N° 12345678 Le 12/03/2026</p>'],
+      ['no date', '<p>N° 12345678</p><p>Montant : 10,00 €</p>'],
+      ['company number', '<p>SIRET N° 12345678900011 Le 12/03/2026</p>'],
+      ['invoice number', '<p>Facture N° 12345678 Le 12/03/2026</p>'],
+    ])('a lone "N° …" is not an order: %s', async (_name, html) => {
+      expect((await summary(html)).slice(0, 2)).toEqual([false, null]);
+    });
+
+    it.each(['Article', 'Dossier'])('two "%s N° …" and one invoice: still an order page, with its invoice', async (label) => {
+      const html = `<p>${label} N° 123456</p><p>${label} N° 234567</p><a href="/f.pdf">Télécharger la facture</a>`;
+      expect(await summary(html)).toEqual([true, null, null, null, 1]);
+    });
+
+    it('an article number does not hide the order', async () => {
+      expect((await summary(`${order('EX0000001', '12', '49,90')}<p>Article N° 123456</p><p>Réf. N° 234567</p>`))[1]).toBe('EX0000001');
+    });
+
+    it('two undated orders with an invoice each: nothing is proposed', async () => {
+      const undated = (n: number) => `<h2>N° EX000000${n}</h2><a href="/f/${n}.pdf">Télécharger la facture</a>`;
+      expect(await summary(undated(1) + undated(2))).toEqual(NOTHING);
+    });
+
+    it('the same number written twice is one order; "Montant :" never replaces a full total label', async () => {
+      const html = '<p>Commande n° 100001</p><p>Numéro de commande : 100001</p><p>Total 12,00 €</p><p>Montant : 10,00 €</p>';
+      expect(await summary(html)).toEqual([true, '100001', null, 12, 0]);
+    });
+
+    it('a company number in the footer does not hide the order', async () => {
+      expect((await summary(`${order('EX0000001', '12', '49,90')}<footer>SIRET N° 12345678900011</footer>`))[1]).toBe('EX0000001');
+    });
+  });
+
   it('a page that is not an order (blog with a PDF) is not an order page', () => {
     const { isOrder, purchase } = read('not-an-order-nl.html', 'https://blog.example.nl/tips');
     expect(isOrder).toBe(false);
