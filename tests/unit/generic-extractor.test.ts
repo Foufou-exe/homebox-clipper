@@ -182,6 +182,7 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
       ['no date', '<p>N° 12345678</p><p>Montant : 10,00 €</p>'],
       ['company number', '<p>SIRET N° 12345678900011 Le 12/03/2026</p>'],
       ['invoice number', '<p>Facture N° 12345678 Le 12/03/2026</p>'],
+      ['invoice number in bold', '<h2>Facture <strong>N° FA000001</strong></h2><p>Le 12/03/2026</p>'],
     ])('a lone "N° …" is not an order: %s', async (_name, html) => {
       expect((await summary(html)).slice(0, 2)).toEqual([false, null]);
     });
@@ -213,6 +214,16 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
     it('another "N° …" without a clue does not hide an order with a full label', async () => {
       const html = '<p>Commande n° EX0000001</p><p>Dossier N° 123456</p><a href="/1.pdf">Facture</a>';
       expect(await summary(html)).toEqual([true, 'EX0000001', null, null, 1]);
+    });
+
+    it('an invoice number in bold is not the order number, and its PDF stays available', async () => {
+      const html = '<h2>Facture <strong>N° FA000001</strong></h2><p>Le 12/03/2026</p><a href="/1.pdf">Télécharger la facture</a>';
+      expect(await summary(html)).toEqual([true, null, null, null, 1]);
+    });
+
+    it('a case number next to the amount does not hide the order', async () => {
+      const html = '<p>Commande n° EX0000001</p><p>Dossier N° 123456</p><p>Montant : 20,00 €</p><a href="/1.pdf">Facture</a>';
+      expect(await summary(html)).toEqual([true, 'EX0000001', null, 20, 1]);
     });
 
     it('a company number in the footer does not hide the order', async () => {

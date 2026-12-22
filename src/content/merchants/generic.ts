@@ -73,18 +73,26 @@ const SHORT_TOTAL_LABELS = { fr: SHORT_ORDER_LABELS.total } as const;
 const CUR = '(?:€|\\$|£|EUR|USD|GBP)';
 const TOTAL_TAIL = new RegExp(`^(?:\\s*\\([^)]{0,30}\\)|\\s+ttc\\b)?\\s*:?\\s*((?:${CUR}\\s*)?\\d(?:[\\d.,\\s]*\\d)?\\s*(?:${CUR})?)`, 'i');
 
-/** Visible text of the page, one line per text node so that « Order # » and « 123 » never stick together. */
+/**
+ * Visible text of the page, one line per text node so that « Order # » and « 123 » never stick together. A word in
+ * bold stays on the line of the text it belongs to: « Facture <b>N° 123</b> » names an invoice.
+ */
 function pageText(doc: Document): string {
-  const parts: string[] = [];
+  let text = '';
+  let previous: Element | null = null;
   const walker = doc.createTreeWalker(
     doc.body ?? doc.documentElement,
     4 /* NodeFilter.SHOW_TEXT */,
   );
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (!node.parentElement?.closest('script,style,noscript,template'))
-      parts.push(cleanText(node.nodeValue ?? ''));
+    const parent = node.parentElement;
+    const part = cleanText(node.nodeValue ?? '');
+    if (!part || parent?.closest('script,style,noscript,template')) continue;
+    const sameLine = previous !== null && parent?.parentElement === previous && parent.matches('b,strong,em,i,span');
+    text += `${sameLine ? ' ' : '\n'}${part}`;
+    previous = parent;
   }
-  return parts.filter(Boolean).join('\n');
+  return text.trimStart();
 }
 
 /** Distinct order numbers next to a full label. */
