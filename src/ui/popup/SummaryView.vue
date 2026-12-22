@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, useId } from 'vue';
-import type { ErrorCode } from '@/shared/errors';
-import { send } from '@/shared/messages';
+import { ok, type ErrorCode } from '@/shared/errors';
+import { send, type DetectedOrder } from '@/shared/messages';
 import type {
   CompletionChoice,
   ConfigView,
@@ -84,8 +84,19 @@ const supportedStores = MERCHANT_CATALOG.map((e) =>
   e.status === 'testing' ? t('summary.storeTesting', [e.displayName]) : e.displayName,
 ).join(', ');
 
-const props = defineProps<{ tabId: number; config: ConfigView }>();
+const props = defineProps<{
+  tabId: number;
+  config: ConfigView;
+  /** Order chosen in the list of the page (issue #227): shown as is, without a new detection. */
+  detected?: DetectedOrder;
+  /** Instance to start with; the default one if absent or gone. */
+  initialInstance?: string | null;
+}>();
 const emit = defineEmits<{
+  /** The page lists several orders: nothing is shown until one is chosen (issue #227). */
+  orders: [orders: DetectedOrder[]];
+  /** Back to the list of orders, with the current target instance. */
+  back: [instanceId: string | null];
   submit: [
     payload: {
       /** Target instance chosen in the summary (spec 016): every request of the import goes to it only. */
@@ -107,7 +118,7 @@ const emit = defineEmits<{
  * ignored (US3-8).
  */
 const instances = computed(() => props.config.instances ?? []);
-const target = ref<string | null>(defaultInstance(props.config)?.id ?? null);
+const target = ref<string | null>((instances.value.find((i) => i.id === props.initialInstance) ?? defaultInstance(props.config))?.id ?? null);
 const targetInstance = computed(() => instances.value.find((i) => i.id === target.value) ?? null);
 const several = computed(() => instances.value.length > 1);
 /** Spec 024 (FR-008): collection of the target, from the view (no request); null under the default rule. */
@@ -547,6 +558,7 @@ const choiceOf = (key: string): LineChoice => choiceIn(lineChoices, key);
 /** Previews in flight: the primary button is disabled, a second click does nothing. */
 const previewing = ref(false);
 const addButton = ref<HTMLButtonElement | null>(null);
+const backButton = ref<HTMLButtonElement | null>(null);
 
 onMounted(async () => {
   void loadLocations();
@@ -557,12 +569,13 @@ onMounted(async () => {
   void loadOrderLinkSettings();
   // Read at each opening (never cached); an unreadable storage gives the defaults, never a blocked popup.
   const [res, settings, tagSettings] = await Promise.all([
-    send({ type: 'detect/run', tabId: props.tabId }),
+    props.detected ? ok(props.detected) : send({ type: 'detect/run', tabId: props.tabId }),
     loadWarrantySettings(),
     loadTagSettings().catch((): TagSettings => ({ ...DEFAULT_TAG_SETTINGS, rules: [] })),
   ]);
   warrantySettings.value = settings;
-  loading.value = false;
+  // Several orders: the parent shows the list instead of this screen.
+  loading.value = res.ok && 'orders' in res.value;
   if (!res.ok) {
     detectError.value = res.error;
     // Manual entry: no store and no detected name, so no tag is proposed (E3).
@@ -585,20 +598,25 @@ onMounted(async () => {
     applyDefault();
     return;
   }
-  const store = MERCHANT_CATALOG.find((e) => e.id === res.value.purchase.source);
-  purchase.value = res.value.purchase;
-  warnings.value = res.value.warnings;
-  const products = res.value.purchase.products.filter((p) => p.name.value !== null);
+  const found = res.value;
+  if ('orders' in found) {
+    emit('orders', found.orders);
+    return;
+  }
+  const store = MERCHANT_CATALOG.find((e) => e.id === found.purchase.source);
+  purchase.value = found.purchase;
+  warnings.value = found.warnings;
+  const products = found.purchase.products.filter((p) => p.name.value !== null);
   const lineFor = (key: string, p: DetectedProduct | null): Line => {
     const ctx = { settings: warrantySettings.value };
-    const draft = draftFrom(res.value.purchase, p, ctx);
+    const draft = draftFrom(found.purchase, p, ctx);
     return {
       key,
       product: p,
       selected: true,
       draft,
       location: 'inherit',
-      warrantyReason: proposalFor(res.value.purchase, p, ctx).reason,
+      warrantyReason: proposalFor(found.purchase, p, ctx).reason,
       // Evaluated once, on the detected name (E3): editing the name does not recompute them.
       tags: tagLinesFor(store?.tagName ?? null, p?.name.value ?? null, tagSettings),
       template: emptyLineTemplate(),
@@ -610,11 +628,14 @@ onMounted(async () => {
   const built = products.length ? products.map((p) => lineFor(p.key, p)) : [lineFor('manual', null)];
   reconcileTags(built);
   lines.value = built;
+  // Copied: the type of a document can be edited, the list of orders must keep the detected one (#227).
   // Generic detection (issue #184): a PDF of unknown nature is suggested unchecked; only an invoice link is checked.
-  const generic = res.value.purchase.source === 'generic';
-  documents.value = res.value.purchase.documents.map((doc) => ({ doc, selected: !generic || doc.kind === 'invoice' }));
+  const generic = found.purchase.source === 'generic';
+  documents.value = found.purchase.documents.map((doc) => ({ doc: { ...doc }, selected: !generic || doc.kind === 'invoice' }));
   linesReady = true;
   applyDefault();
+  await nextTick();
+  backButton.value?.focus();
 });
 
 /** A single product: a single "Location" field. Several: an order field, then one mention per product. */
@@ -904,6 +925,16 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
 
 <template>
   <section class="summary">
+    <button
+      v-if="detected"
+      ref="backButton"
+      class="link hb-link back"
+      type="button"
+      :disabled="submitting || dialog.kind !== 'none'"
+      @click="emit('back', target)"
+    >
+      {{ t('orders.back') }}
+    </button>
     <!-- Locked from the duplicate check on: the confirmation concerns this target only (US3-7). -->
     <InstancePicker
       v-if="several"
@@ -1288,6 +1319,9 @@ output.muted {
   border: none;
   margin-left: 0;
   color: var(--color-accent-text);
+}
+.back {
+  align-self: flex-start;
 }
 .dialog {
   border-color: var(--color-accent);

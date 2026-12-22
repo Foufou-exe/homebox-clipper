@@ -4,9 +4,10 @@
  * label. Everything else is left to the user. Pure: no network, no side effect; the popup shows the result as a
  * suggestion.
  */
-import type { DocumentRef, Field } from '@/shared/types';
+import type { DetectedPurchase, DocumentRef, Field } from '@/shared/types';
 import { shopHost } from '@/shared/shop-host';
 import { cleanText, parseOrderDate, parsePrice } from './amazon/parse';
+import { SHORT_ORDER_LABELS } from './amazon/page-locales';
 import type { PageLanguage } from './amazon/stores';
 import { NOT_AN_INVOICE, documentId, documentLabel, isInvoiceText } from './document-labels';
 import type { MerchantExtractor } from './types';
@@ -33,6 +34,18 @@ const ORDER_NUMBER = new RegExp(
   'gi',
 );
 
+/** Short label « N° F0000001 » (issue #227). Too vague alone: see `shortOrderOf`. */
+const SHORT_NUMBER = new RegExp(
+  String.raw`(?<![\p{L}\d])${SHORT_ORDER_LABELS.number}\s?:?\s?([a-z0-9][a-z0-9_-]{5,39})(?![\p{L}\d/_-])`,
+  'giu',
+);
+/** What makes the « N° » that follows something else than an order; « facture » only in the same element. */
+const NOT_AN_ORDER = new RegExp(
+  String.raw`(?<!\p{L})(?:${SHORT_ORDER_LABELS.invoice}[.:]? ?|(?:${SHORT_ORDER_LABELS.other.join('|')})[.:]?\s?)$`,
+  'iu',
+);
+const SHORT_DATE = new RegExp(String.raw`^\s?[-–|,·]?\s?${SHORT_ORDER_LABELS.date}\s(?=\d)`, 'i');
+
 /** Labels written before the order date, per language: the date is read with the month names of that language. */
 const ORDER_DATE_LABELS: Readonly<Record<PageLanguage, string>> = {
   fr: 'date\\s+de\\s+(?:la\\s+)?commande|command[ée]e?\\s+le|commande\\s+(?:pass[ée]e|effectu[ée]e)\\s+le',
@@ -55,10 +68,12 @@ const TOTAL_LABELS: Readonly<Record<PageLanguage, string>> = {
   it: 'importo\\s+totale|totale',
   nl: 'totaalbedrag|totaal',
 };
+/** Read only on a page with one order number and no amount at a full label (issue #227). */
+const SHORT_TOTAL_LABELS = { fr: SHORT_ORDER_LABELS.total } as const;
 const CUR = '(?:€|\\$|£|EUR|USD|GBP)';
 const TOTAL_TAIL = new RegExp(`^(?:\\s*\\([^)]{0,30}\\)|\\s+ttc\\b)?\\s*:?\\s*((?:${CUR}\\s*)?\\d(?:[\\d.,\\s]*\\d)?\\s*(?:${CUR})?)`, 'i');
 
-/** Visible text of the page, one space between text nodes so that « Order # » and « 123 » never stick together. */
+/** Visible text of the page, one line per text node so that « Order # » and « 123 » never stick together. */
 function pageText(doc: Document): string {
   const parts: string[] = [];
   const walker = doc.createTreeWalker(
@@ -67,13 +82,55 @@ function pageText(doc: Document): string {
   );
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (!node.parentElement?.closest('script,style,noscript,template'))
-      parts.push(node.nodeValue ?? '');
+      parts.push(cleanText(node.nodeValue ?? ''));
   }
-  return cleanText(parts.join(' '));
+  return parts.filter(Boolean).join('\n');
 }
 
-function orderNumberOf(text: string): string | null {
-  for (const m of text.matchAll(ORDER_NUMBER)) if (/\d/.test(m[1] ?? '')) return m[1] ?? null;
+/** Distinct order numbers next to a full label. */
+function orderNumbersOf(text: string): string[] {
+  const seen = new Map<string, string>();
+  for (const [, id = ''] of text.matchAll(ORDER_NUMBER))
+    if (/\d/.test(id) && !seen.has(id.toUpperCase())) seen.set(id.toUpperCase(), id);
+  return [...seen.values()];
+}
+
+interface ShortNumber {
+  id: string;
+  date: string | null;
+  /** The page treats it as an order: its date or an amount follows, or it is a title of its own. */
+  isOrder: boolean;
+}
+
+/** Date written right after a short number: « Le 12/03/2026 ». */
+function shortDateOf(after: string): string | null {
+  const label = SHORT_DATE.exec(after)?.[0];
+  return label === undefined ? null : parseOrderDate(after.slice(label.length, label.length + 40), 'fr', 'DMY');
+}
+
+/** Numbers next to the short label, in page order, without those that name something else than an order. */
+function shortNumbersOf(text: string, doc: Document): ShortNumber[] {
+  const titles = new Set(
+    Array.from(doc.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"]'), (el) => cleanText(el.textContent ?? '')),
+  );
+  const all = [...text.matchAll(SHORT_NUMBER)];
+  return all.flatMap((m, i) => {
+    const id = m[1] ?? '';
+    if (!/\d/.test(id) || NOT_AN_ORDER.test(text.slice(Math.max(0, m.index - 20), m.index))) return [];
+    const end = m.index + m[0].length;
+    const after = text.slice(end, Math.min(all[i + 1]?.index ?? Infinity, end + 120));
+    const date = shortDateOf(after);
+    const isOrder = date !== null || titles.has(cleanText(m[0])) || amountsOf(after, SHORT_TOTAL_LABELS).length > 0;
+    return [{ id, date, isOrder }];
+  });
+}
+
+const distinct = (ids: string[]) => new Set(ids.map((id) => id.toUpperCase())).size;
+
+/** Order written « N° F0000001 Le 12/03/2026 », when it is the only « N° … » of the page. */
+function shortOrderOf(shorts: ShortNumber[]): { number: string; date: string } | null {
+  if (distinct(shorts.map((s) => s.id)) !== 1) return null;
+  for (const { id, date } of shorts) if (date) return { number: id, date };
   return null;
 }
 
@@ -98,16 +155,22 @@ function orderDateOf(text: string, doc: Document): string | null {
  * Total of the order, read next to a known label with the price parser of the Amazon stores. Several different
  * amounts (one per parcel, a cart total next to the order total) mean doubt: nothing is proposed.
  */
-function totalOf(text: string): { amount: number; currency: string } | null {
+function totalOf(text: string, short: boolean): { amount: number; currency: string } | null {
+  const seen = amountsOf(text, TOTAL_LABELS);
+  const amounts = seen.length === 0 && short ? amountsOf(text, SHORT_TOTAL_LABELS) : seen;
+  return amounts.length === 1 ? amounts[0] ?? null : null;
+}
+
+function amountsOf(text: string, byLanguage: Partial<Record<PageLanguage, string>>): { amount: number; currency: string }[] {
   const seen = new Map<string, { amount: number; currency: string }>();
-  for (const [lang, labels] of Object.entries(TOTAL_LABELS) as [PageLanguage, string][]) {
+  for (const [lang, labels] of Object.entries(byLanguage) as [PageLanguage, string][]) {
     for (const m of text.matchAll(new RegExp(`(?<![\\p{L}-])(?:${labels})(?!\\p{L})`, 'giu'))) {
       const tail = TOTAL_TAIL.exec(text.slice(m.index + m[0].length, m.index + m[0].length + 60));
       const price = tail?.[1] ? parsePrice(tail[1], lang) : null;
       if (price) seen.set(`${price.amount} ${price.currency}`, price);
     }
   }
-  return seen.size === 1 ? [...seen.values()][0] ?? null : null;
+  return [...seen.values()];
 }
 
 /** Same-origin links whose text names an invoice, or that point to a PDF; in page order, without duplicates. */
@@ -158,6 +221,39 @@ function documentsOf(doc: Document, pageUrl: URL, orderNumber: string | null): D
 const found = (value: string | null, selector: string): Field<string> =>
   value === null ? NOT_FOUND : { value, selector };
 
+type Read = Pick<DetectedPurchase, 'orderNumber' | 'orderDate' | 'documents'> & { total: NonNullable<DetectedPurchase['total']> };
+
+/**
+ * Both label formats count together. Without a full label, several short numbers are also orders when a single one
+ * is known to be, or when the page links several invoices.
+ */
+function hasSeveralOrders(full: string[], shorts: ShortNumber[], doc: Document, pageUrl: URL): boolean {
+  const orders = shorts.filter((s) => s.isOrder).map((s) => s.id);
+  if (distinct([...full, ...orders]) > 1) return true;
+  if (full.length > 0 || distinct(shorts.map((s) => s.id)) < 2) return false;
+  return orders.length > 0 || documentsOf(doc, pageUrl, null).filter((d) => d.kind === 'invoice').length > 1;
+}
+
+/** Several orders on the page (issue #227): nothing is read, an invoice could belong to any of them. */
+function read(doc: Document, pageUrl: URL): Read {
+  const text = pageText(doc);
+  const numbers = orderNumbersOf(text);
+  const nothing: Read = { orderNumber: NOT_FOUND, orderDate: NOT_FOUND, total: NOT_FOUND, documents: [] };
+  const shorts = shortNumbersOf(text, doc);
+  if (hasSeveralOrders(numbers, shorts, doc, pageUrl)) return nothing;
+  const short = numbers.length === 0 ? shortOrderOf(shorts) : null;
+  const total = totalOf(text, numbers.length === 1 || short !== null);
+  // A short label needs a second clue of an order: an amount or an invoice.
+  const confirmed = short && (total || documentsOf(doc, pageUrl, null).some((d) => d.kind === 'invoice')) ? short : null;
+  const orderNumber = numbers[0] ?? confirmed?.number ?? null;
+  return {
+    orderNumber: found(orderNumber, confirmed ? 'text:short-order-label' : 'text:order-number-label'),
+    orderDate: found(orderDateOf(text, doc) ?? confirmed?.date ?? null, 'text:order-date-label'),
+    total: total ? { value: total, selector: 'text:total-label' } : NOT_FOUND,
+    documents: documentsOf(doc, pageUrl, orderNumber),
+  };
+}
+
 export const GENERIC_EXTRACTOR: MerchantExtractor = {
   id: 'generic',
   displayName: 'Generic',
@@ -165,18 +261,12 @@ export const GENERIC_EXTRACTOR: MerchantExtractor = {
   imageHosts: [],
   matchesUrl: (url) => url.protocol === 'https:',
   extract(doc, pageUrl) {
-    const text = pageText(doc);
-    const orderNumber = orderNumberOf(text);
-    const total = totalOf(text);
     return {
       source: 'generic',
       pageUrl: pageUrl.origin + pageUrl.pathname,
-      orderNumber: found(orderNumber, 'text:order-number-label'),
-      orderDate: found(orderDateOf(text, doc), 'text:order-date-label'),
       seller: NOT_FOUND,
-      total: total ? { value: total, selector: 'text:total-label' } : NOT_FOUND,
       products: [],
-      documents: documentsOf(doc, pageUrl, orderNumber),
+      ...read(doc, pageUrl),
     };
   },
   // An order number, or an invoice that is a PDF, makes an order page; a bare PDF (terms, catalogue) or an account menu
@@ -188,5 +278,5 @@ export const GENERIC_EXTRACTOR: MerchantExtractor = {
       p.documents.some((d) => d.kind === 'invoice' && /\.pdf$/i.test(new URL(d.url ?? '').pathname))
     );
   },
-  resolveDocuments: async (doc, pageUrl) => documentsOf(doc, pageUrl, orderNumberOf(pageText(doc))),
+  resolveDocuments: async (doc, pageUrl) => read(doc, pageUrl).documents,
 };

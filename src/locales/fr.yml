@@ -164,6 +164,15 @@ summary:
   photoNone: "Aucune photo disponible pour ce produit."
   photoLoadFailed: "La photo n'a pas pu être affichée : elle ne sera pas envoyée."
 
+orders:
+  title: "Quelle commande voulez-vous importer ?"
+  help: "Cette page affiche plusieurs commandes. Choisissez-en une : vous pourrez la vérifier avant tout envoi."
+  number: "Commande $1"
+  noNumber: "Commande sans numéro détecté"
+  moreProducts: "$1 (autres produits : $2)"
+  unreadable: "Cette commande n'a pas pu être lue. Vous pouvez saisir ses détails vous-même."
+  back: "Retour aux commandes"
+
 duplicates:
   help: "Vérifiez les objets ci-dessous avant de créer. Rien n'est créé tant que vous n'avez pas choisi."
   safeTitle: "Doublon sûr"

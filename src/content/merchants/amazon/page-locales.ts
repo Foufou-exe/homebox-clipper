@@ -281,3 +281,23 @@ export const PAGE_LOCALES: Readonly<Record<PageLanguage, PageLocale>> = {
     },
   },
 };
+
+/**
+ * Issue #227: short labels of a page that lists orders, used by the generic extractor. Regular expression sources;
+ * only seen in French so far.
+ */
+export const SHORT_ORDER_LABELS = {
+  /** « N° F0000001 » */
+  number: 'n[°º]',
+  /** « Le 12/03/2026 », right after the number. */
+  date: 'le',
+  /** « Montant : 49,90 € » */
+  total: String.raw`montant(?=\s?:)`,
+  /** Before « N° », in the same element: the number of an invoice. */
+  invoice: 'facture',
+  /** Before « N° »: a company, customer, parcel, article or contract number. */
+  other: [
+    'siret', 'siren', 'rcs', 'tva', 'client', 'suivi', 'colis', 'tél', 'tel', 'téléphone', 'telephone', 'fax',
+    'article', 'réf', 'ref', 'référence', 'reference', 'série', 'serie', 'livraison', 'devis', 'contrat',
+  ],
+} as const;

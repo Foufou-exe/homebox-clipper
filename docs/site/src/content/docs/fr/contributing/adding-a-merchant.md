@@ -33,6 +33,7 @@ Défini dans `src/content/merchants/types.ts` :
 | `isOrderPage(doc, pageUrl)` | Vrai si le document est une page de détails de commande (marqueur du DOM, ou chemin connu et numéro de commande lisible). |
 | `extract(doc, pageUrl)` | Extraction **pure** : pas de réseau, pas d'effet de bord, ne lève jamais d'exception. Renvoie un `DetectedPurchase`. |
 | `resolveDocuments(doc, pageUrl, fetchSameOrigin)` | Résout les vraies URL des PDF (menu « Facture », etc.), même origine uniquement. |
+| `extractOrders(doc, pageUrl)` | **Facultatif** : toutes les commandes d'une page qui en affiche plusieurs (voir plus bas). |
 
 Chaque champ extrait est un `Field<T>` : soit une valeur, soit explicitement absent (avec une raison). Le cœur de
 l'extension ne dépend que de ce contrat, jamais du DOM.
@@ -43,6 +44,24 @@ worker revérifie l'URL avant le `fetch`. **Question CORS** : la photo est récu
 anonyme depuis le service worker, sans permission supplémentaire ; le CDN du marchand doit donc répondre avec un
 en-tête `Access-Control-Allow-Origin` adapté. Sinon la photo échoue proprement (`PHOTO_UNAVAILABLE`) et
 une décision propre à ce marchand est nécessaire avant d'ajouter un quelconque accès.
+
+### Une page qui affiche plusieurs commandes
+
+Si la boutique affiche plusieurs commandes sur une même page, ajoutez la méthode facultative
+`extractOrders(doc, pageUrl)`. Pure comme `extract`, elle renvoie un `DetectedPurchase` par commande, dans l'ordre
+de la page. À partir de deux commandes, la popup demande laquelle importer, puis ouvre le récapitulatif habituel ;
+avec une seule ou aucune, `extract` est utilisé comme d'habitude.
+
+- Cherchez chaque champ **dans le bloc de sa commande**, jamais dans toute la page : sinon une facture ou une date
+  se retrouve sur la mauvaise commande.
+- N'écartez jamais une commande illisible : renvoyez-la avec des champs `not_found`. La liste le signale.
+- `isOrderPage` doit accepter cette page.
+- `documents` doit être complet : avec plusieurs commandes, `resolveDocuments` et `resolveProductIdentifiers` ne
+  sont pas appelés.
+- Renseignez `total` si la page l'affiche : la liste le montre.
+
+Vérifiez par un test que les produits et les factures de deux commandes ne se mélangent jamais ;
+`tests/unit/several-orders.test.ts` sert d'exemple.
 
 ## 2. Créer le module
 

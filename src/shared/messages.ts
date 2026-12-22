@@ -129,10 +129,13 @@ export interface DownloadedDocument {
   contentType: string;
 }
 
-export interface DetectResult {
+export interface DetectedOrder {
   purchase: DetectedPurchase;
   warnings: ErrorCode[];
 }
+
+/** One order, or several to choose from (issue #227): never a default one, so that none is imported by mistake. */
+export type DetectResult = DetectedOrder | { orders: DetectedOrder[]; purchase?: undefined; warnings?: undefined };
 
 /** Response of `update/apply` (013): closed result, no new error code. */
 export type UpdateApplyResult = { applied: true } | { applied: false; reason: 'busy' | 'none' };
@@ -181,7 +184,7 @@ export interface ResponseMap {
   'history/delete': Result<void>;
   'history/clear': Result<void>;
   'history/set-enabled': Result<void>;
-  'amazon/extract': Result<DetectedPurchase>;
+  'amazon/extract': Result<DetectedPurchase | DetectedPurchase[]>;
   'amazon/download': Result<DownloadedDocument>;
   'import/progress': undefined;
 }
