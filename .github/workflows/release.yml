@@ -58,6 +58,15 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      # The author of the release PR is a bot: without an assignee, nobody would own it.
+      - name: Assign the release PR to the maintainer
+        if: steps.rp.outputs.pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSIGNEE: ${{ github.repository_owner }}
+          PR: ${{ fromJSON(steps.rp.outputs.pr).number }}
+        run: |
+          gh api --silent "repos/$GITHUB_REPOSITORY/issues/$PR/assignees" -f "assignees[]=$ASSIGNEE"
 
   publish:
     needs: release-please
