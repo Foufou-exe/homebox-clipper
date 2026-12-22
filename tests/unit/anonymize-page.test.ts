@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { anonymizePage, MissingContentError, runAnonymize } from '../../scripts/fixtures/anonymize-page';
 import { ConfigError, parseConfig, parseConfigText } from '../../scripts/fixtures/lib/anonymize-config';
+import { parseCapture } from '../../scripts/fixtures/lib/dom';
 import { skeletonOf } from '../../scripts/fixtures/page-skeleton';
 import { runCheck } from '../../scripts/fixtures/check-fixture';
 
@@ -173,6 +174,12 @@ describe('anonymizePage: a page listing several orders', () => {
     expect(html).toContain('<li>N° 999-0000000-0000007</li><li>N° 999-0000000-0000008</li><li>999-0000000-0000007</li>');
     expect(html).not.toContain(first);
     expect({ leaks, checkFindings }).toEqual({ leaks: 0, checkFindings: 0 });
+  });
+
+  it('leaves no script when removing one brings the halves of another together', () => {
+    const page = `<scr<script>1</script>ipt>${NAME}</script>${list}`;
+    expect(parseCapture(page).querySelector('script')).toBeNull();
+    expect(anonymizePage(page, config).html).toContain('N° 999-0000000-0000002');
   });
 
   it('reads what follows a style or a script nested in an svg', () => {

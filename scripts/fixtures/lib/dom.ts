@@ -8,8 +8,15 @@ const NON_VISIBLE = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE']);
  * the rest of the page after a `<style>` or a `<script>` nested in an `<svg>`.
  */
 export function parseCapture(html: string): Document {
+  let kept = html;
+  let before: string;
+  // Repeated: removing one block can bring the two halves of another tag together.
+  do {
+    before = kept;
+    kept = before.replace(/<(script|style)\b(?:[^>]*[^/>])?>[\s\S]*?<\/\1\s*>/gi, '');
+  } while (kept !== before);
   const window = new Window();
-  window.document.write(html.replace(/<(script|style)\b(?:[^>]*[^/>])?>[\s\S]*?<\/\1\s*>/gi, ''));
+  window.document.write(kept);
   const doc = window.document as unknown as Document;
   flattenShadowTemplates(doc);
   return doc;
