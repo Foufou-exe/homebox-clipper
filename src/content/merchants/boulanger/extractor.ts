@@ -3,6 +3,7 @@ import type { DetectedProduct, DetectedPurchase, Field } from '@/shared/types';
 import { firstField } from '../amazon/extractor';
 import { cleanText, parseOrderDate, parsePrice } from '../amazon/parse';
 import type { MerchantExtractor } from '../types';
+import { PAGE_LABELS } from './page-locales';
 import { SELECTORS } from './selectors';
 
 const ORIGIN = 'https://www.boulanger.com';
@@ -15,7 +16,8 @@ const text = (el: Element) => cleanText(el.textContent ?? '');
 const price = (el: Element) => parsePrice(text(el), 'fr');
 
 /** "N° A111BC22222" → "A111BC22222". */
-const orderNumber = (el: Element) => /^(?:N° ?)?([A-Z0-9-]{5,40})$/.exec(text(el))?.[1] ?? null;
+const ORDER_NUMBER = new RegExp(`^(?:${PAGE_LABELS.orderNumber} ?)?([A-Z0-9-]{5,40})$`);
+const orderNumber = (el: Element) => ORDER_NUMBER.exec(text(el))?.[1] ?? null;
 
 /** The photo at 1000 px at most: without a size, the server answers a thumbnail. */
 function photoUrl(el: Element): string | null {

@@ -1,7 +1,10 @@
 import { storeForPageUrl } from '@/content/merchants/catalog';
 import { extractPage } from '@/content/merchants/extract-all';
 import { merchantFor } from '@/content/merchants/registry';
+import type { EntityOut } from '@/background/homebox/types';
 import type { DetectedPurchase } from '@/shared/types';
+import { purchaseBase } from '@/background/import/steps/update';
+import { draftFrom, missingFields } from '@/ui/popup/drafts';
 import { loadFixture } from './fixtures';
 
 const LIST_URL = 'https://www.boulanger.com/account/my-orders/finished/';
@@ -70,6 +73,24 @@ describe('Boulanger: orders of the page', () => {
     const found = (await extractPage(boulanger, oneOrder(), url, fetch)) as DetectedPurchase;
     expect(summary(found).number).toBe('999-0000000-0000001');
     expect(found.documents).toEqual([]);
+  });
+
+  it('leaves the seller blank up to HomeBox, and says it was not detected', () => {
+    const found = boulanger.extract(doc, url);
+    const product = found.products[0]!;
+    const draft = draftFrom(found, product);
+    expect(draft.purchaseFrom).toBe('');
+    expect(missingFields(found, product)).toContain('purchaseFrom');
+    expect(purchaseBase(draft, { id: 'x', name: 'x' } as EntityOut).purchaseFrom).toBeUndefined();
+  });
+
+  it.each([
+    ['.productPrice', 'productPrice'],
+    ['.orderMetaRow', 'orderMetaRow'],
+  ])('still reads the amount when %s loses its class', (selector, name) => {
+    const page = oneOrder((order) => order.querySelector(selector)!.classList.remove(name));
+    const found = boulanger.extract(page, url);
+    expect([found.products[0]?.unitPrice.value, found.total?.value?.amount]).toEqual([3.33, 2.22]);
   });
 
   // The fixture carries the fictional number of the project; the shop writes letters and digits.

@@ -7,9 +7,9 @@ export const SELECTORS = {
   orderNumber: ['.orderHeader .orderId', '.orderId'],
   orderDate: ['.orderMetaRow time', '.orderHeader time'],
   /** Date and amount share this markup: only the amount has a currency. */
-  total: ['.orderMetaRow strong'],
+  total: ['.orderMetaRow strong', '.orderHeader strong'],
   product: '.productSection',
   productName: ['.productSheetLink', '.productLabel'],
-  productPrice: ['.productPrice'],
+  productPrice: ['.productPrice', '.productInfo p'],
   productImage: ['.thumbnailWrapper img', 'img.thumbnail'],
 } as const;

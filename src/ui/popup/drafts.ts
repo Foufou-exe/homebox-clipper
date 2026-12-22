@@ -119,7 +119,9 @@ export function draftFrom(purchase: DetectedPurchase, product: DetectedProduct |
     // Price not detected: currency of the store (GBP on Amazon.co.uk), never a conversion (R9).
     currency: product?.currency.value ?? suggested?.currency ?? store?.defaultCurrency ?? 'EUR',
     purchaseDate: date,
-    purchaseFrom: purchase.seller.value ?? storeName,
+    // Boulanger also sells for others and its page never names the seller: left blank, never assumed.
+    // shortcut: one shop, compared by id; a catalogue field when a second one needs it.
+    purchaseFrom: purchase.seller.value ?? (purchase.source === 'boulanger.com' ? '' : storeName),
     orderNumber: purchase.orderNumber.value,
     quantity: product?.quantity.value ?? 1,
     pageUrl: purchase.pageUrl,
