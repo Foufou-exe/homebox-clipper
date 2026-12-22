@@ -169,6 +169,10 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
       ['short labels', order('EX0000001', '12', '49,90') + order('EX0000002', '14', '10,00')],
       ['short labels, second one undated', `${order('EX0000001', '12', '49,90')}<h2>N° EX0000002</h2><a href="/f/2.pdf">Facture</a>`],
       ['full labels', '<p>Commande n° 100001</p><a href="/1.pdf">Facture</a><p>Commande n° 100002</p><a href="/2.pdf">Facture</a><p>Total 10,00 €</p>'],
+      ['both label formats, only the second one has an invoice', `<h2>Commande n° EX0000001</h2>${order('EX0000002', '12', '20,00')}`],
+      ['both label formats, second one undated', '<p>Commande n° EX0000001</p><p>N° EX0000002</p><p>Montant : 20,00 €</p><a href="/2.pdf">Facture</a>'],
+      ['two undated titles, one invoice', '<h2>N° EX0000001</h2><h2>N° EX0000002</h2><a href="/2.pdf">Facture</a>'],
+      ['an invoice link right before the next number', '<a href="/1.pdf">Facture</a><b>N° EX0000001</b> Le 12/03/2026 <a href="/2.pdf">Facture</a><b>N° EX0000002</b> Le 14/03/2026'],
     ])('several orders, %s: nothing is proposed, documents included', async (_name, html) => {
       expect(await summary(html)).toEqual(NOTHING);
     });
@@ -199,6 +203,16 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
     it('the same number written twice is one order; "Montant :" never replaces a full total label', async () => {
       const html = '<p>Commande n° 100001</p><p>Numéro de commande : 100001</p><p>Total 12,00 €</p><p>Montant : 10,00 €</p>';
       expect(await summary(html)).toEqual([true, '100001', null, 12, 0]);
+    });
+
+    it('an invoice number does not hide the order, nor its invoice', async () => {
+      const html = '<h2>N° EX0000001</h2><p>Le 12/03/2026</p><p>Montant : 20,00 €</p><a href="/1.pdf">Facture N° FA000001</a>';
+      expect(await summary(html)).toEqual([true, 'EX0000001', '2026-03-12', 20, 1]);
+    });
+
+    it('another "N° …" without a clue does not hide an order with a full label', async () => {
+      const html = '<p>Commande n° EX0000001</p><p>Dossier N° 123456</p><a href="/1.pdf">Facture</a>';
+      expect(await summary(html)).toEqual([true, 'EX0000001', null, null, 1]);
     });
 
     it('a company number in the footer does not hide the order', async () => {
