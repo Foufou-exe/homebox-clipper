@@ -67,7 +67,11 @@ const suggestionRole = ref<OrderFieldRole>('orderNumber');
 const comboState = computed(() => (props.locked ? 'locked' : suggestionState.value));
 const hasNameError = computed(() => ORDER_FIELD_ROLES.some((r) => nameErrors[r] !== null));
 
+/** Names stored in the settings, apart from those being typed. */
+let storedNames: Record<OrderFieldRole, string> = { ...DEFAULT_ORDER_FIELD_NAMES };
+
 function apply(s: OrderFieldSettings) {
+  storedNames = s.names;
   enabled.value = s.enabled;
   Object.assign(names, s.names);
 }
@@ -153,7 +157,38 @@ async function focusFirstError() {
   root.value?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus();
 }
 
-async function save() {
+/** Sends the settings; `null` when refused (the error is shown). */
+async function write(settings: OrderFieldSettings): Promise<OrderFieldSettings | null> {
+  try {
+    const res = await send({
+      type: 'order-fields/set',
+      instanceId: props.instance.id,
+      settings,
+    });
+    if (!res?.ok) {
+      error.value = res ? res.error : 'BAD_MESSAGE';
+      return null;
+    }
+    announce.value = t('orderFields.saved');
+    const written = isOrderFieldSettings(res.value?.settings) ? res.value.settings : settings;
+    storedNames = written.names;
+    return written;
+  } catch {
+    error.value = 'BAD_MESSAGE';
+    return null;
+  }
+}
+
+/** The switch is saved at once, with the stored names: those being typed wait for their own button. */
+async function onEnabled(event: Event) {
+  const wanted = (event.target as HTMLInputElement).checked;
+  enabled.value = wanted;
+  announce.value = '';
+  error.value = null;
+  if (!(await write({ enabled: wanted, names: storedNames }))) enabled.value = !wanted;
+}
+
+async function saveNames() {
   announce.value = '';
   error.value = null;
   if (!validate()) {
@@ -161,25 +196,11 @@ async function save() {
     return;
   }
   busy.value = true;
-  try {
-    const trimmed = byRole('');
-    for (const role of ORDER_FIELD_ROLES) trimmed[role] = names[role].trim();
-    const res = await send({
-      type: 'order-fields/set',
-      instanceId: props.instance.id,
-      settings: { enabled: enabled.value, names: trimmed },
-    });
-    if (!res?.ok) {
-      error.value = res ? res.error : 'BAD_MESSAGE';
-      return;
-    }
-    if (isOrderFieldSettings(res.value?.settings)) apply(res.value.settings);
-    announce.value = t('orderFields.saved');
-  } catch {
-    error.value = 'BAD_MESSAGE';
-  } finally {
-    busy.value = false;
-  }
+  const trimmed = byRole('');
+  for (const role of ORDER_FIELD_ROLES) trimmed[role] = names[role].trim();
+  const written = await write({ enabled: enabled.value, names: trimmed });
+  if (written) Object.assign(names, written.names);
+  busy.value = false;
 }
 
 onMounted(load);
@@ -200,11 +221,12 @@ watch(
     <div class="check hb-switch">
       <input
         :id="boxId"
-        v-model="enabled"
+        :checked="enabled"
         class="hb-switch__input"
         type="checkbox"
         role="switch"
         :aria-describedby="helpId"
+        @change="onEnabled"
       />
       <div class="hb-switch__text">
         <label class="hb-switch__label" :for="boxId">{{ t('orderFields.optionLabel') }}</label>
@@ -212,7 +234,7 @@ watch(
       </div>
     </div>
     <ErrorBanner v-if="error" :code="error" :instance="instance.name" />
-    <div v-if="enabled || hasNameError" class="names">
+    <div v-if="enabled" class="names">
       <p v-if="locked" class="muted help">{{ t('orderFields.unlockForSuggestions') }}</p>
       <div v-for="role in ORDER_FIELD_ROLES" :key="role" class="name">
         <FieldNameCombobox
@@ -248,10 +270,10 @@ watch(
       <button type="button" class="link hb-btn hb-btn--ghost" @click="resetNames">
         {{ t('orderFields.resetNames') }}
       </button>
+      <button class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="saveNames">
+        {{ t('orderFields.save') }}
+      </button>
     </div>
-    <button class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="save">
-      {{ t('orderFields.save') }}
-    </button>
     <output class="announce">{{ announce }}</output>
   </div>
 </template>

@@ -285,6 +285,7 @@ function openOptions() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  position: relative; /* the visually hidden texts scroll with it, not with the page */
   padding: 12px 16px 16px;
   scroll-padding-bottom: 96px; /* footer height + margin: a focused field never sits under it */
 }

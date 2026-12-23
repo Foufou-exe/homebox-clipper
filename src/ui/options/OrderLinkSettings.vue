@@ -19,7 +19,6 @@ const boxId = `${uid}-enabled`;
 const helpId = `${uid}-help`;
 const enabled = ref(false);
 const error = ref<ErrorCode | null>(null);
-const busy = ref(false);
 const announce = ref('');
 
 async function load() {
@@ -33,26 +32,27 @@ async function load() {
   }
 }
 
-async function save() {
+/** Saved at each change, like the other switches; a refused change goes back to what is stored. */
+async function onEnabled(event: Event) {
+  const wanted = (event.target as HTMLInputElement).checked;
+  enabled.value = wanted;
   announce.value = '';
   error.value = null;
-  busy.value = true;
   try {
     const res = await send({
       type: 'order-link/set',
       instanceId: props.instance.id,
-      settings: { enabled: enabled.value },
+      settings: { enabled: wanted },
     });
     if (!res?.ok) {
       error.value = res ? res.error : 'BAD_MESSAGE';
+      enabled.value = !wanted;
       return;
     }
-    if (isOrderLinkSettings(res.value?.settings)) enabled.value = res.value.settings.enabled;
     announce.value = t('orderLink.saved');
   } catch {
     error.value = 'BAD_MESSAGE';
-  } finally {
-    busy.value = false;
+    enabled.value = !wanted;
   }
 }
 
@@ -64,11 +64,12 @@ onMounted(load);
     <div class="check hb-switch">
       <input
         :id="boxId"
-        v-model="enabled"
+        :checked="enabled"
         class="hb-switch__input"
         type="checkbox"
         role="switch"
         :aria-describedby="helpId"
+        @change="onEnabled"
       />
       <div class="hb-switch__text">
         <label class="hb-switch__label" :for="boxId">{{ t('orderLink.optionLabel') }}</label>
@@ -76,9 +77,6 @@ onMounted(load);
       </div>
     </div>
     <ErrorBanner v-if="error" :code="error" :instance="instance.name" />
-    <button class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="save">
-      {{ t('orderLink.save') }}
-    </button>
     <output class="announce">{{ announce }}</output>
   </div>
 </template>

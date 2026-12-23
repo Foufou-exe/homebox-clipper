@@ -185,9 +185,18 @@ describe('SummaryView: choices in the duplicate dialog (021, U1 to U3)', () => {
     expect(dupDialog(w).find('[role="combobox"], [role="listbox"]').exists()).toBe(false);
   });
 
-  it('U2: no "Complete" chosen → the primary button stays "Créer quand même"', async () => {
+  it('U2: no "Complete" chosen → "Créer quand même", not highlighted for a certain duplicate', async () => {
     const w = await mountSummary(purchase([product('a', KEYBOARD)]), {
       [KEYBOARD]: check({ matches: [item('d1', KEYBOARD)] }),
+    });
+    await add(w);
+    expect(dupDialog(w).findAll('button').at(-1)!.text()).toBe(fr['summary.createAnyway']);
+    expect(dupDialog(w).find('button.primary').exists()).toBe(false);
+  });
+
+  it('U2: similar items only → "Créer quand même" stays the highlighted button', async () => {
+    const w = await mountSummary(purchase([product('b', MOUSE)]), {
+      [MOUSE]: check({ similar: [item('s2', 'Souris Exemple')] }),
     });
     await add(w);
     expect(dupDialog(w).find('button.primary').text()).toBe(fr['summary.createAnyway']);

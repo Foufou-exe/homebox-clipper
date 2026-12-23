@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import type { DuplicateMatch } from '@/shared/types';
 import ErrorBanner from '@/ui/components/ErrorBanner.vue';
 import { t } from '@/ui/i18n';
@@ -47,13 +47,25 @@ function setChoice(key: string, match: DuplicateMatch | null) {
 /** Identifier of the radio of one item of one group (the same item may be listed under several products). */
 const radioId = (group: number, list: 'm' | 's', index: number) => `${props.idPrefix}-complete-${group}-${list}-${index}`;
 const duplicatesLabel = (groups: DuplicateGroup[]) => primaryLabel(groups.map((g) => choiceIn(props.choices, g.key)));
+/** Creating a certain duplicate is possible, never the highlighted action. */
+const createsDuplicate = computed(
+  () =>
+    props.groups.some((g) => g.matches.length > 0) &&
+    props.groups.every((g) => choiceIn(props.choices, g.key).kind === 'create'),
+);
 
 /** FR-020: the focus goes to the action without effect when the dialog opens. */
-defineExpose({ focus: () => cancelButton.value?.focus() });
+defineExpose({ focus: () => cancelButton.value?.focus({ preventScroll: true }) });
 </script>
 
 <template>
-  <div class="dialog hb-card" role="alertdialog" aria-labelledby="dup" aria-describedby="dup-help">
+  <div
+    class="dialog hb-card"
+    role="alertdialog"
+    aria-labelledby="dup"
+    aria-describedby="dup-help"
+    @keydown.esc.prevent.stop="emit('cancel')"
+  >
     <ErrorBanner id="dup" code="DUPLICATE_SUSPECTED" tone="warning" />
     <p id="dup-help">{{ t('duplicates.help') }}</p>
     <section v-for="(g, gi) in groups" :key="g.key" class="dup-group">
@@ -123,7 +135,7 @@ defineExpose({ focus: () => cancelButton.value?.focus() });
     </template>
     <div class="actions">
       <button ref="cancelButton" class="hb-btn hb-btn--secondary" type="button" :disabled="previewing" @click="emit('cancel')">{{ t('summary.cancel') }}</button>
-      <button class="primary hb-btn" type="button" :disabled="submitting || previewing" @click="emit('primary')">
+      <button class="hb-btn" :class="createsDuplicate ? 'hb-btn--secondary' : 'primary'" type="button" :disabled="submitting || previewing" @click="emit('primary')">
         {{ duplicatesLabel(groups) }}
       </button>
     </div>
@@ -183,7 +195,14 @@ defineExpose({ focus: () => cancelButton.value?.focus() });
 .complete-text {
   margin-right: 4px;
 }
+/* Always in view: the button that takes the focus never scrolls the title away. */
 .actions {
+  position: sticky;
+  bottom: -16px; /* past the padding of .content (App.vue) */
+  margin: 0 -16px -16px;
+  padding: 12px 16px 16px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-surface);
   display: flex;
   gap: 8px;
 }

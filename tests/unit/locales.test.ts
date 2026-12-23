@@ -164,9 +164,9 @@ describe('list of the stores (006, US3, FR-012, FR-016)', () => {
   });
 
   it('exact texts (contracts/ui-messages.md)', () => {
-    expect(en['summary.supportedStores']).toBe('The import works on the order details page of these Amazon stores: $1.');
+    expect(en['summary.supportedStores']).toBe('The import works on the order details page of these stores: $1.');
     expect(catalog['summary.supportedStores']).toBe(
-      "L'import fonctionne sur la page de détails d'une commande de ces boutiques Amazon : $1.",
+      "L'import fonctionne sur la page de détails d'une commande de ces boutiques : $1.",
     );
     expect([en['summary.storeTesting'], catalog['summary.storeTesting']]).toEqual(['$1 (testing)', '$1 (en test)']);
     expect(en['summary.reportHint']).toBe(
@@ -327,10 +327,10 @@ describe('generic error texts (007, FR-009, FR-012, R3)', () => {
 
   it('exact texts', () => {
     expect(catalog['error.ATTACHMENT_FAILED']).toBe("L'objet a été créé mais l'envoi d'un document a échoué.");
-    expect(catalog['error.DOWNLOAD_REFUSED']).toBe('Le téléchargement du document a été refusé (session Amazon expirée ?).');
+    expect(catalog['error.DOWNLOAD_REFUSED']).toBe("Le téléchargement du document a été refusé (session expirée sur le site de la boutique ?).");
     expect(catalog['error.INVOICE_UNAVAILABLE']).toBe("Le document n'est pas encore disponible pour cette commande.");
     expect(en['error.ATTACHMENT_FAILED']).toBe('The item was created but sending a document failed.');
-    expect(en['error.DOWNLOAD_REFUSED']).toBe('The document download was refused (Amazon session expired?).');
+    expect(en['error.DOWNLOAD_REFUSED']).toBe("The document download was refused (session expired on the store's site?).");
     expect(en['error.INVOICE_UNAVAILABLE']).toBe('The document is not available yet for this order.');
   });
 

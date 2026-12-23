@@ -273,7 +273,7 @@ checked; other PDFs of the page are listed unchecked. The product name and price
 every value before confirming.
 
 On a page that is not an Amazon order and where nothing is found (product page, another site), the extension shows "No purchase
-detected on this page.", the list of the supported Amazon stores (with "(testing)" after the stores still
+detected on this page.", the list of the supported stores (with "(testing)" after the stores still
 in testing) and an invitation to report a badly detected page with the Support link, then offers an empty
 form. Fill it in and, if needed, attach a PDF from your
 computer with **Choose a PDF...** (type: *Invoice*, *Manual*, *Warranty*, *Delivery note* or *Order document*).
@@ -315,7 +315,7 @@ If anything is found, the window "A similar item already exists in HomeBox." lis
 product concerned, a **Certain duplicate** section first, then a **Similar items** section (at most 5 per
 product, with a mention when there are others). Each item is shown with its HomeBox name and a link that opens
 it. You choose **Create anyway** or **Cancel**: nothing is created, skipped or merged until you choose, and
-Cancel brings you back to the summary with your choices intact. Variants of a product (for example "1 To" and
+Cancel (or Escape) brings you back to the summary with your choices intact. Variants of a product (for example "1 To" and
 "2 To") can be flagged: open the item to compare.
 
 ### Complete the existing item

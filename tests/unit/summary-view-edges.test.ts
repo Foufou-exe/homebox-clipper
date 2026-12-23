@@ -171,8 +171,14 @@ describe('SummaryView: documents', () => {
     await addButton(w).trigger('click');
     await flushPromises();
     expect(w.get('[role="alertdialog"]').text()).toContain(fr['summary.noInvoicePrompt']);
+    // The question is in view (issue #238): it replaces the form and takes the focus.
+    expect((w.get('.form').element as HTMLElement).style.display).toBe('none');
+    expect(document.activeElement?.textContent?.trim()).toBe(fr['summary.back']);
     await w.findAll('.dialog button').find((b) => b.text() === fr['summary.back'])!.trigger('click');
+    await flushPromises();
     expect(w.find('[role="alertdialog"]').exists()).toBe(false);
+    expect((w.get('.form').element as HTMLElement).style.display).toBe('');
+    expect(document.activeElement?.textContent?.trim()).toBe(fr['summary.add']);
     expect(w.emitted('submit')).toBeUndefined();
     expect(sent('duplicate/check')).toEqual([]);
   });

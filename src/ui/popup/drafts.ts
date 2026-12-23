@@ -154,18 +154,21 @@ export function suggestedFields(purchase: DetectedPurchase | null, product: Dete
   return [...(purchase.source === 'generic' && purchase.seller.value === null ? ['purchaseFrom'] : []), ...(!product && purchase.total?.value ? ['purchasePrice'] : [])];
 }
 
-/** Errors of the main fields (everything but the warranty, which shows its own). */
-export function fieldErrors(d: ImportDraft, today = new Date().toISOString().slice(0, 10)): string[] {
-  const errors: string[] = [];
-  if (d.name.trim() === '') errors.push(t('fields.errors.nameRequired'));
-  if (d.name.length > 255) errors.push(t('fields.errors.nameTooLong'));
-  if (d.description.length > 1000) errors.push(t('fields.errors.descriptionTooLong'));
+/** Fields of the form that can be refused. */
+export type DraftField = 'name' | 'description' | 'purchasePrice' | 'purchaseDate' | 'purchaseFrom' | 'quantity';
+
+/** Error of each invalid field of the form (the warranty has its own section). */
+export function fieldErrors(d: ImportDraft, today: string): Partial<Record<DraftField, string>> {
+  const errors: Partial<Record<DraftField, string>> = {};
+  if (d.name.trim() === '') errors.name = t('fields.errors.nameRequired');
+  if (d.name.length > 255) errors.name = t('fields.errors.nameTooLong');
+  if (d.description.length > 1000) errors.description = t('fields.errors.descriptionTooLong');
   if (d.purchasePrice !== null && (!Number.isFinite(d.purchasePrice) || d.purchasePrice < 0)) {
-    errors.push(t('fields.errors.priceInvalid'));
+    errors.purchasePrice = t('fields.errors.priceInvalid');
   }
-  if (d.purchaseDate !== null && d.purchaseDate > today) errors.push(t('fields.errors.dateInFuture'));
-  if (d.purchaseFrom.length > 255) errors.push(t('fields.errors.sellerTooLong'));
-  if (!Number.isInteger(d.quantity) || d.quantity < 1) errors.push(t('fields.errors.quantityInvalid'));
+  if (d.purchaseDate !== null && d.purchaseDate > today) errors.purchaseDate = t('fields.errors.dateInFuture');
+  if (d.purchaseFrom.length > 255) errors.purchaseFrom = t('fields.errors.sellerTooLong');
+  if (!Number.isInteger(d.quantity) || d.quantity < 1) errors.quantity = t('fields.errors.quantityInvalid');
   return errors;
 }
 
@@ -179,7 +182,7 @@ export function warrantyErrors(w: WarrantyDraft | null | undefined): string[] {
 }
 
 export function draftErrors(d: ImportDraft, today = new Date().toISOString().slice(0, 10)): string[] {
-  return [...fieldErrors(d, today), ...warrantyErrors(d.warranty)];
+  return [...Object.values(fieldErrors(d, today)), ...warrantyErrors(d.warranty)];
 }
 
 /**

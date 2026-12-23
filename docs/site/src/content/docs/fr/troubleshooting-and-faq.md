@@ -55,7 +55,7 @@ Si vous utilisez HTTPS pour vous connecter à HomeBox, le certificat doit être 
 | Message affiché | Code | Cause probable | Solution |
 |-----------------|------|----------------|----------|
 | Le document n'est pas encore disponible pour cette commande. | `INVOICE_UNAVAILABLE` | Fréquent juste après la commande ou avec certains vendeurs tiers ; lien manquant ou réponse d'erreur d'Amazon. | Réessayez plus tard, ou joignez le PDF à la main. |
-| Le téléchargement du document a été refusé (session Amazon expirée ?). | `DOWNLOAD_REFUSED` | Session Amazon expirée, onglet fermé ou rechargé, ou lien en dehors de l'origine de la boutique de la commande (par exemple `www.amazon.de`). | Reconnectez-vous à Amazon, rechargez la page, puis réessayez. |
+| Le téléchargement du document a été refusé (session expirée sur le site de la boutique ?). | `DOWNLOAD_REFUSED` | Session expirée sur le site de la boutique, onglet fermé ou rechargé, ou lien en dehors de l'origine de la boutique de la commande (par exemple `www.amazon.de`). | Reconnectez-vous à la boutique, rechargez la page, puis réessayez. |
 | Le fichier n'est pas un PDF. | `NOT_A_PDF` | Le lien mène à une page HTML (par exemple « Récapitulatif de commande »), ou le fichier choisi n'a pas la signature `%PDF-`. | Téléchargez la facture et joignez-la à la main. |
 | Le fichier dépasse 15 Mo. | `FILE_TOO_LARGE` | Document trop volumineux. | Compressez le PDF ou n'en envoyez qu'une partie. |
 | Sélectionnez à nouveau le fichier à joindre pour réessayer. | `MANUAL_FILE_REQUIRED` | Reprise d'un import dont le fichier a été ajouté à la main : les octets des fichiers ne sont jamais conservés. | Sélectionnez à nouveau le fichier, puis « Réessayer ». |

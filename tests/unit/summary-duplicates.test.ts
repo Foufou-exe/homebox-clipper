@@ -148,6 +148,22 @@ describe('SummaryView: similar items in the duplicate dialog (015, US1)', () => 
     expect(submitted(w)).toBeUndefined();
   });
 
+  it('the dialog replaces the form (one "Annuler", nothing editable behind); Escape brings it back', async () => {
+    const w = await mountSummary(purchase([product('a', CABLE)]), {
+      [CABLE]: check({ similar: [item('s1', 'Cable usb c noir 2m')] }),
+    });
+    const form = w.find('.form').element as HTMLElement;
+    const footer = w.find('.footer').element as HTMLElement;
+    expect([form.style.display, footer.style.display]).toEqual(['', '']);
+    await add(w);
+    expect([form.style.display, footer.style.display]).toEqual(['none', 'none']);
+    await dialog(w).trigger('keydown', { key: 'Escape' });
+    await flushPromises();
+    expect(dialog(w).exists()).toBe(false);
+    expect([form.style.display, footer.style.display]).toEqual(['', '']);
+    expect(submitted(w)).toBeUndefined();
+  });
+
   it('US1-3: "Annuler" closes the dialog, emits nothing and leaves the summary intact', async () => {
     const replies: Record<string, Reply> = {
       'Câble USB-C noir (modifié)': check({ similar: [item('s1', 'Cable usb c noir 2m')] }),

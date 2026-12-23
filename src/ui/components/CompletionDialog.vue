@@ -99,7 +99,7 @@ function confirm() {
   emit('confirm', choices);
 }
 
-onMounted(() => backButton.value?.focus());
+onMounted(() => backButton.value?.focus({ preventScroll: true }));
 </script>
 
 <template>
@@ -108,6 +108,7 @@ onMounted(() => backButton.value?.focus());
     role="alertdialog"
     :aria-labelledby="titleId"
     :aria-describedby="helpId"
+    @keydown.esc.prevent.stop="emit('back')"
   >
     <h2 :id="titleId" class="title">{{ t('completion.title') }}</h2>
     <p :id="helpId">{{ t('completion.help') }}</p>
@@ -206,7 +207,14 @@ output.muted {
   display: block;
   margin: 4px 0;
 }
+/* Always in view: the button that takes the focus never scrolls the title away. */
 .actions {
+  position: sticky;
+  bottom: -16px; /* past the padding of .content (App.vue) */
+  margin: 0 -16px -16px;
+  padding: 12px 16px 16px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-surface);
   display: flex;
   gap: 8px;
 }

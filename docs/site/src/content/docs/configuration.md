@@ -167,7 +167,8 @@ configured before this version). When it is on, each imported item also gets an 
 order page of the merchant, one click away in HomeBox (see [Usage](/homebox-clipper/usage/#link-to-the-order-page)). The link points
 to the merchant's website and is stored in HomeBox: the option help says so. The notes stay the same.
 
-- The option can be read and changed while the extension is locked (no key, no network).
+- The option is saved as soon as you change it. It can be read and changed while the extension is locked (no key,
+  no network).
 - Only the option is stored (`orderLinkByInstance`, `storage.local`). It is erased with the instance or with
   **Delete settings**.
 - The instance needs the external attachments of HomeBox (present since 0.26.0, the minimum version of the
@@ -180,7 +181,8 @@ configured before this version). When it is on, each imported item also gets thr
 the order number, the merchant and the order page address (see [Usage](/homebox-clipper/usage/#order-fields-homebox-custom-fields)).
 The notes stay the same.
 
-- Under the option, the three field names can be edited; they are `Order number`, `Merchant` and `Order URL` by
+- The option is saved as soon as you change it. Under it, the three field names can be edited, then saved with
+  **Save**; they are `Order number`, `Merchant` and `Order URL` by
   default (HomeBox data names, the same in every language). **Restore default names** puts them back.
 - While the extension is unlocked, each name input suggests the names of the custom fields already used in **this
   instance only** (names only, never their values; they are not kept). While it is locked, the option and the

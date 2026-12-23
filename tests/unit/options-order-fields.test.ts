@@ -82,6 +82,10 @@ const mountField = async (locked = false, instance = inst()) => {
 };
 const checkbox = (w: VueWrapper) => w.get('input[type="checkbox"]');
 const button = (w: VueWrapper, text: string) => w.findAll('button').find((b) => b.text() === text);
+const toggle = async (w: VueWrapper, on: boolean) => {
+  await checkbox(w).setValue(on);
+  await flushPromises();
+};
 const save = async (w: VueWrapper) => {
   await button(w, fr['orderFields.save']!)!.trigger('click');
   await flushPromises();
@@ -116,11 +120,10 @@ describe('OrderFieldsSettings: option (US1-1, FR-001, SC-005)', () => {
     expect(w.text()).toContain(fr['error.INSTANCE_NOT_FOUND']);
   });
 
-  it('check + « Enregistrer » = 2 interactions: order-fields/set with the default names, « Réglage enregistré. » announced', async () => {
+  it('checking the box is enough: order-fields/set with the default names, « Réglage enregistré. » announced', async () => {
     serve();
     const w = await mountField();
-    await checkbox(w).setValue(true);
-    await save(w);
+    await toggle(w, true);
     expect(sent('order-fields/set')).toEqual([
       { type: 'order-fields/set', instanceId: 'inst-a', settings: { enabled: true, names: NAMES } },
     ]);
@@ -128,7 +131,7 @@ describe('OrderFieldsSettings: option (US1-1, FR-001, SC-005)', () => {
     expect(w.get('output.announce').text()).toBe(fr['orderFields.saved']);
   });
 
-  it('uncheck + « Enregistrer »: enabled false with the names unchanged', async () => {
+  it('unchecking the box: enabled false with the names unchanged', async () => {
     stored['inst-a'] = {
       enabled: true,
       names: { orderNumber: 'N° commande', merchant: 'Boutique', orderUrl: 'Lien' },
@@ -136,31 +139,46 @@ describe('OrderFieldsSettings: option (US1-1, FR-001, SC-005)', () => {
     serve();
     const w = await mountField();
     expect((checkbox(w).element as HTMLInputElement).checked).toBe(true);
-    await checkbox(w).setValue(false);
-    await save(w);
+    await toggle(w, false);
     expect(sent('order-fields/set')[0]!.settings).toEqual({
       enabled: false,
       names: { orderNumber: 'N° commande', merchant: 'Boutique', orderUrl: 'Lien' },
     });
   });
 
-  it('locked: the box and the button stay usable (FR-007)', async () => {
+  it('locked: the box and the button of the names stay usable (FR-007)', async () => {
     serve();
     const w = await mountField(true);
     expect(checkbox(w).attributes('disabled')).toBeUndefined();
+    await toggle(w, true);
     expect(button(w, fr['orderFields.save']!)!.attributes('disabled')).toBeUndefined();
-    await checkbox(w).setValue(true);
     await save(w);
-    expect(sent('order-fields/set')).toHaveLength(1);
+    expect(sent('order-fields/set')).toHaveLength(2);
   });
 
   it('a save failure is shown with its code', async () => {
     serve({ 'order-fields/set': fail('INSTANCE_NOT_FOUND') });
     const w = await mountField();
-    await checkbox(w).setValue(true);
-    await save(w);
+    await toggle(w, true);
     expect(w.text()).toContain(fr['error.INSTANCE_NOT_FOUND']);
     expect(w.text()).not.toContain(fr['orderFields.saved']);
+    // The box shows what is stored.
+    expect((checkbox(w).element as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('the box saves the stored names, never those being typed, and keeps the typing', async () => {
+    stored['inst-a'] = { enabled: true, names: NAMES };
+    serve();
+    const w = await mountField();
+    const input = w.findAll<HTMLInputElement>('.names input')[0]!;
+    await input.setValue('a=b');
+    await toggle(w, false);
+    await toggle(w, true);
+    expect(sent('order-fields/set').map((m) => m.settings)).toEqual([
+      { enabled: false, names: NAMES },
+      { enabled: true, names: NAMES },
+    ]);
+    expect(w.findAll<HTMLInputElement>('.names input')[0]!.element.value).toBe('a=b');
   });
 });
 
