@@ -15,7 +15,9 @@ Le site est le dossier `docs/site/` (Astro Starlight, anglais et français). Il 
 - à chaque push sur `main` qui modifie `docs/site/` ou le workflow lui-même ;
 - à la demande : **Actions** → **Docs** → **Run workflow**.
 
-Une exécution plus récente annule celle en cours. Le workflow n'utilise que les actions officielles
+Sur une pull request vers `main` qui modifie ces mêmes fichiers, le workflow compile le site sans le publier.
+
+Une exécution plus récente annule la précédente de la même pull request, ou de `main`. Le workflow n'utilise que les actions officielles
 `actions/upload-pages-artifact` et `actions/deploy-pages`, avec `pages: write` et `id-token: write` sur le
 seul job de déploiement.
 
