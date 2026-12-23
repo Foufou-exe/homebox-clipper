@@ -155,3 +155,25 @@ describe('automatic tags card (014, T046)', () => {
     expect(ratio(vars['--color-danger']!, vars['--color-surface']!)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('edges of fields and switches (#238, WCAG 1.4.11, 3:1)', () => {
+  const backgrounds = ['--color-surface', '--color-input', '--color-bg', '--color-surface-raised'];
+
+  it.each(
+    Object.entries(blocks).flatMap(([name, vars]) => backgrounds.map((bg) => [name, bg, vars] as const)),
+  )('theme %s, on %s', (_name, bg, vars) => {
+    expect(ratio(vars['--color-field-border']!, vars[bg]!)).toBeGreaterThanOrEqual(3);
+    expect(ratio(vars['--color-switch-off']!, vars[bg]!)).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(Object.entries(blocks))('theme %s: the knob of a switch turned off', (_name, vars) => {
+    expect(ratio(vars['--color-switch-knob']!, vars['--color-switch-off']!)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('popup lower than 600 px (#238)', () => {
+  it('no height in vh: the browser sizes the window from the content, the popup would stay stuck', () => {
+    const popup = readFileSync(resolve(__dirname, '../../src/ui/popup/App.vue'), 'utf8');
+    expect(popup.slice(popup.indexOf('<style'))).not.toMatch(/height:[^;]*\d[sld]?vh/);
+  });
+});

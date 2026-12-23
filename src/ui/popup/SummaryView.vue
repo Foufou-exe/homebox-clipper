@@ -1304,6 +1304,7 @@ output.muted {
 .pick {
   display: flex;
   align-items: center;
+  min-height: 24px;
   gap: 8px;
   margin: 0;
   color: var(--color-text);
@@ -1385,7 +1386,7 @@ output.muted {
 /* Pinned to the bottom of the scroll area (App.vue owns .content): it stays visible while the form scrolls. */
 .footer {
   position: sticky;
-  bottom: -16px; /* flush with the bottom edge of .content, past its 16px padding */
+  bottom: var(--sticky-bottom, -16px); /* flush with the bottom edge of .content, past its 16px padding */
   z-index: 1;
   margin: 0 -16px -16px;
   padding: 12px 16px;

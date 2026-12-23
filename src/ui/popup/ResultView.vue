@@ -210,7 +210,7 @@ output.muted {
 }
 .hb-link {
   display: inline-flex;
-  min-height: 0;
+  min-height: 24px;
   margin: 0 0 0 4px;
   padding: 2px 6px;
 }

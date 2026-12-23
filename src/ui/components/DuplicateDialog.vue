@@ -161,12 +161,17 @@ defineExpose({ focus: () => cancelButton.value?.focus({ preventScroll: true }) }
 .pick {
   display: flex;
   align-items: center;
+  min-height: 24px;
   gap: 6px;
   color: var(--color-text);
   font-size: 13px;
 }
 .pick input {
   width: auto;
+}
+li a {
+  display: inline-block;
+  padding: 4px 0;
 }
 .dup-group {
   margin: 8px 0;
@@ -198,7 +203,7 @@ defineExpose({ focus: () => cancelButton.value?.focus({ preventScroll: true }) }
 /* Always in view: the button that takes the focus never scrolls the title away. */
 .actions {
   position: sticky;
-  bottom: -16px; /* past the padding of .content (App.vue) */
+  bottom: var(--sticky-bottom, -16px); /* past the padding of .content (App.vue) */
   margin: 0 -16px -16px;
   padding: 12px 16px 16px;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);

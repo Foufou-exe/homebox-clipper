@@ -44,6 +44,10 @@ const versions = readVersion();
 .project-link {
   color: var(--color-accent-text);
   text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  box-sizing: border-box;
   padding: 4px 8px;
   border-radius: var(--radius-sm);
 }

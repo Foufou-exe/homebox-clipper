@@ -273,12 +273,16 @@ watch(active, async (index) => {
 .tag {
   display: flex;
   align-items: center;
+  min-height: 24px;
   gap: 4px;
   font-size: 13px;
   color: var(--color-text);
 }
 .tag input {
   width: auto;
+}
+.tag label {
+  line-height: 24px;
 }
 .badge {
   border-radius: var(--radius-sm);

@@ -289,6 +289,22 @@ function openOptions() {
   padding: 12px 16px 16px;
   scroll-padding-bottom: 96px; /* footer height + margin: a focused field never sits under it */
 }
+/*
+ * Window lower than the popup (page zoom, small screen): the whole page scrolls, so the sticky buttons stay in view.
+ * Never a height in vh: the browser sizes the window from the content, the popup would stay stuck at its first size.
+ */
+@media (max-height: 599px) {
+  .popup {
+    max-height: none;
+  }
+  .content {
+    overflow-y: visible;
+    --sticky-bottom: 0px; /* the buttons now stick to the window, which has no padding to go past */
+  }
+  :global(html) {
+    scroll-padding-bottom: 96px;
+  }
+}
 .card p {
   margin: 0;
 }
@@ -299,6 +315,7 @@ function openOptions() {
   color: var(--color-text-muted);
 }
 .notice {
+  display: block; /* one sentence with a link in it, not three columns */
   margin: 0 0 12px;
   font-size: var(--text-sm);
   background: var(--color-warning-bg);
