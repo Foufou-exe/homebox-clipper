@@ -275,6 +275,26 @@ describe('OrderFieldsSettings: option (US1-1, FR-001, SC-005)', () => {
     expect(w.text()).toContain(fr['error.INSTANCE_NOT_FOUND']);
     expect(w.get('output.announce').text()).toBe('');
   });
+
+  it('names refused and shown, then a switch saved: the error stays until the names are saved', async () => {
+    stored['inst-a'] = { enabled: true, names: NAMES };
+    const replies: unknown[] = [
+      fail('INSTANCE_NOT_FOUND'),
+      ok({ settings: { enabled: false, names: NAMES } }),
+      ok({ settings: { enabled: true, names: NAMES } }),
+      ok({ settings: { enabled: true, names: NAMES } }),
+    ];
+    serve({ 'order-fields/set': () => replies.shift() });
+    const w = await mountField();
+    await save(w);
+    await toggle(w, false);
+    await toggle(w, true);
+    expect(w.text()).toContain(fr['error.INSTANCE_NOT_FOUND']);
+    expect(w.get('output.announce').text()).toBe('');
+    await save(w);
+    expect(w.text()).not.toContain(fr['error.INSTANCE_NOT_FOUND']);
+    expect(w.get('output.announce').text()).toBe(fr['orderFields.saved']);
+  });
 });
 
 describe('OrderFieldsSettings mounted per instance', () => {

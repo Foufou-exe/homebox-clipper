@@ -848,6 +848,28 @@ describe('US6: template changed or deleted between the choice and the import', (
     );
   });
 
+  it.each([
+    ['typed before the template, then cleared: kept empty', 'Texte du modèle', true, ''],
+    ['never filled, the template had none: the new one is used', '', false, 'Nouvelle description'],
+  ])('changed template, description %s', async (_label, old, typed, expected) => {
+    const details: TemplateDetail = { ...LIVRE, description: old };
+    const after: TemplateDetail = {
+      ...details,
+      description: 'Nouvelle description',
+      fingerprint: 'd'.repeat(64),
+    };
+    const w = await mountSummary([ROMAN], {
+      details: { 'tpl-1': details },
+      check: [{ id: 'tpl-1', state: 'changed', template: after }],
+    });
+    const description = w.get<HTMLTextAreaElement>('textarea[id$="-desc"]');
+    if (typed) await description.setValue('Mon texte');
+    await choose(w, 'tpl-1');
+    if (typed) await description.setValue('');
+    await confirm(w);
+    expect(description.element.value).toBe(expected);
+  });
+
   it('changed: no import, the new detail replaces the old one, values entered kept, changes listed, new confirmation', async () => {
     const changed: TemplateDetail = {
       ...LIVRE,

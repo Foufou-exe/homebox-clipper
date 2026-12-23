@@ -852,12 +852,14 @@ function noticeFor(r: TemplateCheck, withTemplate: Line[]): string | null {
   let changes: string[] = [];
   let newDescription = false;
   for (const l of concerned) {
+    const before = l.template.detail?.description;
     const merged = mergeChangedDetail(l.template, r.template);
     l.template = merged.template;
     changes = merged.changes;
-    // The description follows the template as long as the user did not change what the template set.
+    // The description follows the template as long as the user did not change what the template set (or left empty).
     const { applied } = l.template;
-    if (l.draft.description === (applied.description ?? '') && l.draft.description !== r.template.description) {
+    const untouched = l.draft.description === (applied.description ?? '') && (applied.description !== null || before === '');
+    if (untouched && l.draft.description !== r.template.description) {
       l.draft.description = r.template.description;
       applied.description = r.template.description || null;
       newDescription = true;

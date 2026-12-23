@@ -72,7 +72,7 @@ const hasNameError = computed(() => ORDER_FIELD_ROLES.some((r) => nameErrors[r] 
 let stored: OrderFieldSettings = DEFAULT_ORDER_FIELD_SETTINGS;
 let queue: Promise<unknown> = Promise.resolve();
 let pending = 0;
-/** The last save of the names was refused: the success of a switch must not hide it. */
+/** The last save of the names was refused: a switch must not hide it, only a new save of the names does. */
 let namesRefused = false;
 
 function apply(s: OrderFieldSettings) {
@@ -194,8 +194,7 @@ async function post(change: Partial<OrderFieldSettings>): Promise<OrderFieldSett
 /** One write at a time, each on top of what the previous one stored; after the last one the switch shows what is stored. */
 function write(change: Partial<OrderFieldSettings>): Promise<OrderFieldSettings | null> {
   announce.value = '';
-  error.value = null;
-  namesRefused = false;
+  if (!namesRefused) error.value = null;
   pending++;
   const run = queue
     .then(() => post(change))
@@ -215,6 +214,7 @@ function onEnabled(event: Event) {
 async function saveNames() {
   announce.value = '';
   error.value = null;
+  namesRefused = false;
   if (!validate()) {
     await focusFirstError();
     return;
