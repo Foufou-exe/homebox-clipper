@@ -1,6 +1,6 @@
 import { shopHost } from '@/shared/shop-host';
 import { MERCHANT_CATALOG } from '@/content/merchants/catalog';
-import { formatDate, t } from '@/ui/i18n';
+import { t } from '@/ui/i18n';
 import type {
   DetectedProduct,
   DetectedPurchase,
@@ -31,13 +31,6 @@ export function formatSize(bytes: number | undefined): string {
   if (bytes < 1024) return t('common.sizeBytes', [String(bytes)]);
   if (bytes < 1024 * 1024) return t('common.sizeKb', [String(Math.round(bytes / 1024))]);
   return t('common.sizeMb', [(bytes / 1024 / 1024).toFixed(1)]);
-}
-
-/** Description of the item: the store of origin and the purchase date in the interface language (FR-007). */
-export function defaultDescription(purchaseDate: string | null, storeName: string): string {
-  return purchaseDate
-    ? t('summary.defaultDescription', [storeName, formatDate(purchaseDate)])
-    : t('summary.defaultDescriptionNoDate', [storeName]);
 }
 
 export function emptyDraft(): ImportDraft {
@@ -113,7 +106,8 @@ export function draftFrom(purchase: DetectedPurchase, product: DetectedProduct |
   const storeName = store?.displayName ?? shopHost(new URL(purchase.pageUrl).hostname);
   return {
     name: product?.name.value ?? '',
-    description: defaultDescription(date, storeName),
+    // Never on the page: left to the user (the store and the date have their own fields).
+    description: '',
     // Generic detection, no product read: the order total is suggested for the single product to enter.
     purchasePrice: product?.unitPrice.value ?? suggested?.amount ?? null,
     // Price not detected: currency of the store (GBP on Amazon.co.uk), never a conversion (R9).

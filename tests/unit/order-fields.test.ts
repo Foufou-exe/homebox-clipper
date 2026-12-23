@@ -1,5 +1,5 @@
 import {
-  DEFAULT_ORDER_FIELD_NAMES,
+  EXAMPLE_ORDER_FIELD_NAMES,
   DEFAULT_ORDER_FIELD_SETTINGS,
   ORDER_FIELD_ROLES,
   caseVariantOf,
@@ -13,16 +13,19 @@ const ORDER_URL = 'https://www.amazon.fr/gp/your-account/order-details';
 const NAMES = { orderNumber: 'Order number', merchant: 'Merchant', orderUrl: 'Order URL' };
 
 describe('order fields: constants (FR-001, FR-002)', () => {
-  it('default names are HomeBox data names, identical in every language', () => {
-    expect(DEFAULT_ORDER_FIELD_NAMES).toEqual(NAMES);
+  it('example names are HomeBox data names, identical in every language', () => {
+    expect(EXAMPLE_ORDER_FIELD_NAMES).toEqual(NAMES);
   });
 
   it('roles in the order number, merchant, URL', () => {
     expect(ORDER_FIELD_ROLES).toEqual(['orderNumber', 'merchant', 'orderUrl']);
   });
 
-  it('the option is off by default, with the default names', () => {
-    expect(DEFAULT_ORDER_FIELD_SETTINGS).toEqual({ enabled: false, names: NAMES });
+  it('the option is off by default, without any name', () => {
+    expect(DEFAULT_ORDER_FIELD_SETTINGS).toEqual({
+      enabled: false,
+      names: { orderNumber: '', merchant: '', orderUrl: '' },
+    });
   });
 });
 
@@ -125,6 +128,12 @@ describe('isOrderFieldSettings', () => {
         names: { orderNumber: 'N° commande', merchant: 'Boutique', orderUrl: 'Lien' },
       }),
     ).toBe(true);
+  });
+
+  it('accepts empty names, one or several: these fields are not created', () => {
+    expect(isOrderFieldSettings({ enabled: true, names: { ...NAMES, merchant: '' } })).toBe(true);
+    expect(isOrderFieldSettings({ enabled: true, names: { orderNumber: '', merchant: '', orderUrl: '' } })).toBe(true);
+    expect(isOrderFieldSettings({ enabled: true, names: { ...NAMES, merchant: ' ' } })).toBe(false);
   });
 
   it.each([

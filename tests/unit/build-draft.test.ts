@@ -1,4 +1,4 @@
-import { DEFAULT_ORDER_FIELD_NAMES, type OrderFieldSettings } from '@/shared/order-fields';
+import { EXAMPLE_ORDER_FIELD_NAMES, type OrderFieldSettings } from '@/shared/order-fields';
 import type { DocumentRef, TemplateDetail, TemplateFieldView, WarrantyDraft } from '@/shared/types';
 import {
   buildDraft,
@@ -51,7 +51,7 @@ const ctx = (over: Partial<DraftContext> = {}): DraftContext => ({
   ...over,
 });
 
-const ON: OrderFieldSettings = { enabled: true, names: { ...DEFAULT_ORDER_FIELD_NAMES } };
+const ON: OrderFieldSettings = { enabled: true, names: { ...EXAMPLE_ORDER_FIELD_NAMES } };
 
 const field = (name: string, textValue = ''): TemplateFieldView => ({
   type: 'text',
@@ -194,12 +194,12 @@ describe('buildDraft', () => {
     const d = buildDraft(line(), ctx({ orderSettings: ON }));
     expect(d.orderFields).toContainEqual({
       role: 'orderNumber',
-      name: DEFAULT_ORDER_FIELD_NAMES.orderNumber,
+      name: EXAMPLE_ORDER_FIELD_NAMES.orderNumber,
       value: NUMBER,
     });
     expect(d.orderFields).toContainEqual({
       role: 'orderUrl',
-      name: DEFAULT_ORDER_FIELD_NAMES.orderUrl,
+      name: EXAMPLE_ORDER_FIELD_NAMES.orderUrl,
       value: PAGE,
     });
   });
@@ -216,15 +216,15 @@ describe('buildDraft', () => {
 
   it('template: sent when ready; a field merged with an order field is not sent with the option on', () => {
     const template = readyTemplate([
-      field(DEFAULT_ORDER_FIELD_NAMES.orderNumber),
+      field(EXAMPLE_ORDER_FIELD_NAMES.orderNumber),
       field('Couleur', 'Bleu'),
     ]);
     const l = line({ template });
     expect(buildDraft(l, ctx()).template?.fields.map((f) => f.name)).toEqual([
-      DEFAULT_ORDER_FIELD_NAMES.orderNumber,
+      EXAMPLE_ORDER_FIELD_NAMES.orderNumber,
       'Couleur',
     ]);
-    expect(mergedNamesOf(l, ON)).toEqual([DEFAULT_ORDER_FIELD_NAMES.orderNumber]);
+    expect(mergedNamesOf(l, ON)).toEqual([EXAMPLE_ORDER_FIELD_NAMES.orderNumber]);
     expect(buildDraft(l, ctx({ orderSettings: ON })).template?.fields.map((f) => f.name)).toEqual([
       'Couleur',
     ]);

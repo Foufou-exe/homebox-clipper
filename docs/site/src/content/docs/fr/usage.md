@@ -42,7 +42,7 @@ de détails de commande (vous pouvez quand même remplir le formulaire à la mai
 | Information du récapitulatif | Champ HomeBox |
 |------------------------------|---------------|
 | Nom du produit | Nom |
-| Description (par défaut « Acheté sur <boutique> le 22 octobre 2026 », par exemple « Acheté sur Amazon.de le 9 novembre 2026 », date dans la langue de l'interface) | Description |
+| Description (vide au départ, jamais remplie à votre place) | Description |
 | Quantité | Quantité |
 | Prix unitaire | Prix d'achat |
 | Date d'achat | Date d'achat |

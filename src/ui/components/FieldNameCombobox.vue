@@ -9,6 +9,8 @@ const MAX_SHOWN = 50;
 const props = defineProps<{
   modelValue: string;
   label: string;
+  /** Example shown while the field is empty; never a value. */
+  placeholder?: string;
   /** Existing names of the instance (suggestions only, never values). */
   options: readonly string[];
   state: 'idle' | 'loading' | 'ready' | 'error' | 'locked';
@@ -136,6 +138,7 @@ watch(active, async (index) => {
       :aria-invalid="invalid ? 'true' : undefined"
       :aria-activedescendant="activeId"
       :value="modelValue"
+      :placeholder="placeholder"
       @focus="onFocus"
       @blur="onBlur"
       @input="onInput"

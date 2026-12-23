@@ -16,7 +16,8 @@ vi.mock('@/shared/messages', async (importOriginal) => ({
 
 const fr = loadCatalog('fr');
 const NAMES = { orderNumber: 'Order number', merchant: 'Merchant', orderUrl: 'Order URL' };
-const DEFAULT = { enabled: false, names: NAMES };
+const EMPTY = { orderNumber: '', merchant: '', orderUrl: '' };
+const DEFAULT = { enabled: false, names: EMPTY };
 const inst = (over: Partial<InstanceView> = {}): InstanceView => ({
   id: 'inst-a',
   name: 'Maison',
@@ -120,12 +121,12 @@ describe('OrderFieldsSettings: option (US1-1, FR-001, SC-005)', () => {
     expect(w.text()).toContain(fr['error.INSTANCE_NOT_FOUND']);
   });
 
-  it('checking the box is enough: order-fields/set with the default names, « Réglage enregistré. » announced', async () => {
+  it('checking the box is enough: order-fields/set without any name, « Réglage enregistré. » announced', async () => {
     serve();
     const w = await mountField();
     await toggle(w, true);
     expect(sent('order-fields/set')).toEqual([
-      { type: 'order-fields/set', instanceId: 'inst-a', settings: { enabled: true, names: NAMES } },
+      { type: 'order-fields/set', instanceId: 'inst-a', settings: { enabled: true, names: EMPTY } },
     ]);
     // A status message is an <output> (implicit role status, SonarCloud rule of the project).
     expect(w.get('output.announce').text()).toBe(fr['orderFields.saved']);
@@ -272,15 +273,30 @@ describe('OrderFieldsSettings: names and suggestions (US3)', () => {
     return mountField(locked);
   }
 
-  it('the box checked shows three labelled inputs, prefilled with the default names (US3-1)', async () => {
+  it('the box checked shows three labelled inputs, empty, the examples as placeholders only (US3-1)', async () => {
     serve();
     const w = await mountField();
     expect(w.findAll('label').some((l) => l.text() === fr[NUMBER_KEY])).toBe(false);
     await checkbox(w).setValue(true);
-    expect([valueOf(w, NUMBER_KEY), valueOf(w, MERCHANT_KEY), valueOf(w, URL_KEY)]).toEqual([
-      'Order number',
-      'Merchant',
-      'Order URL',
+    const inputs = [NUMBER_KEY, MERCHANT_KEY, URL_KEY].map((key) => nameInput(w, key));
+    expect(inputs.map((i) => (i.element as HTMLInputElement).value)).toEqual(['', '', '']);
+    expect(inputs.map((i) => i.attributes('placeholder'))).toEqual(
+      ['Order number', 'Merchant', 'Order URL'].map((n) =>
+        fr['orderFields.nameExample']!.replace('$1', n),
+      ),
+    );
+  });
+
+  it('names left empty are saved empty: no error, only the typed one is kept', async () => {
+    stored['inst-a'] = { enabled: true, names: EMPTY };
+    serve();
+    const w = await mountField();
+    await nameInput(w, MERCHANT_KEY).setValue('Boutique');
+    await nameInput(w, URL_KEY).setValue('  ');
+    await save(w);
+    expect(w.find('[aria-invalid="true"]').exists()).toBe(false);
+    expect(sent('order-fields/set').map((m) => m.settings)).toEqual([
+      { enabled: true, names: { ...EMPTY, merchant: 'Boutique' } },
     ]);
   });
 
@@ -355,7 +371,6 @@ describe('OrderFieldsSettings: names and suggestions (US3)', () => {
   );
 
   it.each([
-    ['empty', MERCHANT_KEY, '  ', 'orderFields.errors.empty'],
     ['256 bytes', MERCHANT_KEY, 'é'.repeat(128), 'orderFields.errors.tooLong'],
     ['duplicate (case ignored)', URL_KEY, 'merchant', 'orderFields.errors.duplicate'],
     ['with =', MERCHANT_KEY, 'a=b', 'orderFields.errors.forbiddenChar'],
@@ -434,14 +449,14 @@ describe('OrderFieldsSettings: names and suggestions (US3)', () => {
     ]);
   });
 
-  it('« Rétablir les noms par défaut » puts the defaults back, saved at the next « Enregistrer » (US3-8)', async () => {
+  it("« Utiliser les noms d'exemple » fills the names in, saved at the next « Enregistrer » (US3-8)", async () => {
     stored['inst-a'] = {
       enabled: true,
       names: { orderNumber: 'N° commande', merchant: 'Boutique', orderUrl: 'Lien' },
     };
     serve();
     const w = await mountField();
-    await button(w, fr['orderFields.resetNames']!)!.trigger('click');
+    await button(w, fr['orderFields.useExamples']!)!.trigger('click');
     expect([valueOf(w, NUMBER_KEY), valueOf(w, MERCHANT_KEY), valueOf(w, URL_KEY)]).toEqual([
       'Order number',
       'Merchant',

@@ -220,7 +220,7 @@ pull request. Utilisez un titre `feat:`, par exemple `feat: support the order pa
 
 Les textes visibles viennent de `src/locales/en.yml` et `src/locales/fr.yml` : tout texte que vous ajoutez va dans **les deux**
 fichiers dans la même contribution (règle FR-004c, voir [Traductions](/homebox-clipper/fr/contributing/translations/)). Si votre marchand écrit
-du texte dans HomeBox, la note « Commande <boutique> : ... » et la description « Acheté sur <boutique> le ... » prennent déjà
+du texte dans HomeBox, la note « Commande <boutique> : ... » prend déjà
 le nom de la boutique dans `MERCHANT_CATALOG` (`displayName`) : ajoutez le marchand au catalogue plutôt que de nouvelles
 clés. Tout autre texte utilise des clés dédiées avec des substitutions `$1`, `$2`, jamais de concaténation dans le code.
 

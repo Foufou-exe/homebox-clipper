@@ -41,7 +41,7 @@ Nothing is written to HomeBox before this click. The popup always shows the targ
 | Summary information | HomeBox field |
 |---------------------|---------------|
 | Product name | Name |
-| Description (default "Purchased on <store> on 22 October 2026", for example "Purchased on Amazon.de on 9 November 2026", date in the interface language) | Description |
+| Description (empty at first; never filled in for you) | Description |
 | Quantity | Quantity |
 | Unit price | Purchase price |
 | Purchase date | Purchase date |

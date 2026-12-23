@@ -97,7 +97,7 @@ const orderNumber = computed({
 
     <div class="hb-field">
       <label class="hb-field__label" :for="`${id}-desc`">{{ t('fields.description') }}</label>
-      <textarea :id="`${id}-desc`" v-model="draft.description" class="hb-input" rows="2" maxlength="1000" v-bind="errorAttrs('description')" />
+      <textarea :id="`${id}-desc`" v-model="draft.description" class="hb-input" :placeholder="t('fields.descriptionExample')" rows="2" maxlength="1000" v-bind="errorAttrs('description')" />
       <p v-if="errors.description" :id="errorId('description')" class="hb-field__error" role="alert">{{ errors.description }}</p>
     </div>
   </fieldset>

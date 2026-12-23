@@ -3,7 +3,8 @@ import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 import type { ErrorCode } from '@/shared/errors';
 import { send } from '@/shared/messages';
 import {
-  DEFAULT_ORDER_FIELD_NAMES,
+  DEFAULT_ORDER_FIELD_SETTINGS,
+  EXAMPLE_ORDER_FIELD_NAMES,
   ORDER_FIELD_ROLES,
   caseVariantOf,
   fieldNameError,
@@ -37,7 +38,6 @@ const LABEL_KEYS = {
   orderUrl: 'orderFields.nameOrderUrl',
 } as const;
 const ERROR_KEYS = {
-  empty: 'orderFields.errors.empty',
   tooLong: 'orderFields.errors.tooLong',
   duplicate: 'orderFields.errors.duplicate',
   forbiddenChar: 'orderFields.errors.forbiddenChar',
@@ -49,9 +49,10 @@ const byRole = <T,>(value: T): Record<OrderFieldRole, T> => ({
 });
 
 const enabled = ref(false);
-/** Names in the inputs; those read (the defaults at first use) until the user changes them. */
-const names = reactive<Record<OrderFieldRole, string>>({ ...DEFAULT_ORDER_FIELD_NAMES });
-const nameErrors = reactive(byRole<FieldNameError | null>(null));
+/** Names in the inputs; those read (empty at first use, with an example as placeholder) until the user changes them. */
+const names = reactive<Record<OrderFieldRole, string>>({ ...DEFAULT_ORDER_FIELD_SETTINGS.names });
+/** An empty name is not an error: this field is not created. */
+const nameErrors = reactive(byRole<Exclude<FieldNameError, 'empty'> | null>(null));
 /** Existing name differing only by case (FR-005), shown after leaving the input. */
 const caseHints = reactive(byRole<string | null>(null));
 const error = ref<ErrorCode | null>(null);
@@ -68,7 +69,7 @@ const comboState = computed(() => (props.locked ? 'locked' : suggestionState.val
 const hasNameError = computed(() => ORDER_FIELD_ROLES.some((r) => nameErrors[r] !== null));
 
 /** Settings as stored, apart from the names being typed and a switch being saved. */
-let stored: OrderFieldSettings = { enabled: false, names: { ...DEFAULT_ORDER_FIELD_NAMES } };
+let stored: OrderFieldSettings = DEFAULT_ORDER_FIELD_SETTINGS;
 let queue: Promise<unknown> = Promise.resolve();
 let pending = 0;
 
@@ -131,8 +132,8 @@ function useExisting(role: OrderFieldRole) {
   if (existing !== null) onInput(role, existing);
 }
 
-function resetNames() {
-  for (const role of ORDER_FIELD_ROLES) onInput(role, DEFAULT_ORDER_FIELD_NAMES[role]);
+function useExampleNames() {
+  for (const role of ORDER_FIELD_ROLES) onInput(role, EXAMPLE_ORDER_FIELD_NAMES[role]);
 }
 
 const describedBy = (role: OrderFieldRole) =>
@@ -149,7 +150,8 @@ const describedBy = (role: OrderFieldRole) =>
 function validate(): boolean {
   for (const role of ORDER_FIELD_ROLES) {
     const others = ORDER_FIELD_ROLES.filter((r) => r !== role).map((r) => names[r]);
-    nameErrors[role] = fieldNameError(names[role], others);
+    const found = fieldNameError(names[role], others);
+    nameErrors[role] = found === 'empty' ? null : found;
   }
   return !hasNameError.value;
 }
@@ -215,7 +217,7 @@ async function saveNames() {
   busy.value = false;
 }
 
-// A change made before the first read ends waits for it: it must not write the default names over the stored ones.
+// A change made before the first read ends waits for it: it must not write empty names over the stored ones.
 onMounted(() => {
   queue = load();
 });
@@ -250,11 +252,13 @@ watch(
     </div>
     <ErrorBanner v-if="error" :code="error" :instance="instance.name" />
     <div v-if="enabled" class="names">
+      <p class="muted help">{{ t('orderFields.namesHelp') }}</p>
       <p v-if="locked" class="muted help">{{ t('orderFields.unlockForSuggestions') }}</p>
       <div v-for="role in ORDER_FIELD_ROLES" :key="role" class="name">
         <FieldNameCombobox
           :model-value="names[role]"
           :label="t(LABEL_KEYS[role])"
+          :placeholder="t('orderFields.nameExample', [EXAMPLE_ORDER_FIELD_NAMES[role]])"
           :options="suggestions"
           :state="comboState"
           :invalid="nameErrors[role] !== null"
@@ -282,8 +286,8 @@ watch(
           </button>
         </template>
       </div>
-      <button type="button" class="link hb-btn hb-btn--ghost" @click="resetNames">
-        {{ t('orderFields.resetNames') }}
+      <button type="button" class="link hb-btn hb-btn--ghost" @click="useExampleNames">
+        {{ t('orderFields.useExamples') }}
       </button>
       <button class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="saveNames">
         {{ t('orderFields.save') }}

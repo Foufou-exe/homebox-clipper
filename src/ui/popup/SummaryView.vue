@@ -347,7 +347,8 @@ function loadEntityTypes(): Promise<void> {
  * (FR-014). Absent, failed, thrown or malformed answer ⇒ `null`: no section, the option is considered off.
  */
 const orderSettings = ref<OrderFieldSettings | null>(null);
-const orderOn = computed(() => orderSettings.value?.enabled === true);
+/** On with at least one named field: without any name nothing is created, so nothing is shown. */
+const orderOn = computed(() => orderSettings.value?.enabled === true && Object.values(orderSettings.value.names).some(Boolean));
 
 function loadOrderSettings(): Promise<void> {
   const off = () => {

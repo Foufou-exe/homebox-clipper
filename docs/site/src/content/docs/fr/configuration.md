@@ -177,18 +177,19 @@ vers le site du marchand et est enregistré dans HomeBox : l'aide de l'option le
 ## Champs de commande en champs personnalisés
 
 Chaque instance HomeBox a une option **Enregistrer la commande en champs personnalisés**, désactivée par défaut (y compris pour les instances
-configurées avant cette version). Quand elle est activée, chaque objet importé reçoit aussi trois champs personnalisés texte HomeBox :
+configurées avant cette version). Quand elle est activée, chaque objet importé reçoit aussi jusqu'à trois champs personnalisés texte HomeBox :
 le numéro de commande, le marchand et l'adresse de la page de commande (voir [Utilisation](/homebox-clipper/fr/usage/#champs-de-commande-champs-personnalisés-homebox)).
 Les notes restent identiques.
 
 - L'option est enregistrée dès que vous la changez. En dessous, les noms des trois champs peuvent être modifiés, puis
-  enregistrés avec **Enregistrer** ; ce sont `Order number`, `Merchant` et `Order URL` par
-  défaut (noms de données HomeBox, identiques dans toutes les langues). **Rétablir les noms par défaut** les remet.
+  enregistrés avec **Enregistrer**. Ils sont vides au départ : seuls les champs que vous nommez sont ajoutés, et un nom
+  vide ignore ce champ. `Order number`, `Merchant` et `Order URL` sont affichés comme exemples ; **Utiliser les noms
+  d'exemple** les remplit. Les noms enregistrés avant cette version sont conservés.
 - Tant que l'extension est déverrouillée, chaque champ de nom suggère les noms des champs personnalisés déjà utilisés dans **cette
   instance uniquement** (les noms seulement, jamais leurs valeurs ; ils ne sont pas conservés). Tant qu'elle est verrouillée, l'option et les
   noms peuvent toujours être lus et modifiés : les suggestions apparaissent après le déverrouillage. Si les noms ne peuvent pas être lus, un
   message propose **Réessayer**, et vous pouvez toujours saisir un nom.
-- Un nom est refusé s'il est vide, s'il dépasse 255 octets, s'il est identique à l'un des deux autres (casse ignorée), ou
+- Un nom est refusé s'il dépasse 255 octets, s'il est identique à l'un des deux autres (casse ignorée), ou
   s'il contient `=` ou un caractère de contrôle. Un nom qui ne diffère d'un champ existant que par la casse affiche un avertissement avec
   un bouton pour utiliser le nom existant.
 

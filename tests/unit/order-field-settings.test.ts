@@ -16,8 +16,11 @@ const raw = async () => (await fakeBrowser.storage.local.get(KEY))[KEY];
 describe('orderFieldSettings (storage.local, orderFieldsByInstance)', () => {
   beforeEach(() => fakeBrowser.reset());
 
-  it('nothing stored → the default (option off, default names)', async () => {
-    expect(await orderFieldSettings.get(A)).toEqual({ enabled: false, names: NAMES });
+  it('nothing stored → the default (option off, no name)', async () => {
+    expect(await orderFieldSettings.get(A)).toEqual({
+      enabled: false,
+      names: { orderNumber: '', merchant: '', orderUrl: '' },
+    });
     expect(await orderFieldSettings.get(A)).toEqual(DEFAULT_ORDER_FIELD_SETTINGS);
   });
 
@@ -78,6 +81,6 @@ describe('orderFieldSettings (storage.local, orderFieldsByInstance)', () => {
   it('get returns a copy: mutating it does not change the default', async () => {
     const got = await orderFieldSettings.get(A);
     got.names.merchant = 'Changed';
-    expect(DEFAULT_ORDER_FIELD_SETTINGS.names.merchant).toBe('Merchant');
+    expect(DEFAULT_ORDER_FIELD_SETTINGS.names.merchant).toBe('');
   });
 });

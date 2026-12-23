@@ -282,16 +282,26 @@ describe('US1: choose a template for a product', () => {
     expect(w.find('[aria-live="polite"]').text()).toBe(fmt('templates.applied', 'Livre', '2'));
   });
 
-  it('name never changed; the description of the product wins; tags of the template added (origin template)', async () => {
+  it('name never changed; the description typed wins; tags of the template added (origin template)', async () => {
+    const w = await mountSummary([ROMAN], {
+      details: { 'tpl-1': { ...LIVRE, description: 'Description du modèle' } },
+    });
+    await w.get('textarea[id$="-desc"]').setValue('Édition reliée');
+    await choose(w, 'tpl-1');
+    await confirm(w);
+    const d = submitted(w)!.drafts[0]!;
+    expect(d.name).toBe('Roman exemple');
+    expect(d.description).toBe('Édition reliée');
+    expect(d.tags).toContainEqual({ name: 'Livres', id: 'tag-1', noCreate: true });
+  });
+
+  it('description left empty: the one of the template is used', async () => {
     const w = await mountSummary([ROMAN], {
       details: { 'tpl-1': { ...LIVRE, description: 'Description du modèle' } },
     });
     await choose(w, 'tpl-1');
     await confirm(w);
-    const d = submitted(w)!.drafts[0]!;
-    expect(d.name).toBe('Roman exemple');
-    expect(d.description).toContain('Amazon');
-    expect(d.tags).toContainEqual({ name: 'Livres', id: 'tag-1', noCreate: true });
+    expect(submitted(w)!.drafts[0]!.description).toBe('Description du modèle');
   });
 
   it('the default location of the template is proposed when the product has none (FR-006)', async () => {

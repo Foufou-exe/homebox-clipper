@@ -232,13 +232,13 @@ export function registerImportHandlers(): void {
     const creds = await configStore.getCredentials(instanceId);
     if (!creds.ok) return creds;
     const client = createHomeBoxClient(creds.value);
-    // Spec 020: the order-number custom field is also queried when the option is on for this instance only.
+    // Spec 020: the order-number custom field is also queried when the option is on and the field is named, for this instance only.
     const settings = await orderFieldSettings.get(instanceId);
     return checkDuplicates(
       client,
       orderNumber,
       name,
-      settings.enabled ? { name: settings.names.orderNumber, client } : undefined,
+      settings.enabled && settings.names.orderNumber ? { name: settings.names.orderNumber, client } : undefined,
     );
   });
 

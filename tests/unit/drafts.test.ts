@@ -30,24 +30,8 @@ const purchase = (source: MerchantId, over: Partial<DetectedPurchase> = {}): Det
 
 /** The store of origin in the item created in HomeBox (FR-007, Q-U12). */
 describe('draftFrom: store of origin', () => {
-  it('Amazon.de, English interface: "Purchased on Amazon.de on 9 November 2026"', () => {
-    setTestLanguage('en');
-    expect(draftFrom(purchase('amazon.de'), product()).description).toBe(
-      'Purchased on Amazon.de on 9 November 2026',
-    );
-  });
-
-  it('Amazon.de, French interface: "Acheté sur Amazon.de le 09/11/2026"', () => {
-    expect(draftFrom(purchase('amazon.de'), product()).description).toBe(
-      'Acheté sur Amazon.de le 09/11/2026',
-    );
-  });
-
-  it('without a date: "Purchased on Amazon.de" / "Acheté sur Amazon.de"', () => {
-    const p = purchase('amazon.de', { orderDate: none });
-    expect(draftFrom(p, product()).description).toBe('Acheté sur Amazon.de');
-    setTestLanguage('en');
-    expect(draftFrom(p, product()).description).toBe('Purchased on Amazon.de');
+  it('description left empty: no text nobody typed goes to HomeBox', () => {
+    expect(draftFrom(purchase('amazon.de'), product()).description).toBe('');
   });
 
   it.each(MERCHANT_CATALOG.filter((e) => e.id.startsWith('amazon.')).map((e) => [e.id, e.displayName] as const))(
@@ -72,29 +56,6 @@ describe('draftFrom: store of origin', () => {
       merchantId: 'amazon.nl',
       include: true,
     });
-  });
-});
-
-describe('Amazon.fr: texts identical character for character to the previous rendering (SC-007)', () => {
-  const fr = purchase('amazon.fr', {
-    orderDate: found('2026-10-22'),
-    pageUrl: 'https://www.amazon.fr/your-orders/order-details',
-  });
-
-  it('French', () => {
-    expect(draftFrom(fr, product()).description).toBe('Acheté sur Amazon.fr le 22/10/2026');
-    expect(draftFrom({ ...fr, orderDate: none }, product()).description).toBe(
-      'Acheté sur Amazon.fr',
-    );
-    expect(draftFrom({ ...fr, seller: none }, product()).purchaseFrom).toBe('Amazon.fr');
-  });
-
-  it('English', () => {
-    setTestLanguage('en');
-    expect(draftFrom(fr, product()).description).toBe('Purchased on Amazon.fr on 22 October 2026');
-    expect(draftFrom({ ...fr, orderDate: none }, product()).description).toBe(
-      'Purchased on Amazon.fr',
-    );
   });
 });
 
