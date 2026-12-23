@@ -40,7 +40,7 @@ const FIELDS: Record<string, (v: unknown) => boolean> = {
   language: oneOf('fr', 'en', 'de', 'es', 'it', 'nl'),
   orderNumberLabel: optional(text),
   imageHosts: (v) => Array.isArray(v) && v.every(matching(/^[a-z0-9.-]+$/)),
-  imageQuery: optional(matching(/^[^?]/)),
+  imageQuery: optional(matching(/^[^?\s]\S*$/)),
   selectors: (v) => typeof v === 'object' && v !== null,
 };
 const SELECTORS: Record<string, (v: unknown) => boolean> = {
@@ -97,8 +97,8 @@ describe('files of src/content/merchants/declared', () => {
   it('a typing mistake is reported by the name of the field', () => {
     const [shop] = DECLARED_MERCHANTS;
     const { orderDate, ...rest } = shop!.selectors;
-    const wrong = { ...shop!, langage: 'fr', status: 'ok', country: ['US'], selectors: { ...rest, orderdate: orderDate, product: 'div[' } };
-    expect(problemsOf(wrong as unknown as DeclaredMerchant)).toEqual(['langage', 'status', 'country', 'orderdate', 'orderDate', 'product']);
+    const wrong = { ...shop!, langage: 'fr', status: 'ok', country: ['US'], imageQuery: ' ', selectors: { ...rest, orderdate: orderDate, product: 'div[' } };
+    expect(problemsOf(wrong as unknown as DeclaredMerchant)).toEqual(['langage', 'status', 'country', 'imageQuery', 'orderdate', 'orderDate', 'product']);
   });
 });
 
