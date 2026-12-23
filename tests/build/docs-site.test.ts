@@ -32,10 +32,17 @@ describe('[docs] docs.yml: Pages publication, sparing GitHub Actions minutes', (
   const raw = read('.github/workflows/docs.yml');
   const wf = code(raw);
 
-  it('no schedule, no matrix, no pull_request trigger', () => {
+  it('no schedule, no matrix, no pull_request_target', () => {
     expect(wf).not.toMatch(/\bschedule\s*:/);
     expect(wf).not.toMatch(/\bmatrix\s*:/);
-    expect(wf).not.toMatch(/pull_request/);
+    expect(wf).not.toMatch(/pull_request_target/);
+  });
+
+  it('pull requests to main build the site and never publish it', () => {
+    expect(wf).toMatch(
+      /^ {2}pull_request:\n {4}branches: \[main\]\n {4}paths:\n {6}- 'docs\/site\/\*\*'\n {6}- '\.github\/workflows\/docs\.yml'$/m,
+    );
+    expect(wf).toMatch(/^ {2}deploy:\n {4}if: github\.event_name != 'pull_request'$/m);
   });
 
   it('triggers: push on main limited to the site and the workflow, and on demand', () => {
@@ -45,8 +52,8 @@ describe('[docs] docs.yml: Pages publication, sparing GitHub Actions minutes', (
     expect(wf).toMatch(/^ {2}workflow_dispatch:$/m);
   });
 
-  it('a newer run cancels the one in progress; short timeouts; ubuntu only', () => {
-    expect(wf).toMatch(/^concurrency:\n {2}group: pages\n {2}cancel-in-progress: true$/m);
+  it('a pull request never cancels a publication; short timeouts; ubuntu only', () => {
+    expect(wf).toMatch(/^concurrency:\n {2}group: pages-\$\{\{ github\.event\.pull_request\.number \|\| 'main' \}\}\n {2}cancel-in-progress: true$/m);
     const timeouts = [...wf.matchAll(/timeout-minutes: (\d+)/g)].map((m) => Number(m[1]));
     expect(timeouts).toHaveLength(2);
     for (const t of timeouts) expect(t).toBeLessThanOrEqual(10);

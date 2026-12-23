@@ -73,7 +73,7 @@ Prérequis : `gh` installé et connecté (`gh auth status`), Bun.
 
 Le workflow `.github/workflows/sonarqube.yml` et `sonar-project.properties` configurent l'analyse sur
 [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Foufou-exe_homebox-clipper), pour les pull
-requests ouvertes depuis une branche du dépôt et pour `main`.
+requests vers `main` ouvertes depuis une branche du dépôt, et pour `main`.
 
 - **Secret** : le secret de dépôt `SONAR_TOKEN` doit exister (**Settings** → **Secrets and variables** →
   **Actions**). Les pull requests issues de forks ne peuvent pas le lire : l'analyse est ignorée pour elles.
