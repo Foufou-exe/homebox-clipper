@@ -7,6 +7,20 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.19.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.18.1...v0.19.0) (2026-12-23)
+
+
+### Features
+
+* describe a shop in a JSON file instead of a module ([#236](https://github.com/Foufou-exe/homebox-clipper/issues/236)) ([244c18f](https://github.com/Foufou-exe/homebox-clipper/commit/244c18f7edb8695081971df904a7f30fc1392134))
+
+
+### Bug Fixes
+
+* keep the questions, errors and scrolling of the popup in view ([#241](https://github.com/Foufou-exe/homebox-clipper/issues/241)) ([9e332d4](https://github.com/Foufou-exe/homebox-clipper/commit/9e332d455f29ca8f4f44c71397edcf778055bf8f)), refs [#238](https://github.com/Foufou-exe/homebox-clipper/issues/238)
+* make fields, switches and buttons easier to see and reach ([#243](https://github.com/Foufou-exe/homebox-clipper/issues/243)) ([d91d824](https://github.com/Foufou-exe/homebox-clipper/commit/d91d82470d1a00eb9495cd204e9541c45d43df8d))
+* show examples as placeholders instead of saving text nobody typed ([#242](https://github.com/Foufou-exe/homebox-clipper/issues/242)) ([dcbf63a](https://github.com/Foufou-exe/homebox-clipper/commit/dcbf63a0bec8930e9be856b508715cee14734cdf)), refs [#238](https://github.com/Foufou-exe/homebox-clipper/issues/238)
+
 ## [0.18.1](https://github.com/Foufou-exe/homebox-clipper/compare/v0.18.0...v0.18.1) (2026-12-22)
 
 
