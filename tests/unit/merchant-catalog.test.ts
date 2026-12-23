@@ -59,7 +59,7 @@ describe('storeForPageUrl: exact origin, never a suffix', () => {
 });
 
 describe('catalog.ts and stores.ts: pure data (source test)', () => {
-  it.each(['src/content/merchants/catalog.ts', 'src/content/merchants/amazon/stores.ts'])(
+  it.each(['src/content/merchants/catalog.ts', 'src/content/merchants/amazon/stores.ts', 'src/content/merchants/declared/index.ts'])(
     '%s: no DOM, network, storage or log access',
     (file) => {
       const source = readFileSync(resolve(__dirname, '../..', file), 'utf8');
@@ -68,7 +68,7 @@ describe('catalog.ts and stores.ts: pure data (source test)', () => {
       );
       expect(source).not.toMatch(/from ['"]@\/platform/);
       expect(source).not.toMatch(
-        /from ['"](?!\.\/amazon\/stores|@\/shared\/merchant-ids)/,
+        /from ['"](?!\.{1,2}\/amazon\/stores'|\.\/declared'|\.\/[a-z-]+\.json'|\.\.\/catalog'|@\/shared\/merchant-ids')/,
       );
     },
   );

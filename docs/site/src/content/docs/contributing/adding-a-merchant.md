@@ -6,7 +6,8 @@ description: "Step-by-step guide to support a new online shop."
 **Who this page is for**: contributors who want the extension to read the order pages of a new online
 shop. At the end, the popup detects a purchase on that shop and `bun run ci` passes.
 
-A merchant is an independent module: you add a folder, its catalog entry and a line in the registry.
+A merchant is either a JSON file that describes its order page, or an independent module: a folder, its catalog
+entry and a line in the registry.
 Neither the HomeBox client, nor the import orchestrator, nor the interface has to change.
 
 ## Before you start
@@ -18,6 +19,82 @@ Neither the HomeBox client, nor the import orchestrator, nor the interface has t
   issue, so nobody else works on the same shop.
 
 Read [Architecture](/homebox-clipper/contributing/architecture/) first if you do not know the code yet.
+
+## Without code: describe the shop in a file
+
+Try this first. If each field of the order page has its own element, a JSON file is enough: no module to write,
+and you can skip steps 1 to 4.
+
+1. Capture and anonymize a real order page: see [Fixtures and tests](#5-fixtures-and-tests). Every selector must come
+   from that page, never from a guess.
+2. Create `src/content/merchants/declared/<shop>.json`. This is the complete file of Boulanger:
+
+```json
+{
+  "id": "boulanger.com",
+  "displayName": "Boulanger",
+  "origin": "https://www.boulanger.com",
+  "status": "testing",
+  "defaultCurrency": "EUR",
+  "country": "FR",
+  "ownSellers": ["Boulanger"],
+  "tagName": "Boulanger",
+  "seenIn": "tests/fixtures/boulanger/real-orders-list.html",
+  "orderPaths": ["/account/my-orders"],
+  "language": "fr",
+  "orderNumberLabel": "N°",
+  "imageHosts": ["boulanger.scene7.com"],
+  "imageQuery": "wid=1000&hei=1000&fit=constrain,0&fmt=jpeg",
+  "selectors": {
+    "order": ".ordersList article.order",
+    "orderNumber": [".orderHeader .orderId", ".orderId"],
+    "orderDate": [".orderMetaRow time", ".orderHeader time"],
+    "total": [".orderMetaRow strong", ".orderHeader strong"],
+    "product": ".productSection",
+    "productName": [".productSheetLink", ".productLabel"],
+    "productPrice": [".productPrice", ".productInfo p"],
+    "productImage": [".thumbnailWrapper img", "img.thumbnail"]
+  }
+}
+```
+
+3. Add two short lines of code, copied from the Boulanger ones: the import and the name in the list of
+   `src/content/merchants/declared/index.ts`, and the identifier in `MerchantId` (`src/shared/merchant-ids.ts`).
+4. Continue with [step 6](#6-update-merchantsmd).
+
+| Field | Content |
+|-------|---------|
+| `id` | Domain of the shop, without `www`. Never renamed later. |
+| `displayName`, `tagName` | Name shown in the interface and written into HomeBox, and tag proposed. `tagName`: letters only. |
+| `origin` | `https://` and the exact host, without a final `/`. |
+| `status` | `testing`, then `supported` once checked on real orders. |
+| `defaultCurrency` | `EUR`, `GBP` or `USD`: proposed when no price is read. |
+| `country`, `ownSellers` | See [Warranty](#warranty-optional). A file does not read the seller, so the legal warranty is proposed only with `"ownSellers": "any"` (shop without marketplace). In a file, `country: "US"` also reads `03/04/2026` as March 4. |
+| `seenIn` | Anonymized page where you saw the selectors. |
+| `orderPaths` | Paths of the order pages, without a final `/`. The pages below them are included. |
+| `language` | Language of the page: `fr`, `en`, `de`, `es`, `it` or `nl`. Used for month names and prices. |
+| `orderNumberLabel` | Optional. Text before the number in the same element, such as `N°`. The number itself has 5 to 40 capital letters, digits or hyphens. |
+| `imageHosts` | Exact hosts of the product photos, `[]` for no photo. |
+| `imageQuery` | Optional. Replaces what follows the `?` in the photo address, to ask for a larger photo. |
+
+In `selectors`, `order` is the block of one order and `product` the block of one product inside it: one CSS selector
+each. The other fields are lists, tried in order: `orderNumber`, `orderDate`, `total` and the optional `invoiceLink`
+are searched inside the order, `productName`, `productPrice` and the optional `productImage` inside the product.
+`invoiceLink` finds the links that open the invoice PDF, on the same host as the page.
+
+`tests/unit/declared-merchants.test.ts` checks every file: it names a missing, unknown or invalid field, then reads the
+page of `seenIn` and fails if the number, date, total, product name or price is not found. To run it alone:
+
+```bash
+bunx vitest run tests/unit/declared-merchants.test.ts
+```
+
+**Write a module instead** (steps 1 to 4) if the shop needs one of these, which a file cannot describe:
+
+- a quantity (a file always gives 1) or the name of the seller (the popup proposes the name of the shop);
+- an invoice behind a menu or a button without an address;
+- a value that has to be cut out of a longer text, or an order number in lower case;
+- the warranty written on the page, or details read from the product page.
 
 ## 1. The `MerchantExtractor` contract
 
@@ -98,7 +175,8 @@ worker keeps the first extractor whose `matchesUrl` is true for the active tab.
 
 Also add its identifier to `MerchantId` (`src/shared/merchant-ids.ts`) and its entry to `MERCHANT_CATALOG`
 (`src/content/merchants/catalog.ts`), which the interface reads. Both lists hold the
-Amazon stores (built from `AMAZON_STORES`), then the other shops: append yours, as `boulanger/` does.
+Amazon stores (built from `AMAZON_STORES`), then the other shops: append yours. A shop described
+by a JSON file gets both from its file.
 
 ### Warranty (optional)
 

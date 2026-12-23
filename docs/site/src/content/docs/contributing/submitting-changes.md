@@ -87,7 +87,8 @@ and want to propose a fix, a feature, a merchant, a translation or a documentati
 - **Explicit confirmation**: nothing is written to HomeBox without a click from the user.
 - **Minimal permissions**: any manifest change is flagged and justified in the pull request.
   `bun run test:build` checks the built manifest.
-- **Merchant selectors**: only in the `selectors.ts` of the merchant folder, with several selectors per
+- **Merchant selectors**: only in the `selectors.ts` of the merchant folder, or in its JSON file
+  (`src/content/merchants/declared/`), with several selectors per
   field; page-language texts only in `src/content/merchants/amazon/page-locales.ts`.
 - **Tests on anonymized pages only**. **Never commit** a raw merchant page, an API key, a pepper or a real
   instance address.

@@ -1,0 +1,26 @@
+{
+  "id": "boulanger.com",
+  "displayName": "Boulanger",
+  "origin": "https://www.boulanger.com",
+  "status": "testing",
+  "defaultCurrency": "EUR",
+  "country": "FR",
+  "ownSellers": ["Boulanger"],
+  "tagName": "Boulanger",
+  "seenIn": "tests/fixtures/boulanger/real-orders-list.html",
+  "orderPaths": ["/account/my-orders"],
+  "language": "fr",
+  "orderNumberLabel": "N°",
+  "imageHosts": ["boulanger.scene7.com"],
+  "imageQuery": "wid=1000&hei=1000&fit=constrain,0&fmt=jpeg",
+  "selectors": {
+    "order": ".ordersList article.order",
+    "orderNumber": [".orderHeader .orderId", ".orderId"],
+    "orderDate": [".orderMetaRow time", ".orderHeader time"],
+    "total": [".orderMetaRow strong", ".orderHeader strong"],
+    "product": ".productSection",
+    "productName": [".productSheetLink", ".productLabel"],
+    "productPrice": [".productPrice", ".productInfo p"],
+    "productImage": [".thumbnailWrapper img", "img.thumbnail"]
+  }
+}

@@ -90,7 +90,8 @@ documentation.
 - **Confirmation explicite** : rien n'est écrit dans HomeBox sans un clic de l'utilisateur.
 - **Permissions minimales** : tout changement du manifeste est signalé et justifié dans la pull request.
   `bun run test:build` vérifie le manifeste compilé.
-- **Sélecteurs de marchand** : uniquement dans le `selectors.ts` du dossier du marchand, avec plusieurs
+- **Sélecteurs de marchand** : uniquement dans le `selectors.ts` du dossier du marchand, ou dans son
+  fichier JSON (`src/content/merchants/declared/`), avec plusieurs
   sélecteurs par champ ; les textes dans la langue de la page uniquement dans
   `src/content/merchants/amazon/page-locales.ts`.
 - **Tests sur des pages anonymisées uniquement**. **Ne commitez jamais** une page brute d'un marchand, une
