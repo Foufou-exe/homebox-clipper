@@ -185,6 +185,8 @@ dist
 .claude/*
 !.claude/skills/
 .claude/skills/*
+.agents/*
+skills-lock.json
 !.claude/skills/add-merchant/
 !.claude/skills/e2e-agent-browser/
 # Captures brutes (spec 030) : jamais dans le dépôt
