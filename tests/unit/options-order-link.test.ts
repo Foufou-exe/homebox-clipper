@@ -138,4 +138,14 @@ describe('order link setting (spec 025)', () => {
     expect(box(a).element.checked).toBe(false);
     expect(box(b).element.checked).toBe(true);
   });
+
+  it('S10: two quick changes both refused: the switch shows what is stored', async () => {
+    serve({ 'order-link/set': () => fail('INSTANCE_NOT_FOUND') });
+    const w = await mountField();
+    void box(w).setValue(true);
+    void box(w).setValue(false);
+    await flushPromises();
+    expect(sent('order-link/set')).toHaveLength(2);
+    expect(box(w).element.checked).toBe(false);
+  });
 });

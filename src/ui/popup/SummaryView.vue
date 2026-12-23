@@ -967,8 +967,9 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
     <p v-if="loading" class="muted" role="status">{{ t('summary.detecting') }}</p>
 
     <template v-else>
-      <!-- A question replaces the form (issue #238): its title in view, nothing editable behind. The entries are kept. -->
-      <div v-show="!isQuestion(dialog.kind)" class="form">
+      <!-- A question replaces the form (issue #238): its title in view, nothing editable behind. The entries are kept.
+           Inert during the checks: what is sent is what was checked. -->
+      <div v-show="!isQuestion(dialog.kind)" class="form" :inert="dialog.kind === 'checking'">
         <div v-if="detectError === 'NOT_AN_ORDER_PAGE'" role="alert">
           <details class="hb-section not-order">
             <summary class="hb-section__summary">

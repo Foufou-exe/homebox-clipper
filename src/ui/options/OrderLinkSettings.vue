@@ -20,24 +20,23 @@ const helpId = `${uid}-help`;
 const enabled = ref(false);
 const error = ref<ErrorCode | null>(null);
 const announce = ref('');
+/** Value in the settings, apart from a change being saved. */
+let stored = false;
+let queue: Promise<unknown> = Promise.resolve();
+let pending = 0;
 
 async function load() {
   try {
     const res = await send({ type: 'order-link/get', instanceId: props.instance.id });
     if (res?.ok && isOrderLinkSettings(res.value?.settings))
-      enabled.value = res.value.settings.enabled;
+      enabled.value = stored = res.value.settings.enabled;
     else if (res && !res.ok) error.value = res.error;
   } catch {
     // the default (off) stays shown
   }
 }
 
-/** Saved at each change, like the other switches; a refused change goes back to what is stored. */
-async function onEnabled(event: Event) {
-  const wanted = (event.target as HTMLInputElement).checked;
-  enabled.value = wanted;
-  announce.value = '';
-  error.value = null;
+async function post(wanted: boolean) {
   try {
     const res = await send({
       type: 'order-link/set',
@@ -46,17 +45,32 @@ async function onEnabled(event: Event) {
     });
     if (!res?.ok) {
       error.value = res ? res.error : 'BAD_MESSAGE';
-      enabled.value = !wanted;
       return;
     }
+    stored = wanted;
     announce.value = t('orderLink.saved');
   } catch {
     error.value = 'BAD_MESSAGE';
-    enabled.value = !wanted;
   }
 }
 
-onMounted(load);
+/** Saved at each change, one write at a time; after the last one the switch shows what is stored. */
+function onEnabled(event: Event) {
+  const wanted = (event.target as HTMLInputElement).checked;
+  enabled.value = wanted;
+  announce.value = '';
+  error.value = null;
+  pending++;
+  queue = queue
+    .then(() => post(wanted))
+    .finally(() => {
+      if (--pending === 0) enabled.value = stored;
+    });
+}
+
+onMounted(() => {
+  queue = load();
+});
 </script>
 
 <template>

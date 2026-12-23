@@ -180,6 +180,56 @@ describe('OrderFieldsSettings: option (US1-1, FR-001, SC-005)', () => {
     ]);
     expect(w.findAll<HTMLInputElement>('.names input')[0]!.element.value).toBe('a=b');
   });
+
+  it('switching off while the names are being saved keeps the new names', async () => {
+    stored['inst-a'] = { enabled: true, names: NAMES };
+    const replies: (() => void)[] = [];
+    serve({
+      'order-fields/set': (m: Record<string, unknown>) =>
+        new Promise((resolve) => {
+          replies.push(() => resolve(ok({ settings: m.settings })));
+        }),
+    });
+    const w = await mountField();
+    await w.findAll('.names input')[0]!.setValue('N° commande');
+    await save(w);
+    await toggle(w, false);
+    // One write at a time: the second one waits for the first.
+    expect(sent('order-fields/set')).toHaveLength(1);
+    replies[0]!();
+    await flushPromises();
+    replies[1]!();
+    await flushPromises();
+    const names = { ...NAMES, orderNumber: 'N° commande' };
+    expect(sent('order-fields/set').map((m) => m.settings)).toEqual([
+      { enabled: true, names },
+      { enabled: false, names },
+    ]);
+    expect((checkbox(w).element as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('switching before the settings are read keeps the stored names', async () => {
+    const names = { ...NAMES, orderNumber: 'N° commande' };
+    let reply!: (r: unknown) => void;
+    serve({ 'order-fields/get': () => new Promise((resolve) => (reply = resolve)) });
+    const w = await mountField();
+    await toggle(w, true);
+    expect(sent('order-fields/set')).toEqual([]);
+    reply(ok({ settings: { enabled: false, names } }));
+    await flushPromises();
+    expect(sent('order-fields/set').map((m) => m.settings)).toEqual([{ enabled: true, names }]);
+    expect((checkbox(w).element as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('two quick changes both refused: the switch shows what is stored', async () => {
+    serve({ 'order-fields/set': fail('INSTANCE_NOT_FOUND') });
+    const w = await mountField();
+    void checkbox(w).setValue(true);
+    void checkbox(w).setValue(false);
+    await flushPromises();
+    expect(sent('order-fields/set')).toHaveLength(2);
+    expect((checkbox(w).element as HTMLInputElement).checked).toBe(false);
+  });
 });
 
 describe('OrderFieldsSettings mounted per instance', () => {

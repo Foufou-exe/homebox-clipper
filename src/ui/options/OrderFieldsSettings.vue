@@ -67,11 +67,13 @@ const suggestionRole = ref<OrderFieldRole>('orderNumber');
 const comboState = computed(() => (props.locked ? 'locked' : suggestionState.value));
 const hasNameError = computed(() => ORDER_FIELD_ROLES.some((r) => nameErrors[r] !== null));
 
-/** Names stored in the settings, apart from those being typed. */
-let storedNames: Record<OrderFieldRole, string> = { ...DEFAULT_ORDER_FIELD_NAMES };
+/** Settings as stored, apart from the names being typed and a switch being saved. */
+let stored: OrderFieldSettings = { enabled: false, names: { ...DEFAULT_ORDER_FIELD_NAMES } };
+let queue: Promise<unknown> = Promise.resolve();
+let pending = 0;
 
 function apply(s: OrderFieldSettings) {
-  storedNames = s.names;
+  stored = s;
   enabled.value = s.enabled;
   Object.assign(names, s.names);
 }
@@ -158,7 +160,7 @@ async function focusFirstError() {
 }
 
 /** Sends the settings; `null` when refused (the error is shown). */
-async function write(settings: OrderFieldSettings): Promise<OrderFieldSettings | null> {
+async function post(settings: OrderFieldSettings): Promise<OrderFieldSettings | null> {
   try {
     const res = await send({
       type: 'order-fields/set',
@@ -170,22 +172,32 @@ async function write(settings: OrderFieldSettings): Promise<OrderFieldSettings |
       return null;
     }
     announce.value = t('orderFields.saved');
-    const written = isOrderFieldSettings(res.value?.settings) ? res.value.settings : settings;
-    storedNames = written.names;
-    return written;
+    stored = isOrderFieldSettings(res.value?.settings) ? res.value.settings : settings;
+    return stored;
   } catch {
     error.value = 'BAD_MESSAGE';
     return null;
   }
 }
 
-/** The switch is saved at once, with the stored names: those being typed wait for their own button. */
-async function onEnabled(event: Event) {
-  const wanted = (event.target as HTMLInputElement).checked;
-  enabled.value = wanted;
+/** One write at a time, each on top of what the previous one stored; after the last one the switch shows what is stored. */
+function write(change: Partial<OrderFieldSettings>): Promise<OrderFieldSettings | null> {
   announce.value = '';
   error.value = null;
-  if (!(await write({ enabled: wanted, names: storedNames }))) enabled.value = !wanted;
+  pending++;
+  const run = queue
+    .then(() => post({ ...stored, ...change }))
+    .finally(() => {
+      if (--pending === 0) enabled.value = stored.enabled;
+    });
+  queue = run;
+  return run;
+}
+
+/** The switch is saved at once, with the stored names: those being typed wait for their own button. */
+function onEnabled(event: Event) {
+  enabled.value = (event.target as HTMLInputElement).checked;
+  void write({ enabled: enabled.value });
 }
 
 async function saveNames() {
@@ -198,12 +210,15 @@ async function saveNames() {
   busy.value = true;
   const trimmed = byRole('');
   for (const role of ORDER_FIELD_ROLES) trimmed[role] = names[role].trim();
-  const written = await write({ enabled: enabled.value, names: trimmed });
+  const written = await write({ names: trimmed });
   if (written) Object.assign(names, written.names);
   busy.value = false;
 }
 
-onMounted(load);
+// A change made before the first read ends waits for it: it must not write the default names over the stored ones.
+onMounted(() => {
+  queue = load();
+});
 // Locking forgets the suggestions: they are read again, unlocked, at the next focus.
 watch(
   () => props.locked,
