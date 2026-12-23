@@ -43,6 +43,7 @@ describe('[docs] docs.yml: Pages publication, sparing GitHub Actions minutes', (
       /^ {2}pull_request:\n {4}branches: \[main\]\n {4}paths:\n {6}- 'docs\/site\/\*\*'\n {6}- '\.github\/workflows\/docs\.yml'$/m,
     );
     expect(wf).toMatch(/^ {2}deploy:\n {4}if: github\.event_name != 'pull_request'$/m);
+    expect(wf).toMatch(/^ {6}- if: github\.event_name != 'pull_request'\n {8}uses: actions\/upload-pages-artifact@/m);
   });
 
   it('triggers: push on main limited to the site and the workflow, and on demand', () => {
