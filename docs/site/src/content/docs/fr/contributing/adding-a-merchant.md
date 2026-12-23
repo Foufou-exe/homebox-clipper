@@ -40,6 +40,7 @@ aucun module à écrire, et vous pouvez sauter les étapes 1 à 4.
   "ownSellers": ["Boulanger"],
   "tagName": "Boulanger",
   "seenIn": "tests/fixtures/boulanger/real-orders-list.html",
+  "seenAt": "https://www.boulanger.com/account/my-orders/finished/",
   "orderPaths": ["/account/my-orders"],
   "language": "fr",
   "orderNumberLabel": "N°",
@@ -71,6 +72,7 @@ aucun module à écrire, et vous pouvez sauter les étapes 1 à 4.
 | `defaultCurrency` | `EUR`, `GBP` ou `USD` : proposée quand aucun prix n'est lu. |
 | `country`, `ownSellers` | Voir [Garantie](#garantie-facultatif). Un fichier ne lit pas le vendeur : la garantie légale n'est donc proposée qu'avec `"ownSellers": "any"` (boutique sans place de marché). Dans un fichier, `country: "US"` fait aussi lire `03/04/2026` comme le 4 mars. |
 | `seenIn` | Page anonymisée où vous avez vu les sélecteurs. |
+| `seenAt` | Adresse de cette page, copiée depuis le navigateur. Retirez ce qui suit le `?`, et remplacez un numéro de commande par `999-0000000-0000001`. |
 | `orderPaths` | Chemins des pages de commande, sans `/` final. Les pages situées en dessous sont incluses. |
 | `language` | Langue de la page : `fr`, `en`, `de`, `es`, `it` ou `nl`. Sert aux noms de mois et aux prix. |
 | `orderNumberLabel` | Facultatif. Texte placé avant le numéro dans le même élément, comme `N°`. Le numéro lui-même a de 5 à 40 majuscules, chiffres ou tirets. |

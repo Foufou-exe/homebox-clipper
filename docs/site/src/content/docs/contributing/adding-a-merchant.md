@@ -40,6 +40,7 @@ and you can skip steps 1 to 4.
   "ownSellers": ["Boulanger"],
   "tagName": "Boulanger",
   "seenIn": "tests/fixtures/boulanger/real-orders-list.html",
+  "seenAt": "https://www.boulanger.com/account/my-orders/finished/",
   "orderPaths": ["/account/my-orders"],
   "language": "fr",
   "orderNumberLabel": "N°",
@@ -71,6 +72,7 @@ and you can skip steps 1 to 4.
 | `defaultCurrency` | `EUR`, `GBP` or `USD`: proposed when no price is read. |
 | `country`, `ownSellers` | See [Warranty](#warranty-optional). A file does not read the seller, so the legal warranty is proposed only with `"ownSellers": "any"` (shop without marketplace). In a file, `country: "US"` also reads `03/04/2026` as March 4. |
 | `seenIn` | Anonymized page where you saw the selectors. |
+| `seenAt` | Address of that page, copied from the browser. Leave out what follows the `?`, and replace an order number with `999-0000000-0000001`. |
 | `orderPaths` | Paths of the order pages, without a final `/`. The pages below them are included. |
 | `language` | Language of the page: `fr`, `en`, `de`, `es`, `it` or `nl`. Used for month names and prices. |
 | `orderNumberLabel` | Optional. Text before the number in the same element, such as `N°`. The number itself has 5 to 40 capital letters, digits or hyphens. |

@@ -9,6 +9,8 @@ import boulanger from './boulanger.json';
 export interface DeclaredMerchant extends CatalogEntry {
   /** Anonymized real page where the selectors were seen, from the root of the repository. */
   readonly seenIn: string;
+  /** Address of that page, without any personal value: proves that `orderPaths` covers it. */
+  readonly seenAt: string;
   /** Paths of the order pages; the pages below them are included. */
   readonly orderPaths: readonly string[];
   /** Language of the page: month names and decimal separator. */

@@ -92,8 +92,8 @@ documentation.
   `bun run test:build` vérifie le manifeste compilé.
 - **Sélecteurs de marchand** : uniquement dans le `selectors.ts` du dossier du marchand, ou dans son
   fichier JSON (`src/content/merchants/declared/`), avec plusieurs
-  sélecteurs par champ ; les textes dans la langue de la page uniquement dans
-  `src/content/merchants/amazon/page-locales.ts`.
+  sélecteurs par champ ; les textes dans la langue de la page uniquement dans le
+  `page-locales.ts` de ce dossier, ou dans le même fichier JSON (`orderNumberLabel`).
 - **Tests sur des pages anonymisées uniquement**. **Ne commitez jamais** une page brute d'un marchand, une
   clé API, un pepper ou une adresse d'instance réelle.
 - **Textes de l'interface** dans `src/locales/en.yml` **et** `src/locales/fr.yml`, dans la même modification.

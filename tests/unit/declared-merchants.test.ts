@@ -4,12 +4,14 @@ import { AMAZON_STORES } from '@/content/merchants/amazon/stores';
 import { createDeclaredExtractor } from '@/content/merchants/declarative';
 import { DECLARED_MERCHANTS, type DeclaredMerchant } from '@/content/merchants/declared';
 import { extractPage } from '@/content/merchants/extract-all';
+import { merchantFor } from '@/content/merchants/registry';
 import type { DetectedPurchase } from '@/shared/types';
 import { loadFixture } from './fixtures';
 
 const ROOT = resolve(__dirname, '../..');
 
 const text = (v: unknown) => typeof v === 'string' && v.trim() !== '';
+const matching = (pattern: RegExp) => (v: unknown) => typeof v === 'string' && pattern.test(v);
 const texts = (v: unknown) => Array.isArray(v) && v.length > 0 && v.every(text);
 const oneOf = (...allowed: string[]) => (v: unknown) => allowed.includes(v as string);
 const optional = (check: (v: unknown) => boolean) => (v: unknown) => v === undefined || check(v);
@@ -24,20 +26,21 @@ const selector = (v: unknown) => {
 const selectors = (v: unknown) => texts(v) && (v as string[]).every(selector);
 
 const FIELDS: Record<string, (v: unknown) => boolean> = {
-  id: (v) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(String(v)),
+  id: matching(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/),
   displayName: text,
-  origin: (v) => /^https:\/\/[a-z0-9.-]+$/.test(String(v)),
+  origin: matching(/^https:\/\/[a-z0-9.-]+$/),
   status: oneOf('supported', 'testing'),
   defaultCurrency: oneOf('EUR', 'GBP', 'USD'),
-  country: (v) => /^[A-Z]{2}$/.test(String(v)),
+  country: matching(/^[A-Z]{2}$/),
   ownSellers: (v) => v === 'any' || texts(v),
   tagName: text,
-  seenIn: (v) => /^tests\/fixtures\/[a-z0-9-]+\/real-[a-z0-9-]+\.html$/.test(String(v)) && existsSync(resolve(ROOT, String(v))),
-  orderPaths: (v) => texts(v) && (v as string[]).every((path) => /^\/.*[^/]$/.test(path)),
+  seenIn: (v) => matching(/^tests\/fixtures\/[a-z0-9-]+\/real-[a-z0-9-]+\.html$/)(v) && existsSync(resolve(ROOT, v as string)),
+  seenAt: matching(/^https:\/\/[^?#]+$/),
+  orderPaths: (v) => texts(v) && (v as string[]).every(matching(/^\/.*[^/]$/)),
   language: oneOf('fr', 'en', 'de', 'es', 'it', 'nl'),
   orderNumberLabel: optional(text),
-  imageHosts: (v) => Array.isArray(v) && v.every((h) => /^[a-z0-9.-]+$/.test(String(h))),
-  imageQuery: optional((v) => text(v) && !String(v).startsWith('?')),
+  imageHosts: (v) => Array.isArray(v) && v.every(matching(/^[a-z0-9.-]+$/)),
+  imageQuery: optional(matching(/^[^?]/)),
   selectors: (v) => typeof v === 'object' && v !== null,
 };
 const SELECTORS: Record<string, (v: unknown) => boolean> = {
@@ -83,9 +86,9 @@ describe('files of src/content/merchants/declared', () => {
     });
 
     it('reads the number, date, total, product name and price of the page it names', () => {
-      const { doc, url } = loadFixture(basename(shop.seenIn), shop.origin + shop.orderPaths[0], basename(dirname(shop.seenIn)));
-      const extractor = createDeclaredExtractor(shop);
-      expect([extractor.matchesUrl(url), extractor.isOrderPage(doc, url)]).toEqual([true, true]);
+      const { doc, url } = loadFixture(basename(shop.seenIn), shop.seenAt, basename(dirname(shop.seenIn)));
+      const extractor = merchantFor(url)!;
+      expect([extractor.id, extractor.isOrderPage(doc, url)]).toEqual([shop.id, true]);
       const { orderNumber, orderDate, total, products } = extractor.extract(doc, url);
       expect([orderNumber, orderDate, total, products[0]?.name, products[0]?.unitPrice].map((f) => f?.value ?? null)).not.toContain(null);
     });
@@ -94,8 +97,8 @@ describe('files of src/content/merchants/declared', () => {
   it('a typing mistake is reported by the name of the field', () => {
     const [shop] = DECLARED_MERCHANTS;
     const { orderDate, ...rest } = shop!.selectors;
-    const wrong = { ...shop!, langage: 'fr', status: 'ok', selectors: { ...rest, orderdate: orderDate, product: 'div[' } };
-    expect(problemsOf(wrong as unknown as DeclaredMerchant)).toEqual(['langage', 'status', 'orderdate', 'orderDate', 'product']);
+    const wrong = { ...shop!, langage: 'fr', status: 'ok', country: ['US'], selectors: { ...rest, orderdate: orderDate, product: 'div[' } };
+    expect(problemsOf(wrong as unknown as DeclaredMerchant)).toEqual(['langage', 'status', 'country', 'orderdate', 'orderDate', 'product']);
   });
 });
 

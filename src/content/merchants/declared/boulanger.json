@@ -8,6 +8,7 @@
   "ownSellers": ["Boulanger"],
   "tagName": "Boulanger",
   "seenIn": "tests/fixtures/boulanger/real-orders-list.html",
+  "seenAt": "https://www.boulanger.com/account/my-orders/finished/",
   "orderPaths": ["/account/my-orders"],
   "language": "fr",
   "orderNumberLabel": "N°",

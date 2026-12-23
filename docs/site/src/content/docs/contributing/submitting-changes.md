@@ -89,7 +89,8 @@ and want to propose a fix, a feature, a merchant, a translation or a documentati
   `bun run test:build` checks the built manifest.
 - **Merchant selectors**: only in the `selectors.ts` of the merchant folder, or in its JSON file
   (`src/content/merchants/declared/`), with several selectors per
-  field; page-language texts only in `src/content/merchants/amazon/page-locales.ts`.
+  field; page-language texts only in the `page-locales.ts` of that folder, or in the same JSON file
+  (`orderNumberLabel`).
 - **Tests on anonymized pages only**. **Never commit** a raw merchant page, an API key, a pepper or a real
   instance address.
 - **Interface texts** in `src/locales/en.yml` **and** `src/locales/fr.yml`, in the same change.
