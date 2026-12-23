@@ -42,7 +42,7 @@ de détails de commande (vous pouvez quand même remplir le formulaire à la mai
 | Information du récapitulatif | Champ HomeBox |
 |------------------------------|---------------|
 | Nom du produit | Nom |
-| Description (vide au départ, jamais remplie à votre place) | Description |
+| Description (vide au départ ; un modèle choisi peut la remplir avec sa description par défaut) | Description |
 | Quantité | Quantité |
 | Prix unitaire | Prix d'achat |
 | Date d'achat | Date d'achat |
@@ -220,7 +220,7 @@ créé avant votre confirmation.
 
 ## Champs de commande (champs personnalisés HomeBox)
 
-Quand l'option **Enregistrer la commande en champs personnalisés** est activée pour l'instance cible (voir
+Quand l'option **Enregistrer la commande en champs personnalisés** est activée pour l'instance cible et qu'au moins un champ a un nom (voir
 [Configuration](/homebox-clipper/fr/configuration/#champs-de-commande-en-champs-personnalisés)), une section **Champs de commande** apparaît sous chaque
 produit du récapitulatif. Elle affiche, avant la confirmation, le nom et la valeur de chaque champ personnalisé qui sera
 créé sur l'objet :

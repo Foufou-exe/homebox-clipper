@@ -231,6 +231,50 @@ describe('OrderFieldsSettings: option (US1-1, FR-001, SC-005)', () => {
     expect(sent('order-fields/set')).toHaveLength(2);
     expect((checkbox(w).element as HTMLInputElement).checked).toBe(false);
   });
+
+  it('a change made before the first read ends stays shown while it is saved', async () => {
+    let read!: (r: unknown) => void;
+    let write!: (r: unknown) => void;
+    serve({
+      'order-fields/get': () => new Promise((resolve) => (read = resolve)),
+      'order-fields/set': () => new Promise((resolve) => (write = resolve)),
+    });
+    const w = await mountField();
+    await toggle(w, true);
+    read(ok({ settings: DEFAULT }));
+    await flushPromises();
+    expect((checkbox(w).element as HTMLInputElement).checked).toBe(true);
+    write(ok({ settings: { ...DEFAULT, enabled: true } }));
+    await flushPromises();
+    expect((checkbox(w).element as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('two quick changes, refused then saved: only « Réglage enregistré. » is shown', async () => {
+    const replies: unknown[] = [fail('INSTANCE_NOT_FOUND'), ok({ settings: DEFAULT })];
+    serve({ 'order-fields/set': () => replies.shift() });
+    const w = await mountField();
+    void checkbox(w).setValue(true);
+    void checkbox(w).setValue(false);
+    await flushPromises();
+    expect(w.text()).not.toContain(fr['error.INSTANCE_NOT_FOUND']);
+    expect(w.get('output.announce').text()).toBe(fr['orderFields.saved']);
+  });
+
+  it('names refused, then a switch saved: the error of the names stays, no « Réglage enregistré. »', async () => {
+    stored['inst-a'] = { enabled: true, names: NAMES };
+    const replies: unknown[] = [
+      fail('INSTANCE_NOT_FOUND'),
+      ok({ settings: { enabled: false, names: NAMES } }),
+    ];
+    serve({ 'order-fields/set': () => replies.shift() });
+    const w = await mountField();
+    void button(w, fr['orderFields.save']!)!.trigger('click');
+    void checkbox(w).setValue(false);
+    await flushPromises();
+    expect(sent('order-fields/set')).toHaveLength(2);
+    expect(w.text()).toContain(fr['error.INSTANCE_NOT_FOUND']);
+    expect(w.get('output.announce').text()).toBe('');
+  });
 });
 
 describe('OrderFieldsSettings mounted per instance', () => {

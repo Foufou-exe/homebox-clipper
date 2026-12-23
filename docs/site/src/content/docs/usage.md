@@ -41,7 +41,7 @@ Nothing is written to HomeBox before this click. The popup always shows the targ
 | Summary information | HomeBox field |
 |---------------------|---------------|
 | Product name | Name |
-| Description (empty at first; never filled in for you) | Description |
+| Description (empty at first; a chosen template can fill it in with its default description) | Description |
 | Quantity | Quantity |
 | Unit price | Purchase price |
 | Purchase date | Purchase date |
@@ -219,7 +219,7 @@ created before you confirm.
 
 ## Order fields (HomeBox custom fields)
 
-When the option **Save the order as custom fields** is on for the target instance (see
+When the option **Save the order as custom fields** is on for the target instance and at least one field has a name (see
 [Configuration](/homebox-clipper/configuration/#order-fields-as-custom-fields)), an **Order fields** section appears under each
 product of the summary. It shows, before you confirm, the name and the value of each custom field that will be
 created on the item:

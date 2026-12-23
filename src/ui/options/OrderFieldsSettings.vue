@@ -72,10 +72,13 @@ const hasNameError = computed(() => ORDER_FIELD_ROLES.some((r) => nameErrors[r] 
 let stored: OrderFieldSettings = DEFAULT_ORDER_FIELD_SETTINGS;
 let queue: Promise<unknown> = Promise.resolve();
 let pending = 0;
+/** The last save of the names was refused: the success of a switch must not hide it. */
+let namesRefused = false;
 
 function apply(s: OrderFieldSettings) {
   stored = s;
-  enabled.value = s.enabled;
+  // A change made meanwhile stays shown while it waits for its write.
+  if (pending === 0) enabled.value = s.enabled;
   Object.assign(names, s.names);
 }
 
@@ -162,23 +165,29 @@ async function focusFirstError() {
 }
 
 /** Sends the settings; `null` when refused (the error is shown). */
-async function post(settings: OrderFieldSettings): Promise<OrderFieldSettings | null> {
+async function post(change: Partial<OrderFieldSettings>): Promise<OrderFieldSettings | null> {
+  const settings = { ...stored, ...change };
+  const refused = (code: ErrorCode) => {
+    error.value = code;
+    if (change.names) namesRefused = true;
+    return null;
+  };
+  announce.value = '';
   try {
     const res = await send({
       type: 'order-fields/set',
       instanceId: props.instance.id,
       settings,
     });
-    if (!res?.ok) {
-      error.value = res ? res.error : 'BAD_MESSAGE';
-      return null;
+    if (!res?.ok) return refused(res ? res.error : 'BAD_MESSAGE');
+    if (!namesRefused) {
+      error.value = null;
+      announce.value = t('orderFields.saved');
     }
-    announce.value = t('orderFields.saved');
     stored = isOrderFieldSettings(res.value?.settings) ? res.value.settings : settings;
     return stored;
   } catch {
-    error.value = 'BAD_MESSAGE';
-    return null;
+    return refused('BAD_MESSAGE');
   }
 }
 
@@ -186,9 +195,10 @@ async function post(settings: OrderFieldSettings): Promise<OrderFieldSettings | 
 function write(change: Partial<OrderFieldSettings>): Promise<OrderFieldSettings | null> {
   announce.value = '';
   error.value = null;
+  namesRefused = false;
   pending++;
   const run = queue
-    .then(() => post({ ...stored, ...change }))
+    .then(() => post(change))
     .finally(() => {
       if (--pending === 0) enabled.value = stored.enabled;
     });
