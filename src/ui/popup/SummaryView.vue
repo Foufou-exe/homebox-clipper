@@ -568,8 +568,10 @@ let formScroll = 0;
 watch(
   () => dialog.value.kind,
   async (kind, before) => {
-    const scroller = root.value?.closest('.content');
-    if (!scroller) return;
+    const content = root.value?.closest('.content');
+    if (!content) return;
+    // Window lower than the popup: .content no longer scrolls, the page does (App.vue).
+    const scroller = getComputedStyle(content).overflowY === 'visible' ? document.documentElement : content;
     if (!isQuestion(before)) formScroll = scroller.scrollTop;
     await nextTick();
     if (root.value) scroller.scrollTop = isQuestion(kind) ? 0 : formScroll;

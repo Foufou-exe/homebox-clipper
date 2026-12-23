@@ -189,7 +189,8 @@ label.hb-switch, label.hb-segmented__option, label.hb-choice { margin: 0; }
 
 /* ---------- Contraste élevé du système : les fonds disparaissent, l'état passe par les couleurs système ---------- */
 @media (forced-colors: active) {
-  .hb-switch__input, .hb-choice input, .hb-segmented__option:has(input:checked) { forced-color-adjust: none; }
+  /* Ces contrôles gardent leurs couleurs, donc aussi celle du focus : elle doit venir du système. */
+  .hb-switch__input, .hb-choice input, .hb-segmented__option:has(input:checked) { forced-color-adjust: none; --color-focus: CanvasText; }
   .hb-switch__input { background: Canvas; box-shadow: inset 0 0 0 1px ButtonText; }
   .hb-switch__input::after { background: ButtonText; }
   .hb-switch__input:checked { background: Highlight; }

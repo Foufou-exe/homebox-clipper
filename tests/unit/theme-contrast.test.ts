@@ -177,3 +177,18 @@ describe('popup lower than 600 px (#238)', () => {
     expect(popup.slice(popup.indexOf('<style'))).not.toMatch(/height:[^;]*\d[sld]?vh/);
   });
 });
+
+describe('high contrast mode (#238)', () => {
+  const read = (file: string) => readFileSync(resolve(__dirname, '../../src/ui', file), 'utf8');
+
+  // A control that keeps its own colours also keeps the app's focus colour, which the system palette ignores.
+  it.each(['styles/components.css', 'options/App.vue'])('%s: the focus ring of an opted-out control takes a system colour', (file) => {
+    const rules = [...read(file).matchAll(/\{[^{}]*forced-color-adjust: none;[^{}]*\}/g)].map((m) => m[0]);
+    expect(rules.length).toBeGreaterThan(0);
+    for (const rule of rules) expect(rule).toContain('--color-focus: CanvasText;');
+  });
+
+  it('under 900 px the ring of the current menu entry is drawn inside it, on Highlight', () => {
+    expect(read('options/App.vue')).toMatch(/\(forced-colors: active\) and \(max-width: 900px\)[^@]*--color-focus: HighlightText;/);
+  });
+});

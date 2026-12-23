@@ -389,6 +389,13 @@ async function remove() {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
+    --color-focus: CanvasText; /* this entry keeps its colours: its ring would keep the app's one */
+  }
+}
+@media (forced-colors: active) and (max-width: 900px) {
+  .side-nav a[aria-current='true'] {
+    --color-focus: HighlightText; /* the ring is drawn inside the entry, on Highlight */
+    outline-offset: -4px; /* at the very edge a light ring would merge with the page around */
   }
 }
 .intro {
