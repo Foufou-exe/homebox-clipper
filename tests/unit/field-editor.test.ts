@@ -3,6 +3,9 @@ import { reactive } from 'vue';
 import type { ImportDraft } from '@/shared/types';
 import FieldEditor from '@/ui/components/FieldEditor.vue';
 import { draft as makeDraft } from '../contract/orchestrator-harness';
+import { loadCatalog } from './i18n-harness';
+
+const fr = loadCatalog('fr');
 
 const mountEditor = (over: Partial<ImportDraft> = {}, missing?: string[]) => {
   const model = reactive(makeDraft({ documents: [], ...over }));
@@ -62,10 +65,22 @@ describe('FieldEditor', () => {
     expect(mountEditor({ currency: 'EUR' }).find('.warn').exists()).toBe(false);
   });
 
-  it('lists the validation errors in an alert', async () => {
-    const w = mountEditor({ name: '' });
-    expect(w.find('ul.errors[role="alert"]').exists()).toBe(true);
-    await input(w, 'name').setValue('Clavier');
-    expect(w.find('ul.errors').exists()).toBe(false);
+  it.each([
+    ['name', '', 'fields.errors.nameRequired', 'Clavier'],
+    ['price', '-5', 'fields.errors.priceInvalid', '5'],
+    ['qty', '0', 'fields.errors.quantityInvalid', '1'],
+    ['date', '2999-01-01', 'fields.errors.dateInFuture', '2026-10-22'],
+    ['seller', 'x'.repeat(256), 'fields.errors.sellerTooLong', 'Amazon'],
+  ])('an invalid %s is marked, with its error tied to the field', async (suffix, bad, message, good) => {
+    const w = mountEditor();
+    expect(w.findAll('[role="alert"]')).toHaveLength(0);
+    await input(w, suffix).setValue(bad);
+    expect(input(w, suffix).attributes('aria-invalid')).toBe('true');
+    const alert = w.get('[role="alert"]');
+    expect(alert.text()).toBe(fr[message]);
+    expect(input(w, suffix).attributes('aria-describedby')).toBe(alert.attributes('id'));
+    await input(w, suffix).setValue(good);
+    expect(w.findAll('[role="alert"]')).toHaveLength(0);
+    expect(input(w, suffix).attributes('aria-invalid')).toBeUndefined();
   });
 });

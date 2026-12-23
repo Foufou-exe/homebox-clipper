@@ -167,7 +167,8 @@ configurées avant cette version). Quand elle est activée, chaque objet import�
 page de commande du marchand, à un clic dans HomeBox (voir [Utilisation](/homebox-clipper/fr/usage/#lien-vers-la-page-de-commande)). Le lien pointe
 vers le site du marchand et est enregistré dans HomeBox : l'aide de l'option le précise. Les notes restent identiques.
 
-- L'option peut être lue et modifiée pendant que l'extension est verrouillée (pas de clé, pas de réseau).
+- L'option est enregistrée dès que vous la changez. Elle peut être lue et modifiée pendant que l'extension est verrouillée
+  (pas de clé, pas de réseau).
 - Seule l'option est stockée (`orderLinkByInstance`, `storage.local`). Elle est effacée avec l'instance ou avec
   **Supprimer la configuration**.
 - L'instance a besoin des pièces jointes externes de HomeBox (présentes depuis la 0.26.0, version minimale de
@@ -180,7 +181,8 @@ configurées avant cette version). Quand elle est activée, chaque objet import�
 le numéro de commande, le marchand et l'adresse de la page de commande (voir [Utilisation](/homebox-clipper/fr/usage/#champs-de-commande-champs-personnalisés-homebox)).
 Les notes restent identiques.
 
-- Sous l'option, les noms des trois champs peuvent être modifiés ; ce sont `Order number`, `Merchant` et `Order URL` par
+- L'option est enregistrée dès que vous la changez. En dessous, les noms des trois champs peuvent être modifiés, puis
+  enregistrés avec **Enregistrer** ; ce sont `Order number`, `Merchant` et `Order URL` par
   défaut (noms de données HomeBox, identiques dans toutes les langues). **Rétablir les noms par défaut** les remet.
 - Tant que l'extension est déverrouillée, chaque champ de nom suggère les noms des champs personnalisés déjà utilisés dans **cette
   instance uniquement** (les noms seulement, jamais leurs valeurs ; ils ne sont pas conservés). Tant qu'elle est verrouillée, l'option et les

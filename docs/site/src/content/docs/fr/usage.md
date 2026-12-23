@@ -274,7 +274,7 @@ suggestions. Les liens de facture sont cochés ; les autres PDF de la page sont 
 produit sont toujours à saisir. Vérifiez chaque valeur avant de confirmer.
 
 Sur une page qui n'est pas une commande Amazon et où rien n'est trouvé (page produit, autre site), l'extension affiche « Aucun achat
-détecté sur cette page. », la liste des boutiques Amazon prises en charge (avec « (en test) » après les boutiques encore
+détecté sur cette page. », la liste des boutiques prises en charge (avec « (en test) » après les boutiques encore
 en test) et une invitation à signaler une page mal détectée avec le lien Support, puis propose un formulaire vide. Remplissez-le et, si besoin, joignez un PDF depuis votre
 ordinateur avec **Choisir un PDF…** (type : *Facture*, *Manuel*, *Garantie*, *Bon de livraison* ou *Bon de commande*).
 Le type de chaque document peut encore être modifié sur sa ligne avant de confirmer.
@@ -314,7 +314,7 @@ Si quelque chose est trouvé, la fenêtre « Un objet semblable existe déjà da
 produit concerné, d'abord une section **Doublon sûr**, puis une section **Ressemblances** (5 au plus par
 produit, avec une mention quand il y en a d'autres). Chaque objet est affiché avec son nom dans HomeBox et un lien qui l'ouvre.
 Vous choisissez **Créer quand même** ou **Annuler** : rien n'est créé, ignoré ni fusionné tant que vous n'avez pas choisi, et
-Annuler vous ramène au récapitulatif avec vos choix intacts. Des variantes d'un produit (par exemple « 1 To » et
+Annuler (ou Échap) vous ramène au récapitulatif avec vos choix intacts. Des variantes d'un produit (par exemple « 1 To » et
 « 2 To ») peuvent être signalées : ouvrez l'objet pour comparer.
 
 ### Compléter l'objet existant

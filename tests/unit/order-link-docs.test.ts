@@ -103,7 +103,7 @@ describe('locales (en and fr synchronized)', () => {
   );
 
   it('the same keys exist in both languages and none is empty', () => {
-    expect(keys.length).toBeGreaterThanOrEqual(13);
+    expect(keys.length).toBeGreaterThanOrEqual(12);
     for (const k of keys) {
       expect(fr[k], k).toBeTruthy();
       expect(en[k], k).toBeTruthy();

@@ -67,7 +67,13 @@ const suggestionRole = ref<OrderFieldRole>('orderNumber');
 const comboState = computed(() => (props.locked ? 'locked' : suggestionState.value));
 const hasNameError = computed(() => ORDER_FIELD_ROLES.some((r) => nameErrors[r] !== null));
 
+/** Settings as stored, apart from the names being typed and a switch being saved. */
+let stored: OrderFieldSettings = { enabled: false, names: { ...DEFAULT_ORDER_FIELD_NAMES } };
+let queue: Promise<unknown> = Promise.resolve();
+let pending = 0;
+
 function apply(s: OrderFieldSettings) {
+  stored = s;
   enabled.value = s.enabled;
   Object.assign(names, s.names);
 }
@@ -153,7 +159,48 @@ async function focusFirstError() {
   root.value?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus();
 }
 
-async function save() {
+/** Sends the settings; `null` when refused (the error is shown). */
+async function post(settings: OrderFieldSettings): Promise<OrderFieldSettings | null> {
+  try {
+    const res = await send({
+      type: 'order-fields/set',
+      instanceId: props.instance.id,
+      settings,
+    });
+    if (!res?.ok) {
+      error.value = res ? res.error : 'BAD_MESSAGE';
+      return null;
+    }
+    announce.value = t('orderFields.saved');
+    stored = isOrderFieldSettings(res.value?.settings) ? res.value.settings : settings;
+    return stored;
+  } catch {
+    error.value = 'BAD_MESSAGE';
+    return null;
+  }
+}
+
+/** One write at a time, each on top of what the previous one stored; after the last one the switch shows what is stored. */
+function write(change: Partial<OrderFieldSettings>): Promise<OrderFieldSettings | null> {
+  announce.value = '';
+  error.value = null;
+  pending++;
+  const run = queue
+    .then(() => post({ ...stored, ...change }))
+    .finally(() => {
+      if (--pending === 0) enabled.value = stored.enabled;
+    });
+  queue = run;
+  return run;
+}
+
+/** The switch is saved at once, with the stored names: those being typed wait for their own button. */
+function onEnabled(event: Event) {
+  enabled.value = (event.target as HTMLInputElement).checked;
+  void write({ enabled: enabled.value });
+}
+
+async function saveNames() {
   announce.value = '';
   error.value = null;
   if (!validate()) {
@@ -161,28 +208,17 @@ async function save() {
     return;
   }
   busy.value = true;
-  try {
-    const trimmed = byRole('');
-    for (const role of ORDER_FIELD_ROLES) trimmed[role] = names[role].trim();
-    const res = await send({
-      type: 'order-fields/set',
-      instanceId: props.instance.id,
-      settings: { enabled: enabled.value, names: trimmed },
-    });
-    if (!res?.ok) {
-      error.value = res ? res.error : 'BAD_MESSAGE';
-      return;
-    }
-    if (isOrderFieldSettings(res.value?.settings)) apply(res.value.settings);
-    announce.value = t('orderFields.saved');
-  } catch {
-    error.value = 'BAD_MESSAGE';
-  } finally {
-    busy.value = false;
-  }
+  const trimmed = byRole('');
+  for (const role of ORDER_FIELD_ROLES) trimmed[role] = names[role].trim();
+  const written = await write({ names: trimmed });
+  if (written) Object.assign(names, written.names);
+  busy.value = false;
 }
 
-onMounted(load);
+// A change made before the first read ends waits for it: it must not write the default names over the stored ones.
+onMounted(() => {
+  queue = load();
+});
 // Locking forgets the suggestions: they are read again, unlocked, at the next focus.
 watch(
   () => props.locked,
@@ -200,11 +236,12 @@ watch(
     <div class="check hb-switch">
       <input
         :id="boxId"
-        v-model="enabled"
+        :checked="enabled"
         class="hb-switch__input"
         type="checkbox"
         role="switch"
         :aria-describedby="helpId"
+        @change="onEnabled"
       />
       <div class="hb-switch__text">
         <label class="hb-switch__label" :for="boxId">{{ t('orderFields.optionLabel') }}</label>
@@ -212,7 +249,7 @@ watch(
       </div>
     </div>
     <ErrorBanner v-if="error" :code="error" :instance="instance.name" />
-    <div v-if="enabled || hasNameError" class="names">
+    <div v-if="enabled" class="names">
       <p v-if="locked" class="muted help">{{ t('orderFields.unlockForSuggestions') }}</p>
       <div v-for="role in ORDER_FIELD_ROLES" :key="role" class="name">
         <FieldNameCombobox
@@ -248,10 +285,10 @@ watch(
       <button type="button" class="link hb-btn hb-btn--ghost" @click="resetNames">
         {{ t('orderFields.resetNames') }}
       </button>
+      <button class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="saveNames">
+        {{ t('orderFields.save') }}
+      </button>
     </div>
-    <button class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="save">
-      {{ t('orderFields.save') }}
-    </button>
     <output class="announce">{{ announce }}</output>
   </div>
 </template>

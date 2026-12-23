@@ -19,44 +19,58 @@ const boxId = `${uid}-enabled`;
 const helpId = `${uid}-help`;
 const enabled = ref(false);
 const error = ref<ErrorCode | null>(null);
-const busy = ref(false);
 const announce = ref('');
+/** Value in the settings, apart from a change being saved. */
+let stored = false;
+let queue: Promise<unknown> = Promise.resolve();
+let pending = 0;
 
 async function load() {
   try {
     const res = await send({ type: 'order-link/get', instanceId: props.instance.id });
     if (res?.ok && isOrderLinkSettings(res.value?.settings))
-      enabled.value = res.value.settings.enabled;
+      enabled.value = stored = res.value.settings.enabled;
     else if (res && !res.ok) error.value = res.error;
   } catch {
     // the default (off) stays shown
   }
 }
 
-async function save() {
-  announce.value = '';
-  error.value = null;
-  busy.value = true;
+async function post(wanted: boolean) {
   try {
     const res = await send({
       type: 'order-link/set',
       instanceId: props.instance.id,
-      settings: { enabled: enabled.value },
+      settings: { enabled: wanted },
     });
     if (!res?.ok) {
       error.value = res ? res.error : 'BAD_MESSAGE';
       return;
     }
-    if (isOrderLinkSettings(res.value?.settings)) enabled.value = res.value.settings.enabled;
+    stored = wanted;
     announce.value = t('orderLink.saved');
   } catch {
     error.value = 'BAD_MESSAGE';
-  } finally {
-    busy.value = false;
   }
 }
 
-onMounted(load);
+/** Saved at each change, one write at a time; after the last one the switch shows what is stored. */
+function onEnabled(event: Event) {
+  const wanted = (event.target as HTMLInputElement).checked;
+  enabled.value = wanted;
+  announce.value = '';
+  error.value = null;
+  pending++;
+  queue = queue
+    .then(() => post(wanted))
+    .finally(() => {
+      if (--pending === 0) enabled.value = stored;
+    });
+}
+
+onMounted(() => {
+  queue = load();
+});
 </script>
 
 <template>
@@ -64,11 +78,12 @@ onMounted(load);
     <div class="check hb-switch">
       <input
         :id="boxId"
-        v-model="enabled"
+        :checked="enabled"
         class="hb-switch__input"
         type="checkbox"
         role="switch"
         :aria-describedby="helpId"
+        @change="onEnabled"
       />
       <div class="hb-switch__text">
         <label class="hb-switch__label" :for="boxId">{{ t('orderLink.optionLabel') }}</label>
@@ -76,9 +91,6 @@ onMounted(load);
       </div>
     </div>
     <ErrorBanner v-if="error" :code="error" :instance="instance.name" />
-    <button class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="save">
-      {{ t('orderLink.save') }}
-    </button>
     <output class="announce">{{ announce }}</output>
   </div>
 </template>

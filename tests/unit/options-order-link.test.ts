@@ -85,11 +85,10 @@ describe('order link setting (spec 025)', () => {
     expect(w.get(`#${CSS.escape(id)}`).text()).toBe(fr['orderLink.optionHelp']);
   });
 
-  it('S4: checking then saving sends order-link/set for this instance', async () => {
+  it('S4: checking the box sends, at once, order-link/set for this instance', async () => {
     serve();
     const w = await mountField();
     await box(w).setValue(true);
-    await w.get('button').trigger('click');
     await flushPromises();
     expect(sent('order-link/set')).toEqual([
       { type: 'order-link/set', instanceId: 'inst-a', settings: { enabled: true } },
@@ -108,7 +107,6 @@ describe('order link setting (spec 025)', () => {
     serve();
     const w = await mountField(true);
     await box(w).setValue(true);
-    await w.get('button').trigger('click');
     await flushPromises();
     expect(sent('order-link/set')).toHaveLength(1);
     const types = vi.mocked(send).mock.calls.map(([m]) => (m as { type: string }).type);
@@ -119,10 +117,11 @@ describe('order link setting (spec 025)', () => {
     serve({ 'order-link/set': () => fail('INSTANCE_NOT_FOUND') });
     const w = await mountField();
     await box(w).setValue(true);
-    await w.get('button').trigger('click');
     await flushPromises();
     expect(w.find('output').text()).toBe('');
     expect(w.text()).toContain(fr['error.INSTANCE_NOT_FOUND']!.slice(0, 20));
+    // The box shows what is stored.
+    expect(box(w).element.checked).toBe(false);
   });
 
   it('S8: a failed read keeps the default (off)', async () => {
@@ -138,5 +137,15 @@ describe('order link setting (spec 025)', () => {
     const b = await mountField(false, inst({ id: 'inst-b', name: 'Atelier' }));
     expect(box(a).element.checked).toBe(false);
     expect(box(b).element.checked).toBe(true);
+  });
+
+  it('S10: two quick changes both refused: the switch shows what is stored', async () => {
+    serve({ 'order-link/set': () => fail('INSTANCE_NOT_FOUND') });
+    const w = await mountField();
+    void box(w).setValue(true);
+    void box(w).setValue(false);
+    await flushPromises();
+    expect(sent('order-link/set')).toHaveLength(2);
+    expect(box(w).element.checked).toBe(false);
   });
 });

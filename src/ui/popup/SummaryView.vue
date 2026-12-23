@@ -558,6 +558,22 @@ const choiceOf = (key: string): LineChoice => choiceIn(lineChoices, key);
 /** Previews in flight: the primary button is disabled, a second click does nothing. */
 const previewing = ref(false);
 const addButton = ref<HTMLButtonElement | null>(null);
+const noInvoiceBack = ref<HTMLButtonElement | null>(null);
+
+const root = ref<HTMLElement | null>(null);
+const isQuestion = (kind: Dialog['kind']) => kind !== 'none' && kind !== 'checking';
+let formScroll = 0;
+/** A question is read from its top; the form comes back where it was. */
+watch(
+  () => dialog.value.kind,
+  async (kind, before) => {
+    const scroller = root.value?.closest('.content');
+    if (!scroller) return;
+    if (!isQuestion(before)) formScroll = scroller.scrollTop;
+    await nextTick();
+    if (root.value) scroller.scrollTop = isQuestion(kind) ? 0 : formScroll;
+  },
+);
 const backButton = ref<HTMLButtonElement | null>(null);
 
 onMounted(async () => {
@@ -692,6 +708,8 @@ async function onAdd() {
   if (!canSubmit.value) return;
   if (selectedDocs.value.length === 0) {
     dialog.value = { kind: 'no-invoice' };
+    await nextTick();
+    noInvoiceBack.value?.focus();
     return;
   }
   await checkDuplicates();
@@ -749,8 +767,8 @@ async function checkDuplicates() {
   await submit();
 }
 
-/** "Cancel": back to the summary, every choice intact (US1-3). */
-async function cancelDuplicateDialog() {
+/** "Cancel" or "Back": the summary again, every choice intact (US1-3). */
+async function closeDialog() {
   if (previewing.value) return; // spec 021: the previews in flight would reopen a dialog
   dialog.value = { kind: 'none' };
   await nextTick();
@@ -924,7 +942,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
 </script>
 
 <template>
-  <section class="summary">
+  <section ref="root" class="summary">
     <button
       v-if="detected"
       ref="backButton"
@@ -949,223 +967,233 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
     <p v-if="loading" class="muted" role="status">{{ t('summary.detecting') }}</p>
 
     <template v-else>
-      <div v-if="detectError === 'NOT_AN_ORDER_PAGE'" role="alert">
-        <details class="hb-section not-order">
-          <summary class="hb-section__summary">
-            <span class="hb-section__label">{{ errorMessage(detectError) }}</span>
-            <Icon name="chev" class="hb-section__chev" />
-          </summary>
-          <div class="hb-section__content">
-            <p class="muted">{{ t('summary.supportedStores', [supportedStores]) }}</p>
-            <p class="muted">{{ t('summary.reportHint') }}</p>
-          </div>
-        </details>
-      </div>
-      <ErrorBanner v-else-if="detectError" :code="detectError" tone="warning" />
-      <ErrorBanner v-for="w in warnings" :key="w" :code="w" tone="warning" />
-      <template v-if="tagState === 'unavailable'">
-        <ErrorBanner code="TAGS_UNAVAILABLE" tone="warning" :instance="errorInstance" />
-        <p class="muted">{{ t('tags.unavailableHelp') }}</p>
-      </template>
-      <!-- Spec 018: a template list that cannot be read never blocks an import without template (US5-3). -->
-      <ErrorBanner v-if="templateState === 'unavailable'" :code="templateError" tone="warning" :instance="errorInstance">
-        <button class="hb-btn hb-btn--secondary" type="button" :disabled="submitting || dialog.kind !== 'none'" @click="loadTemplates">{{ t('templates.retry') }}</button>
-      </ErrorBanner>
-      <output v-if="defaultTpl.state === 'unavailable'" class="muted">{{ t('templates.defaultNotApplied') }}</output>
-      <output v-if="defaultTpl.state === 'missing'" class="muted">{{ t('templates.defaultMissing') }}</output>
-      <p class="visually-hidden" aria-live="polite">{{ templateAnnounce }}</p>
-      <p v-if="detectError" class="muted">{{ t('summary.manualHint') }}</p>
-      <p v-if="purchase?.source === 'generic'" class="muted generic-hint">{{ t('summary.genericHint') }}</p>
-
-      <OrderLocationField
-        v-if="multi"
-        v-model="orderModel"
-        :state="locState"
-        :error="locError"
-        :options="locations"
-        :multi="true"
-        :instance="errorInstance"
-        :invalid="lines.some((l) => l.location === 'inherit' && needsLocation(l))"
-      />
-
-      <h2 v-if="purchase && multi" class="section-title">{{ t('summary.detectedProducts') }}</h2>
-      <div v-for="line in lines" :key="line.key" class="line">
-        <label v-if="lines.length > 1" class="pick">
-          <input v-model="line.selected" type="checkbox" />
-          <span>{{ line.draft.name || t('summary.unnamedProduct') }}</span>
-        </label>
-        <div v-if="line.selected && line.draft.photo" class="photo">
-          <img :src="line.draft.photo.url" alt="" referrerpolicy="no-referrer" width="64" height="64" @error="onPhotoError(line)" />
-          <div>
-            <label class="pick">
-              <input v-model="line.draft.photo.include" type="checkbox" :disabled="photoErrors.has(line.key)" />
-              <span>{{ t('summary.photoInclude') }}</span>
-            </label>
-            <p v-if="photoErrors.has(line.key)" class="muted" role="status">{{ t('summary.photoLoadFailed') }}</p>
-          </div>
+      <!-- A question replaces the form (issue #238): its title in view, nothing editable behind. The entries are kept.
+           Inert during the checks: what is sent is what was checked. -->
+      <div v-show="!isQuestion(dialog.kind)" class="form" :inert="dialog.kind === 'checking'">
+        <div v-if="detectError === 'NOT_AN_ORDER_PAGE'" role="alert">
+          <details class="hb-section not-order">
+            <summary class="hb-section__summary">
+              <span class="hb-section__label">{{ errorMessage(detectError) }}</span>
+              <Icon name="chev" class="hb-section__chev" />
+            </summary>
+            <div class="hb-section__content">
+              <p class="muted">{{ t('summary.supportedStores', [supportedStores]) }}</p>
+              <p class="muted">{{ t('summary.reportHint') }}</p>
+            </div>
+          </details>
         </div>
-        <p v-else-if="line.selected && line.product" class="photo muted">{{ t('summary.photoNone') }}</p>
-        <FieldEditor v-if="line.selected" v-model="line.draft" :missing="missingFields(purchase, line.product)" :suggested="suggestedFields(purchase, line.product)" />
-        <EntityTypePicker
-          v-if="line.selected && entityTypeView"
-          :options="entityTypeView.types"
-          :model-value="entityTypes.selectedFor(line.key)"
-          :default-id="entityTypeView.defaultId"
-          :product-name="productName(line)"
-          :disabled="submitting || dialog.kind !== 'none'"
-          @update:model-value="entityTypes.choose(line.key, $event)"
+        <ErrorBanner v-else-if="detectError" :code="detectError" tone="warning" />
+        <ErrorBanner v-for="w in warnings" :key="w" :code="w" tone="warning" />
+        <template v-if="tagState === 'unavailable'">
+          <ErrorBanner code="TAGS_UNAVAILABLE" tone="warning" :instance="errorInstance" />
+          <p class="muted">{{ t('tags.unavailableHelp') }}</p>
+        </template>
+        <!-- Spec 018: a template list that cannot be read never blocks an import without template (US5-3). -->
+        <ErrorBanner v-if="templateState === 'unavailable'" :code="templateError" tone="warning" :instance="errorInstance">
+          <button class="hb-btn hb-btn--secondary" type="button" :disabled="submitting || dialog.kind !== 'none'" @click="loadTemplates">{{ t('templates.retry') }}</button>
+        </ErrorBanner>
+        <output v-if="defaultTpl.state === 'unavailable'" class="muted">{{ t('templates.defaultNotApplied') }}</output>
+        <output v-if="defaultTpl.state === 'missing'" class="muted">{{ t('templates.defaultMissing') }}</output>
+        <p class="visually-hidden" aria-live="polite">{{ templateAnnounce }}</p>
+        <p v-if="detectError" class="muted">{{ t('summary.manualHint') }}</p>
+        <p v-if="purchase?.source === 'generic'" class="muted generic-hint">{{ t('summary.genericHint') }}</p>
+
+        <OrderLocationField
+          v-if="multi"
+          v-model="orderModel"
+          :state="locState"
+          :error="locError"
+          :options="locations"
+          :multi="true"
+          :instance="errorInstance"
+          :invalid="lines.some((l) => l.location === 'inherit' && needsLocation(l))"
         />
-        <template v-if="line.selected && templateState === 'ready'">
-          <TemplatePicker
-            :options="templateOptions"
-            :model-value="line.template.id"
+
+        <h2 v-if="purchase && multi" class="section-title">{{ t('summary.detectedProducts') }}</h2>
+        <div v-for="line in lines" :key="line.key" class="line">
+          <label v-if="lines.length > 1" class="pick">
+            <input v-model="line.selected" type="checkbox" />
+            <span>{{ line.draft.name || t('summary.unnamedProduct') }}</span>
+          </label>
+          <div v-if="line.selected && line.draft.photo" class="photo">
+            <img :src="line.draft.photo.url" alt="" referrerpolicy="no-referrer" width="64" height="64" @error="onPhotoError(line)" />
+            <div>
+              <label class="pick">
+                <input v-model="line.draft.photo.include" type="checkbox" :disabled="photoErrors.has(line.key)" />
+                <span>{{ t('summary.photoInclude') }}</span>
+              </label>
+              <p v-if="photoErrors.has(line.key)" class="muted" role="status">{{ t('summary.photoLoadFailed') }}</p>
+            </div>
+          </div>
+          <p v-else-if="line.selected && line.product" class="photo muted">{{ t('summary.photoNone') }}</p>
+          <FieldEditor v-if="line.selected" v-model="line.draft" :missing="missingFields(purchase, line.product)" :suggested="suggestedFields(purchase, line.product)" />
+          <EntityTypePicker
+            v-if="line.selected && entityTypeView"
+            :options="entityTypeView.types"
+            :model-value="entityTypes.selectedFor(line.key)"
+            :default-id="entityTypeView.defaultId"
             :product-name="productName(line)"
             :disabled="submitting || dialog.kind !== 'none'"
-            @update:model-value="chooseTemplate(line, $event)"
+            @update:model-value="entityTypes.choose(line.key, $event)"
           />
-          <output v-if="line.template.state === 'loading'" class="muted">{{ t('templates.loading') }}</output>
-          <ErrorBanner v-if="line.template.state === 'error'" code="TEMPLATE_NOT_FOUND" />
-          <TemplateSection
-            v-if="line.template.state === 'ready'"
-            v-model="line.template"
-            :product-name="productName(line)"
-            :merged-names="mergedOf(line)"
-          />
-        </template>
-        <IdentifiersSection
-          v-if="line.selected"
-          v-model="line.identifiers"
-          :keys="identifierKeysOf(line)"
-          :id-prefix="`${uid}-${line.key}`"
-        />
-        <OrderFieldsSection
-          v-if="line.selected && orderOn"
-          v-model="line.orderFields"
-          :rows="rowsOf(line)"
-          :id-prefix="`${uid}-${line.key}-orderfields`"
-        />
-        <OrderLinkField
-          v-if="line.selected && orderLinkOn && linkUrlOf(line)"
-          v-model="line.orderLink"
-          :url="linkUrlOf(line) ?? ''"
-          :id-prefix="`${uid}-${line.key}`"
-        />
-        <ErrorBanner v-if="line.selected && loadFailed.has(line.key)" :code="loadFailed.get(line.key)!.code" tone="warning">
-          <p class="failed-name">{{ t('templates.loadFailed', [loadFailed.get(line.key)!.name]) }}</p>
-          <button class="hb-btn hb-btn--secondary" type="button" :disabled="submitting || dialog.kind !== 'none'" @click="chooseTemplate(line, loadFailed.get(line.key)!.id)">
-            {{ t('templates.retry') }}
-          </button>
-        </ErrorBanner>
-        <p v-if="multi && needsLocation(line)" class="required" role="alert">
-          {{ locationRequiredMessage }}
-        </p>
-        <WarrantyField
-          v-if="line.selected"
-          v-model="line.draft.warranty"
-          :reason="line.warrantyReason"
-          :purchase-date="line.draft.purchaseDate"
-          :multi="multi"
-          :product-name="productName(line)"
-          :manual-months="manualMonths"
-        />
-        <TagPicker
-          v-if="line.selected"
-          v-model:lines="line.tags"
-          :options="tagOptions"
-          :state="tagState"
-          :product-name="productName(line)"
-        />
-        <div v-if="multi && line.selected && locState === 'ready' && locations.length > 0" class="product-location">
-          <template v-if="line.location === 'inherit'">
-            <span class="muted">{{ effectiveLocation(line) ? t('location.inherited', [effectiveLocation(line)!.path.at(-1) ?? '']) : t('location.none') }}</span>
+          <template v-if="line.selected && templateState === 'ready'">
+            <TemplatePicker
+              :options="templateOptions"
+              :model-value="line.template.id"
+              :product-name="productName(line)"
+              :disabled="submitting || dialog.kind !== 'none'"
+              @update:model-value="chooseTemplate(line, $event)"
+            />
+            <output v-if="line.template.state === 'loading'" class="muted">{{ t('templates.loading') }}</output>
+            <ErrorBanner v-if="line.template.state === 'error'" code="TEMPLATE_NOT_FOUND" />
+            <TemplateSection
+              v-if="line.template.state === 'ready'"
+              v-model="line.template"
+              :product-name="productName(line)"
+              :merged-names="mergedOf(line)"
+            />
           </template>
-          <template v-else>
-            <span class="muted">{{ t('location.productLabel') }} :</span>
-            <strong>{{ locationText(line.location) }}</strong>
+          <IdentifiersSection
+            v-if="line.selected"
+            v-model="line.identifiers"
+            :keys="identifierKeysOf(line)"
+            :id-prefix="`${uid}-${line.key}`"
+          />
+          <OrderFieldsSection
+            v-if="line.selected && orderOn"
+            v-model="line.orderFields"
+            :rows="rowsOf(line)"
+            :id-prefix="`${uid}-${line.key}-orderfields`"
+          />
+          <OrderLinkField
+            v-if="line.selected && orderLinkOn && linkUrlOf(line)"
+            v-model="line.orderLink"
+            :url="linkUrlOf(line) ?? ''"
+            :id-prefix="`${uid}-${line.key}`"
+          />
+          <ErrorBanner v-if="line.selected && loadFailed.has(line.key)" :code="loadFailed.get(line.key)!.code" tone="warning">
+            <p class="failed-name">{{ t('templates.loadFailed', [loadFailed.get(line.key)!.name]) }}</p>
+            <button class="hb-btn hb-btn--secondary" type="button" :disabled="submitting || dialog.kind !== 'none'" @click="chooseTemplate(line, loadFailed.get(line.key)!.id)">
+              {{ t('templates.retry') }}
+            </button>
+          </ErrorBanner>
+          <p v-if="multi && needsLocation(line)" class="required" role="alert">
+            {{ locationRequiredMessage }}
+          </p>
+          <WarrantyField
+            v-if="line.selected"
+            v-model="line.draft.warranty"
+            :reason="line.warrantyReason"
+            :purchase-date="line.draft.purchaseDate"
+            :multi="multi"
+            :product-name="productName(line)"
+            :manual-months="manualMonths"
+          />
+          <TagPicker
+            v-if="line.selected"
+            v-model:lines="line.tags"
+            :options="tagOptions"
+            :state="tagState"
+            :product-name="productName(line)"
+          />
+          <div v-if="multi && line.selected && locState === 'ready' && locations.length > 0" class="product-location">
+            <template v-if="line.location === 'inherit'">
+              <span class="muted">{{ effectiveLocation(line) ? t('location.inherited', [effectiveLocation(line)!.path.at(-1) ?? '']) : t('location.none') }}</span>
+            </template>
+            <template v-else>
+              <span class="muted">{{ t('location.productLabel') }} :</span>
+              <strong>{{ locationText(line.location) }}</strong>
+              <button
+                class="link hb-link"
+                type="button"
+                :aria-label="t('location.useOrderFor', [productName(line)])"
+                @click="useOrderLocation(line)"
+              >
+                {{ t('location.useOrder') }}
+              </button>
+            </template>
             <button
               class="link hb-link"
               type="button"
-              :aria-label="t('location.useOrderFor', [productName(line)])"
-              @click="useOrderLocation(line)"
+              :aria-label="t('location.editFor', [productName(line)])"
+              :aria-expanded="editingLines.has(line.key) ? 'true' : 'false'"
+              @click="toggleEdit(line)"
             >
-              {{ t('location.useOrder') }}
+              {{ t('location.edit') }}
             </button>
-          </template>
-          <button
-            class="link hb-link"
-            type="button"
-            :aria-label="t('location.editFor', [productName(line)])"
-            :aria-expanded="editingLines.has(line.key) ? 'true' : 'false'"
-            @click="toggleEdit(line)"
-          >
-            {{ t('location.edit') }}
-          </button>
-          <LocationPicker
-            v-if="editingLines.has(line.key)"
-            class="line-location"
-            :model-value="effectiveLocation(line)"
-            :options="locations"
-            :label="t('location.productLabelFor', [productName(line)])"
-            @update:model-value="setLineLocation(line, $event)"
-          />
+            <LocationPicker
+              v-if="editingLines.has(line.key)"
+              class="line-location"
+              :model-value="effectiveLocation(line)"
+              :options="locations"
+              :label="t('location.productLabelFor', [productName(line)])"
+              @update:model-value="setLineLocation(line, $event)"
+            />
+          </div>
         </div>
+
+        <OrderLocationField
+          v-if="!multi"
+          v-model="orderModel"
+          :state="locState"
+          :error="locError"
+          :options="locations"
+          :multi="false"
+          :instance="errorInstance"
+          :required-message="lines[0] && needsLocation(lines[0]) ? locationRequiredMessage : undefined"
+        />
+
+        <details class="hb-section" :open="documents.length > 0">
+          <summary class="hb-section__summary">
+            <span class="hb-section__label">{{ t('summary.documentsTitle') }}</span>
+            <Icon name="chev" class="hb-section__chev" />
+          </summary>
+          <div class="hb-section__content">
+            <ul class="docs">
+              <li v-for="d in documents" :key="d.doc.id">
+                <label class="pick">
+                  <input v-model="d.selected" type="checkbox" />
+                  <span>
+                    {{ d.doc.label }}
+                    <small class="muted">
+                      {{ d.doc.origin === 'detected' ? t('summary.originDetected') : t('summary.originLocal') }}
+                      {{ formatSize(d.doc.size) }}
+                    </small>
+                  </span>
+                </label>
+                <button v-if="d.doc.origin === 'manual'" class="link hb-link" type="button" @click="removeManual(d.doc.id)">
+                  {{ t('summary.remove') }}
+                </button>
+                <div class="kind-row">
+                  <label :for="`${uid}-kind-${d.doc.id}`" class="kind-label">{{ t('documents.kindShort') }}</label>
+                  <select
+                    :id="`${uid}-kind-${d.doc.id}`"
+                    v-model="d.doc.kind"
+                    class="kind hb-input"
+                    :aria-label="t('documents.kindFor', [d.doc.label])"
+                  >
+                    <option v-for="k in DOCUMENT_KIND_OPTIONS" :key="k" :value="k">{{ t(DOCUMENT_KIND_KEYS[k].label) }}</option>
+                  </select>
+                </div>
+              </li>
+              <li v-if="documents.length === 0" class="muted">{{ t('summary.noDocuments') }}</li>
+            </ul>
+            <DocumentPicker :allow-replace="documents.some((d) => d.doc.origin === 'detected')" @add="onPicked" />
+          </div>
+        </details>
       </div>
 
-      <OrderLocationField
-        v-if="!multi"
-        v-model="orderModel"
-        :state="locState"
-        :error="locError"
-        :options="locations"
-        :multi="false"
-        :instance="errorInstance"
-        :required-message="lines[0] && needsLocation(lines[0]) ? locationRequiredMessage : undefined"
-      />
-
-      <details class="hb-section" :open="documents.length > 0">
-        <summary class="hb-section__summary">
-          <span class="hb-section__label">{{ t('summary.documentsTitle') }}</span>
-          <Icon name="chev" class="hb-section__chev" />
-        </summary>
-        <div class="hb-section__content">
-          <ul class="docs">
-            <li v-for="d in documents" :key="d.doc.id">
-              <label class="pick">
-                <input v-model="d.selected" type="checkbox" />
-                <span>
-                  {{ d.doc.label }}
-                  <small class="muted">
-                    {{ d.doc.origin === 'detected' ? t('summary.originDetected') : t('summary.originLocal') }}
-                    {{ formatSize(d.doc.size) }}
-                  </small>
-                </span>
-              </label>
-              <button v-if="d.doc.origin === 'manual'" class="link hb-link" type="button" @click="removeManual(d.doc.id)">
-                {{ t('summary.remove') }}
-              </button>
-              <div class="kind-row">
-                <label :for="`${uid}-kind-${d.doc.id}`" class="kind-label">{{ t('documents.kindShort') }}</label>
-                <select
-                  :id="`${uid}-kind-${d.doc.id}`"
-                  v-model="d.doc.kind"
-                  class="kind hb-input"
-                  :aria-label="t('documents.kindFor', [d.doc.label])"
-                >
-                  <option v-for="k in DOCUMENT_KIND_OPTIONS" :key="k" :value="k">{{ t(DOCUMENT_KIND_KEYS[k].label) }}</option>
-                </select>
-              </div>
-            </li>
-            <li v-if="documents.length === 0" class="muted">{{ t('summary.noDocuments') }}</li>
-          </ul>
-          <DocumentPicker :allow-replace="documents.some((d) => d.doc.origin === 'detected')" @add="onPicked" />
-        </div>
-      </details>
-
-      <div v-if="dialog.kind === 'no-invoice'" class="dialog hb-card" role="alertdialog" aria-labelledby="noinv">
+      <div
+        v-if="dialog.kind === 'no-invoice'"
+        class="dialog hb-card"
+        role="alertdialog"
+        aria-labelledby="noinv"
+        @keydown.esc.prevent.stop="closeDialog"
+      >
         <p id="noinv">{{ t('summary.noInvoicePrompt') }}</p>
         <div class="actions">
           <button class="primary hb-btn" type="button" @click="checkDuplicates">{{ t('summary.createAnyway') }}</button>
-          <button class="hb-btn hb-btn--secondary" type="button" @click="dialog = { kind: 'none' }">{{ t('summary.back') }}</button>
+          <button ref="noInvoiceBack" class="hb-btn hb-btn--secondary" type="button" @click="closeDialog">{{ t('summary.back') }}</button>
         </div>
       </div>
 
@@ -1179,7 +1207,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
         :submitting="submitting"
         :id-prefix="uid"
         @choose="(key, choice) => lineChoices.set(key, choice)"
-        @cancel="cancelDuplicateDialog"
+        @cancel="closeDialog"
         @primary="onDuplicatesPrimary"
       />
       <CompletionDialog
@@ -1194,7 +1222,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
       <p v-for="(notice, i) in templateNotices" :key="i" class="required" role="alert">{{ notice }}</p>
       <ErrorBanner v-if="confirmError" :code="confirmError" :instance="errorInstance" />
 
-      <div class="actions footer">
+      <div v-show="!isQuestion(dialog.kind)" class="actions footer">
         <button ref="addButton" class="primary hb-btn hb-btn--lg" type="button" :disabled="!canSubmit" @click="onAdd">
           {{ dialog.kind === 'checking' ? t('summary.checking') : t('summary.add') }}
         </button>
@@ -1209,6 +1237,9 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+.form {
+  display: contents;
 }
 .line {
   display: flex;

@@ -74,7 +74,7 @@ const CABLE = 'Câble USB-C 2 m noir';
 const MOUSE = 'Logitech M185 Souris sans fil, Gris';
 const DRILL = 'Perceuse visseuse Bosch 18V';
 
-type Reply = Result<DuplicateCheck> | 'reject';
+type Reply = Result<DuplicateCheck> | Promise<Result<DuplicateCheck>> | 'reject';
 
 /** `duplicate/check` replies keyed by product name; any other product gets an empty result. */
 async function mountSummary(p: DetectedPurchase, replies: Record<string, Reply> = {}) {
@@ -146,6 +146,38 @@ describe('SummaryView: similar items in the duplicate dialog (015, US1)', () => 
     expect(a.attributes('target')).toBe('_blank');
     expect(a.attributes('rel')).toBe('noopener');
     expect(submitted(w)).toBeUndefined();
+  });
+
+  it('the dialog replaces the form (one "Annuler", nothing editable behind); Escape brings it back', async () => {
+    const w = await mountSummary(purchase([product('a', CABLE)]), {
+      [CABLE]: check({ similar: [item('s1', 'Cable usb c noir 2m')] }),
+    });
+    const form = w.find('.form').element as HTMLElement;
+    const footer = w.find('.footer').element as HTMLElement;
+    expect([form.style.display, footer.style.display]).toEqual(['', '']);
+    await add(w);
+    expect([form.style.display, footer.style.display]).toEqual(['none', 'none']);
+    await dialog(w).trigger('keydown', { key: 'Escape' });
+    await flushPromises();
+    expect(dialog(w).exists()).toBe(false);
+    expect([form.style.display, footer.style.display]).toEqual(['', '']);
+    expect(submitted(w)).toBeUndefined();
+  });
+
+  it('the form is inert while the check runs, and editable again after "Annuler"', async () => {
+    let reply!: (r: Result<DuplicateCheck>) => void;
+    const w = await mountSummary(purchase([product('a', CABLE)]), {
+      [CABLE]: new Promise<Result<DuplicateCheck>>((resolve) => (reply = resolve)),
+    });
+    const form = w.find('.form').element as HTMLElement;
+    expect(form.inert).toBe(false);
+    await add(w);
+    expect(form.inert).toBe(true);
+    reply(check({ similar: [item('s1', 'Cable usb c noir 2m')] }));
+    await flushPromises();
+    await dialogButton(w, fr['summary.cancel']!).trigger('click');
+    await flushPromises();
+    expect(form.inert).toBe(false);
   });
 
   it('US1-3: "Annuler" closes the dialog, emits nothing and leaves the summary intact', async () => {
