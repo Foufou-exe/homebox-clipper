@@ -11,7 +11,7 @@ const A = { id: 'inst-a', baseUrl: 'https://homebox.example.com', apiKey: 'hb_xx
 const B = { id: 'inst-b', baseUrl: 'https://inventaire.example.org', apiKey: 'hb_bbbbbbbb' };
 const KEY = 'orderFieldsByInstance';
 const NAMES = { orderNumber: 'Order number', merchant: 'Merchant', orderUrl: 'Order URL' };
-const DEFAULT = { enabled: false, names: NAMES };
+const DEFAULT = { enabled: false, names: { orderNumber: '', merchant: '', orderUrl: '' } };
 const CUSTOM = {
   enabled: true,
   names: { orderNumber: 'N° commande', merchant: 'Boutique', orderUrl: 'Lien' },

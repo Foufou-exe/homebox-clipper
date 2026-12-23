@@ -38,7 +38,7 @@ export function registerOrderFieldHandlers(): void {
     return ok({ settings: await orderFieldSettings.get(instanceId) });
   });
 
-  // `settings` already validated by the router (`isOrderFieldSettings`): names trimmed, valid and distinct.
+  // `settings` already validated by the router (`isOrderFieldSettings`): names trimmed, empty or valid and distinct.
   register('order-fields/set', async ({ instanceId, settings }) => {
     if (!(await instanceStore.byId(instanceId))) return fail('INSTANCE_NOT_FOUND');
     await orderFieldSettings.set(instanceId, settings);

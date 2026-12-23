@@ -105,7 +105,7 @@ function rowFor(
   return { role, name, value, state: 'create', error };
 }
 
-/** Rows shown for one product, in the order number, merchant, URL; only a template ready is taken into account. */
+/** Rows shown for one product, in the order number, merchant, URL; none for a field without a name; only a template ready is taken into account. */
 export function orderFieldRows(
   settings: OrderFieldSettings,
   draft: ImportDraft,
@@ -113,7 +113,9 @@ export function orderFieldRows(
   template: LineTemplate,
 ): OrderFieldRow[] {
   const fields = template.state === 'ready' ? template.values.fields : [];
-  return ORDER_FIELD_ROLES.map((role) => rowFor(role, settings.names[role], draft, values, fields));
+  return ORDER_FIELD_ROLES.filter((role) => settings.names[role] !== '').map((role) =>
+    rowFor(role, settings.names[role], draft, values, fields),
+  );
 }
 
 const sent = (r: OrderFieldRow) => r.state === 'create' || r.state === 'merged';

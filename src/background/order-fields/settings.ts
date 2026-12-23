@@ -35,12 +35,12 @@ async function read(): Promise<ByInstance> {
  * Removed with the instance (`instanceStore.remove`) and with the settings (`instanceStore.clear`). Never logged.
  */
 export const orderFieldSettings = {
-  /** Setting of the instance; the default (option off, default names) when absent or malformed. */
+  /** Setting of the instance; the default (option off, no name) when absent or malformed. */
   async get(instanceId: string): Promise<OrderFieldSettings> {
     return (await read())[instanceId] ?? copyOf(DEFAULT_ORDER_FIELD_SETTINGS);
   },
 
-  /** Writes the entry, already validated (`isOrderFieldSettings`): names trimmed, valid and distinct. */
+  /** Writes the entry, already validated (`isOrderFieldSettings`): names trimmed, empty or valid and distinct. */
   /** Read-modify-write in the configuration write queue: ordered with `instanceStore.remove` (no orphan entry). */
   set(instanceId: string, settings: OrderFieldSettings): Promise<void> {
     return enqueueConfigWrite(async () => {

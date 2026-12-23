@@ -86,12 +86,13 @@ describe('docs/wiki/Usage.md', () => {
 });
 
 describe('docs/wiki/Configuration.md', () => {
-  it('option per instance off by default, three editable names, suggestions when unlocked, default names', () => {
+  it('option per instance off by default, three editable names, suggestions when unlocked, example names', () => {
     const doc = prose('docs/site/src/content/docs/configuration.md'); // ADAPTED (028): path moved to the documentation site
     expect(doc).toMatch(/Save the order as custom fields/);
     expect(doc).toMatch(/off by default/i);
     expect(doc).toMatch(/three field names/i);
     expect(doc).toMatch(/suggest[^.]*unlocked|unlocked[^.]*suggest/i);
+    expect(doc).toMatch(/only the fields you name are added/i);
     for (const name of ['Order number', 'Merchant', 'Order URL']) expect(doc).toContain(name);
   });
 });

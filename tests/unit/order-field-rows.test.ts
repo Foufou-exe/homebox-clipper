@@ -58,6 +58,17 @@ describe('orderFieldRows without template', () => {
     ]);
   });
 
+  it('no row for a field without a name: it is never sent', () => {
+    const rows = rowsOf(orderDraft(), values(), {
+      enabled: true,
+      names: { orderNumber: '', merchant: 'Boutique', orderUrl: '' },
+    });
+    expect(orderFieldsFor(rows)).toEqual([
+      { role: 'merchant', name: 'Boutique', value: 'Amazon.fr' },
+    ]);
+    expect(rows).toHaveLength(1);
+  });
+
   it('the number follows the draft (single entry); empty values (spaces included) are « empty »', () => {
     const rows = rowsOf(orderDraft({ orderNumber: null }), values('   ', ''));
     expect(rows.map((r) => [r.value, r.state])).toEqual([

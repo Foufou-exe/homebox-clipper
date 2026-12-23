@@ -4,7 +4,7 @@ import { registerImportHandlers } from '@/background/import/handlers';
 import { orderFieldSettings } from '@/background/order-fields/settings';
 import { dispatch } from '@/background/router';
 import { ok } from '@/shared/errors';
-import { DEFAULT_ORDER_FIELD_NAMES } from '@/shared/order-fields';
+import { EXAMPLE_ORDER_FIELD_NAMES } from '@/shared/order-fields';
 import { log, logError } from '@/shared/logger';
 
 vi.mock('@/shared/logger', () => ({ log: vi.fn(), logError: vi.fn() }));
@@ -62,7 +62,7 @@ describe('duplicate/check handler with the order-number field filter (spec 020)'
 
   it('H1: option off by default: no `fields` request, no read of an entity', async () => {
     const calls: Recorded[] = [];
-    stubFetch(DEFAULT_ORDER_FIELD_NAMES.orderNumber, calls);
+    stubFetch(EXAMPLE_ORDER_FIELD_NAMES.orderNumber, calls);
     await call(msg('inst-a'));
     expect(calls.length).toBeGreaterThan(0);
     for (const c of calls) {
@@ -71,15 +71,15 @@ describe('duplicate/check handler with the order-number field filter (spec 020)'
     }
   });
 
-  it('H2: option on, default name: one `fields` request to the instance with the key; reply holds id, name, url only', async () => {
-    await orderFieldSettings.set('inst-a', { enabled: true, names: { ...DEFAULT_ORDER_FIELD_NAMES } });
+  it('H2: option on, example name: one `fields` request to the instance with the key; reply holds id, name, url only', async () => {
+    await orderFieldSettings.set('inst-a', { enabled: true, names: { ...EXAMPLE_ORDER_FIELD_NAMES } });
     const calls: Recorded[] = [];
-    stubFetch(DEFAULT_ORDER_FIELD_NAMES.orderNumber, calls);
+    stubFetch(EXAMPLE_ORDER_FIELD_NAMES.orderNumber, calls);
     const res = await call(msg('inst-a'));
     const filtered = calls.filter((c) => new URL(c.url).searchParams.has('fields'));
     expect(filtered).toHaveLength(1);
     expect(filtered[0]!.url.startsWith(`${ORIGIN_A}/api/v1/entities?`)).toBe(true);
-    expect(new URL(filtered[0]!.url).searchParams.get('fields')).toBe(`${DEFAULT_ORDER_FIELD_NAMES.orderNumber}=${NUMBER}`);
+    expect(new URL(filtered[0]!.url).searchParams.get('fields')).toBe(`${EXAMPLE_ORDER_FIELD_NAMES.orderNumber}=${NUMBER}`);
     for (const c of calls) {
       expect(c.url.startsWith(`${ORIGIN_A}/api/v1/`)).toBe(true);
       expect(c.auth).toBe(`Bearer ${KEY}`);
@@ -97,9 +97,9 @@ describe('duplicate/check handler with the order-number field filter (spec 020)'
   });
 
   it('H3: option on for A, off for B, target B: no `fields` request, nothing sent to A', async () => {
-    await orderFieldSettings.set('inst-a', { enabled: true, names: { ...DEFAULT_ORDER_FIELD_NAMES } });
+    await orderFieldSettings.set('inst-a', { enabled: true, names: { ...EXAMPLE_ORDER_FIELD_NAMES } });
     const calls: Recorded[] = [];
-    stubFetch(DEFAULT_ORDER_FIELD_NAMES.orderNumber, calls);
+    stubFetch(EXAMPLE_ORDER_FIELD_NAMES.orderNumber, calls);
     await call(msg('inst-b'));
     expect(calls.length).toBeGreaterThan(0);
     for (const c of calls) {
@@ -111,7 +111,7 @@ describe('duplicate/check handler with the order-number field filter (spec 020)'
   it('H4: configured field name is used by the filter', async () => {
     await orderFieldSettings.set('inst-a', {
       enabled: true,
-      names: { ...DEFAULT_ORDER_FIELD_NAMES, orderNumber: 'N° commande' },
+      names: { ...EXAMPLE_ORDER_FIELD_NAMES, orderNumber: 'N° commande' },
     });
     const calls: Recorded[] = [];
     stubFetch('N° commande', calls);
@@ -121,10 +121,21 @@ describe('duplicate/check handler with the order-number field filter (spec 020)'
     expect(res).toMatchObject({ ok: true, value: { matches: [{ id: 'e1' }] } });
   });
 
+  it('option on without an order-number name: no `fields` request', async () => {
+    await orderFieldSettings.set('inst-a', {
+      enabled: true,
+      names: { orderNumber: '', merchant: 'Boutique', orderUrl: '' },
+    });
+    const calls: Recorded[] = [];
+    stubFetch('', calls);
+    expect(await call(msg('inst-a'))).toMatchObject({ ok: true });
+    expect(calls.some((c) => new URL(c.url).searchParams.has('fields'))).toBe(false);
+  });
+
   it('H5: nothing logged contains the field name or the order number', async () => {
     await orderFieldSettings.set('inst-a', {
       enabled: true,
-      names: { ...DEFAULT_ORDER_FIELD_NAMES, orderNumber: 'N° commande' },
+      names: { ...EXAMPLE_ORDER_FIELD_NAMES, orderNumber: 'N° commande' },
     });
     stubFetch('N° commande', []);
     await call(msg('inst-a'));

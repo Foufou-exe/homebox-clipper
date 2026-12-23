@@ -28,15 +28,19 @@ let pending = 0;
 async function load() {
   try {
     const res = await send({ type: 'order-link/get', instanceId: props.instance.id });
-    if (res?.ok && isOrderLinkSettings(res.value?.settings))
-      enabled.value = stored = res.value.settings.enabled;
-    else if (res && !res.ok) error.value = res.error;
+    if (res?.ok && isOrderLinkSettings(res.value?.settings)) {
+      stored = res.value.settings.enabled;
+      // A change made meanwhile stays shown while it waits for its write.
+      if (pending === 0) enabled.value = stored;
+    } else if (res && !res.ok) error.value = res.error;
   } catch {
     // the default (off) stays shown
   }
 }
 
+/** The feedback is the one of the last write: a success replaces an earlier error, and the other way round. */
 async function post(wanted: boolean) {
+  announce.value = '';
   try {
     const res = await send({
       type: 'order-link/set',
@@ -48,6 +52,7 @@ async function post(wanted: boolean) {
       return;
     }
     stored = wanted;
+    error.value = null;
     announce.value = t('orderLink.saved');
   } catch {
     error.value = 'BAD_MESSAGE';

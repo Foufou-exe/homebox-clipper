@@ -3,7 +3,8 @@ import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 import type { ErrorCode } from '@/shared/errors';
 import { send } from '@/shared/messages';
 import {
-  DEFAULT_ORDER_FIELD_NAMES,
+  DEFAULT_ORDER_FIELD_SETTINGS,
+  EXAMPLE_ORDER_FIELD_NAMES,
   ORDER_FIELD_ROLES,
   caseVariantOf,
   fieldNameError,
@@ -37,7 +38,6 @@ const LABEL_KEYS = {
   orderUrl: 'orderFields.nameOrderUrl',
 } as const;
 const ERROR_KEYS = {
-  empty: 'orderFields.errors.empty',
   tooLong: 'orderFields.errors.tooLong',
   duplicate: 'orderFields.errors.duplicate',
   forbiddenChar: 'orderFields.errors.forbiddenChar',
@@ -49,9 +49,10 @@ const byRole = <T,>(value: T): Record<OrderFieldRole, T> => ({
 });
 
 const enabled = ref(false);
-/** Names in the inputs; those read (the defaults at first use) until the user changes them. */
-const names = reactive<Record<OrderFieldRole, string>>({ ...DEFAULT_ORDER_FIELD_NAMES });
-const nameErrors = reactive(byRole<FieldNameError | null>(null));
+/** Names in the inputs; those read (empty at first use, with an example as placeholder) until the user changes them. */
+const names = reactive<Record<OrderFieldRole, string>>({ ...DEFAULT_ORDER_FIELD_SETTINGS.names });
+/** An empty name is not an error: this field is not created. */
+const nameErrors = reactive(byRole<Exclude<FieldNameError, 'empty'> | null>(null));
 /** Existing name differing only by case (FR-005), shown after leaving the input. */
 const caseHints = reactive(byRole<string | null>(null));
 const error = ref<ErrorCode | null>(null);
@@ -68,13 +69,16 @@ const comboState = computed(() => (props.locked ? 'locked' : suggestionState.val
 const hasNameError = computed(() => ORDER_FIELD_ROLES.some((r) => nameErrors[r] !== null));
 
 /** Settings as stored, apart from the names being typed and a switch being saved. */
-let stored: OrderFieldSettings = { enabled: false, names: { ...DEFAULT_ORDER_FIELD_NAMES } };
+let stored: OrderFieldSettings = DEFAULT_ORDER_FIELD_SETTINGS;
 let queue: Promise<unknown> = Promise.resolve();
 let pending = 0;
+/** The last save of the names was refused: a switch must not hide it, only a new save of the names does. */
+let namesRefused = false;
 
 function apply(s: OrderFieldSettings) {
   stored = s;
-  enabled.value = s.enabled;
+  // A change made meanwhile stays shown while it waits for its write.
+  if (pending === 0) enabled.value = s.enabled;
   Object.assign(names, s.names);
 }
 
@@ -131,8 +135,8 @@ function useExisting(role: OrderFieldRole) {
   if (existing !== null) onInput(role, existing);
 }
 
-function resetNames() {
-  for (const role of ORDER_FIELD_ROLES) onInput(role, DEFAULT_ORDER_FIELD_NAMES[role]);
+function useExampleNames() {
+  for (const role of ORDER_FIELD_ROLES) onInput(role, EXAMPLE_ORDER_FIELD_NAMES[role]);
 }
 
 const describedBy = (role: OrderFieldRole) =>
@@ -149,7 +153,8 @@ const describedBy = (role: OrderFieldRole) =>
 function validate(): boolean {
   for (const role of ORDER_FIELD_ROLES) {
     const others = ORDER_FIELD_ROLES.filter((r) => r !== role).map((r) => names[r]);
-    nameErrors[role] = fieldNameError(names[role], others);
+    const found = fieldNameError(names[role], others);
+    nameErrors[role] = found === 'empty' ? null : found;
   }
   return !hasNameError.value;
 }
@@ -160,33 +165,39 @@ async function focusFirstError() {
 }
 
 /** Sends the settings; `null` when refused (the error is shown). */
-async function post(settings: OrderFieldSettings): Promise<OrderFieldSettings | null> {
+async function post(change: Partial<OrderFieldSettings>): Promise<OrderFieldSettings | null> {
+  const settings = { ...stored, ...change };
+  const refused = (code: ErrorCode) => {
+    error.value = code;
+    if (change.names) namesRefused = true;
+    return null;
+  };
+  announce.value = '';
   try {
     const res = await send({
       type: 'order-fields/set',
       instanceId: props.instance.id,
       settings,
     });
-    if (!res?.ok) {
-      error.value = res ? res.error : 'BAD_MESSAGE';
-      return null;
+    if (!res?.ok) return refused(res ? res.error : 'BAD_MESSAGE');
+    if (!namesRefused) {
+      error.value = null;
+      announce.value = t('orderFields.saved');
     }
-    announce.value = t('orderFields.saved');
     stored = isOrderFieldSettings(res.value?.settings) ? res.value.settings : settings;
     return stored;
   } catch {
-    error.value = 'BAD_MESSAGE';
-    return null;
+    return refused('BAD_MESSAGE');
   }
 }
 
 /** One write at a time, each on top of what the previous one stored; after the last one the switch shows what is stored. */
 function write(change: Partial<OrderFieldSettings>): Promise<OrderFieldSettings | null> {
   announce.value = '';
-  error.value = null;
+  if (!namesRefused) error.value = null;
   pending++;
   const run = queue
-    .then(() => post({ ...stored, ...change }))
+    .then(() => post(change))
     .finally(() => {
       if (--pending === 0) enabled.value = stored.enabled;
     });
@@ -203,6 +214,7 @@ function onEnabled(event: Event) {
 async function saveNames() {
   announce.value = '';
   error.value = null;
+  namesRefused = false;
   if (!validate()) {
     await focusFirstError();
     return;
@@ -215,7 +227,7 @@ async function saveNames() {
   busy.value = false;
 }
 
-// A change made before the first read ends waits for it: it must not write the default names over the stored ones.
+// A change made before the first read ends waits for it: it must not write empty names over the stored ones.
 onMounted(() => {
   queue = load();
 });
@@ -250,11 +262,13 @@ watch(
     </div>
     <ErrorBanner v-if="error" :code="error" :instance="instance.name" />
     <div v-if="enabled" class="names">
+      <p class="muted help">{{ t('orderFields.namesHelp') }}</p>
       <p v-if="locked" class="muted help">{{ t('orderFields.unlockForSuggestions') }}</p>
       <div v-for="role in ORDER_FIELD_ROLES" :key="role" class="name">
         <FieldNameCombobox
           :model-value="names[role]"
           :label="t(LABEL_KEYS[role])"
+          :placeholder="t('orderFields.nameExample', [EXAMPLE_ORDER_FIELD_NAMES[role]])"
           :options="suggestions"
           :state="comboState"
           :invalid="nameErrors[role] !== null"
@@ -282,8 +296,8 @@ watch(
           </button>
         </template>
       </div>
-      <button type="button" class="link hb-btn hb-btn--ghost" @click="resetNames">
-        {{ t('orderFields.resetNames') }}
+      <button type="button" class="link hb-btn hb-btn--ghost" @click="useExampleNames">
+        {{ t('orderFields.useExamples') }}
       </button>
       <button class="hb-btn hb-btn--secondary" type="button" :disabled="busy" @click="saveNames">
         {{ t('orderFields.save') }}

@@ -282,16 +282,26 @@ describe('US1: choose a template for a product', () => {
     expect(w.find('[aria-live="polite"]').text()).toBe(fmt('templates.applied', 'Livre', '2'));
   });
 
-  it('name never changed; the description of the product wins; tags of the template added (origin template)', async () => {
+  it('name never changed; the description typed wins; tags of the template added (origin template)', async () => {
+    const w = await mountSummary([ROMAN], {
+      details: { 'tpl-1': { ...LIVRE, description: 'Description du modèle' } },
+    });
+    await w.get('textarea[id$="-desc"]').setValue('Édition reliée');
+    await choose(w, 'tpl-1');
+    await confirm(w);
+    const d = submitted(w)!.drafts[0]!;
+    expect(d.name).toBe('Roman exemple');
+    expect(d.description).toBe('Édition reliée');
+    expect(d.tags).toContainEqual({ name: 'Livres', id: 'tag-1', noCreate: true });
+  });
+
+  it('description left empty: the one of the template is used', async () => {
     const w = await mountSummary([ROMAN], {
       details: { 'tpl-1': { ...LIVRE, description: 'Description du modèle' } },
     });
     await choose(w, 'tpl-1');
     await confirm(w);
-    const d = submitted(w)!.drafts[0]!;
-    expect(d.name).toBe('Roman exemple');
-    expect(d.description).toContain('Amazon');
-    expect(d.tags).toContainEqual({ name: 'Livres', id: 'tag-1', noCreate: true });
+    expect(submitted(w)!.drafts[0]!.description).toBe('Description du modèle');
   });
 
   it('the default location of the template is proposed when the product has none (FR-006)', async () => {
@@ -810,6 +820,54 @@ describe('US6: template changed or deleted between the choice and the import', (
     expect(addButton(w).attributes('disabled')).toBeDefined();
     await choose(w, null, 0);
     expect(addButton(w).attributes('disabled')).toBeUndefined();
+  });
+
+  it.each([
+    ['untouched: refreshed and announced', undefined, 'Nouvelle description'],
+    ['edited: kept', 'Édition reliée', 'Édition reliée'],
+    ['cleared: kept empty', '', ''],
+  ])('changed description, %s', async (_label, typed, expected) => {
+    const before: TemplateDetail = { ...LIVRE, description: 'Ancienne description' };
+    const after: TemplateDetail = {
+      ...before,
+      description: 'Nouvelle description',
+      fingerprint: 'd'.repeat(64),
+    };
+    const w = await mountSummary([ROMAN], {
+      details: { 'tpl-1': before },
+      check: [{ id: 'tpl-1', state: 'changed', template: after }],
+    });
+    await choose(w, 'tpl-1');
+    const description = w.get<HTMLTextAreaElement>('textarea[id$="-desc"]');
+    if (typed !== undefined) await description.setValue(typed);
+    await confirm(w);
+    expect(w.emitted('submit')).toBeUndefined();
+    expect(description.element.value).toBe(expected);
+    expect(w.text()).toContain(
+      fmt('templates.changedList', 'Livre', typed === undefined ? fr['fields.description']! : '—'),
+    );
+  });
+
+  it.each([
+    ['typed before the template, then cleared: kept empty', 'Texte du modèle', true, ''],
+    ['never filled, the template had none: the new one is used', '', false, 'Nouvelle description'],
+  ])('changed template, description %s', async (_label, old, typed, expected) => {
+    const details: TemplateDetail = { ...LIVRE, description: old };
+    const after: TemplateDetail = {
+      ...details,
+      description: 'Nouvelle description',
+      fingerprint: 'd'.repeat(64),
+    };
+    const w = await mountSummary([ROMAN], {
+      details: { 'tpl-1': details },
+      check: [{ id: 'tpl-1', state: 'changed', template: after }],
+    });
+    const description = w.get<HTMLTextAreaElement>('textarea[id$="-desc"]');
+    if (typed) await description.setValue('Mon texte');
+    await choose(w, 'tpl-1');
+    if (typed) await description.setValue('');
+    await confirm(w);
+    expect(description.element.value).toBe(expected);
   });
 
   it('changed: no import, the new detail replaces the old one, values entered kept, changes listed, new confirmation', async () => {

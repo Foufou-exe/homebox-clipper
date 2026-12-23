@@ -177,18 +177,19 @@ to the merchant's website and is stored in HomeBox: the option help says so. The
 ## Order fields as custom fields
 
 Each HomeBox instance has an option **Save the order as custom fields**, off by default (also for the instances
-configured before this version). When it is on, each imported item also gets three HomeBox text custom fields:
+configured before this version). When it is on, each imported item also gets up to three HomeBox text custom fields:
 the order number, the merchant and the order page address (see [Usage](/homebox-clipper/usage/#order-fields-homebox-custom-fields)).
 The notes stay the same.
 
 - The option is saved as soon as you change it. Under it, the three field names can be edited, then saved with
-  **Save**; they are `Order number`, `Merchant` and `Order URL` by
-  default (HomeBox data names, the same in every language). **Restore default names** puts them back.
+  **Save**. They are empty at first: only the fields you name are added, and an empty name skips that field.
+  The inputs show `Order number`, `Merchant` and `Order URL` as examples; **Use the example names** fills them in.
+  Names saved before this version are kept.
 - While the extension is unlocked, each name input suggests the names of the custom fields already used in **this
   instance only** (names only, never their values; they are not kept). While it is locked, the option and the
   names can still be read and changed: the suggestions appear after unlocking. If the names cannot be read, a
   message offers **Try again**, and you can still type a name.
-- A name is refused if it is empty, longer than 255 bytes, the same as one of the two others (case ignored), or
+- A name is refused if it is longer than 255 bytes, the same as one of the two others (case ignored), or
   contains `=` or a control character. A name that differs from an existing field only by case shows a warning with
   a button to use the existing name.
 

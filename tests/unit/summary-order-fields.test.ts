@@ -366,6 +366,17 @@ describe('US2: option off — strictly unchanged (FR-014, FR-025, SC-002)', () =
     expect(Object.keys(submitted(w)!.drafts[0]!)).not.toContain('orderFields');
   });
 
+  it('option on without any name: no section, no orderFields key', async () => {
+    const w = await mountSummary([product('p1', 'Souris')], {
+      order: ok({
+        settings: { enabled: true, names: { orderNumber: '', merchant: '', orderUrl: '' } },
+      }),
+    });
+    expect(sections(w)).toHaveLength(0);
+    await confirm(w);
+    expect(submitted(w)!.drafts[0]).not.toHaveProperty('orderFields');
+  });
+
   it('option on then off between two openings: no section, no key (US2-4)', async () => {
     const on = await mountSummary([CLAVIER], { order: ok({ settings: ON }) });
     expect(sections(on)).toHaveLength(1);

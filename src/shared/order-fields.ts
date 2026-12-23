@@ -8,8 +8,8 @@ import { MAX_FIELD_NAME_BYTES, MAX_FIELD_TEXT_BYTES, utf8ByteLength } from './ut
 export type OrderFieldRole = 'orderNumber' | 'merchant' | 'orderUrl';
 export const ORDER_FIELD_ROLES: readonly OrderFieldRole[] = ['orderNumber', 'merchant', 'orderUrl'];
 
-/** HomeBox data names, identical in English and in French (FR-002): never translated. */
-export const DEFAULT_ORDER_FIELD_NAMES: Readonly<Record<OrderFieldRole, string>> = {
+/** Examples shown in the empty inputs, never used unless the user asks for them. Data names: never translated (FR-002). */
+export const EXAMPLE_ORDER_FIELD_NAMES: Readonly<Record<OrderFieldRole, string>> = {
   orderNumber: 'Order number',
   merchant: 'Merchant',
   orderUrl: 'Order URL',
@@ -17,13 +17,14 @@ export const DEFAULT_ORDER_FIELD_NAMES: Readonly<Record<OrderFieldRole, string>>
 
 export interface OrderFieldSettings {
   enabled: boolean;
+  /** An empty name: this field is not created. */
   names: Record<OrderFieldRole, string>;
 }
 
-/** Option off by default (FR-001), with the default names. */
+/** Option off by default (FR-001), without any name: only a name chosen by the user is written to HomeBox. */
 export const DEFAULT_ORDER_FIELD_SETTINGS: Readonly<OrderFieldSettings> = {
   enabled: false,
-  names: { ...DEFAULT_ORDER_FIELD_NAMES },
+  names: { orderNumber: '', merchant: '', orderUrl: '' },
 };
 
 export type FieldNameError = 'empty' | 'tooLong' | 'duplicate' | 'forbiddenChar';
@@ -76,7 +77,7 @@ export function caseVariantOf(name: string, existing: readonly string[]): string
 const isRecord = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x);
 
-/** Settings as stored and as sent by `order-fields/set`: names already trimmed, valid and distinct. */
+/** Settings as stored and as sent by `order-fields/set`: names already trimmed, empty or valid and distinct. */
 export function isOrderFieldSettings(x: unknown): x is OrderFieldSettings {
   if (!isRecord(x) || typeof x.enabled !== 'boolean' || !isRecord(x.names)) return false;
   const names = x.names;
@@ -84,10 +85,11 @@ export function isOrderFieldSettings(x: unknown): x is OrderFieldSettings {
   const list = ORDER_FIELD_ROLES.map((r) => names[r] as string);
   return list.every(
     (n, i) =>
-      n === n.trim() &&
-      fieldNameError(
-        n,
-        list.filter((_, j) => j !== i),
-      ) === null,
+      n === '' ||
+      (n === n.trim() &&
+        fieldNameError(
+          n,
+          list.filter((_, j) => j !== i),
+        ) === null),
   );
 }

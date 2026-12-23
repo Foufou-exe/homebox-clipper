@@ -114,6 +114,15 @@ describe('project links keys (004, FR-009, FR-010, SC-005)', () => {
   });
 });
 
+describe('description example', () => {
+  it('EN and FR', () => {
+    expect([en['fields.descriptionExample'], catalog['fields.descriptionExample']]).toEqual([
+      'e.g. color, size, condition',
+      'ex. : couleur, taille, état',
+    ]);
+  });
+});
+
 describe('store of origin in the HomeBox texts (006, contracts/ui-messages.md)', () => {
   const render = (cat: Record<string, string>, key: string, subs: string[]) => makeGetMessage(cat)(key, subs);
 
@@ -122,22 +131,10 @@ describe('store of origin in the HomeBox texts (006, contracts/ui-messages.md)',
     expect(render(catalog, 'summary.orderNote', ['Amazon.fr', '999-0000000-0000001'])).toBe(
       'Commande Amazon.fr : 999-0000000-0000001',
     );
-    expect(render(en, 'summary.defaultDescription', ['Amazon.fr', '22 October 2026'])).toBe('Purchased on Amazon.fr on 22 October 2026');
-    expect(render(catalog, 'summary.defaultDescription', ['Amazon.fr', '22/10/2026'])).toBe('Acheté sur Amazon.fr le 22/10/2026');
-    expect(render(en, 'summary.defaultDescriptionNoDate', ['Amazon.fr'])).toBe('Purchased on Amazon.fr');
-    expect(render(catalog, 'summary.defaultDescriptionNoDate', ['Amazon.fr'])).toBe('Acheté sur Amazon.fr');
   });
 
   it('exact templates', () => {
     expect([en['summary.orderNote'], catalog['summary.orderNote']]).toEqual(['$1 order: $2', 'Commande $1 : $2']);
-    expect([en['summary.defaultDescription'], catalog['summary.defaultDescription']]).toEqual([
-      'Purchased on $1 on $2',
-      'Acheté sur $1 le $2',
-    ]);
-    expect([en['summary.defaultDescriptionNoDate'], catalog['summary.defaultDescriptionNoDate']]).toEqual([
-      'Purchased on $1',
-      'Acheté sur $1',
-    ]);
     expect([en['summary.orderNoteNoStore'], catalog['summary.orderNoteNoStore']]).toEqual(['Order: $1', 'Commande : $1']);
   });
 });
@@ -1184,19 +1181,23 @@ describe('order fields keys, US1 (019, FR-036)', () => {
 });
 
 describe('order fields keys, US3 (019, FR-036)', () => {
-  it('the 14 keys of the names and suggestions', () => {
+  it('the 15 keys of the names and suggestions', () => {
     expectOrderFieldKeys({
       'orderFields.nameOrderNumber': ['Order number field name', 'Nom du champ numéro de commande'],
       'orderFields.nameMerchant': ['Merchant field name', 'Nom du champ marchand'],
       'orderFields.nameOrderUrl': ['Order URL field name', 'Nom du champ URL de la commande'],
-      'orderFields.resetNames': ['Restore default names', 'Rétablir les noms par défaut'],
+      'orderFields.namesHelp': [
+        'Only the fields you name are added to HomeBox. Leave a name empty to skip that field.',
+        'Seuls les champs que vous nommez sont ajoutés à HomeBox. Laissez un nom vide pour ignorer ce champ.',
+      ],
+      'orderFields.nameExample': ['e.g. $1', 'ex. : $1'],
+      'orderFields.useExamples': ['Use the example names', "Utiliser les noms d'exemple"],
       'orderFields.unlockForSuggestions': ['Suggestions appear after unlocking.', 'Les suggestions apparaissent après le déverrouillage.'],
       'orderFields.suggestionsLoading': ['Loading field names…', 'Chargement des noms de champs…'],
       // ADAPTED (019): contracts/ui.md gives « $1 suggestions » in both languages (identical, refused by this file):
       // the texts are differentiated.
       'orderFields.suggestionsCount': ['$1 suggestions available', '$1 suggestions disponibles'],
       'orderFields.retry': ['Try again', 'Réessayer'],
-      'orderFields.errors.empty': ['Enter a field name.', 'Saisissez un nom de champ.'],
       'orderFields.errors.tooLong': ['This name is too long for HomeBox.', 'Ce nom est trop long pour HomeBox.'],
       'orderFields.errors.duplicate': ['Each field needs a different name.', 'Chaque champ doit avoir un nom différent.'],
       'orderFields.errors.forbiddenChar': [

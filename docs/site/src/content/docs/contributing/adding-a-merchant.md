@@ -216,8 +216,8 @@ Do not edit `CHANGELOG.md`: it is generated at release time from the title of yo
 
 Visible texts come from `src/locales/en.yml` and `src/locales/fr.yml`: any text you add goes in **both**
 files in the same contribution (rule FR-004c, see [Translations](/homebox-clipper/contributing/translations/)). If your merchant writes
-text into HomeBox, the note "<store> order: ..." and the description "Purchased on <store> on ..." already
-take the store name from `MERCHANT_CATALOG` (`displayName`): add the merchant to the catalog rather than new
+text into HomeBox, the note "<store> order: ..." already
+takes the store name from `MERCHANT_CATALOG` (`displayName`): add the merchant to the catalog rather than new
 keys. Any other text uses dedicated keys with `$1`, `$2` substitutions, never concatenation in the code.
 
 ## 8. Verify
