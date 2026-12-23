@@ -262,7 +262,7 @@ recovery:
   maybeCreated: "may have been created in HomeBox."
 
 unlock:
-  description: "🔒 Enter your passphrase to unlock the API key for this session."
+  description: "Enter your passphrase to unlock the API key for this session."
   passphrase: "Passphrase"
   submit: "Unlock"
   busy: "Unlocking…"

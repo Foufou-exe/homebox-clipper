@@ -262,7 +262,7 @@ recovery:
   maybeCreated: "a peut-être été créé dans HomeBox."
 
 unlock:
-  description: "🔒 Saisissez votre phrase de passe pour déverrouiller la clé API pour cette session."
+  description: "Saisissez votre phrase de passe pour déverrouiller la clé API pour cette session."
   passphrase: "Phrase de passe"
   submit: "Déverrouiller"
   busy: "Déverrouillage…"

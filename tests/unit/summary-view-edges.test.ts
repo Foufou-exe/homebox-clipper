@@ -45,7 +45,7 @@ const OPTIONS = [
 
 type Handler = (msg: { type: string } & Record<string, unknown>) => unknown;
 /** Default answers; `over` replaces the answer of a message type (a function may throw: a transport failure). */
-async function mountSummary(over: Record<string, Handler> = {}, config = CONFIG) {
+async function mountSummary(over: Record<string, Handler> = {}, config = CONFIG, attachTo = document.body) {
   vi.mocked(send).mockImplementation(((msg: { type: string } & Record<string, unknown>) => {
     const custom = over[msg.type];
     if (custom) return Promise.resolve().then(() => custom(msg));
@@ -66,7 +66,7 @@ async function mountSummary(over: Record<string, Handler> = {}, config = CONFIG)
         return Promise.resolve(ok(undefined));
     }
   }) as never);
-  const w = mount(SummaryView, { props: { tabId: 1, config }, attachTo: document.body });
+  const w = mount(SummaryView, { props: { tabId: 1, config }, attachTo });
   await flushPromises();
   return w;
 }
@@ -181,5 +181,26 @@ describe('SummaryView: documents', () => {
     expect(document.activeElement?.textContent?.trim()).toBe(fr['summary.add']);
     expect(w.emitted('submit')).toBeUndefined();
     expect(sent('duplicate/check')).toEqual([]);
+  });
+
+  // `.content` scrolls in a full-size popup; in a lower window it is `visible` and the page scrolls (App.vue).
+  it.each([
+    ['the popup content scrolls', 'auto'],
+    ['the window is low, the page scrolls', 'visible'],
+  ])('a question is read from its top, then the form comes back where it was: %s', async (_case, overflowY) => {
+    const content = document.body.appendChild(document.createElement('div'));
+    content.className = 'content';
+    content.style.overflowY = overflowY;
+    const scroller = overflowY === 'auto' ? content : document.documentElement;
+    const w = await mountSummary({}, CONFIG, content.appendChild(document.createElement('div')));
+    await w.get('ul.docs input[type="checkbox"]').setValue(false);
+    scroller.scrollTop = 250;
+    await addButton(w).trigger('click');
+    await flushPromises();
+    expect(scroller.scrollTop).toBe(0);
+    await w.findAll('.dialog button').find((b) => b.text() === fr['summary.back'])!.trigger('click');
+    await flushPromises();
+    expect(scroller.scrollTop).toBe(250);
+    scroller.scrollTop = 0;
   });
 });

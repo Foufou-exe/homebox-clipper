@@ -112,6 +112,7 @@ label {
 .inline {
   display: flex;
   align-items: center;
+  min-height: 24px;
   gap: 6px;
   color: var(--color-text);
 }

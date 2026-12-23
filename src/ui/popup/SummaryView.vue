@@ -568,8 +568,10 @@ let formScroll = 0;
 watch(
   () => dialog.value.kind,
   async (kind, before) => {
-    const scroller = root.value?.closest('.content');
-    if (!scroller) return;
+    const content = root.value?.closest('.content');
+    if (!content) return;
+    // Window lower than the popup: .content no longer scrolls, the page does (App.vue).
+    const scroller = getComputedStyle(content).overflowY === 'visible' ? document.documentElement : content;
     if (!isQuestion(before)) formScroll = scroller.scrollTop;
     await nextTick();
     if (root.value) scroller.scrollTop = isQuestion(kind) ? 0 : formScroll;
@@ -1304,6 +1306,7 @@ output.muted {
 .pick {
   display: flex;
   align-items: center;
+  min-height: 24px;
   gap: 8px;
   margin: 0;
   color: var(--color-text);
@@ -1385,7 +1388,7 @@ output.muted {
 /* Pinned to the bottom of the scroll area (App.vue owns .content): it stays visible while the form scrolls. */
 .footer {
   position: sticky;
-  bottom: -16px; /* flush with the bottom edge of .content, past its 16px padding */
+  bottom: var(--sticky-bottom, -16px); /* flush with the bottom edge of .content, past its 16px padding */
   z-index: 1;
   margin: 0 -16px -16px;
   padding: 12px 16px;

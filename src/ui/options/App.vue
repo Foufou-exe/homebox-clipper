@@ -370,7 +370,32 @@ async function remove() {
 @media (max-width: 900px) {
   .side-nav {
     position: static;
-    flex-basis: 100%;
+    flex: 0 0 100%;
+    min-width: 0;
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .side-nav a {
+    flex: none;
+    white-space: nowrap;
+  }
+  .side-nav a:focus-visible {
+    outline-offset: -2px; /* the row that scrolls would cut it */
+  }
+}
+@media (forced-colors: active) {
+  .side-nav a[aria-current='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    --color-focus: CanvasText; /* this entry keeps its colours: its ring would keep the app's one */
+  }
+}
+@media (forced-colors: active) and (max-width: 900px) {
+  .side-nav a[aria-current='true'] {
+    --color-focus: HighlightText; /* the ring is drawn inside the entry, on Highlight */
+    outline-offset: -4px; /* at the very edge a light ring would merge with the page around */
   }
 }
 .intro {
