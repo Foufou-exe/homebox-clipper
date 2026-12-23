@@ -4,6 +4,7 @@
  */
 import type { MerchantId } from '@/shared/merchant-ids';
 import { AMAZON_STORES } from './amazon/stores';
+import { DECLARED_MERCHANTS } from './declared';
 
 export type { MerchantId };
 
@@ -24,26 +25,18 @@ export interface CatalogEntry {
 
 /** The Amazon stores in the order of AMAZON_STORES, then the other shops. */
 export const MERCHANT_CATALOG: readonly CatalogEntry[] = [
-  ...AMAZON_STORES.map(({ id, displayName, origin, status, defaultCurrency, country, ownSellers, tagName }) => ({
-    id,
-    displayName,
-    origin,
-    status,
-    defaultCurrency,
-    country,
-    ownSellers,
-    tagName,
-  })),
-  {
-    id: 'boulanger.com',
-    displayName: 'Boulanger',
-    origin: 'https://www.boulanger.com',
-    status: 'testing',
-    defaultCurrency: 'EUR',
-    country: 'FR',
-    ownSellers: ['Boulanger'],
-    tagName: 'Boulanger',
-  },
+  ...[...AMAZON_STORES, ...DECLARED_MERCHANTS].map(
+    ({ id, displayName, origin, status, defaultCurrency, country, ownSellers, tagName }) => ({
+      id,
+      displayName,
+      origin,
+      status,
+      defaultCurrency,
+      country,
+      ownSellers,
+      tagName,
+    }),
+  ),
 ];
 
 /** Entry whose origin is exactly that of the URL; null if the URL is absent, invalid or unknown (never a suffix). */

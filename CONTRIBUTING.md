@@ -169,8 +169,8 @@ The essentials (the review checks them):
 - **Minimal permissions**: any manifest change (permissions, CSP) must be flagged and justified
   in the PR. `bun run test:build` checks the built manifest.
 - **Merchant selectors**: only in the `selectors.ts` of its folder (for example
-  `src/content/merchants/amazon/selectors.ts`), with several selectors per field; texts of a page
-  language (labels, month names) only in `src/content/merchants/amazon/page-locales.ts`.
+  `src/content/merchants/amazon/selectors.ts`) or in its JSON file (`src/content/merchants/declared/`), with several selectors per field; texts of a page
+  language (labels, month names) only in the `page-locales.ts` of that folder, or in the same JSON file (`orderNumberLabel`).
 - **Tests**: each extractor is tested on **anonymized** pages
   (for example `tests/fixtures/amazon-fr/` or `tests/fixtures/amazon-de/`, procedure in the folder's
   README and `scripts/fixtures/anonymize-amazon.ts`). **Never commit**

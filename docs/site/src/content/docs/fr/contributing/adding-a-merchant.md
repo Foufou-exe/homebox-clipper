@@ -6,7 +6,8 @@ description: "Guide pas à pas pour prendre en charge une nouvelle boutique en l
 **Public visé** : les contributeurs qui veulent que l'extension lise les pages de commande d'une nouvelle
 boutique en ligne. À la fin, la popup détecte un achat sur cette boutique et `bun run ci` passe.
 
-Un marchand est un module indépendant : vous ajoutez un dossier, son entrée dans le catalogue et une ligne dans le registre.
+Un marchand est soit un fichier JSON qui décrit sa page de commande, soit un module indépendant : un dossier, son entrée
+dans le catalogue et une ligne dans le registre.
 Ni le client HomeBox, ni l'orchestrateur d'import, ni l'interface n'ont à changer.
 
 ## Avant de commencer
@@ -18,6 +19,85 @@ Ni le client HomeBox, ni l'orchestrateur d'import, ni l'interface n'ont à chang
   pour que personne d'autre ne travaille sur la même boutique.
 
 Lisez d'abord [Architecture](/homebox-clipper/fr/contributing/architecture/) si vous ne connaissez pas encore le code.
+
+## Sans code : décrire la boutique dans un fichier
+
+Essayez d'abord cette méthode. Si chaque champ de la page de commande a son propre élément, un fichier JSON suffit :
+aucun module à écrire, et vous pouvez sauter les étapes 1 à 4.
+
+1. Capturez et anonymisez une vraie page de commande : voir [Fixtures et tests](#5-fixtures-et-tests). Chaque sélecteur
+   doit venir de cette page, jamais d'une supposition.
+2. Créez `src/content/merchants/declared/<boutique>.json`. Voici le fichier complet de Boulanger :
+
+```json
+{
+  "id": "boulanger.com",
+  "displayName": "Boulanger",
+  "origin": "https://www.boulanger.com",
+  "status": "testing",
+  "defaultCurrency": "EUR",
+  "country": "FR",
+  "ownSellers": ["Boulanger"],
+  "tagName": "Boulanger",
+  "seenIn": "tests/fixtures/boulanger/real-orders-list.html",
+  "seenAt": "https://www.boulanger.com/account/my-orders/finished/",
+  "orderPaths": ["/account/my-orders"],
+  "language": "fr",
+  "orderNumberLabel": "N°",
+  "imageHosts": ["boulanger.scene7.com"],
+  "imageQuery": "wid=1000&hei=1000&fit=constrain,0&fmt=jpeg",
+  "selectors": {
+    "order": ".ordersList article.order",
+    "orderNumber": [".orderHeader .orderId", ".orderId"],
+    "orderDate": [".orderMetaRow time", ".orderHeader time"],
+    "total": [".orderMetaRow strong", ".orderHeader strong"],
+    "product": ".productSection",
+    "productName": [".productSheetLink", ".productLabel"],
+    "productPrice": [".productPrice", ".productInfo p"],
+    "productImage": [".thumbnailWrapper img", "img.thumbnail"]
+  }
+}
+```
+
+3. Ajoutez deux courtes lignes de code, copiées sur celles de Boulanger : l'import et le nom dans la liste de
+   `src/content/merchants/declared/index.ts`, et l'identifiant dans `MerchantId` (`src/shared/merchant-ids.ts`).
+4. Continuez à l'[étape 6](#6-mettre-à-jour-merchantsmd).
+
+| Champ | Contenu |
+|-------|---------|
+| `id` | Domaine de la boutique, sans `www`. Jamais renommé ensuite. |
+| `displayName`, `tagName` | Nom affiché dans l'interface et écrit dans HomeBox, et étiquette proposée. `tagName` : lettres seulement. |
+| `origin` | `https://` et l'hôte exact, sans `/` final. |
+| `status` | `testing`, puis `supported` après vérification sur de vraies commandes. |
+| `defaultCurrency` | `EUR`, `GBP` ou `USD` : proposée quand aucun prix n'est lu. |
+| `country`, `ownSellers` | Voir [Garantie](#garantie-facultatif). Un fichier ne lit pas le vendeur : la garantie légale n'est donc proposée qu'avec `"ownSellers": "any"` (boutique sans place de marché). Dans un fichier, `country: "US"` fait aussi lire `03/04/2026` comme le 4 mars. |
+| `seenIn` | Page anonymisée où vous avez vu les sélecteurs. |
+| `seenAt` | Adresse de cette page, copiée depuis le navigateur. Retirez ce qui suit le `?`, et remplacez un numéro de commande par `999-0000000-0000001`. |
+| `orderPaths` | Chemins des pages de commande, sans `/` final. Les pages situées en dessous sont incluses. |
+| `language` | Langue de la page : `fr`, `en`, `de`, `es`, `it` ou `nl`. Sert aux noms de mois et aux prix. |
+| `orderNumberLabel` | Facultatif. Texte placé avant le numéro dans le même élément, comme `N°`. Le numéro lui-même a de 5 à 40 majuscules, chiffres ou tirets. |
+| `imageHosts` | Hôtes exacts des photos de produit, `[]` pour aucune photo. |
+| `imageQuery` | Facultatif. Remplace ce qui suit le `?` dans l'adresse de la photo, pour en demander une plus grande. |
+
+Dans `selectors`, `order` est le bloc d'une commande et `product` le bloc d'un produit à l'intérieur : un seul sélecteur
+CSS chacun. Les autres champs sont des listes, essayées dans l'ordre : `orderNumber`, `orderDate`, `total` et le
+facultatif `invoiceLink` sont cherchés dans la commande, `productName`, `productPrice` et le facultatif `productImage`
+dans le produit. `invoiceLink` trouve les liens qui ouvrent le PDF de la facture, sur le même hôte que la page.
+
+`tests/unit/declared-merchants.test.ts` vérifie chaque fichier : il nomme un champ absent, inconnu ou invalide, puis lit
+la page de `seenIn` et échoue si le numéro, la date, le total, le nom ou le prix du produit est introuvable. Pour le
+lancer seul :
+
+```bash
+bunx vitest run tests/unit/declared-merchants.test.ts
+```
+
+**Écrivez plutôt un module** (étapes 1 à 4) si la boutique demande l'un de ces points, qu'un fichier ne sait pas décrire :
+
+- une quantité (un fichier donne toujours 1) ou le nom du vendeur (la popup propose le nom de la boutique) ;
+- une facture derrière un menu ou un bouton sans adresse ;
+- une valeur à extraire d'un texte plus long, ou un numéro de commande en minuscules ;
+- la garantie écrite sur la page, ou des détails lus sur la page du produit.
 
 ## 1. Le contrat `MerchantExtractor`
 
@@ -101,7 +181,8 @@ worker retient le premier extracteur dont `matchesUrl` est vrai pour l'onglet ac
 
 Ajoutez aussi son identifiant à `MerchantId` (`src/shared/merchant-ids.ts`) et son entrée à `MERCHANT_CATALOG`
 (`src/content/merchants/catalog.ts`), que lit l'interface. Les deux listes contiennent
-les boutiques Amazon (construites à partir de `AMAZON_STORES`), puis les autres : ajoutez la vôtre, comme `boulanger/`.
+les boutiques Amazon (construites à partir de `AMAZON_STORES`), puis les autres : ajoutez la vôtre. Une
+boutique décrite par un fichier JSON tire les deux de son fichier.
 
 ### Garantie (facultatif)
 

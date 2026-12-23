@@ -13,7 +13,7 @@ Scope of this version: phases 0 to 5 (capture and anonymization) and the rules o
 extractor, the integration and the documentation edits are described only at the level of the rules below.
 **For Track B (a merchant that is not a store of an existing family such as Amazon), this skill stops after the
 fixture: say so to the contributor, and point to `docs/site/src/content/docs/contributing/adding-a-merchant.md`,
-which explains how to write the new merchant module.** Track A is a new store of an existing family (for example another Amazon domain).
+which explains how to describe the shop in a JSON file or, if that is not enough, write a merchant module.** Track A is a new store of an existing family (for example another Amazon domain).
 
 ## Privacy model (read first)
 
@@ -94,7 +94,7 @@ Propose, and run only after explicit agreement: `rm -r "$CAP"`, `agent-browser -
 
 ### Selectors come from a real page
 
-**A selector MUST come from a real captured page (the anonymized `real-*` fixture). Never invent one, never deduce one from knowledge of the site, another extension or a scraper.** A field not found in any fixture is declared absent. Record the provenance next to each selector (`// seen: <fixture>` or `// fallback, not seen on a real page`).
+**A selector MUST come from a real captured page (the anonymized `real-*` fixture). Never invent one, never deduce one from knowledge of the site, another extension or a scraper.** A field not found in any fixture is declared absent. Record the provenance next to each selector (`// seen: <fixture>` or `// fallback, not seen on a real page`), or once in the `seenIn` field of a JSON file.
 
 ### Integration and final checks
 
