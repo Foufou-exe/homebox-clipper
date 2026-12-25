@@ -102,5 +102,3 @@ export const SELECTORS = {
   /** Value of a detail row (relative to the row). */
   productDetailValue: ['td', '.a-text-bold + span'],
 } as const satisfies Record<string, readonly string[]>;
-
-export type SelectorField = keyof typeof SELECTORS;

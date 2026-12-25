@@ -225,7 +225,7 @@ keys. Any other text uses dedicated keys with `$1`, `$2` substitutions, never co
 1. Run all the checks:
 
    ```bash
-   bun run ci     # typecheck, lint, tests, build, manifest
+   bun run ci     # typecheck, lint, format, unused code, tests, build, manifest
    ```
 
    **Expected result**: no error.

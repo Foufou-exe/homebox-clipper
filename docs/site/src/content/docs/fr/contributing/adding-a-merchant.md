@@ -229,7 +229,7 @@ clés. Tout autre texte utilise des clés dédiées avec des substitutions `$1`,
 1. Lancez toutes les vérifications :
 
    ```bash
-   bun run ci     # typecheck, lint, tests, build, manifest
+   bun run ci     # typecheck, lint, format, unused code, tests, build, manifest
    ```
 
    **Résultat attendu** : aucune erreur.

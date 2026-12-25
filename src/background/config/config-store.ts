@@ -56,7 +56,6 @@ export {
   ORDER_FIELDS_KEY,
   ENTITY_TYPE_KEY,
   ORDER_LINK_KEY,
-  COLLECTION_KEY,
 } from './instance-store';
 /** Encrypted import history (spec 012): one `importHistory:<id>` key per entry, in storage.local. */
 export const HISTORY_PREFIX = 'importHistory:';

@@ -253,8 +253,6 @@ export function createHistoryStore(
   return store;
 }
 
-export type HistoryStore = ReturnType<typeof createHistoryStore>;
-
 export const historyStore = createHistoryStore({
   isActive: (id) => activeImports.has(id),
   instanceIds: configuredInstanceIds,

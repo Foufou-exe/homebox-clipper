@@ -149,14 +149,32 @@ Every command is run with `bun run <script>`.
 | `bun run test:build` | Checks the built manifest (permissions, CSP), after `bun run build` |
 | `bun run typecheck` | Type checking (`vue-tsc`) |
 | `bun run lint` | ESLint |
+| `bun run lint:ox` | Oxlint: size, complexity, `any`, imports between folders |
+| `bun run format` | Formats the code with Oxfmt |
+| `bun run format:check` | Checks the formatting without changing files |
+| `bun run knip` | Unused code, files and dependencies |
 | `bun run check:config` | Validates the settings files: JSON/YAML, same Bun version everywhere, issue templates and labels, `en`/`fr` catalog parity |
-| `bun run ci` | **All checks**: `check:config`, typecheck, lint, tests, build, manifest |
+| `bun run ci` | **All checks**: `check:config`, typecheck, lint, Oxlint, formatting, Knip, tests, build, manifest |
 | `bun run homebox:up` | Starts the local HomeBox instance |
 | `bun run homebox:down` | Stops the local HomeBox instance |
 | `bun run homebox:logs` | Follows the HomeBox logs |
 | `bun run docs:install` | Installs the documentation site dependencies (`docs/site/`, frozen lockfile) |
 | `bun run docs:dev` | Previews the documentation site with live reload |
 | `bun run docs:build` | Builds the documentation site and checks its internal links and anchors |
+
+### What each tool catches
+
+| Tool | What it catches |
+|------|-----------------|
+| TypeScript (strict mode) | Type errors, forgotten empty values |
+| Oxlint | Code that is too long or too complex, `any`, forbidden imports between folders (for example the interface reading the storage or calling HomeBox directly) |
+| Oxfmt | Badly formatted code |
+| Knip | Unused code, files and dependencies |
+
+ESLint stays for the other rules and the Vue templates, and Prettier still formats on save. The
+limits and the import boundaries are in `.oxlintrc.json`. If `format:check` fails, run `bun run format`.
+Where Prettier and Oxfmt wrap the same code differently (mostly long union types), put
+`// prettier-ignore` above the declaration: both respect it.
 
 ## Project rules
 

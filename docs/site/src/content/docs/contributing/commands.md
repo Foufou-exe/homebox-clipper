@@ -13,7 +13,7 @@ folder with `bun run <script>`. First time? Start with [Set up the project](/hom
 | `bun run dev` | Opens a development Chrome with the extension, reloaded at each change | While you code |
 | `bun run dev:firefox` | Same with Firefox (Firefox must be installed) | To test on Firefox |
 | `bun run test:watch` | Reruns the tests at each change | While you write tests |
-| `bun run ci` | **All the checks**, in order: `check:config`, `typecheck`, `lint`, `test`, `build`, `test:build` | Before every push |
+| `bun run ci` | **All the checks**, in order: `check:config`, `typecheck`, `lint`, `lint:ox`, `format:check`, `knip`, `test`, `build`, `test:build` | Before every push |
 
 ## Checks, one by one
 
@@ -22,6 +22,10 @@ folder with `bun run <script>`. First time? Start with [Set up the project](/hom
 | `bun run check:config` | Validates the settings files: JSON/YAML syntax, same Bun version everywhere, issue templates and labels, same keys in `en.yml` and `fr.yml` |
 | `bun run typecheck` | Type checking (`vue-tsc`) |
 | `bun run lint` | ESLint |
+| `bun run lint:ox` | Oxlint: size, complexity, `any`, imports between folders |
+| `bun run format` | Formats the code with Oxfmt |
+| `bun run format:check` | Checks the formatting without changing files |
+| `bun run knip` | Unused code, files and dependencies |
 | `bun run test` | Unit and contract tests (Vitest; **not** `bun test`) |
 | `bun run test:coverage` | Tests with a coverage report in `coverage/` (ignored by git). Informational: no threshold |
 | `bun run build` | Builds the extension into `.output/chrome-mv3/` and `.output/firefox-mv3/` |

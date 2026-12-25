@@ -1,0 +1,14 @@
+// Knip: unused files, exports and dependencies. WXT, Vitest and ESLint are detected on their own.
+{
+  "$schema": "./node_modules/knip/schema-jsonc.json",
+  // Command line tools started by hand (`bun …`), which nothing imports.
+  "entry": ["e2e/*.ts", "e2e/tools/*.ts", "scripts/**/*.ts", "web-ext.config.example.ts"],
+  // The documentation site is a separate package with its own dependencies.
+  "ignore": ["docs/**"],
+  // Used by the editor (.vscode/settings.json), by no script.
+  "ignoreDependencies": ["prettier"],
+  // Scripts that tests run with `bun`, from the root of the repository: not imports.
+  "ignoreUnresolved": ["scripts/dump-locales.ts", "scripts/release-notes.ts"],
+  // An `export` used in its own file is not dead code.
+  "ignoreExportsUsedInFile": true
+}

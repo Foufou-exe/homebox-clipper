@@ -24,7 +24,7 @@ Tools and models: <!-- e.g. "Claude Code (Claude Opus 5.5)", "GitHub Copilot (GP
 
 ## Checks
 
-- [ ] `bun run ci` passes locally (typecheck, lint, tests, build, manifest)
+- [ ] `bun run ci` passes locally (typecheck, lint, format, unused code, tests, build, manifest)
 - [ ] Tests added or updated for the change
 - [ ] Tested in Chrome against a local HomeBox instance (`bun run homebox:up`), if the interface or the import are affected
 - [ ] Interface checked in the light **and** dark themes, if the UI is affected

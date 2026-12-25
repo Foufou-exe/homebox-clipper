@@ -14,7 +14,7 @@ dossier du projet avec `bun run <script>`. Première fois ? Commencez par
 | `bun run dev` | Ouvre un Chrome de développement avec l'extension, rechargée à chaque modification | Pendant que vous codez |
 | `bun run dev:firefox` | Pareil avec Firefox (Firefox doit être installé) | Pour tester sur Firefox |
 | `bun run test:watch` | Relance les tests à chaque modification | Pendant que vous écrivez des tests |
-| `bun run ci` | **Toutes les vérifications**, dans l'ordre : `check:config`, `typecheck`, `lint`, `test`, `build`, `test:build` | Avant chaque push |
+| `bun run ci` | **Toutes les vérifications**, dans l'ordre : `check:config`, `typecheck`, `lint`, `lint:ox`, `format:check`, `knip`, `test`, `build`, `test:build` | Avant chaque push |
 
 ## Les vérifications, une par une
 
@@ -23,6 +23,10 @@ dossier du projet avec `bun run <script>`. Première fois ? Commencez par
 | `bun run check:config` | Valide les fichiers de réglages : syntaxe JSON/YAML, même version de Bun partout, modèles de tickets et labels, mêmes clés dans `en.yml` et `fr.yml` |
 | `bun run typecheck` | Vérification des types (`vue-tsc`) |
 | `bun run lint` | ESLint |
+| `bun run lint:ox` | Oxlint : taille, complexité, `any`, imports entre dossiers |
+| `bun run format` | Met en forme le code avec Oxfmt |
+| `bun run format:check` | Vérifie la mise en forme sans modifier les fichiers |
+| `bun run knip` | Code, fichiers et dépendances inutilisés |
 | `bun run test` | Tests unitaires et de contrat (Vitest ; **pas** `bun test`) |
 | `bun run test:coverage` | Tests avec un rapport de couverture dans `coverage/` (ignoré par git). Informatif : aucun seuil |
 | `bun run build` | Compile l'extension dans `.output/chrome-mv3/` et `.output/firefox-mv3/` |

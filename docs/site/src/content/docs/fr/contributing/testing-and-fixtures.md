@@ -17,11 +17,29 @@ nouvelle page de marchand pour tester (une « fixture »). Prérequis : le proje
 | `bun run test:build` | Vérifie le manifeste de production (permissions, CSP) ; à lancer **après** `bun run build`. |
 | `bun run typecheck` | Types (`vue-tsc --noEmit`). |
 | `bun run lint` | ESLint. |
+| `bun run lint:ox` | Oxlint. |
+| `bun run format:check` | Mise en forme (Oxfmt) ; `bun run format` corrige. |
+| `bun run knip` | Code, fichiers et dépendances inutilisés. |
 | `bun run check:config` | Réglages du dépôt : JSON(C), YAML, version de Bun, modèles de tickets et labels, parité des catalogues `en`/`fr`. |
-| `bun run ci` | Tout, dans l'ordre : check:config, typecheck, lint, test, build, test:build. |
+| `bun run ci` | Tout, dans l'ordre : check:config, typecheck, lint, lint:ox, format:check, knip, test, build, test:build. |
 
 La CI GitHub lance les mêmes vérifications sur les pull requests et sur `main` ; lancez **`bun run ci` en local avant chaque push** pour détecter les erreurs tôt. Un
 hook `pre-push` facultatif peut le lancer automatiquement (`bun run setup` le propose).
+
+### Ce que chaque outil attrape
+
+| Outil | Ce qu'il attrape |
+|-------|------------------|
+| TypeScript (mode strict) | Les erreurs de types, les valeurs vides oubliées |
+| Oxlint | Le code trop long ou trop complexe, les `any`, et les imports interdits entre dossiers (par exemple l'interface qui lit le stockage ou appelle HomeBox directement) |
+| Oxfmt | Le code mal mis en forme |
+| Knip | Le code, les fichiers et les dépendances inutilisés |
+
+ESLint reste pour les autres règles et les templates Vue, et Prettier met toujours en forme à
+l'enregistrement. Les limites et les frontières d'import sont dans `.oxlintrc.json`. Si `format:check`
+échoue, lancez `bun run format`. Quand Prettier et Oxfmt découpent différemment le même code (surtout
+les longues unions de types), placez `// prettier-ignore` au-dessus de la déclaration : les deux le
+respectent.
 
 ## Organisation de `tests/`
 

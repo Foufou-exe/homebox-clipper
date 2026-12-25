@@ -33,8 +33,6 @@ import { keepAccessError, updateStep, type UpdateErrors } from './steps/update';
 
 export type { OrchestratorDeps } from './steps/context';
 export { buildNotes } from './steps/update';
-/** Name of the attachment of a document: moved to the pure completion module (spec 021), unchanged. */
-export { attachmentName } from './completion';
 
 /**
  * Sequencing of the imports. Each step lives in `steps/` and receives the explicit `StepContext` (HomeBox client,
