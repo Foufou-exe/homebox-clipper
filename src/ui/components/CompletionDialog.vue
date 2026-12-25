@@ -68,13 +68,13 @@ const quantity = reactive<Record<string, boolean>>(
 );
 
 /** Already set in HomeBox (documents apart): names only, never the existing values. */
-const filledText = (item: CompletionItem): string | null => {
-  const keys = item.preview?.filled.filter((k) => !k.startsWith('doc:')) ?? [];
-  return keys.length ? t('completion.filled', [keyNames(keys, item.draft)]) : null;
+const filledText = (preview: CompletionPreview, draft: ImportDraft): string | null => {
+  const keys = preview.filled.filter((k) => !k.startsWith('doc:'));
+  return keys.length ? t('completion.filled', [keyNames(keys, draft)]) : null;
 };
-const presentText = (item: CompletionItem): string | null => {
-  const keys = item.preview?.filled.filter((k) => k.startsWith('doc:')) ?? [];
-  return keys.length ? t('completion.present', [keyNames(keys, item.draft)]) : null;
+const presentText = (preview: CompletionPreview, draft: ImportDraft): string | null => {
+  const keys = preview.filled.filter((k) => k.startsWith('doc:'));
+  return keys.length ? t('completion.present', [keyNames(keys, draft)]) : null;
 };
 
 /** A failed preview blocks the confirmation until the user goes back and changes the choice. */
@@ -83,10 +83,10 @@ const canConfirm = computed(() =>
 );
 
 function confirm() {
-  if (!canConfirm.value || props.busy) return;
+  if (props.busy) return;
   const choices: Record<string, CompletionChoice> = {};
   for (const item of props.items) {
-    if (!item.preview) return;
+    if (!item.preview || item.error !== null) return;
     const boxes = checked[item.key];
     const categories = new Set(COMPLETION_CATEGORIES.filter((c) => boxes?.[c] === true));
     choices[item.key] = choiceFor(
@@ -142,8 +142,12 @@ onMounted(() => backButton.value?.focus({ preventScroll: true }));
             </li>
           </ul>
         </div>
-        <p v-if="filledText(item)" class="muted">{{ filledText(item) }}</p>
-        <p v-if="presentText(item)" class="muted">{{ presentText(item) }}</p>
+        <p v-if="filledText(item.preview, item.draft)" class="muted">
+          {{ filledText(item.preview, item.draft) }}
+        </p>
+        <p v-if="presentText(item.preview, item.draft)" class="muted">
+          {{ presentText(item.preview, item.draft) }}
+        </p>
         <label class="pick">
           <input v-model="quantity[item.key]" type="checkbox" data-quantity />
           <span>{{

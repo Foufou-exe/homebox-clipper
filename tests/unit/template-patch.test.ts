@@ -266,3 +266,23 @@ describe('fieldsMatch', () => {
     ).toBe(true);
   });
 });
+
+describe('template fields on a sparse read', () => {
+  it('a paired field read without id is replaced without inventing one', () => {
+    const out = fieldsFor(
+      [{ type: 'text', name: 'Auteur', textValue: 'Ancien' }],
+      [field({ kind: 'text', name: 'Auteur', textValue: 'Jane Doe' })],
+    );
+    expect(out).toEqual([
+      { type: 'text', name: 'Auteur', textValue: 'Jane Doe', numberValue: 0, booleanValue: false },
+    ]);
+  });
+
+  it('an absent text value reads as empty', () => {
+    const read = [{ type: 'text', name: 'Auteur' }];
+    expect(fieldsMatch(read, [field({ kind: 'text', name: 'Auteur' })])).toBe(true);
+    expect(fieldsMatch(read, [field({ kind: 'text', name: 'Auteur', textValue: 'x' })])).toBe(
+      false,
+    );
+  });
+});

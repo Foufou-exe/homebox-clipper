@@ -36,4 +36,8 @@ describe('base64', () => {
     expect(base64ToBytes(b64)).toEqual(bytes);
     expect(base64Size(b64)).toBe(bytes.length);
   });
+
+  it.each([3, 4, 5])('decoded size of %i bytes, whatever the padding', (length) => {
+    expect(base64Size(bytesToBase64(new Uint8Array(length)))).toBe(length);
+  });
 });

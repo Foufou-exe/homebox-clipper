@@ -31,7 +31,7 @@ export function cleanLabel(text: string): string | null {
   if (label.length > LABEL_MAX) {
     label = label.slice(0, LABEL_MAX);
     // Never leave half of a surrogate pair at the cut.
-    const last = label.codePointAt(label.length - 1) ?? 0;
+    const last = label.codePointAt(label.length - 1) as number; // not empty after the cut
     if (last >= 0xd800 && last <= 0xdbff) label = label.slice(0, -1);
     label = label.trimEnd();
   }
@@ -60,8 +60,7 @@ function monthsOf(text: string): number | null {
   const amounts: [string, string][] = [];
   for (const re of [WORD_THEN_AMOUNT, AMOUNT_THEN_WORD]) {
     for (const m of text.matchAll(re)) {
-      const amount = m[1] ?? '';
-      const unit = m[2] ?? '';
+      const [, amount = '', unit = ''] = m;
       if (found.has(`${amount}|${unit}`)) continue;
       found.add(`${amount}|${unit}`);
       amounts.push([amount, unit]);
@@ -94,7 +93,8 @@ export function combineWarranties(
   extension: PageWarranty | null,
 ): PageWarranty | null {
   if (!base || !extension || base.lifetime || extension.lifetime) return null;
-  const months = (base.months ?? 0) + (extension.months ?? 0);
+  // `months` is null only for a lifetime warranty, excluded above.
+  const months = (base.months as number) + (extension.months as number);
   if (months < 1 || months > MAX_MONTHS) return null;
   const label = cleanLabel(`${base.label} + ${extension.label}`);
   return label === null ? null : { months, lifetime: false, label };

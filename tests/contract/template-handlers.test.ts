@@ -422,3 +422,41 @@ describe('template/get-default and template/set-default handlers (US4, T064)', (
     expect((await fakeBrowser.storage.local.get(KEY))[KEY]).toBeUndefined();
   });
 });
+
+describe('template handlers: unusable template detail', () => {
+  beforeEach(templateHandlerSetup);
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const tooManyFields = {
+    ...LIVRE,
+    fields: Array.from({ length: 101 }, (_, i) => ({ type: 'text', name: `Champ ${i}` })),
+  };
+
+  it.each([
+    { type: 'template/get', instanceId: 'inst-a', templateId: 'tpl-1' },
+    {
+      type: 'template/check',
+      instanceId: 'inst-a',
+      refs: [{ id: 'tpl-1', fingerprint: 'a'.repeat(64) }],
+    },
+  ])('$type: more than 100 fields → TEMPLATES_UNAVAILABLE', async (msg) => {
+    stubFetch(() => reply(200, tooManyFields));
+    expect(await call(msg)).toEqual({ ok: false, error: 'TEMPLATES_UNAVAILABLE' });
+  });
+
+  it.each([
+    ['a name that is not a text', { ...LIVRE, name: 42 }],
+    ['an empty name', { ...LIVRE, name: '' }],
+    ['a name over 255 characters', { ...LIVRE, name: 'a'.repeat(256) }],
+    ['another identifier than the asked one', { ...LIVRE, id: 'tpl-2' }],
+  ])('set-default: %s → TEMPLATES_UNAVAILABLE, nothing written', async (_label, body) => {
+    stubFetch(() => reply(200, body));
+    expect(
+      await call({ type: 'template/set-default', instanceId: 'inst-a', templateId: 'tpl-1' }),
+    ).toEqual({ ok: false, error: 'TEMPLATES_UNAVAILABLE' });
+    expect((await fakeBrowser.storage.local.get(KEY))[KEY]).toBeUndefined();
+  });
+});

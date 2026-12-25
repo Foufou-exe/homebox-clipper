@@ -94,3 +94,14 @@ describe('FieldEditor', () => {
     },
   );
 });
+
+describe('FieldEditor: description', () => {
+  it('a description that is too long is marked, with its error tied to the field', async () => {
+    const w = mountEditor();
+    const description = w.get('textarea');
+    await description.setValue('a'.repeat(1001));
+    const alert = w.get('[role="alert"]');
+    expect(alert.text()).toBe(fr['fields.errors.descriptionTooLong']);
+    expect(description.attributes('aria-describedby')).toBe(alert.attributes('id'));
+  });
+});

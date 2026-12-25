@@ -171,3 +171,13 @@ describe('DocumentPicker: clear labelling of the local-add block', () => {
     expect(wrapper.find('label.kind-label').exists()).toBe(false);
   });
 });
+
+describe('DocumentPicker: selection cancelled', () => {
+  it('no file chosen: nothing is added and no error is shown', async () => {
+    const wrapper = mount(DocumentPicker);
+    await wrapper.get('input[type="file"]').trigger('change');
+    await flushPromises();
+    expect(wrapper.emitted('add')).toBeUndefined();
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+  });
+});

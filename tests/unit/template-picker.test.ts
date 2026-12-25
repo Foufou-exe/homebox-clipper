@@ -187,3 +187,37 @@ describe('TemplatePicker: combobox edge cases', () => {
     expect(parentKeys).toEqual(['Escape']);
   });
 });
+
+describe('TemplatePicker : edge cases', () => {
+  const combobox = (w: ReturnType<typeof mountPicker>) => w.get('input[role="combobox"]');
+  const press = (w: ReturnType<typeof mountPicker>, key: string) =>
+    combobox(w).trigger('keydown', { key });
+
+  it('disabled: neither focus nor the arrows open the list', async () => {
+    const w = mountPicker(MANY, null, true);
+    const arrow = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true });
+    combobox(w).element.dispatchEvent(new FocusEvent('focus'));
+    combobox(w).element.dispatchEvent(arrow);
+    await w.vm.$nextTick();
+    expect(combobox(w).attributes('aria-expanded')).toBe('false');
+    expect(arrow.defaultPrevented).toBe(false);
+  });
+
+  it('Enter on a template that disappeared meanwhile chooses nothing', async () => {
+    const w = mountPicker(MANY);
+    for (let i = 0; i <= MANY.length + 1; i++) await press(w, 'ArrowDown');
+    await w.setProps({ options: MANY.slice(0, 11) });
+    await press(w, 'Enter');
+    expect(w.emitted('update:modelValue')).toBeUndefined();
+  });
+
+  it('another key leaves the list open; mousedown on an option keeps the focus in the field', async () => {
+    const w = mountPicker(MANY);
+    await press(w, 'ArrowDown');
+    await press(w, 'Tab');
+    expect(combobox(w).attributes('aria-expanded')).toBe('true');
+    const down = new MouseEvent('mousedown', { cancelable: true });
+    w.get('[role="option"]').element.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+  });
+});

@@ -53,11 +53,9 @@ const TYPE_KEYS = {
 } as const;
 
 /** Type shown for a conflict: the first non-text field; several text fields (P3): their HomeBox type as is. */
-function typeLabel(same: readonly FieldInput[]): string {
-  const other = same.find((f) => f.view.kind !== 'text');
-  return other
-    ? t(TYPE_KEYS[other.view.kind as keyof typeof TYPE_KEYS])
-    : (same[0]?.view.type ?? '');
+function typeLabel(first: FieldInput, rest: readonly FieldInput[]): string {
+  const other = [first, ...rest].find((f) => f.view.kind !== 'text');
+  return other ? t(TYPE_KEYS[other.view.kind as keyof typeof TYPE_KEYS]) : first.view.type;
 }
 
 /**
@@ -85,18 +83,19 @@ function rowFor(
   fields: readonly FieldInput[],
 ): OrderFieldRow {
   // Exact name (edge spaces ignored, case kept: HomeBox distinguishes the names).
-  const same = fields.filter((f) => f.view.name.trim() === name);
-  const single = same.length === 1 && same[0]?.view.kind === 'text' ? same[0] : undefined;
-  if (same.length > 0 && !single) {
+  const [first, ...rest] = fields.filter((f) => f.view.name.trim() === name);
+  if (first && (rest.length > 0 || first.view.kind !== 'text')) {
     return {
       role,
       name,
       value: valueOf(role, draft, values, undefined),
       state: 'conflict',
       error: null,
-      templateType: typeLabel(same),
+      templateType: typeLabel(first, rest),
     };
   }
+  // Past the conflict: no template field of that name, or a single text one.
+  const single = first;
   const value = valueOf(role, draft, values, single);
   const error = orderValueError(role, value);
   if (value.trim() === '') return { role, name, value, state: 'empty', error };

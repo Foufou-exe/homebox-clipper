@@ -126,6 +126,31 @@ describe('useEntityTypes (state per product)', () => {
     expect(state.view.value).toBeNull();
   });
 
+  it('« server default » chosen over the last used type is kept and sends no type', async () => {
+    const state = useEntityTypes();
+    await state.load(
+      () => ok(view({ lastUsedId: 'et-book' })),
+      () => true,
+    );
+    state.choose('a', null);
+    expect(state.selectedFor('a')).toBeNull();
+    expect(state.draftFor('a')).toEqual({});
+  });
+
+  it('a rejection for a former target leaves the current list in place', async () => {
+    const state = useEntityTypes();
+    await state.load(
+      () => ok(view()),
+      () => true,
+    );
+    const shown = state.view.value;
+    await state.load(
+      () => Promise.reject(new Error('x')),
+      () => false,
+    );
+    expect(state.view.value).toEqual(shown);
+  });
+
   it('reset forgets the view and the choices', async () => {
     const state = useEntityTypes();
     await state.load(

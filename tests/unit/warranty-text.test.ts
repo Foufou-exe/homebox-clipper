@@ -92,6 +92,14 @@ describe('combineWarranties: extension (011, FR-004)', () => {
     expect(combineWarranties(w(96, 'Garantie 8 ans'), w(36, 'Extension 3 ans'))).toBeNull();
     expect(combineWarranties(w(60, 'a'), w(60, 'Extension b'))?.months).toBe(120);
   });
+
+  it('labels that leave no text once cleaned give nothing', () => {
+    expect(combineWarranties(w(24, '<a'), w(12, 'b>'))).toBeNull();
+  });
+
+  it('a duration stated once is counted once, whichever side the word is on', () => {
+    expect(parseWarrantyText('Garantie 2 ans garantie')?.months).toBe(24);
+  });
 });
 
 describe('cleanLabel (011, R12)', () => {

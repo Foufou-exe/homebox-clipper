@@ -111,3 +111,35 @@ describe('HistoryList: failures', () => {
     expect(done).not.toBe(other);
   });
 });
+
+describe('HistoryList: several instances and late answers', () => {
+  it('each entry matched to an instance names it, the others do not', async () => {
+    serve(ok(ready([entry(), entry({ id: 'h2', instance: 'https://gone.example.org' })])));
+    const w = mount(HistoryList, {
+      props: {
+        instances: [
+          { ...INSTANCES[0]!, name: 'Maison' },
+          { ...INSTANCES[0]!, id: 'inst-b', name: 'Atelier', baseUrl: 'https://b.example.org' },
+        ],
+      },
+    });
+    await flushPromises();
+    expect(w.findAll('.instance-name').map((p) => p.text())).toEqual([
+      fr['history.instanceName']!.replace('$1', 'Maison'),
+    ]);
+  });
+
+  it('closed while a deletion is pending: the focus is left where it is', async () => {
+    let answer!: (v: unknown) => void;
+    const pending = new Promise((resolve) => (answer = resolve));
+    const w = await mountList(ok(ready([entry()])), pending);
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    await w.get('button.delete').trigger('click');
+    w.unmount();
+    outside.focus();
+    answer(ok(undefined));
+    await flushPromises();
+    expect(document.activeElement).toBe(outside);
+  });
+});

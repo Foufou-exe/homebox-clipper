@@ -229,9 +229,10 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
         onHttpError: 'CREATE_FAILED',
         json: data,
       });
+      if (!res.ok) return res;
       const json = await readJson<EntityOut>(res, 'CREATE_FAILED');
       if (json.ok && typeof json.value?.id !== 'string')
-        return fail('CREATE_FAILED', res.ok ? res.value.status : undefined);
+        return fail('CREATE_FAILED', res.value.status);
       return json;
     },
 
@@ -294,12 +295,11 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
         onHttpError: 'TAG_FAILED',
         json: body,
       });
+      if (!res.ok) return res;
       const json = await readJson<unknown>(res, 'TAG_FAILED');
       if (!json.ok) return json;
       const tag = toTagSummary(json.value);
-      if (tag) return ok(tag);
-      const status = res.ok ? res.value.status : undefined;
-      return fail('TAG_FAILED', status);
+      return tag ? ok(tag) : fail('TAG_FAILED', res.value.status);
     },
 
     async getEntity(id: string): Promise<Result<EntityOut>> {
@@ -390,11 +390,11 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
         endpoint: 'GET /entities/fields',
         onHttpError: 'FIELD_NAMES_UNAVAILABLE',
       });
+      if (!res.ok) return res;
       const json = await readJson<unknown>(res, 'FIELD_NAMES_UNAVAILABLE');
       if (!json.ok) return json;
       if (json.value === null) return ok([]);
-      if (!Array.isArray(json.value))
-        return fail('FIELD_NAMES_UNAVAILABLE', res.ok ? res.value.status : undefined);
+      if (!Array.isArray(json.value)) return fail('FIELD_NAMES_UNAVAILABLE', res.value.status);
       return ok(json.value.filter((x): x is string => typeof x === 'string'));
     },
 
@@ -440,9 +440,10 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
         onHttpError: 'CREATE_FAILED',
         json: body,
       });
+      if (!res.ok) return res;
       const json = await readJson<EntityOut>(res, 'CREATE_FAILED');
       if (json.ok && typeof json.value?.id !== 'string')
-        return fail('CREATE_FAILED', res.ok ? res.value.status : undefined);
+        return fail('CREATE_FAILED', res.value.status);
       return json;
     },
 

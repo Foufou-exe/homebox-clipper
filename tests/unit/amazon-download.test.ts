@@ -81,6 +81,49 @@ describe.each(AMAZON_STORES.map((s) => [s.id, s.origin] as const))(
   },
 );
 
+describe('downloadDocument: unusable address, network and response', () => {
+  const origin = 'https://www.amazon.fr';
+  const pdfUrl = `${origin}/documents/download/x/invoice.pdf`;
+
+  it('an unreadable address is INVOICE_UNAVAILABLE, without a network call', async () => {
+    const f = respond(PDF);
+    expect(await downloadDocument('not a url', origin, f)).toEqual({
+      ok: false,
+      error: 'INVOICE_UNAVAILABLE',
+    });
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('a network failure is DOWNLOAD_REFUSED', async () => {
+    const f = vi.fn(async () => {
+      throw new TypeError('network');
+    });
+    expect(await downloadDocument(pdfUrl, origin, f)).toEqual({
+      ok: false,
+      error: 'DOWNLOAD_REFUSED',
+    });
+  });
+
+  it('a declared size over the limit is refused before the body is read', async () => {
+    const res = new Response(PDF, { headers: { 'Content-Length': '999999999' } });
+    const read = vi.spyOn(res, 'arrayBuffer');
+    const f = vi.fn(async () => res);
+    expect(await downloadDocument(pdfUrl, origin, f)).toEqual({
+      ok: false,
+      error: 'FILE_TOO_LARGE',
+    });
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('a PDF served without Content-Type is accepted on its content', async () => {
+    const f = respond(PDF);
+    expect(await downloadDocument(pdfUrl, origin, f)).toMatchObject({
+      ok: true,
+      value: { size: PDF.length, contentType: 'application/pdf' },
+    });
+  });
+});
+
 describe('content script: the allowed origin comes from the extractor, never from the message', () => {
   const source = readFileSync(
     resolve(__dirname, '../../src/entrypoints/amazon.content.ts'),

@@ -205,3 +205,13 @@ describe('FieldNameCombobox: keyboard edge cases', () => {
     expect(input(w).attributes('aria-expanded')).toBe('true');
   });
 });
+
+describe('FieldNameCombobox : suggestions replaced while the list is open', () => {
+  it('Enter on a suggestion that disappeared writes nothing', async () => {
+    const w = make();
+    for (let i = 0; i < OPTIONS.length; i++) await key(w, 'ArrowDown');
+    await w.setProps({ options: ['Boutique'] });
+    await key(w, 'Enter');
+    expect(emitted(w)).toEqual([]);
+  });
+});

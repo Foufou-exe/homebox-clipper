@@ -1,7 +1,12 @@
 import { mount } from '@vue/test-utils';
 import type { TemplateDetail, TemplateFieldView } from '@/shared/types';
 import TemplateSection from '@/ui/components/TemplateSection.vue';
-import { fieldInputFor, templateBlocks, type LineTemplate } from '@/ui/popup/drafts';
+import {
+  MAX_FIELD_TEXT,
+  fieldInputFor,
+  templateBlocks,
+  type LineTemplate,
+} from '@/ui/popup/drafts';
 import { loadCatalog } from './i18n-harness';
 
 /** Values of a template under a product (spec 018, Q-U4, contracts/ui.md §1.4). Fictitious values only. */
@@ -199,5 +204,40 @@ describe('TemplateSection: fields merged with an order field (019, US4, T065)', 
     expect(templateBlocks(t)).toBe(true);
     expect(templateBlocks(t, ['Order number'])).toBe(false);
     expect(templateBlocks(t, [])).toBe(true);
+  });
+});
+
+describe('TemplateSection: invalid values', () => {
+  it('a wrong date and a too long text are marked, with their message', async () => {
+    const t = template();
+    t.values.fields[3] = { ...t.values.fields[3]!, error: 'invalidDate' };
+    const w = mountSection(t);
+    const date = inputFor(w, 'Lu le');
+    expect(date.attributes('aria-invalid')).toBe('true');
+    expect(w.get(`#${CSS.escape(date.attributes('aria-describedby')!)}`).text()).toBe(
+      fr['templates.errors.invalidDate'],
+    );
+    await inputFor(w, 'Auteur').setValue('é'.repeat(MAX_FIELD_TEXT));
+    await w.setProps({ modelValue: last(w) });
+    expect(w.text()).toContain(
+      fr['templates.errors.tooLong']!.replace('$1', String(MAX_FIELD_TEXT)),
+    );
+  });
+
+  it('a wrong number is marked on its own field only', async () => {
+    const w = mountSection();
+    await inputFor(w, 'Pages').setValue('douze');
+    await w.setProps({ modelValue: last(w) });
+    const pages = inputFor(w, 'Pages');
+    expect(pages.attributes('aria-invalid')).toBe('true');
+    expect(w.get(`#${CSS.escape(pages.attributes('aria-describedby')!)}`).text()).toBe(
+      fr['templates.errors.notInteger'],
+    );
+    expect(inputFor(w, 'Lu le').attributes('aria-invalid')).toBeUndefined();
+  });
+
+  it('without template details the title carries no name', () => {
+    const w = mountSection({ ...template(), detail: null });
+    expect(w.get('legend').text()).toBe(fr['templates.sectionLegend']!.replace('$1', '').trim());
   });
 });

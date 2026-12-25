@@ -39,9 +39,11 @@ const emit = defineEmits<{
 const uid = useId();
 const PLAIN: Record<string, string> = { name: 'instanceName' };
 const id = (field: string) => (props.plainIds ? (PLAIN[field] ?? field) : `${uid}-${field}`);
-const editing = computed(() => props.mode === 'edit' && props.instance !== null);
-const name = ref(editing.value ? (props.instance?.name ?? '') : '');
-const baseUrl = ref(editing.value ? (props.instance?.baseUrl ?? '') : '');
+/** The instance being changed; null in add mode. */
+const edited = computed(() => (props.mode === 'edit' ? props.instance : null));
+const editing = computed(() => edited.value !== null);
+const name = ref(edited.value?.name ?? '');
+const baseUrl = ref(edited.value?.baseUrl ?? '');
 const apiKey = ref('');
 const passphrase = ref('');
 const confirmation = ref('');
@@ -68,14 +70,16 @@ const newPassphrase = computed(() => {
   return single.value && apiKey.value.trim() !== '';
 });
 /** Edit mode: only the name changed (same address, no key): a rename, without the passphrase. */
-const nameOnly = computed(
-  () =>
-    editing.value &&
+const nameOnly = computed(() => {
+  const instance = edited.value;
+  return (
+    instance !== null &&
     props.view.needsPassphrase !== true &&
     apiKey.value.trim() === '' &&
-    name.value.trim() !== (props.instance?.name ?? '') &&
-    sameAs(baseUrl.value, props.instance?.baseUrl ?? ''),
-);
+    name.value.trim() !== instance.name &&
+    sameAs(baseUrl.value, instance.baseUrl)
+  );
+});
 /**
  * Locked + new key on the single instance (so a new passphrase): the encrypted history cannot be re-sealed and will
  * be erased by the save (R5.5). Said before sending, never silently.
@@ -116,10 +120,11 @@ onMounted(() => {
 // of the same view never overwrites what is being typed).
 watch(
   () => [props.instance?.name, props.instance?.baseUrl] as const,
-  ([savedName, savedUrl]) => {
-    if (!editing.value) return;
-    name.value = savedName ?? '';
-    baseUrl.value = savedUrl ?? '';
+  () => {
+    const instance = edited.value;
+    if (!instance) return;
+    name.value = instance.name;
+    baseUrl.value = instance.baseUrl;
   },
 );
 
@@ -180,7 +185,7 @@ function editRefusal(key: string): ErrorCode | null {
 
 async function submit() {
   resetMessages();
-  if (editing.value) return submitEdit();
+  if (edited.value) return submitEdit(edited.value);
   const url = normalizeBaseUrl(baseUrl.value);
   if (!url.ok) return refuse(url.error);
   const same = instances.value.find((i) => sameAs(i.baseUrl, url.value.baseUrl));
@@ -225,9 +230,7 @@ async function submit() {
 }
 
 /** Edit mode (`instance/update`, then `instance/rename` if the name changed too). */
-async function submitEdit() {
-  const instance = props.instance;
-  if (!instance) return;
+async function submitEdit(instance: InstanceView) {
   // With a single instance the messages are not prefixed (the page looks as before).
   const prefix = single.value ? undefined : instance.name;
   const url = normalizeBaseUrl(baseUrl.value);
@@ -241,7 +244,7 @@ async function submitEdit() {
   const renamed = typed !== instance.name;
   const nameRefusal = renamed ? renameRefusal(typed) : null;
   if (nameRefusal) return refuse(nameRefusal, prefix);
-  if (nameOnly.value) return rename(typed, prefix);
+  if (nameOnly.value) return rename(instance, typed, prefix);
   const key = apiKey.value.trim();
   const refusal = editRefusal(key);
   if (refusal) return refuse(refusal, prefix);
@@ -294,9 +297,7 @@ async function saveEdit(
   }
 }
 
-async function rename(typed: string, prefix: string | undefined) {
-  const instance = props.instance;
-  if (!instance) return;
+async function rename(instance: InstanceView, typed: string, prefix: string | undefined) {
   busy.value = true;
   try {
     const res = await send({ type: 'instance/rename', instanceId: instance.id, name: typed });

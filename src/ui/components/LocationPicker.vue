@@ -86,7 +86,6 @@ function onInput(event: Event) {
 function move(delta: 1 | -1) {
   if (!open.value) {
     openList();
-    if (!editing.value) query.value = '';
     active.value = filtered.value.length ? 0 : -1;
     return;
   }

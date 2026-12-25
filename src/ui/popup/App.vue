@@ -137,6 +137,8 @@ async function onSubmit({
   entityTypesRead?: boolean;
   duplicateCheckFailed?: boolean;
 }) {
+  // Unreachable: the summary that submits is only rendered with a tab.
+  /* v8 ignore next -- @preserve */
   if (tabId.value === null) return;
   duplicateCheckFailed.value = failed === true;
   screen.value = 'result';

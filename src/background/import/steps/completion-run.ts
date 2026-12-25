@@ -317,6 +317,8 @@ async function sendCompletionPhoto(
   photos: PhotoMap,
 ): Promise<void> {
   const photo = p.draft.photo;
+  // Unreachable: the step is `pending` only with a photo in the draft; this narrows the type.
+  /* v8 ignore if -- @preserve */
   if (!photo) return;
   const fetched = await photoFor(ctx, photo, photos);
   if (!fetched.ok) {

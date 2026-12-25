@@ -67,8 +67,8 @@ function detailValues(doc: Document): Map<string, string> {
       const label = firstIn(row, SELECTORS.productDetailLabel);
       const value = firstIn(row, SELECTORS.productDetailValue);
       if (!label || !value) continue;
-      const key = labelKey(label.textContent ?? '');
-      if (key !== '' && !values.has(key)) values.set(key, value.textContent ?? '');
+      const key = labelKey(label.textContent);
+      if (key !== '' && !values.has(key)) values.set(key, value.textContent);
     }
   }
   return values;
@@ -109,7 +109,8 @@ function sameOrigin(url: string, origin: string): boolean {
 function acceptable(res: Response, origin: string): boolean {
   if (!res.ok) return false;
   if (res.url !== '' && !sameOrigin(res.url, origin)) return false;
-  const type = (res.headers.get('Content-Type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+  const [mime = ''] = (res.headers.get('Content-Type') ?? '').split(';');
+  const type = mime.trim().toLowerCase();
   if (type !== '' && type !== 'text/html') return false;
   return Number(res.headers.get('Content-Length') ?? 0) <= MAX_PRODUCT_PAGE_BYTES;
 }
@@ -153,7 +154,6 @@ async function readProductPage(
   fetchImpl: typeof fetch,
   stop: AbortSignal,
 ): Promise<PageIdentifiers | null> {
-  if (stop.aborted) return null;
   const controller = new AbortController();
   const abort = () => controller.abort();
   const timer = setTimeout(abort, PRODUCT_PAGE_TIMEOUT_MS);
@@ -199,7 +199,7 @@ export async function lookUpProductIdentifiers(
   let next = 0;
   const worker = async () => {
     while (next < asins.length && !stop.signal.aborted) {
-      const asin = asins[next] ?? '';
+      const asin = asins[next] as string; // next < length
       next += 1;
       // Sequential per worker on purpose: bounded concurrency towards the merchant.
       const read = await readProductPage(`${origin}/dp/${asin}`, origin, fetchImpl, stop.signal); // NOSONAR

@@ -267,3 +267,23 @@ describe('DefaultTemplateField: failures', () => {
     expect(w.text()).toContain(fr['error.TEMPLATES_UNAVAILABLE']);
   });
 });
+
+describe('DefaultTemplateField: closing and unlocking', () => {
+  it('a second click closes the panel without reading the list again', async () => {
+    serve();
+    const w = await mountField(false);
+    await button(w, fr['templates.change']!)!.trigger('click');
+    await flushPromises();
+    await button(w, fr['templates.change']!)!.trigger('click');
+    expect(w.find('.panel').exists()).toBe(false);
+    expect(sent('template/list')).toHaveLength(1);
+  });
+
+  it('unlocking only offers the change again, the panel stays closed', async () => {
+    serve();
+    const w = await mountField(true);
+    await w.setProps({ locked: false });
+    expect(button(w, fr['templates.change']!)!.attributes('aria-expanded')).toBe('false');
+    expect(sent('template/list')).toHaveLength(0);
+  });
+});

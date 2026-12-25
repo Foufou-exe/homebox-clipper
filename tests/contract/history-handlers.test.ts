@@ -306,3 +306,21 @@ describe('history/list: instance of each entry (016, T015)', () => {
     expect(byId).toEqual({ a: id, b: null });
   });
 });
+
+describe('history/list: the history key leaves between the state and the read', () => {
+  beforeEach(() => {
+    fakeBrowser.reset();
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
+    registerHistoryHandlers();
+  });
+
+  it("'unavailable' without any entry, and the stored entries are kept", async () => {
+    const key = await configured();
+    await historyStore.start(key, pending('a'), URL);
+    vi.spyOn(configStore, 'getHistoryKey').mockResolvedValueOnce(null);
+    expect(await list()).toEqual({ state: 'unavailable', enabled: true, entries: [] });
+    expect(await historyKeys()).toEqual(['importHistory:a']);
+  });
+});

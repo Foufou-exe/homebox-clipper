@@ -241,6 +241,8 @@ textarea.hb-input {
   appearance: none;
   -webkit-appearance: none;
   flex: none;
+  padding: 0;
+  border: 0;
   margin: 0;
   position: relative;
   cursor: pointer;
@@ -259,7 +261,11 @@ textarea.hb-input {
   height: 20px;
   border-radius: 50%;
   background: var(--color-switch-knob);
-  transition: transform 0.15s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hb-switch__input::after {
+    transition: transform 0.15s;
+  }
 }
 .hb-switch__input:checked {
   background: var(--color-accent);
@@ -314,6 +320,8 @@ textarea.hb-input {
   white-space: nowrap;
 }
 .hb-segmented__option input {
+  padding: 0;
+  border: 0;
   position: absolute;
   opacity: 0;
   width: 1px;
@@ -347,6 +355,7 @@ textarea.hb-input {
   -webkit-appearance: none;
   width: 20px;
   height: 20px;
+  padding: 0;
   margin: 0;
   flex: none;
   border-radius: 50%;
@@ -689,21 +698,6 @@ label.hb-switch,
 label.hb-segmented__option,
 label.hb-choice {
   margin: 0;
-}
-.hb-switch__input,
-.hb-choice input {
-  padding: 0;
-  border: 0;
-}
-.hb-choice input {
-  border: 2px solid var(--color-text-muted);
-}
-.hb-choice input:checked {
-  border-color: var(--color-accent);
-}
-.hb-segmented__option input {
-  padding: 0;
-  border: 0;
 }
 .hb-btn:disabled {
   opacity: 1;

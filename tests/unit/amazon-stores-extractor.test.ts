@@ -468,3 +468,53 @@ describe('US2: prices, dates and invoices of Amazon.co.uk and Amazon.com', () =>
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('incomplete or damaged order markup', () => {
+  const url = new URL(ORDER_URL);
+  const read = (body: string) =>
+    amazonFrExtractor.extract(docAt(`<html lang="fr"><body>${body}</body></html>`, ORDER_URL), url);
+
+  it('a row without ASIN, name nor image address is keyed by position, its fields flagged', () => {
+    const [product] = read(
+      '<div class="yohtmlc-item"><div class="yohtmlc-product-title"> </div>' +
+        '<a href="/dp/short">x</a><img></div>',
+    ).products;
+    expect(product?.key).toBe('item-0');
+    expect(product?.name).toEqual({ value: null, reason: 'unparsable' });
+    expect(product?.imageUrl).toEqual({ value: null, reason: 'not_found' });
+  });
+
+  it('an invoice link whose address cannot be read is left out', () => {
+    const invoices = read(
+      '<a href="https://[/documents/download/a/invoice.pdf">bad</a>' +
+        '<a href="/documents/download/b/invoice.pdf">good</a>',
+    ).documents.map((d) => d.url);
+    expect(invoices).toEqual(['https://www.amazon.fr/documents/download/b/invoice.pdf']);
+  });
+
+  it('markers that cannot be queried: the path and the order number still recognize the page', () => {
+    const doc = docAt(
+      '<div data-component="orderId">999-0000000-0000001</div><div class="order-details"></div>',
+      ORDER_URL,
+    );
+    vi.spyOn(doc, 'querySelector').mockImplementation(() => {
+      throw new Error('invalid selector');
+    });
+    expect(amazonFrExtractor.isOrderPage(doc, url)).toBe(true);
+    expect(amazonFrExtractor.isOrderPage(doc, new URL('https://www.amazon.fr/gp/help'))).toBe(
+      false,
+    );
+  });
+
+  it('a store without any page language reads no language-dependent field', () => {
+    const extractor = createAmazonExtractor({ ...store('amazon.fr'), pageLanguages: [] });
+    const doc = docAt(
+      '<div data-component="orderDate">9 novembre 2026</div>' +
+        '<div class="yohtmlc-item"><span class="a-size-small">Vendu par : Vendeur Fictif</span></div>',
+      ORDER_URL,
+    );
+    const purchase = extractor.extract(doc, url);
+    expect(purchase.orderDate).toEqual({ value: null, reason: 'unparsable' });
+    expect(purchase.seller.value).toBeNull();
+  });
+});

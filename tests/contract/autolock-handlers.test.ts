@@ -309,4 +309,55 @@ describe('automatic lock: handlers, presence port and imports (013)', () => {
     });
     expect(JSON.stringify(warn.mock.calls)).not.toContain(KEY);
   });
+
+  it('A-7: a presence port without sender is disconnected', () => {
+    const port = { name: 'ui-presence', disconnect: vi.fn() };
+    autoLock.onPortConnect(port);
+    expect(port.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('a port received from runtime.onConnect goes through the same checks', () => {
+    const add = vi.fn();
+    vi.spyOn(fakeBrowser.runtime, 'onConnect', 'get').mockReturnValue({
+      addListener: add,
+    } as never);
+    autoLock.registerAutoLock();
+    const forged = fakePort('ui-presence', 'https://www.amazon.fr/your-orders/order-details');
+    (add.mock.calls[0]![0] as (port: unknown) => void)(forged);
+    expect(forged.disconnect).toHaveBeenCalledTimes(1);
+    expect(forged.onDisconnect.addListener).not.toHaveBeenCalled();
+  });
+
+  it('A-6: the disconnect listener of the presence port locks; a failing lock is swallowed', async () => {
+    await save();
+    await setPolicy('every-open');
+    const disconnectOf = (port: ReturnType<typeof fakePort>) =>
+      port.onDisconnect.addListener.mock.calls[0]![0] as () => void;
+    const port = fakePort();
+    autoLock.onPortConnect(port);
+    disconnectOf(port)();
+    await vi.waitFor(async () => expect(await isLocked()).toBe(true));
+
+    await configStore.unlock(PASS);
+    const broken = vi.spyOn(configStore, 'lockIfEveryOpen').mockRejectedValue(new Error('broken'));
+    const second = fakePort();
+    autoLock.onPortConnect(second);
+    disconnectOf(second)();
+    await vi.waitFor(() => expect(broken).toHaveBeenCalledTimes(1));
+    expect(await isLocked()).toBe(false);
+  });
+
+  it('comfort timer: a storage failure at the deadline is logged by code and swallowed', async () => {
+    await save();
+    await setPolicy('idle-15m');
+    await autoLock.schedule();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(fakeBrowser.storage.session, 'remove').mockRejectedValue(new Error('broken'));
+    await vi.advanceTimersByTimeAsync(15 * MIN + 1_000);
+    await vi.waitFor(() =>
+      expect(warn).toHaveBeenCalledWith('[homebox-clipper] auto-lock failed', {
+        endpoint: 'session/lock',
+      }),
+    );
+  });
 });

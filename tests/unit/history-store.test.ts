@@ -582,3 +582,30 @@ describe('history-store: removal by instance (016, US4, Q-U4, T080)', () => {
     expect((await store.list(key)).entries.map((e) => e.id)).toEqual(['x']);
   });
 });
+
+describe('history-store: entries left untouched', () => {
+  it('attach ignores a stored value that is not an envelope', async () => {
+    const { store, key } = await setup();
+    await fakeBrowser.storage.local.set({ 'importHistory:junk': 'junk' });
+    await store.attach(key, [{ id: 'inst-a', baseUrl: INSTANCE }]);
+    expect(await local()).toEqual({ 'importHistory:junk': 'junk' });
+  });
+
+  it('reconcile writes nothing while the history is disabled', async () => {
+    const { store, key } = await setup();
+    await store.start(key, pending('a'), INSTANCE);
+    await fakeBrowser.storage.local.set({ importHistorySettings: { v: 1, enabled: false } });
+    const before = await local();
+    await store.reconcile(key, pending('a'));
+    expect(await local()).toEqual(before);
+  });
+
+  it('reconcile rewrites neither a finished entry nor a missing one', async () => {
+    const { store, key } = await setup();
+    await store.start(key, done('a'), INSTANCE);
+    const before = await local();
+    await store.reconcile(key, pending('a'));
+    await store.reconcile(key, pending('unknown'));
+    expect(await local()).toEqual(before);
+  });
+});

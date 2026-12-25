@@ -75,14 +75,7 @@ import IdentifiersSection from '@/ui/components/IdentifiersSection.vue';
 import { lineIdentifiersFor, prefillTemplateValues, tooLongKeys } from './identifiers';
 import { loadWarrantySettings } from '@/ui/warranty-settings';
 import { loadTagSettings } from '@/ui/tag-settings';
-import {
-  DEFAULT_TAG_SETTINGS,
-  findExisting,
-  normalizeTagName,
-  tagKey,
-  tagNameError,
-  type TagSettings,
-} from '@/shared/tags';
+import { findExisting, normalizeTagName, tagKey, tagNameError } from '@/shared/tags';
 import {
   DEFAULT_WARRANTY_SETTINGS,
   manualWarrantyMonths,
@@ -140,6 +133,8 @@ const targetCollection = computed(() => displayedCollection(targetInstance.value
 /** Name shown before an error concerning the target, only when several instances exist. */
 const errorInstance = computed(() => (several.value ? targetInstance.value?.name : undefined));
 const pickerModel = computed({
+  // Unreachable: the '' fallback; the picker only exists with several instances, so a target is always set.
+  /* v8 ignore next -- @preserve */
   get: () => target.value ?? '',
   set: (id: string) => changeTarget(id),
 });
@@ -207,8 +202,7 @@ const templateNotices = ref<string[]>([]);
 let linesReady = false;
 let defaultApplied = false;
 
-const templateName = (id: string) =>
-  templateOptions.value.find((o) => o.id === id)?.name ?? details.get(id)?.name ?? id;
+const templateName = (id: string) => templateOptions.value.find((o) => o.id === id)?.name ?? id;
 
 type DetailResult = { detail: TemplateDetail } | { code: ErrorCode };
 /** Reads in flight, by template: the default template applied to several products is read once (SC-005). */
@@ -229,6 +223,8 @@ function fetchDetail(id: string): Promise<DetailResult> {
 async function readDetail(id: string): Promise<DetailResult> {
   const instanceId = target.value;
   const gen = generation;
+  // Unreachable: the picker, the retry button and the default only exist once the list of a target arrived.
+  /* v8 ignore next -- @preserve */
   if (!instanceId) return { code: 'NOT_CONFIGURED' };
   try {
     const res = await send({ type: 'template/get', instanceId, templateId: id });
@@ -587,6 +583,7 @@ async function changeTarget(id: string) {
   }
 }
 
+const linkTextOf = (line: Line): string => linkUrlOf(line) ?? '';
 const effectiveLocation = (line: Line): LocationChoice | null =>
   locationOf(line, orderLocation.value);
 const locationText = (loc: LocationChoice | null) =>
@@ -606,6 +603,8 @@ function toggleEdit(line: Line) {
 
 function onPhotoError(line: Line) {
   photoErrors.add(line.key);
+  // Unreachable: the image that fails to load is only shown while the line has a photo.
+  /* v8 ignore else -- @preserve */
   if (line.draft.photo) line.draft.photo.include = false;
 }
 
@@ -663,7 +662,7 @@ onMounted(async () => {
   const [res, settings, tagSettings] = await Promise.all([
     props.detected ? ok(props.detected) : send({ type: 'detect/run', tabId: props.tabId }),
     loadWarrantySettings(),
-    loadTagSettings().catch((): TagSettings => ({ ...DEFAULT_TAG_SETTINGS, rules: [] })),
+    loadTagSettings(),
   ]);
   warrantySettings.value = settings;
   // Several orders: the parent shows the list instead of this screen.
@@ -884,6 +883,8 @@ async function previewCompletions() {
   const current = dialog.value;
   if (submitting.value || previewing.value || current.kind !== 'duplicates') return;
   const instanceId = target.value;
+  // Unreachable: a duplicate to complete was found on a target, and the target never goes back to none.
+  /* v8 ignore if -- @preserve */
   if (!instanceId) {
     confirmError.value = 'NOT_CONFIGURED';
     dialog.value = { kind: 'none' };
@@ -1226,9 +1227,9 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
             :id-prefix="`${uid}-${line.key}-orderfields`"
           />
           <OrderLinkField
-            v-if="line.selected && orderLinkOn && linkUrlOf(line)"
+            v-if="line.selected && orderLinkOn && linkTextOf(line)"
             v-model="line.orderLink"
-            :url="linkUrlOf(line) ?? ''"
+            :url="linkTextOf(line)"
             :id-prefix="`${uid}-${line.key}`"
           />
           <ErrorBanner

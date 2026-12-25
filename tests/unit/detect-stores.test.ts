@@ -1,7 +1,9 @@
 import { fail, ok } from '@/shared/errors';
 import { sendToTab } from '@/shared/messages';
 import type { DetectedPurchase } from '@/shared/types';
-import { AMAZON_SCRIPT, detect } from '@/background/detect';
+import { AMAZON_SCRIPT, detect, registerDetectHandlers } from '@/background/detect';
+import { dispatch } from '@/background/router';
+import { browser } from '@/platform';
 import { MERCHANTS } from '@/content/merchants/registry';
 
 const tab = { url: '' };
@@ -14,7 +16,11 @@ vi.mock('@/platform', () => ({
   browser: {
     tabs: { get: vi.fn(async () => tab) },
     scripting: { executeScript: (opts: unknown) => executeScript(opts) },
-    runtime: { onMessage: { addListener: vi.fn() } },
+    runtime: {
+      id: 'ext',
+      getURL: () => 'chrome-extension://ext/',
+      onMessage: { addListener: vi.fn() },
+    },
   },
 }));
 vi.mock('@/shared/messages', async (importOriginal) => ({
@@ -142,5 +148,49 @@ describe('detect: PRODUCT_NOT_FOUND banner (issue #184)', () => {
     vi.mocked(sendToTab).mockResolvedValue(ok(noProduct('generic', tab.url)) as never);
     const generic = await detect(1);
     expect(generic.ok && generic.value.warnings).not.toContain('PRODUCT_NOT_FOUND');
+  });
+});
+
+describe('detect: failures are all NOT_AN_ORDER_PAGE', () => {
+  const ORDER_PAGE = 'https://www.amazon.fr/your-orders/order-details';
+
+  it.each([
+    ['the tab is gone', () => vi.mocked(browser.tabs.get).mockRejectedValueOnce(new Error('gone'))],
+    [
+      'the tab has no address',
+      () => vi.mocked(browser.tabs.get).mockResolvedValueOnce({} as never),
+    ],
+  ])('%s: nothing is injected', async (_label, arrange) => {
+    arrange();
+    expect(await detect(1)).toEqual(fail('NOT_AN_ORDER_PAGE'));
+    expect(executeScript).not.toHaveBeenCalled();
+  });
+
+  it('the script cannot be injected: nothing is asked to the tab', async () => {
+    tab.url = ORDER_PAGE;
+    executeScript.mockRejectedValueOnce(new Error('no access'));
+    expect(await detect(1)).toEqual(fail('NOT_AN_ORDER_PAGE'));
+    expect(sendToTab).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the tab does not answer', () => vi.mocked(sendToTab).mockRejectedValue(new Error('closed'))],
+    ['the answer is empty', () => vi.mocked(sendToTab).mockResolvedValue(undefined as never)],
+  ])('%s', async (_label, arrange) => {
+    tab.url = ORDER_PAGE;
+    arrange();
+    expect(await detect(1)).toEqual(fail('NOT_AN_ORDER_PAGE'));
+  });
+
+  it('detect/run answers the detection of the tab of the message', async () => {
+    tab.url = ORDER_PAGE;
+    vi.mocked(sendToTab).mockResolvedValue(ok(purchase([])) as never);
+    registerDetectHandlers();
+    const res = await dispatch(
+      { type: 'detect/run', tabId: 7 },
+      { id: 'ext', url: 'chrome-extension://ext/popup.html' },
+    );
+    expect(res).toMatchObject({ ok: true, value: { warnings: ['INVOICE_MISSING'] } });
+    expect(sendToTab).toHaveBeenCalledWith(7, { type: 'amazon/extract' });
   });
 });

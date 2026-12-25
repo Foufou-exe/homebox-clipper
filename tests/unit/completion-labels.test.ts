@@ -117,3 +117,23 @@ describe('choiceFor', () => {
     });
   });
 });
+
+describe('changeLabel / keyName: notes and tags', () => {
+  const fr = loadCatalog('fr');
+
+  it('a notes change without order number shows an empty line, never "null"', () => {
+    const label = changeLabel({ key: 'notes', category: 'order' }, base({ orderNumber: null }));
+    expect(label).toBe(fr['completion.change.notes']!.replace('$1', ''));
+  });
+
+  it('a tag already set is named as the draft spells it', () => {
+    const d = base({ tags: [{ name: 'Électroménager' }] });
+    expect(keyName('tag:electromenager', d)).toBe(
+      fr['completion.name.tag']!.replace('$1', 'Électroménager'),
+    );
+  });
+
+  it('a document identifier keeps its own colons', () => {
+    expect(keyName('doc:a:b', base())).toBe('a:b');
+  });
+});

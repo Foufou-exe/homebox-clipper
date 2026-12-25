@@ -343,3 +343,16 @@ describe('vault-crypto: adding a key to an existing vault (016, US2, T058)', () 
     expect(await openApiKeyWith(opened!.key, sealed, A.baseUrl)).toBeNull();
   });
 });
+
+describe('vault-crypto: malformed key seals', () => {
+  it.each([
+    ['that is not an object', () => 'sealed'],
+    ['without ciphertext', (s: { iv: string }) => ({ iv: s.iv })],
+    ['with a truncated IV', (s: { ct: string }) => ({ iv: 'AAAA', ct: s.ct })],
+  ])('a seal %s never opens, without throwing', async (_, damage) => {
+    const key = await deriveVaultKey(PASSPHRASE, newVault(FAST));
+    const sealed = await sealApiKeyWith(key, A.apiKey, A.baseUrl);
+    expect(await openApiKeyWith(key, sealed, A.baseUrl)).toBe(A.apiKey);
+    expect(await openApiKeyWith(key, damage(sealed) as never, A.baseUrl)).toBeNull();
+  });
+});

@@ -42,7 +42,7 @@ const panel = ref<{ id: string; kind: 'rename' | 'edit' } | null>(null);
 const newName = ref('');
 const errors = ref<Record<string, ErrorCode>>({});
 const busy = ref<string | null>(null);
-const renameInput = ref<HTMLInputElement[] | HTMLInputElement | null>(null);
+const renameInput = ref<HTMLInputElement[] | null>(null);
 
 async function close() {
   adding.value = false;
@@ -72,11 +72,10 @@ function setError(id: string, code: ErrorCode | null) {
 /** The card's action buttons get the focus back when a panel closes (FR-033). */
 async function focusAction(id: string, label: string) {
   await nextTick();
-  const card = document.querySelector(`[data-instance="${CSS.escape(id)}"]`);
-  const target = [...(card?.querySelectorAll('button') ?? [])].find(
-    (b) => b.textContent?.trim() === label,
+  const buttons = document.querySelectorAll<HTMLButtonElement>(
+    `[data-instance="${CSS.escape(id)}"] button`,
   );
-  (target as HTMLButtonElement | undefined)?.focus();
+  [...buttons].find((b) => b.textContent?.trim() === label)?.focus();
 }
 
 async function openRename(i: InstanceView) {
@@ -88,8 +87,8 @@ async function openRename(i: InstanceView) {
   panel.value = { id: i.id, kind: 'rename' };
   newName.value = i.name;
   await nextTick();
-  const input = Array.isArray(renameInput.value) ? renameInput.value[0] : renameInput.value;
-  input?.focus();
+  // A ref inside `v-for` is always an array.
+  renameInput.value?.[0]?.focus();
 }
 
 async function saveName(i: InstanceView) {
@@ -149,12 +148,8 @@ async function requestAccess(i: InstanceView) {
 }
 
 async function remove(i: InstanceView) {
-  // The confirmation names the instance (FR-033); the last one keeps the former message.
-  const question =
-    instances.value.length > 1
-      ? t('instances.confirmDelete', [i.name])
-      : t('options.confirmDelete');
-  if (!window.confirm(question)) return;
+  // The confirmation names the instance (FR-033); cards exist from two instances on only.
+  if (!window.confirm(t('instances.confirmDelete', [i.name]))) return;
   setError(i.id, null);
   busy.value = i.id;
   try {

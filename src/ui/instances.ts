@@ -28,5 +28,5 @@ export function instanceById(
   id: string | null | undefined,
 ): InstanceView | null {
   if (id) return instances.find((i) => i.id === id) ?? null;
-  return instances.length === 1 ? (instances[0] ?? null) : null;
+  return (instances.length === 1 ? instances[0] : null) ?? null;
 }

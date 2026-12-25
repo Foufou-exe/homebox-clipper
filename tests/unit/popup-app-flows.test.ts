@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { flushPromises, mount } from '@vue/test-utils';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { fail, ok } from '@/shared/errors';
@@ -179,7 +180,7 @@ describe('popup App: progress, lock and submit', () => {
     });
     await w.get(`button[aria-label="${fr['popup.lockAria']}"]`).trigger('click');
     await flushPromises();
-    await w.get('input[type="password"]').setValue('x'.repeat(8));
+    await w.get('input[type="password"]').setValue(randomUUID());
     await w.get('form').trigger('submit');
     await flushPromises();
     expect(w.findComponent(SummaryView).exists()).toBe(true);
@@ -241,5 +242,99 @@ describe('popup App: progress, lock and submit', () => {
     });
     await submit(w, SUBMIT({ duplicateCheckFailed: true }));
     expect(w.text()).toContain(fr['error.DUPLICATE_CHECK_FAILED']);
+  });
+});
+
+describe('popup App: views and tabs with missing data', () => {
+  beforeEach(() => {
+    fakeBrowser.reset();
+    vi.mocked(send).mockReset();
+  });
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('a view without instance list still offers the resume, without any link to HomeBox', async () => {
+    const bare = { configured: true, locked: false, needsPassphrase: false };
+    const w = await openSummary({
+      'session/open': bare,
+      'import/pending': [pending({ entityId: 'e1' })],
+    });
+    expect(w.text()).toContain(fr['recovery.retry']);
+    expect(w.findAll('a').filter((a) => a.attributes('href')?.includes('/item/'))).toEqual([]);
+  });
+
+  it('a tab whose address cannot be read only gets the imports without a recorded page', async () => {
+    serve({
+      'session/open': view(),
+      'import/pending': [
+        pending({ id: 'paged', draft: draft({ name: 'Avec page', documents: [] }) }),
+        pending({
+          id: 'free',
+          pageUrl: null,
+          draft: draft({ name: 'Sans page', documents: [] }),
+        }),
+      ],
+    });
+    useTab({ id: 7 });
+    const w = mount(PopupApp, { global: { stubs: { SummaryView: true } } });
+    await flushPromises();
+    expect(w.text()).toContain('Sans page');
+    expect(w.text()).not.toContain('Avec page');
+  });
+
+  it('abandoning the interrupted imports one by one ends on the summary', async () => {
+    const w = await openSummary({
+      'import/pending': [
+        pending({ id: 'p1', draft: draft({ name: 'Premier', documents: [] }) }),
+        pending({ id: 'p2', draft: draft({ name: 'Second', documents: [] }) }),
+      ],
+    });
+    const abandon = async () => {
+      await w
+        .findAll('button')
+        .find((b) => b.text() === fr['recovery.abandon'])!
+        .trigger('click');
+      await flushPromises();
+    };
+    await abandon();
+    expect(w.text()).not.toContain('Premier');
+    expect(w.text()).toContain('Second');
+    expect(w.findComponent(SummaryView).exists()).toBe(false);
+    await abandon();
+    expect(sent('import/abandon')).toEqual([
+      { type: 'import/abandon', pendingId: 'p1' },
+      { type: 'import/abandon', pendingId: 'p2' },
+    ]);
+    expect(w.findComponent(SummaryView).exists()).toBe(true);
+  });
+});
+
+describe('popup App: unlock screen', () => {
+  beforeEach(() => {
+    fakeBrowser.reset();
+    vi.mocked(send).mockReset();
+  });
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('a refused passphrase shows the error, empties the field and stays locked', async () => {
+    serve({
+      'session/open': { configured: true, locked: true },
+      'session/unlock': fail('WRONG_PASSPHRASE'),
+    });
+    const query = useTab({ id: 7, url: PAGE });
+    const w = mount(PopupApp, { global: { stubs: { SummaryView: true } } });
+    await flushPromises();
+    const field = w.get('input[type="password"]');
+    const passphrase = randomUUID();
+    await field.setValue(passphrase);
+    await w.get('form').trigger('submit');
+    await flushPromises();
+    expect(sent('session/unlock')).toEqual([{ type: 'session/unlock', passphrase }]);
+    expect(w.text()).toContain(fr['error.WRONG_PASSPHRASE']);
+    expect((field.element as HTMLInputElement).value).toBe('');
+    expect(query).not.toHaveBeenCalled();
   });
 });

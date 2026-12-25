@@ -43,9 +43,16 @@ export function isDeliveryNoteText(text: string): boolean {
 /** Whole words only: « facturation » or « Rechnungsadresse » are not invoice links. */
 const INVOICE_TERMS =
   /\b(?:factures?|invoices?|rechnung(?:en)?|facturas?|fattur[ae]|factuur|facturen)\b/i;
+// Two halves only to keep each expression readable.
+const NOT_AN_INVOICE_DOCUMENT =
+  /retour|return|\brma\b|[ée]tiquette|label|avoir|credit|cr[ée]dito|gutschrift|creditnota|rectificativ|r[ée]capitulatif/;
+const NOT_AN_INVOICE_PAGE =
+  /summary|imprimable|printable|adresse|address|direcci[oó]n|indirizzo|adres\b/;
 /** A link containing one of these is not an invoice: return label, credit note, printable summary, address (FR-006). */
-export const NOT_AN_INVOICE =
-  /retour|return|\brma\b|[ée]tiquette|label|avoir|credit|cr[ée]dito|gutschrift|creditnota|rectificativ|r[ée]capitulatif|summary|imprimable|printable|adresse|address|direcci[oó]n|indirizzo|adres\b/i;
+export const NOT_AN_INVOICE = new RegExp(
+  `${NOT_AN_INVOICE_DOCUMENT.source}|${NOT_AN_INVOICE_PAGE.source}`,
+  'i',
+);
 
 /** Invoice link recognised by its text, for a page without a merchant module (issue #184). */
 export function isInvoiceText(text: string): boolean {

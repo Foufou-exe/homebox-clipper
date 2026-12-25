@@ -1,7 +1,10 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { configStore } from '@/background/config/config-store';
 import { instanceStore } from '@/background/config/instance-store';
-import { registerOrderFieldHandlers } from '@/background/order-fields/handlers';
+import {
+  normalizeFieldNames,
+  registerOrderFieldHandlers,
+} from '@/background/order-fields/handlers';
 import { dispatch } from '@/background/router';
 import { fail, ok } from '@/shared/errors';
 
@@ -240,4 +243,13 @@ describe('order-fields/names handler (019, T052)', () => {
       error: code,
     });
   });
+});
+
+describe('normalizeFieldNames: names differing only by case', () => {
+  it.each([[['lot', 'Lot']], [['Lot', 'lot']]])(
+    '%j → both kept, in the same order whatever the input order',
+    (names) => {
+      expect(normalizeFieldNames(names)).toEqual(['Lot', 'lot']);
+    },
+  );
 });

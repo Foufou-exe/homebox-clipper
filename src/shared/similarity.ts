@@ -97,13 +97,9 @@ export function queryWords(name: string): string[] {
     -w.word.length,
     w.index,
   ];
-  const byRank = (x: number[], y: number[]) => {
-    for (let i = 0; i < x.length; i++) {
-      const d = (x[i] ?? 0) - (y[i] ?? 0);
-      if (d !== 0) return d;
-    }
-    return 0;
-  };
+  // The first criterion that differs decides.
+  const byRank = (x: number[], y: number[]) =>
+    x.reduce((diff, v, i) => diff || v - (y[i] as number), 0); // same criteria on both sides
   return words
     .map((w) => ({ w, key: rank(w) }))
     .sort((x, y) => byRank(x.key, y.key))

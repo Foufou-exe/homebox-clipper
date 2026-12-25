@@ -244,3 +244,69 @@ describe('LocationPicker: prefilled field, opening, normalization (US2 review)',
     expect(optionTexts(w)).toEqual(['Œuvres']);
   });
 });
+
+describe('LocationPicker : edge cases', () => {
+  const press = (w: W, key: string) => input(w).trigger('keydown', { key });
+
+  it('pointer: the hovered option is the active one, mousedown keeps the focus in the field', async () => {
+    const w = mountPicker();
+    await type(w, 'a');
+    const second = w.findAll('[role="option"]')[1]!;
+    await second.trigger('mouseenter');
+    expect(second.attributes('aria-selected')).toBe('true');
+    const down = new MouseEvent('mousedown', { cancelable: true });
+    second.element.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+  });
+
+  it('disabled: neither focus nor the arrows open the list', async () => {
+    const w = mountPicker({ disabled: true });
+    const arrow = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true });
+    input(w).element.dispatchEvent(new FocusEvent('focus'));
+    input(w).element.dispatchEvent(arrow);
+    await w.vm.$nextTick();
+    expect(input(w).attributes('aria-expanded')).toBe('false');
+    expect(arrow.defaultPrevented).toBe(false);
+  });
+
+  it('no location at all: ArrowDown says so and activates nothing', async () => {
+    const w = mountPicker({ options: [] });
+    await press(w, 'ArrowDown');
+    expect(w.get('[role="status"]').text()).not.toBe('');
+    expect(input(w).attributes('aria-activedescendant')).toBeUndefined();
+  });
+
+  it('a search without match: the arrows activate nothing', async () => {
+    const w = mountPicker();
+    await type(w, 'zzz');
+    await press(w, 'ArrowDown');
+    expect(input(w).attributes('aria-activedescendant')).toBeUndefined();
+    expect(w.findAll('[role="option"]')).toEqual([]);
+  });
+
+  it('Enter on an option that disappeared meanwhile chooses nothing', async () => {
+    const w = mountPicker();
+    await press(w, 'ArrowDown');
+    await press(w, 'ArrowDown');
+    await press(w, 'ArrowDown');
+    await w.setProps({ options: OPTIONS.slice(0, 1) });
+    await press(w, 'Enter');
+    expect(emitted(w)).toBeUndefined();
+  });
+
+  it('another key leaves the list open', async () => {
+    const w = mountPicker();
+    await type(w, 'a');
+    await press(w, 'Tab');
+    expect(input(w).attributes('aria-expanded')).toBe('true');
+    expect(emitted(w)).toBeUndefined();
+  });
+
+  it('Escape on a closed list is not stopped', () => {
+    const w = mountPicker();
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+    const stop = vi.spyOn(escape, 'stopPropagation');
+    input(w).element.dispatchEvent(escape);
+    expect(stop).not.toHaveBeenCalled();
+  });
+});

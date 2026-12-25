@@ -500,6 +500,11 @@ describe('messages: template/* and drafts[].template on import/start (018, Q-U2,
     drafts: [{ ...draft(), ...extra, template }],
   });
 
+  it.each([null, 'Auteur', []])('import/start refuses a template field that is %j', (field) => {
+    expect(isMessage(withTemplate(choice({ fields: [fieldOf({})] })))).toBe(true);
+    expect(isMessage(withTemplate(choice({ fields: [field] })))).toBe(false);
+  });
+
   it.each(['template/list', 'template/get-default'])('%s requires a valid instanceId', (type) => {
     expect(isMessage({ type, instanceId: 'inst-a' })).toBe(true);
     expect(isMessage({ type })).toBe(false);

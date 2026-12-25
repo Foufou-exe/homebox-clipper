@@ -1156,3 +1156,51 @@ describe('session/change-passphrase (016, US5, Q-C1, T088)', { timeout: 30_000 }
       expect(text).not.toContain(secret);
   });
 });
+
+describe('instance/add and instance/update: storage failure, result without connection test', () => {
+  let remove: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(async () => {
+    fakeBrowser.reset();
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
+    vi.spyOn(fakeBrowser.permissions, 'contains').mockImplementation((async () => true) as never);
+    remove = vi
+      .spyOn(fakeBrowser.permissions, 'remove')
+      .mockImplementation((async () => true) as never);
+    registerConfigHandlers();
+    await seedStore(await buildStore({ instances: [A] }));
+  });
+
+  const update = (baseUrl: string) => ({
+    type: 'instance/update',
+    instanceId: A.id,
+    baseUrl,
+    apiKey: '',
+    passphrase: PASSPHRASE,
+    newPassphrase: false,
+  });
+
+  it.each([
+    ['a new origin: its permission is given back', B.baseUrl, [{ origins: [`${B.baseUrl}/*`] }]],
+    ['the same origin: its permission is kept', `${A.baseUrl}/inventaire`, []],
+  ])('instance/update failing on a storage error, %s', async (_, baseUrl, removed) => {
+    vi.spyOn(configStore, 'updateInstance').mockRejectedValueOnce(new Error('quota'));
+    expect(await call(update(baseUrl))).toEqual({ ok: false, error: 'BAD_MESSAGE' });
+    expect(remove.mock.calls.map(([permissions]: unknown[]) => permissions)).toEqual(removed);
+  });
+
+  it('instance/add saved without any connection test → BAD_MESSAGE, never a success', async () => {
+    vi.spyOn(configStore, 'addInstance').mockResolvedValueOnce({ ok: true, value: { id: B.id } });
+    expect(await call(add())).toEqual({ ok: false, error: 'BAD_MESSAGE' });
+  });
+
+  it('instance/update saved without any connection test → BAD_MESSAGE, never a success', async () => {
+    vi.spyOn(configStore, 'updateInstance').mockResolvedValueOnce({
+      ok: true,
+      value: { previousBaseUrl: A.baseUrl },
+    });
+    expect(await call(update(A.baseUrl))).toEqual({ ok: false, error: 'BAD_MESSAGE' });
+  });
+});

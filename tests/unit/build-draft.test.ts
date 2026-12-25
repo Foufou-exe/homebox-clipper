@@ -4,6 +4,7 @@ import {
   buildDraft,
   identifierKeysOf,
   mergedNamesOf,
+  orderRowsOf,
   type DraftContext,
   type Line,
 } from '@/ui/popup/build-draft';
@@ -248,5 +249,12 @@ describe('buildDraft', () => {
     const withTemplate = line({ identifiers, template: readyTemplate() });
     expect([...identifierKeysOf(withTemplate)]).toEqual(['serialNumber']);
     expect(buildDraft(withTemplate, ctx()).identifiers).toEqual({ serialNumber: 'SN-1' });
+  });
+});
+
+describe('orderRowsOf', () => {
+  it('no settings read yet: no order field row', () => {
+    expect(orderRowsOf(line(), null)).toEqual([]);
+    expect(orderRowsOf(line(), ON).length).toBeGreaterThan(0);
   });
 });

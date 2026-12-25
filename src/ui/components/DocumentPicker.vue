@@ -18,15 +18,15 @@ const id = useId();
 const kind = ref<DocumentRef['kind']>('invoice');
 const replaceDetected = ref(true);
 const error = ref<ErrorCode | null>(null);
-const input = ref<HTMLInputElement | null>(null);
 let counter = 0;
 
 async function onChange(event: Event) {
   error.value = null;
-  const file = (event.target as HTMLInputElement).files?.[0];
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
   if (!file) return;
   const result = await readPdf(file);
-  if (input.value) input.value.value = '';
+  input.value = '';
   if (!result.ok) {
     error.value = result.error;
     return;
@@ -64,7 +64,7 @@ async function onChange(event: Event) {
         </select>
       </template>
       <label class="file hb-btn hb-btn--secondary">
-        <input ref="input" type="file" accept="application/pdf,.pdf" @change="onChange" />
+        <input type="file" accept="application/pdf,.pdf" @change="onChange" />
         <span>{{ t('documents.choose') }}</span>
       </label>
     </div>

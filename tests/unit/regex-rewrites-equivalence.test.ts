@@ -4,6 +4,7 @@
  */
 import { edgeSpaces, findEmails } from '../../scripts/fixtures/anonymize-amazon';
 import { withoutInvoice, withoutPdf } from '../../scripts/fixtures/reconstruct-amazon';
+import { NOT_AN_INVOICE } from '@/content/merchants/document-labels';
 import { cleanLabel, parseWarrantyText } from '@/content/merchants/warranty-text';
 
 /** Deterministic pseudo-random generator (no flaky test). */
@@ -267,5 +268,14 @@ describe('reconstruct-amazon: withoutInvoice and withoutPdf', () => {
     for (const t of [...fixedPdf, ...fuzz(pieces, 6000, 16, 22)]) {
       expect(withoutPdf(t), JSON.stringify(t.slice(0, 80))).toBe(pdfOriginal(t));
     }
+  });
+});
+
+describe('document-labels: NOT_AN_INVOICE split in two halves', () => {
+  it('is the same expression as before the split', () => {
+    const original =
+      /retour|return|\brma\b|[ée]tiquette|label|avoir|credit|cr[ée]dito|gutschrift|creditnota|rectificativ|r[ée]capitulatif|summary|imprimable|printable|adresse|address|direcci[oó]n|indirizzo|adres\b/i;
+    expect(NOT_AN_INVOICE.source).toBe(original.source);
+    expect(NOT_AN_INVOICE.flags).toBe(original.flags);
   });
 });

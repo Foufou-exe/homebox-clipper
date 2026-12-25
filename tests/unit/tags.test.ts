@@ -244,6 +244,20 @@ describe('proposeTags: at most MAX_TAGS_PER_PRODUCT (review 014, point 2)', () =
   });
 });
 
+describe('proposeTags: unusable names', () => {
+  it.each(['   ', 'x'.repeat(MAX_TAG_BYTES + 1)])(
+    'the merchant name %j is not proposed, the rules still are',
+    (merchantTagName) => {
+      const out = proposeTags({
+        merchantTagName,
+        productName: 'Disque SSD',
+        settings: settings({ rules: [rule('ssd', 'Informatique')] }),
+      });
+      expect(out).toEqual([{ name: 'Informatique', origin: 'rule' }]);
+    },
+  );
+});
+
 describe('fold source: escaped combining range (review 014, point 4)', () => {
   it('the source uses the \\u0300-\\u036f escape, no literal combining character', async () => {
     const { readFileSync } = await import('node:fs');

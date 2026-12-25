@@ -277,6 +277,12 @@ describe('UnlockView with several instances (016, US5, T089)', () => {
   };
   const A = { ...view().instances![0]!, keyState: 'locked' as const };
 
+  it('puts the cursor in the passphrase field when it opens', () => {
+    const w = mount(UnlockView, { attachTo: document.body, props: { config: view() } });
+    expect(document.activeElement).toBe(w.get('input[type="password"]').element);
+    w.unmount();
+  });
+
   it('one instance: unchanged (the badge of the instance, no « all instances » text)', () => {
     const w = mount(UnlockView, { props: { config: view({ locked: true, instances: [A] }) } });
     expect(w.find('.instance').exists()).toBe(true);
