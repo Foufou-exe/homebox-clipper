@@ -57,7 +57,7 @@
       }
     },
     {
-      "files": ["src/content/**", "src/entrypoints/amazon.content.ts"],
+      "files": ["src/content/**", "src/entrypoints/*.content.ts", "src/entrypoints/*.content/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -74,7 +74,7 @@
       }
     },
     {
-      "files": ["src/background/**"],
+      "files": ["src/background/**", "src/entrypoints/background.ts", "src/entrypoints/background/**"],
       "rules": {
         "no-restricted-imports": [
           "error",

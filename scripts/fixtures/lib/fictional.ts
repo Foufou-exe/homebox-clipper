@@ -1,11 +1,3 @@
-/** Fictional values of the project (FR-003): the only ones a fixture may contain. */
-export const FICTIONAL = {
-  orderNumber: '999-0000000-0000001',
-  name: 'Jean Exemple',
-  ip: '192.0.2.10',
-  host: 'example.com',
-} as const;
-
 /** Hosts reserved for documentation (RFC 2606): accepted in fixtures. */
 export const RESERVED_DOMAINS = ['example.com', 'example.net', 'example.org'] as const;
 
