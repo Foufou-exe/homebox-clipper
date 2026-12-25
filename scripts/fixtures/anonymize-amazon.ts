@@ -145,8 +145,8 @@ function keptAttributes(el: Element, ctx: Ctx): [string, string][] {
   if (href !== null) keep.push(['href', fictionalHref(href, ctx)]);
   const src = fictionalSrc(el, ctx);
   if (src) keep.push(['src', src]);
-  if (/invoice/i.test(el.getAttribute('data-a-popover') ?? '')) {
-    // NOSONAR: Element has no dataset (happy-dom Element, not HTMLElement)
+  const popover = el.getAttribute('data-a-popover') ?? ''; // NOSONAR: Element has no dataset (happy-dom Element, not HTMLElement)
+  if (/invoice/i.test(popover)) {
     keep.push([
       'data-a-popover',
       JSON.stringify({ url: `/your-orders/invoice/popover?orderId=${ctx.order}` }),

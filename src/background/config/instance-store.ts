@@ -396,9 +396,8 @@ export const instanceStore = {
       for (const key of PER_INSTANCE_KEYS) {
         const table = stored[key];
         if (isObj(table) && id in table) {
-          await local().set({
-            [key]: Object.fromEntries(Object.entries(table).filter(([k]) => k !== id)),
-          }); // NOSONAR: sequential on purpose (same order as before)
+          const others = Object.fromEntries(Object.entries(table).filter(([k]) => k !== id));
+          await local().set({ [key]: others }); // NOSONAR: sequential on purpose (same order as before)
         }
       }
       if (stored[LAST_INSTANCE_KEY] === id) await local().remove(LAST_INSTANCE_KEY);
