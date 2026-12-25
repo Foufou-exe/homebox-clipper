@@ -42,7 +42,7 @@ const photoStepLabel = (p: PendingImport) => {
   const step = photoStep(p);
   return step in PHOTO_STEP_LABELS
     ? t(PHOTO_STEP_LABELS[step as keyof typeof PHOTO_STEP_LABELS])
-    : null;
+    : '';
 };
 
 const PHOTO_RESULTS = {
@@ -93,7 +93,7 @@ const tagsFailed = (p: PendingImport) =>
 const instanceOf = (p: PendingImport) => instanceById(props.instances, p.instanceId);
 const itemLink = (p: PendingImport) => {
   const instance = instanceOf(p);
-  return p.entityId && instance ? `${instance.baseUrl}/item/${p.entityId}` : null;
+  return p.entityId && instance ? `${instance.baseUrl}/item/${p.entityId}` : undefined;
 };
 /** With several instances, the instances the shown imports went to, by name (US3-6). */
 const importedTo = computed(() =>
@@ -173,7 +173,7 @@ const allDone = computed(
               ])
             }}
           </li>
-          <li v-if="photoStepLabel(p)">{{ t('result.stepPhoto', [photoStepLabel(p) ?? '']) }}</li>
+          <li v-if="photoStepLabel(p)">{{ t('result.stepPhoto', [photoStepLabel(p)]) }}</li>
           <!-- Spec 018: only for an import with a template (absent otherwise, invariant 1). -->
           <li v-if="p.steps.templateFields">
             {{ t('result.stepTemplateFields', [stepLabel(p.steps.templateFields)]) }}
@@ -194,12 +194,7 @@ const allDone = computed(
         <template v-if="p.draft.complete">{{ ' ' }}— {{ t('result.completed') }}</template>
         <template v-else-if="p.draft.documents.length">{{ ' ' }}{{ withDocuments(p) }}</template>
         —
-        <a
-          v-if="itemLink(p)"
-          class="hb-link"
-          :href="itemLink(p) ?? undefined"
-          target="_blank"
-          rel="noopener"
+        <a v-if="itemLink(p)" class="hb-link" :href="itemLink(p)" target="_blank" rel="noopener"
           >{{ t('result.openInHomebox') }}<Icon name="ext" :size="15" class="hb-icon"
         /></a>
         <small v-if="photoResult(p)" class="photo-result">{{ photoResult(p) }}</small>

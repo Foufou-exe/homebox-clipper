@@ -11,7 +11,7 @@ import type { MerchantExtractor } from './types';
 const NAME_MAX = 255;
 const NOT_FOUND = { value: null, reason: 'not_found' } as const;
 
-const text = (el: Element) => cleanText(el.textContent ?? '');
+const text = (el: Element) => cleanText(el.textContent);
 
 export function createDeclaredExtractor(shop: DeclaredMerchant): MerchantExtractor {
   const { selectors, language, imageHosts, imageQuery } = shop;

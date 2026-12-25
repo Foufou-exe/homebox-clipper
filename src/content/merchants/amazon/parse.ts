@@ -41,12 +41,12 @@ function normalizeSingleSeparator(
   sep: ',' | '.',
   lang: PageLanguage | 'unknown',
 ): string | null {
-  const parts = raw.split(sep);
-  if (parts.length === 2 && /^\d{1,2}$/.test(parts[1] ?? '')) return `${parts[0]}.${parts[1]}`;
-  const grouped =
-    /^\d{1,3}$/.test(parts[0] ?? '') && parts.slice(1).every((p) => /^\d{3}$/.test(p));
+  const [head = '', ...groups] = raw.split(sep);
+  const [tail = ''] = groups;
+  if (groups.length === 1 && /^\d{1,2}$/.test(tail)) return `${head}.${tail}`;
+  const grouped = /^\d{1,3}$/.test(head) && groups.every((p) => /^\d{3}$/.test(p));
   if (!grouped || lang === 'unknown' || sep !== thousandsOf(lang)) return null;
-  return parts.join('');
+  return head + groups.join('');
 }
 
 /** Number of a price with `.` as decimal separator, or `null` if its separators are ambiguous. */
@@ -115,13 +115,15 @@ export function parseOrderDate(
 
   const dmy = locale.dayMonthYear ? DAY_MONTH_YEAR.exec(text) : null;
   if (dmy) {
-    const month = locale.months[dmy[2] ?? ''];
-    if (month) return isoDate(Number(dmy[3]), month, Number(dmy[1]));
+    const [, day, name = '', year] = dmy;
+    const month = locale.months[name];
+    if (month) return isoDate(Number(year), month, Number(day));
   }
   const mdy = locale.monthDayYear ? MONTH_DAY_YEAR.exec(text) : null;
   if (mdy) {
-    const month = locale.months[mdy[1] ?? ''];
-    if (month) return isoDate(Number(mdy[3]), month, Number(mdy[2]));
+    const [, name = '', day, year] = mdy;
+    const month = locale.months[name];
+    if (month) return isoDate(Number(year), month, Number(day));
   }
   if (dmy || mdy) return null;
 
@@ -165,7 +167,7 @@ export function resolvePageLanguage(
 ): PageLanguage | 'unknown' | null {
   const raw = (doc.documentElement?.getAttribute('lang') ?? '').trim();
   if (raw === '') return null;
-  const base = raw.split(/[-_]/)[0]?.toLowerCase() ?? '';
+  const [base = ''] = raw.toLowerCase().split(/[-_]/);
   return store.pageLanguages.find((l) => l === base) ?? 'unknown';
 }
 

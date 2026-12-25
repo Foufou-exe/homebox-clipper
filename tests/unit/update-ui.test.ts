@@ -201,3 +201,28 @@ describe('UpdateBanner: "Update now" (013, Q-U8, FR-014, FR-015)', () => {
     expect(src2).toMatch(/<button[^>]*class="apply"/);
   });
 });
+
+describe('UpdateBanner: double click before the page redraws', () => {
+  const sentOf = (type: MessageType) => sent().filter((m) => m.type === type);
+
+  it('the notice is dismissed once', async () => {
+    serve({ 'update/state': updateState({ notice: '0.4.0' }) });
+    const w = await banner();
+    const close = w.get('button.close').element as HTMLButtonElement;
+    close.click();
+    close.click();
+    await flushPromises();
+    expect(sentOf('update/dismiss')).toEqual([{ type: 'update/dismiss', version: '0.4.0' }]);
+    expect(w.find('.update-banner').exists()).toBe(false);
+  });
+
+  it('the update is applied once', async () => {
+    serve({ 'update/state': updateState({ ready: '0.5.0' }) });
+    const w = await banner();
+    const apply = w.get('button.apply').element as HTMLButtonElement;
+    apply.click();
+    apply.click();
+    await flushPromises();
+    expect(sentOf('update/apply')).toHaveLength(1);
+  });
+});

@@ -176,3 +176,15 @@ describe('currentFields', () => {
     expect(out[0]).not.toBe(source);
   });
 });
+
+describe('order fields on a sparse read', () => {
+  it('a paired field read without id is replaced without inventing one', () => {
+    const out = applyOrderFields([text('Merchant', 'Ancien')], ORDER.slice(1, 2));
+    expect(out).toEqual([text('Merchant', 'Amazon.fr')]);
+    expect(out[0]).not.toHaveProperty('id');
+  });
+
+  it('a field read without text value does not count as written', () => {
+    expect(orderFieldsMatch([{ type: 'text', name: 'Merchant' }], ORDER.slice(1, 2))).toBe(false);
+  });
+});

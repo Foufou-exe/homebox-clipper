@@ -412,3 +412,37 @@ describe('WarrantyField: "expired" uses the local date (011, review)', () => {
     );
   });
 });
+
+describe('WarrantyField : edge cases', () => {
+  it('several products but no name: the accessible names stay readable', () => {
+    const w = mountField({ multi: true, productName: undefined });
+    expect(dateInput(w).attributes('aria-label')).toBe(sub('warranty.expiresFor', ''));
+  });
+
+  it('a warranty filled from a template is labelled « Template »', () => {
+    const w = mountField({ modelValue: legal({ origin: 'template' }) });
+    expect(w.get('.origin').text()).toBe(fr['templates.label']);
+  });
+
+  it('no warranty: a new purchase date creates none', async () => {
+    const w = mountField({ modelValue: null });
+    await w.setProps({ purchaseDate: '2026-12-01' });
+    expect(w.emitted('update:modelValue')).toBeUndefined();
+    expect(model(w)).toBeNull();
+  });
+
+  it('a late change of the removed form does not bring the warranty back', async () => {
+    // No `onUpdate` listener: the model changes at once, before the form leaves the page.
+    const w = mount(WarrantyField, {
+      attachTo: document.body,
+      props: { modelValue: legal(), reason: null, purchaseDate: '2026-11-03', manualMonths: 24 },
+    });
+    const box = lifeBox(w).element;
+    const text = details(w).element;
+    (buttonWith(w, fr['warranty.remove']!)!.element as HTMLButtonElement).click();
+    box.dispatchEvent(new Event('change'));
+    text.dispatchEvent(new Event('input'));
+    await flushPromises();
+    expect(w.emitted('update:modelValue')).toEqual([[null]]);
+  });
+});

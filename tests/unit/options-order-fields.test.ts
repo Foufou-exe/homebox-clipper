@@ -594,3 +594,76 @@ describe('OrderFieldsSettings: several instances (US5)', () => {
     ).not.toContain('inst-b');
   });
 });
+
+describe('OrderFieldsSettings: failures and late answers', () => {
+  const inputs = (w: VueWrapper) => w.findAll('input[role="combobox"]');
+  const enabledField = async (replies: Replies = {}) => {
+    stored['inst-a'] = { enabled: true, names: NAMES };
+    serve(replies);
+    return mountField();
+  };
+
+  it.each([
+    ['a lost message', () => Promise.reject(new Error('closed'))],
+    ['an answer without names', () => ok({})],
+  ])('%s when reading the suggestions is shown under the field', async (_case, reply) => {
+    const w = await enabledField({ 'order-fields/names': reply });
+    await inputs(w)[0]!.trigger('focus');
+    await flushPromises();
+    expect(w.get('.failure').text()).toContain(fr['error.FIELD_NAMES_UNAVAILABLE']);
+  });
+
+  it('suggestions answered after the lock are not kept', async () => {
+    let answer!: (v: unknown) => void;
+    const pending = new Promise((resolve) => (answer = resolve));
+    const w = await enabledField({ 'order-fields/names': () => pending });
+    await inputs(w)[0]!.trigger('focus');
+    await w.setProps({ locked: true });
+    answer(ok({ names: ['Boutique'] }));
+    await flushPromises();
+    await w.setProps({ locked: false });
+    await inputs(w)[1]!.trigger('keydown', { key: 'ArrowDown' });
+    expect(w.findAll('[role="option"]')).toEqual([]);
+  });
+
+  it('leaving a field before the suggestions were read shows no case hint', async () => {
+    const w = await enabledField();
+    await inputs(w)[0]!.setValue('boutique');
+    await inputs(w)[0]!.trigger('blur');
+    expect(w.find('.case-hint').exists()).toBe(false);
+  });
+
+  it('a double click on « use the existing name » applies it once', async () => {
+    const w = await enabledField();
+    await inputs(w)[0]!.trigger('focus');
+    await flushPromises();
+    await inputs(w)[0]!.setValue('boutique');
+    await inputs(w)[0]!.trigger('blur');
+    const use = button(w, fr['orderFields.useExisting']!.replace('$1', 'Boutique'))!;
+    const element = use.element as HTMLButtonElement;
+    element.click();
+    element.click();
+    await flushPromises();
+    expect((inputs(w)[0]!.element as HTMLInputElement).value).toBe('Boutique');
+    expect(w.find('.case-hint').exists()).toBe(false);
+  });
+
+  it.each([
+    ['a lost message', () => Promise.reject(new Error('closed'))],
+    ['no answer', () => Promise.resolve(undefined)],
+  ])('%s when saving: the error is shown and the switch is put back', async (_case, reply) => {
+    serve({ 'order-fields/set': reply });
+    const w = await mountField();
+    await toggle(w, true);
+    expect(w.text()).toContain(fr['error.BAD_MESSAGE']);
+    expect((checkbox(w).element as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('a success without the stored settings keeps what was sent', async () => {
+    serve({ 'order-fields/set': ok({}) });
+    const w = await mountField();
+    await toggle(w, true);
+    expect(w.text()).toContain(fr['orderFields.saved']);
+    expect((checkbox(w).element as HTMLInputElement).checked).toBe(true);
+  });
+});

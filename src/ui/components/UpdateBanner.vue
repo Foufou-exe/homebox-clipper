@@ -18,7 +18,7 @@ const ready = ref<string | null>(null);
 const blocked = ref(false);
 const applying = ref(false);
 
-const notesUrl = computed(() => (notice.value ? releaseNotesUrl(notice.value) : null));
+const notesUrl = computed(() => notice.value && releaseNotesUrl(notice.value));
 
 /** Answer of `update/state`; anything else (a global `send` mock, an error) displays nothing. */
 function isStateView(x: unknown): x is UpdateStateView {
@@ -46,9 +46,7 @@ onMounted(async () => {
 });
 
 /** The element that follows the banner in reading order, to receive the focus once the notice is closed. */
-function nextFocusable(): HTMLElement | null {
-  const start = root.value;
-  if (!start) return null;
+function nextFocusable(start: HTMLElement): HTMLElement | null {
   const all = [
     ...document.querySelectorAll<HTMLElement>(
       'a[href], button:not([disabled]), input, select, textarea, [tabindex]',
@@ -64,8 +62,9 @@ function nextFocusable(): HTMLElement | null {
 
 async function dismiss() {
   const version = notice.value;
-  if (!version) return;
-  const target = nextFocusable();
+  const start = root.value;
+  if (!version || !start) return;
+  const target = nextFocusable(start);
   notice.value = null;
   try {
     await send({ type: 'update/dismiss', version });

@@ -22,7 +22,7 @@ const MAX_ORDER = 64;
 function cut(value: string, max: number): string {
   if (value.length <= max) return value;
   const sliced = value.slice(0, max);
-  const last = sliced.codePointAt(sliced.length - 1) ?? 0;
+  const last = sliced.codePointAt(sliced.length - 1) as number; // never empty here
   return last >= 0xd800 && last <= 0xdbff ? sliced.slice(0, -1) : sliced;
 }
 

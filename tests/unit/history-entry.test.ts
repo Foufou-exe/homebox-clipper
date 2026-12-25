@@ -559,3 +559,21 @@ describe('groupByOrder by instance id (016, T015)', () => {
     expect(groups.map((g) => g.entries.map((x) => x.id))).toEqual([['a', 'c'], ['b'], ['d', 'e']]);
   });
 });
+
+describe('history entry: values absent from the pending import', () => {
+  it('no photo step recorded: the photo is not reported missing', () => {
+    const steps = {
+      create: 'done',
+      update: 'done',
+      attachments: { 'detected-0': 'done' },
+    } as unknown as PendingImport['steps'];
+    expect(missingOf(pending({ steps }))).toEqual([]);
+  });
+
+  it('partial without a recorded error: reason null', () => {
+    expect(toEntry(pending({ status: 'partial', error: null }), CTX)).toMatchObject({
+      status: 'partial',
+      reason: null,
+    });
+  });
+});

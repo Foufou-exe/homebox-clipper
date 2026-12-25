@@ -25,7 +25,7 @@ export function shopHost(hostname: string): string {
   const labels = hostname.toLowerCase().split('.');
   while (
     labels.length > 2 &&
-    TECHNICAL_PREFIXES.has(labels[0] ?? '') &&
+    TECHNICAL_PREFIXES.has(labels[0] as string) && // more than two labels
     !BARE_SUFFIX.test(labels.slice(1).join('.'))
   )
     labels.shift();

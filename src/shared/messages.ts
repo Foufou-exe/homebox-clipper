@@ -343,7 +343,11 @@ const isOrderFieldValue = (
 const templateFieldNames = (d: Record<string, unknown>): string[] => {
   const t = d.template;
   if (!isObj(t) || !isArr(t.fields)) return [];
-  return t.fields.flatMap((f) => (isObj(f) && isStr(f.name) ? [f.name.trim()] : []));
+  return t.fields
+    .filter(isObj)
+    .map((f) => f.name)
+    .filter(isStr)
+    .map((name) => name.trim());
 };
 /** `ImportDraft.orderFields` (spec 019): absent (never `[]` nor `null`), or 1 to 3 valid entries of distinct roles. */
 const isOrderFields = (x: unknown, d: Record<string, unknown>): boolean => {

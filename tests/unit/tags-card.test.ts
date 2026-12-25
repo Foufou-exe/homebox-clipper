@@ -220,3 +220,25 @@ describe('TagsCard: failures and loading', () => {
     expect(src).not.toMatch(/fetch\(|\bsend\(|sendMessage|console\.|new RegExp/);
   });
 });
+
+describe('TagsCard: several rules', () => {
+  const both = { v: 1, merchantTag: false, rules: [ssd, ecran] };
+
+  it('changing one rule leaves the other as it was', async () => {
+    const w = await card(both);
+    await ruleItems(w)[0]!.get('input').setValue('NVMe');
+    await flushPromises();
+    expect((await stored())?.rules).toEqual([{ ...ssd, contains: 'NVMe' }, ecran]);
+  });
+
+  it('a late change of a deleted rule does not bring it back', async () => {
+    const w = await card(both);
+    const field = ruleItems(w)[0]!.get('input').element as HTMLInputElement;
+    await ruleItems(w)[0]!.get('button').trigger('click');
+    await flushPromises();
+    field.value = 'NVMe';
+    field.dispatchEvent(new Event('change'));
+    await flushPromises();
+    expect((await stored())?.rules).toEqual([ecran]);
+  });
+});

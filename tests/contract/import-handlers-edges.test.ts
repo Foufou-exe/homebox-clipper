@@ -3,6 +3,7 @@ import { configStore } from '@/background/config/config-store';
 import { activeImports, registerImportHandlers } from '@/background/import/handlers';
 import { historyStore } from '@/background/history/history-store';
 import { pendingStore } from '@/background/import/pending-store';
+import { lastEntityType } from '@/background/entity-types/last-entity-type';
 import { dispatch } from '@/background/router';
 import { fail, ok } from '@/shared/errors';
 import type { PendingImport, TemplateChoice } from '@/shared/types';
@@ -203,5 +204,51 @@ describe('import handlers: refusals and edge cases', () => {
     await pendingStore.save(pendingOf({ status: 'running', instanceId: 'inst-a' }));
     const list = (await call({ type: 'import/pending', tabId: 5 })) as PendingImport[];
     expect(list[0]).toMatchObject({ id: 'r1', status: 'failed', orphaned: true });
+  });
+
+  it('import/start: a refused manual file is returned as is, without any request', async () => {
+    vi.spyOn(configStore, 'getCredentials').mockResolvedValue(CREDS);
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await call({
+      type: 'import/start',
+      instanceId: 'inst-a',
+      tabId: 5,
+      manualFiles: [{ docId: 'manual-1', filename: 'a.pdf', base64: btoa('plain text') }],
+      drafts: [draft({ documents: [] })],
+    });
+    expect(res).toEqual({ ok: false, error: 'NOT_A_PDF' });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(activeImports.size).toBe(0);
+  });
+
+  it('import/start: the entity type of the created product is remembered for this instance', async () => {
+    vi.spyOn(configStore, 'getCredentials').mockResolvedValue(CREDS);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => reply(200, { id: 'e1', name: 'x', tags: [], fields: [] })),
+    );
+    const res = await call({
+      type: 'import/start',
+      instanceId: 'inst-a',
+      tabId: 5,
+      manualFiles: [],
+      drafts: [draft({ documents: [], entityTypeId: 'type-1' })],
+      entityTypesRead: true,
+    });
+    expect(res).toMatchObject({ ok: true, value: [{ status: 'success' }] });
+    expect(await lastEntityType.get('inst-a')).toBe('type-1');
+  });
+
+  it('import/retry: locked right after the credentials check → LOCKED, the import is kept and released', async () => {
+    const stored = pendingOf({ instanceId: 'inst-a' });
+    await pendingStore.save(stored);
+    vi.spyOn(configStore, 'getCredentials')
+      .mockResolvedValueOnce(CREDS)
+      .mockResolvedValue(fail('LOCKED'));
+    const res = await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] });
+    expect(res).toEqual({ ok: false, error: 'LOCKED' });
+    expect(await pendingStore.get('r1')).toEqual(stored);
+    expect(activeImports.size).toBe(0);
   });
 });

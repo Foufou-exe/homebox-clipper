@@ -1,5 +1,7 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { configStore, maskKey } from '@/background/config/config-store';
+import { instanceStore } from '@/background/config/instance-store';
+import { historyStore } from '@/background/history/history-store';
 import type { InstancesStore } from '@/shared/types';
 import { A, B, PASSPHRASE, buildStore, seedStore } from './instances-fixture';
 import { randomUUID } from 'node:crypto';
@@ -1225,5 +1227,193 @@ describe('configStore.addInstance / updateInstance: paths and order of the effec
         expect(JSON.stringify(await fakeBrowser.storage.session.get(null))).toBe(session);
       }
     });
+  });
+});
+
+describe('configStore: unreadable session, missing configuration and concurrent changes', () => {
+  const NEXT = randomUUID();
+  const stored = async () =>
+    (await fakeBrowser.storage.local.get('homeboxInstances')).homeboxInstances as InstancesStore;
+  const setSession = (homeboxUnlocked: unknown) =>
+    fakeBrowser.storage.session.set({ homeboxUnlocked });
+  const seeded = async (instances = [A, B]) => {
+    const store = await buildStore({
+      instances,
+      historyKey: crypto.getRandomValues(new Uint8Array(32)),
+    });
+    await seedStore(store);
+    return store;
+  };
+  /** Stored state, to prove that an operation wrote nothing. */
+  const snapshot = async () => JSON.stringify(await fakeBrowser.storage.local.get(null));
+
+  beforeEach(() => {
+    fakeBrowser.reset();
+    vi.spyOn(fakeBrowser.permissions, 'contains').mockResolvedValue(true as never);
+  });
+
+  it('a session value that is not an object reads as locked', async () => {
+    await seeded();
+    await setSession('garbage');
+    expect(await configStore.getView()).toMatchObject({ locked: true });
+    expect(await configStore.getCredentials(A.id)).toEqual({ ok: false, error: 'LOCKED' });
+  });
+
+  it.each([
+    ['not 32 bytes long', 'AAAA'],
+    ['not base64', '!!!'],
+  ])('a session history key %s is ignored, the API keys stay usable', async (_, historyKey) => {
+    await seeded();
+    await setSession({ v: 2, keys: { [A.id]: A.apiKey }, historyKey });
+    expect(await configStore.getHistoryKey()).toBeNull();
+    expect(await configStore.historyState()).toBe('unavailable');
+    expect(await configStore.getCredentials(A.id)).toMatchObject({ ok: true });
+  });
+
+  it('without a configuration: every operation refuses with NOT_CONFIGURED and writes nothing', async () => {
+    const refused = { ok: false, error: 'NOT_CONFIGURED' };
+    expect(await configStore.currentKey(PASSPHRASE)).toEqual(refused);
+    expect(await configStore.removeInstance(A.id)).toEqual(refused);
+    expect(await configStore.changePassphrase(PASSPHRASE, NEXT, 1_000)).toEqual(refused);
+    expect(await configStore.unlock(PASSPHRASE)).toEqual(refused);
+    await configStore.setLastCheck(A.id, {
+      status: 'ok',
+      version: '0.27.0',
+      at: new Date().toISOString(),
+    });
+    await configStore.delete();
+    expect(await snapshot()).toBe('{}');
+  });
+
+  it('unlock of a legacy configuration without vault → NOT_CONFIGURED', async () => {
+    await seedStore({
+      v: 1,
+      vault: null,
+      instances: [
+        {
+          id: A.id,
+          name: A.name,
+          baseUrl: A.baseUrl,
+          key: null,
+          maskedKey: 'hb_••••',
+          lastCheck: null,
+        },
+      ],
+    });
+    expect(await configStore.unlock(PASSPHRASE)).toEqual({ ok: false, error: 'NOT_CONFIGURED' });
+    expect(await fakeBrowser.storage.session.get(null)).toEqual({});
+  });
+
+  it('currentKey: a corrupted key with the right passphrase → KEY_UNREADABLE', async () => {
+    const store = await seeded();
+    const first = store.instances[0]!;
+    const ct = `${first.key!.ct.slice(0, -6)}AAAAAA`;
+    await seedStore({
+      ...store,
+      instances: [{ ...first, key: { ...first.key!, ct } }, store.instances[1]!],
+    });
+    expect(await configStore.currentKey(PASSPHRASE, A.id)).toEqual({
+      ok: false,
+      error: 'KEY_UNREADABLE',
+    });
+  });
+
+  it('renaming to the current name, or recording the check of an unknown instance: nothing is written', async () => {
+    await seeded();
+    const set = vi.spyOn(fakeBrowser.storage.local, 'set');
+    expect(await configStore.renameInstance(A.id, ` ${A.name} `)).toEqual({
+      ok: true,
+      value: undefined,
+    });
+    await configStore.setLastCheck('unknown', {
+      status: 'ok',
+      version: '0.27.0',
+      at: new Date().toISOString(),
+    });
+    expect(set).not.toHaveBeenCalled();
+  });
+
+  it('getView: no default id (configuration removed meanwhile) → the first instance', async () => {
+    await seeded();
+    vi.spyOn(instanceStore, 'defaultId').mockResolvedValueOnce(null);
+    expect(await configStore.getView()).toMatchObject({ defaultInstanceId: A.id });
+  });
+
+  it('removeInstance: the instance removed meanwhile → INSTANCE_NOT_FOUND, nothing written', async () => {
+    const before = await seeded();
+    await seedStore({ ...before, instances: [before.instances[0]!] });
+    const current = await snapshot();
+    vi.spyOn(instanceStore, 'read').mockResolvedValueOnce(before);
+    expect(await configStore.removeInstance(B.id)).toEqual({
+      ok: false,
+      error: 'INSTANCE_NOT_FOUND',
+    });
+    expect(await snapshot()).toBe(current);
+  });
+
+  it.each(['vault replaced', 'instance removed', 'instance swapped', 'address changed'])(
+    'changePassphrase: %s meanwhile → "configuration changed", nothing written',
+    async (change) => {
+      const before = await seeded();
+      const [a, b] = before.instances as [
+        InstancesStore['instances'][number],
+        InstancesStore['instances'][number],
+      ];
+      const changed: Record<string, InstancesStore> = {
+        'vault replaced': { ...before, vault: { ...before.vault!, salt: 'b3RoZXI=' } },
+        'instance removed': { ...before, instances: [a] },
+        'instance swapped': { ...before, instances: [a, { ...b, id: 'other' }] },
+        'address changed': {
+          ...before,
+          instances: [a, { ...b, baseUrl: 'https://autre.example.net' }],
+        },
+      };
+      await seedStore(changed[change]!);
+      const current = await snapshot();
+      // The operation opens the former state; the write finds the changed one.
+      vi.spyOn(instanceStore, 'read').mockResolvedValueOnce(before);
+      await expect(configStore.changePassphrase(PASSPHRASE, NEXT, 1_000)).rejects.toThrow(
+        'configuration changed',
+      );
+      expect(await snapshot()).toBe(current);
+    },
+  );
+
+  it('updateInstance: the new address taken meanwhile → "configuration changed", nothing written', async () => {
+    await seeded();
+    const baseUrl = 'https://autre.example.net';
+    let current = '';
+    const probe = async () => {
+      const s = await stored();
+      const other = { ...s.instances[0]!, id: 'other', name: 'Bureau', baseUrl };
+      await seedStore({ ...s, instances: [...s.instances, other] });
+      current = await snapshot();
+      return { ok: true as const, value: null };
+    };
+    const input = { baseUrl, apiKey: '', passphrase: PASSPHRASE, newPassphrase: false };
+    await expect(configStore.updateInstance(B.id, input, { probe })).rejects.toThrow(
+      'configuration changed',
+    );
+    expect(await snapshot()).toBe(current);
+  });
+
+  it('unlock: the vault replaced while its history key was being created → unlocked without history, nothing written', async () => {
+    const before = await buildStore({ instances: [A] });
+    await seedStore(await buildStore({ instances: [A] }));
+    const current = await snapshot();
+    vi.spyOn(instanceStore, 'read').mockResolvedValueOnce(before);
+    expect(await configStore.unlock(PASSPHRASE)).toEqual({ ok: true, value: undefined });
+    expect(await snapshot()).toBe(current);
+    expect(await configStore.getHistoryKey()).toBeNull();
+  });
+
+  it('unlock: a history that cannot be attached does not fail it; only the constant endpoint is logged', async () => {
+    await seeded();
+    vi.spyOn(historyStore, 'attach').mockRejectedValueOnce(new Error('quota'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await configStore.unlock(PASSPHRASE)).toEqual({ ok: true, value: undefined });
+    expect(warn.mock.calls).toEqual([
+      ['[homebox-clipper] history write failed', { endpoint: 'history/attach' }],
+    ]);
   });
 });

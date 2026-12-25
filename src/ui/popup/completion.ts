@@ -117,8 +117,8 @@ const FIXED_NAMES: Partial<Record<CompletionKey, MessageKey>> = {
 
 /** `doc:<id>` → `['doc', '<id>']`; a fixed key → `[key, '']`. */
 function splitKey(key: CompletionKey): [string, string] {
-  const at = key.indexOf(':');
-  return at < 0 ? [key, ''] : [key.slice(0, at), key.slice(at + 1)];
+  const [prefix, ...rest] = key.split(':') as [string, ...string[]];
+  return [prefix, rest.join(':')];
 }
 
 const docOf = (d: ImportDraft, id: string) => d.documents.find((x) => x.id === id);

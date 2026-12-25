@@ -674,3 +674,32 @@ describe('router — order-fields/* reserved to extension pages (019, Q-U2, T011
     expect(handler).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('router — message without a registered handler', () => {
+  beforeEach(() => {
+    fakeBrowser.reset();
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (path: string) => BASE + path.replace(/^\//, ''),
+    );
+  });
+
+  const UNHANDLED = { type: 'duplicate/check', instanceId: 'inst-a', orderNumber: '', name: 'x' };
+  const sender = () => ({ id: fakeBrowser.runtime.id, url: `${BASE}popup.html` });
+
+  it('dispatch gives no answer', async () => {
+    expect(await dispatch(UNHANDLED, sender())).toBeUndefined();
+  });
+
+  it('the listener leaves the message to the other listeners, without answering', () => {
+    const add = vi.spyOn(fakeBrowser.runtime.onMessage, 'addListener');
+    startRouter();
+    const listener = add.mock.calls[0]![0] as unknown as (
+      raw: unknown,
+      sender: unknown,
+      sendResponse: (r: unknown) => void,
+    ) => boolean;
+    const sendResponse = vi.fn();
+    expect(listener(UNHANDLED, sender(), sendResponse)).toBe(false);
+    expect(sendResponse).not.toHaveBeenCalled();
+  });
+});

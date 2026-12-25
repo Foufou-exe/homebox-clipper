@@ -7,9 +7,12 @@ import {
   isEmptyPrice,
   isEmptyValue,
   orderLine,
+  orderNoteLine,
+  photoCount,
   planCompletion,
   quantityPlan,
 } from '@/background/import/completion';
+import { getMessage } from '@/platform/i18n';
 import type {
   CompletionChoice,
   CompletionKey,
@@ -601,6 +604,7 @@ describe('attachment titles (021, P23)', () => {
     expect(attachmentTitle('a/b.pdf')).toBe('b.pdf');
     expect(attachmentTitle('..x.pdf')).toBe('x.pdf');
     expect(attachmentTitle('a\\b.pdf')).toBe('ab.pdf');
+    expect(attachmentTitle('a/b.pdf//')).toBe('b.pdf');
     expect(attachmentTitle('Facture 999-0000000-0000001.pdf')).toBe(
       'Facture 999-0000000-0000001.pdf',
     );
@@ -609,5 +613,58 @@ describe('attachment titles (021, P23)', () => {
   it('attachmentName (moved from the orchestrator, unchanged): ".pdf" added when missing', () => {
     expect(attachmentName(invoice)).toBe(`Facture ${NUMBER}.pdf`);
     expect(attachmentName(manual)).toBe('notice.pdf');
+  });
+});
+
+describe('completion with missing or unusable values (021)', () => {
+  it('no order number → no notes line, nothing added to the notes', () => {
+    const none = draft({ orderNumber: null });
+    expect(orderNoteLine(none)).toBeNull();
+    expect(orderNoteLine(draft({ orderNumber: '  ' }))).toBeNull();
+    expect(orderLine({ ...empty, notes: 'Déjà là' }, none, NOTE)).toEqual({
+      add: false,
+      notes: 'Déjà là',
+    });
+  });
+
+  it('an unknown store gives a notes line without store name', () => {
+    const line = orderNoteLine(draft({ pageUrl: null }));
+    expect(line).toBe(getMessage('summary.orderNoteNoStore', [NUMBER]));
+    expect(line).not.toContain('Amazon');
+  });
+
+  it('warranty details over 1000 characters are not proposed', () => {
+    const long = draft({ warranty: warranty({ details: 'x'.repeat(1001) }) });
+    expect(keysOf(planCompletion(empty, long, NOTE))).not.toContain('warrantyDetails');
+    expect(keysOf(planCompletion(empty, draft(), NOTE))).toContain('warrantyDetails');
+  });
+
+  it('an item without attachments has no photo', () => {
+    expect(photoCount(empty)).toBe(0);
+  });
+
+  it('a lifetime warranty already on the item is our own write, not a skipped key', () => {
+    const d = draft({ warranty: warranty({ lifetime: true, expires: null }) });
+    const res = completionPatch(
+      { ...empty, lifetimeWarranty: true },
+      d,
+      choice(['lifetimeWarranty']),
+      NOTE,
+    );
+    expect(res).toMatchObject({ patch: {}, already: ['lifetimeWarranty'], skipped: [] });
+  });
+
+  it('a confirmed key the draft cannot provide is reported as skipped', () => {
+    const res = completionPatch(
+      empty,
+      draft({ orderFields: undefined }),
+      choice(['quantity', 'field:merchant']),
+      NOTE,
+    );
+    expect(res).toMatchObject({
+      patch: {},
+      already: [],
+      skipped: ['quantity', 'field:merchant'],
+    });
   });
 });

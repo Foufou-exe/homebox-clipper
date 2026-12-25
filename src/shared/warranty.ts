@@ -91,7 +91,7 @@ export const LEGAL_WARRANTY_MONTHS: Readonly<Record<string, number>> = {
 /** Legal duration in months for a country of the table; any other code (or `null`): `null`, no default. */
 export function legalWarrantyMonths(country: string | null): number | null {
   if (country === null || !Object.hasOwn(LEGAL_WARRANTY_MONTHS, country)) return null;
-  return LEGAL_WARRANTY_MONTHS[country] ?? null;
+  return LEGAL_WARRANTY_MONTHS[country] as number; // own key, checked above
 }
 
 /** NFKD, no diacritical marks, lower case, anything that is not a letter or digit becomes a space, spaces collapsed. */

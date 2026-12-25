@@ -58,6 +58,21 @@ describe('parseOrderDate (contracts/page-parsers.md, FR-004, SC-002)', () => {
     expect(parseOrderDate('03/04/2026', 'en', 'MDY')).toBe('2026-03-04');
     expect(parseOrderDate('03/04/2026', 'en', 'DMY')).toBe('2026-04-03');
   });
+
+  it('an unknown month name in the month-day-year order gives no date', () => {
+    expect(parseOrderDate('Foobar 9, 2026', 'en', 'MDY')).toBeNull();
+  });
+
+  it('a language without the day-month-year order does not read it', () => {
+    const en = PAGE_LOCALES.en as { dayMonthYear: boolean };
+    en.dayMonthYear = false;
+    try {
+      expect(parseOrderDate('9 November 2026', 'en', 'DMY')).toBeNull();
+      expect(parseOrderDate('November 9, 2026', 'en', 'MDY')).toBe('2026-11-09');
+    } finally {
+      en.dayMonthYear = true;
+    }
+  });
 });
 
 describe('month tables against Intl (Q-U3)', () => {
@@ -123,6 +138,14 @@ describe('parsePrice (FR-005, SC-003)', () => {
     ['CHF 12.50', 'fr'],
   ] as const)('%j (%s) → null (ambiguous or no currency, never ×1000 or ÷1000)', (text, lang) => {
     expect(parsePrice(text, lang)).toBeNull();
+  });
+
+  it('a price without any separator is read as is', () => {
+    expect(parsePrice('1299 €', 'fr')).toEqual({ amount: 1299, currency: 'EUR' });
+  });
+
+  it('separators that do not make a number give null', () => {
+    expect(parsePrice('1,2.3.4 €', 'fr')).toBeNull();
   });
 });
 

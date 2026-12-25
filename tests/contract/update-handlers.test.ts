@@ -1,5 +1,6 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { activeImports } from '@/background/import/active-imports';
+import { updateStore } from '@/background/update/update-store';
 import { dispatch, setUiActivityHook } from '@/background/router';
 import type { UpdateStateView } from '@/shared/types';
 
@@ -210,5 +211,30 @@ describe('update notice and "Update now" (013, Q-U5)', () => {
     await state();
     await call({ type: 'update/apply' });
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('a storage failure at the reload check is swallowed: no reload, no unhandled rejection', async () => {
+    await updateAvailable('0.5.0');
+    await vi.waitFor(async () => expect((await state()).ready).toBe('0.5.0'));
+    // The reload checks left by the previous tests run first: they must not consume the answers below.
+    await new Promise((done) => setTimeout(done, 0));
+    reload.mockClear();
+    const isBusy = vi
+      .spyOn(updateStore, 'isBusy')
+      .mockResolvedValueOnce(false)
+      .mockRejectedValueOnce(new Error('storage'));
+    expect(await call({ type: 'update/apply' })).toEqual({ applied: true });
+    await vi.waitFor(() => expect(isBusy).toHaveBeenCalledTimes(2));
+    await new Promise((done) => setTimeout(done, 0));
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('a stored notice or ready version of another format is ignored', async () => {
+    await fakeBrowser.storage.local.set({
+      updateNotice: { v: 2, version: '0.4.0', dismissed: false },
+    });
+    await fakeBrowser.storage.session.set({ updateReady: { v: 2, version: '0.5.0' } });
+    expect(await state()).toMatchObject({ notice: null, ready: null });
+    expect(await call({ type: 'update/apply' })).toEqual({ applied: false, reason: 'none' });
   });
 });

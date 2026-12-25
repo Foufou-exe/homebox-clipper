@@ -24,8 +24,8 @@ function privateIPv4(host: string): boolean {
   );
 }
 
+/** `host` is a bracketed IPv6 literal (checked by the caller). */
 function privateIPv6(host: string): boolean {
-  if (!host.startsWith('[')) return false;
   const ip = host.slice(1, -1).toLowerCase();
   return ip === '::1' || /^f[cd][0-9a-f]{2}:/.test(ip); // boucle locale, ULA fc00::/7
 }

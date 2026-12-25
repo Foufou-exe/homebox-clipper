@@ -149,6 +149,8 @@ async function createStep(ctx: StepContext, p: PendingImport): Promise<EntityOut
   const draft = p.draft;
   const location = draft.location;
   // Spec 018 (invariant 4): a template always needs a location; refused before any request.
+  // Unreachable: `startImport` and `templateGate` refuse such a draft first; kept so that it never falls back to POST /entities.
+  /* v8 ignore if -- @preserve */
   if (hasTemplate(draft) && !location) {
     p.steps.create = 'failed';
     p.status = 'failed';

@@ -45,8 +45,8 @@ export async function downloadDocument(
   const bytes = new Uint8Array(await res.arrayBuffer());
   if (bytes.length > MAX_DOCUMENT_BYTES) return fail('FILE_TOO_LARGE');
 
-  const contentType =
-    (res.headers.get('Content-Type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+  const [mime = ''] = (res.headers.get('Content-Type') ?? '').split(';');
+  const contentType = mime.trim().toLowerCase();
   if (contentType !== '' && !PDF_CONTENT_TYPES.has(contentType)) return fail('NOT_A_PDF');
   if (!isPdf(bytes)) return fail('NOT_A_PDF');
 

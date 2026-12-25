@@ -216,12 +216,18 @@ const isPatchKey = (k: CompletionKey): boolean =>
 function purchaseValue(draft: ImportDraft, key: CompletionKey): Partial<EntityUpdate> {
   switch (key) {
     case 'purchasePrice':
+      // Unreachable: the `?? undefined` only narrows the type, an applied key always has its value.
+      /* v8 ignore next -- @preserve */
       return { purchasePrice: draft.purchasePrice ?? undefined };
     case 'purchaseDate':
+      // Unreachable: the `?? undefined` only narrows the type, an applied key always has its value.
+      /* v8 ignore next -- @preserve */
       return { purchaseDate: draft.purchaseDate ?? undefined };
     case 'purchaseFrom':
       return { purchaseFrom: draft.purchaseFrom.trim() };
     case 'warrantyExpires':
+      // Unreachable: the `?? undefined` only narrows the type, an applied key always has its value.
+      /* v8 ignore next -- @preserve */
       return { warrantyExpires: draft.warranty?.expires ?? undefined };
     case 'lifetimeWarranty':
       return { lifetimeWarranty: true };
@@ -255,8 +261,7 @@ const WRITTEN: Partial<
   warrantyExpires: (e, d) => sameDate(e.warrantyExpires, d.warranty?.expires),
   lifetimeWarranty: (e, d) => e.lifetimeWarranty === true && d.warranty?.lifetime === true,
   warrantyDetails: (e, d) => draftDetails(d) !== '' && e.warrantyDetails === draftDetails(d),
-  notes: (e, _d, note) =>
-    Boolean(note) && typeof e.notes === 'string' && e.notes.endsWith(note ?? ''),
+  notes: (e, _d, note) => !!note && typeof e.notes === 'string' && e.notes.endsWith(note),
 };
 
 /**

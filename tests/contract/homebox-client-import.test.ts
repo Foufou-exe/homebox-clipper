@@ -215,6 +215,11 @@ describe('client HomeBox — recherche (US5)', () => {
     expect(url.searchParams.get('pageSize')).toBe('20');
   });
 
+  it('searchEntities: an answer without an `items` array is an empty list', async () => {
+    const m = mockFetch(json(200, { total: 0 }));
+    expect(await client(m.fetch).searchEntities('x')).toEqual({ ok: true, value: [] });
+  });
+
   it('searchEntities 500 → DUPLICATE_CHECK_FAILED', async () => {
     const m = mockFetch(json(500, {}));
     expect(await client(m.fetch).searchEntities('x')).toMatchObject({

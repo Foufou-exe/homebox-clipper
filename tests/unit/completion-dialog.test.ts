@@ -133,3 +133,32 @@ describe('CompletionDialog', () => {
     expect(w.emitted('back')).toHaveLength(1);
   });
 });
+
+describe('CompletionDialog : guards', () => {
+  /** A plain event reaches the handler even when the button is disabled. */
+  const forceClick = (w: ReturnType<typeof mountDialog>) =>
+    confirmButton(w).element.dispatchEvent(new Event('click'));
+
+  it('Escape goes back without reaching the page', async () => {
+    const w = mountDialog([item()]);
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    w.element.dispatchEvent(escape);
+    expect(w.emitted('back')).toHaveLength(1);
+    expect(escape.defaultPrevented).toBe(true);
+  });
+
+  it('busy: nothing is confirmed, even if the button is forced', () => {
+    const w = mountDialog([item()], true);
+    forceClick(w);
+    expect(w.emitted('confirm')).toBeUndefined();
+  });
+
+  it.each([
+    ['without preview', { preview: null, error: 'HOMEBOX_UNREACHABLE' as const }],
+    ['with an error', { error: 'HOMEBOX_UNREACHABLE' as const }],
+  ])('a product %s: nothing is confirmed at all', (_case, over) => {
+    const w = mountDialog([item(), item({ key: 'line-2', ...over })]);
+    forceClick(w);
+    expect(w.emitted('confirm')).toBeUndefined();
+  });
+});

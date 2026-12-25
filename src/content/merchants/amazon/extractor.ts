@@ -47,7 +47,7 @@ export function firstField<T>(
   return missing(found ? 'unparsable' : 'not_found');
 }
 
-const text = (el: Element) => el.textContent ?? '';
+const text = (el: Element) => el.textContent;
 const nonEmpty = (s: string) => (s === '' ? null : s);
 
 /** Store of the page and language used to read it (`'unknown'`: language-dependent fields absent). */

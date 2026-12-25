@@ -84,3 +84,13 @@ describe('orderFieldSettings (storage.local, orderFieldsByInstance)', () => {
     expect(DEFAULT_ORDER_FIELD_SETTINGS.names.merchant).toBe('');
   });
 });
+
+describe('orderFieldSettings: unreadable storage', () => {
+  beforeEach(() => fakeBrowser.reset());
+
+  it('a storage read that fails gives the default (option off), never an exception', async () => {
+    await orderFieldSettings.set(A, CUSTOM);
+    vi.spyOn(fakeBrowser.storage.local, 'get').mockRejectedValueOnce(new Error('storage'));
+    expect(await orderFieldSettings.get(A)).toEqual(DEFAULT_ORDER_FIELD_SETTINGS);
+  });
+});

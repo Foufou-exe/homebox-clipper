@@ -148,9 +148,9 @@ export function missingFields(
 ): string[] {
   if (!purchase) return [];
   const missing: string[] = [];
-  if (!product || product.name.value === null) missing.push('name');
+  if (product?.name.value == null) missing.push('name');
   if (
-    (!product || product.unitPrice.value === null) &&
+    product?.unitPrice.value == null &&
     !suggestedFields(purchase, product).includes('purchasePrice')
   ) {
     missing.push('purchasePrice');
@@ -559,12 +559,9 @@ export function mergeChangedDetail(
   next: TemplateDetail,
 ): { template: LineTemplate; changes: string[] } {
   const old = t.detail;
-  const occurrence = (fields: readonly TemplateFieldView[], i: number) => {
-    const target = fields[i];
-    return target
-      ? fields.slice(0, i).filter((f) => f.name === target.name && f.type === target.type).length
-      : 0;
-  };
+  /** Number of fields of the same `(name, type)` before `target`, which is at index `i`. */
+  const occurrence = (fields: readonly TemplateFieldView[], target: TemplateFieldView, i: number) =>
+    fields.slice(0, i).filter((f) => f.name === target.name && f.type === target.type).length;
   const find = <T extends { name: string; type: string }>(
     list: readonly T[],
     f: TemplateFieldView,
@@ -574,14 +571,14 @@ export function mergeChangedDetail(
     const kept = find(
       t.values.fields.map((input) => ({ ...input, name: input.view.name, type: input.view.type })),
       view,
-      occurrence(next.fields, i),
+      occurrence(next.fields, view, i),
     );
     return kept ? { view, raw: kept.raw, checked: kept.checked, error: null } : fieldInputFor(view);
   });
   const changes: string[] = [];
   const before = old?.fields ?? [];
   next.fields.forEach((f, i) => {
-    const prev = find(before, f, occurrence(next.fields, i));
+    const prev = find(before, f, occurrence(next.fields, f, i));
     if (!prev) changes.push(`+ ${f.name}`);
     else if (
       prev.textValue !== f.textValue ||
@@ -591,7 +588,7 @@ export function mergeChangedDetail(
       changes.push(f.name);
   });
   before.forEach((f, i) => {
-    if (!find(next.fields, f, occurrence(before, i))) changes.push(`− ${f.name}`);
+    if (!find(next.fields, f, occurrence(before, f, i))) changes.push(`− ${f.name}`);
   });
   return {
     template: { ...t, state: 'ready', detail: next, values: { ...t.values, fields } },

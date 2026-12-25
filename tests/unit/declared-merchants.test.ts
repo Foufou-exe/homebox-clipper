@@ -209,4 +209,27 @@ describe('fields without a real page', () => {
     ]);
     expect(found.products[0]?.imageUrl.value).toBe('https://img.shop.example/1.jpg?w=80');
   });
+
+  it('a shop without number label nor photo selector: bare number, no photo', () => {
+    const plain = createDeclaredExtractor({
+      ...SHOP,
+      orderNumberLabel: undefined,
+      selectors: { ...SHOP.selectors, productImage: undefined },
+    });
+    const found = plain.extract(
+      page(order(1, '').replace('Order (no.) AB-00001', 'AB-00001')),
+      url,
+    );
+    expect(found.orderNumber.value).toBe('AB-00001');
+    expect(found.products[0]?.imageUrl).toEqual({ value: null, reason: 'not_found' });
+  });
+
+  it('an empty name or an unexpected order number is flagged, never kept', () => {
+    const found = shop.extract(
+      page(order(1, '').replace('Fictional 1', ' ').replace('AB-00001', 'ab')),
+      url,
+    );
+    expect(found.orderNumber).toEqual({ value: null, reason: 'unparsable' });
+    expect(found.products[0]?.name).toEqual({ value: null, reason: 'unparsable' });
+  });
 });

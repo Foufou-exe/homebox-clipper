@@ -246,6 +246,47 @@ describe('config-store: history key (R10.2, Q-U31 to Q-U35)', () => {
     );
   });
 
+  it('history key unreadable on disk, locked: the new passphrase keeps the API keys, without history key', async () => {
+    await save();
+    await configStore.lock();
+    const vault = await stored();
+    await setVault({ ...vault, historyKey: {} });
+    const next = randomUUID();
+    expect(await configStore.changePassphrase(PASS, next, 1_000)).toMatchObject({ ok: true });
+    expect((await stored()).historyKey).toBeNull();
+    expect(await configStore.unlock(next)).toEqual({ ok: true, value: undefined });
+    expect(await credentials()).toMatchObject({ ok: true, value: { apiKey: KEY } });
+  });
+
+  it('history key unreadable on disk but open in the session: the new passphrase seals that same key', async () => {
+    await save();
+    const before = await hekB64();
+    const vault = await stored();
+    await setVault({ ...vault, historyKey: {} });
+    const next = randomUUID();
+    expect(await configStore.changePassphrase(PASS, next, 1_000)).toMatchObject({ ok: true });
+    await configStore.lock();
+    expect(await configStore.unlock(next)).toEqual({ ok: true, value: undefined });
+    expect(await hekB64()).toBe(before);
+  });
+
+  it('adding an instance while the history key is unreadable: added, no history key in the session', async () => {
+    await save();
+    await configStore.lock();
+    const vault = await stored();
+    await setVault({ ...vault, historyKey: {} });
+    const res = await configStore.addInstance({
+      baseUrl: 'https://inventaire.example.org',
+      apiKey: KEY2,
+      name: '',
+      passphrase: PASS,
+      newPassphrase: false,
+    });
+    expect(res).toMatchObject({ ok: true });
+    expect(await configStore.getHistoryKey()).toBeNull();
+    expect((await storedStore()).instances).toHaveLength(2);
+  });
+
   it('getView never contains the history key', async () => {
     await save();
     const b64 = await hekB64();

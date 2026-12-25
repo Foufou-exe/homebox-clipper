@@ -16,21 +16,21 @@ const NOT_FOUND = { value: null, reason: 'not_found' } as const;
 
 /** Labels written before the order number (fr, en, de, es, it, nl). */
 const ORDER_NUMBER_LABELS = [
-  'n[°º]\\s*(?:de\\s+)?commande',
-  'num[ée]ro\\s+de\\s+commande',
-  'commande\\s+n[°º]',
-  'order\\s*(?:number|no\\.?|id|#)',
-  'bestell(?:nummer|-?nr\\.?)',
-  'n(?:[°º]|\\.º|úmero)\\s+de\\s+pedido',
-  'pedido\\s+n\\.?º',
-  "numero\\s+(?:dell'|d'|di\\s+)?ordine",
-  'ordine\\s+n\\.?[°º]?',
+  String.raw`n[°º]\s*(?:de\s+)?commande`,
+  String.raw`num[ée]ro\s+de\s+commande`,
+  String.raw`commande\s+n[°º]`,
+  String.raw`order\s*(?:number|no\.?|id|#)`,
+  String.raw`bestell(?:nummer|-?nr\.?)`,
+  String.raw`n(?:[°º]|\.º|úmero)\s+de\s+pedido`,
+  String.raw`pedido\s+n\.?º`,
+  String.raw`numero\s+(?:dell'|d'|di\s+)?ordine`,
+  String.raw`ordine\s+n\.?[°º]?`,
   'bestelnummer',
   'ordernummer',
 ];
 /** `\b` first: « in ordine » must not read as « n ordine ». The value must hold a digit (checked below). */
 const ORDER_NUMBER = new RegExp(
-  `\\b(?:${ORDER_NUMBER_LABELS.join('|')})\\s*[:#.]?\\s*([a-z0-9][a-z0-9_-]{2,39})(?![a-z0-9/_-])`,
+  String.raw`\b(?:${ORDER_NUMBER_LABELS.join('|')})\s*[:#.]?\s*([a-z0-9][a-z0-9_-]{2,39})(?![a-z0-9/_-])`,
   'gi',
 );
 
@@ -51,12 +51,12 @@ const SHORT_DATE = new RegExp(String.raw`^\s?[-–|,·]?\s?${SHORT_ORDER_LABELS.
 
 /** Labels written before the order date, per language: the date is read with the month names of that language. */
 const ORDER_DATE_LABELS: Readonly<Record<PageLanguage, string>> = {
-  fr: 'date\\s+de\\s+(?:la\\s+)?commande|command[ée]e?\\s+le|commande\\s+(?:pass[ée]e|effectu[ée]e)\\s+le',
-  en: 'order\\s+date|ordered\\s+on|order\\s+placed(?:\\s+on)?|date\\s+ordered',
-  de: 'bestelldatum|bestellt\\s+am|bestellung\\s+vom',
-  es: 'fecha\\s+(?:del?\\s+)?pedido|pedido\\s+realizado\\s+el',
-  it: "data\\s+(?:dell'|del\\s+)?ordine|ordine\\s+effettuato\\s+il",
-  nl: 'besteldatum|besteld\\s+op|orderdatum',
+  fr: String.raw`date\s+de\s+(?:la\s+)?commande|command[ée]e?\s+le|commande\s+(?:pass[ée]e|effectu[ée]e)\s+le`,
+  en: String.raw`order\s+date|ordered\s+on|order\s+placed(?:\s+on)?|date\s+ordered`,
+  de: String.raw`bestelldatum|bestellt\s+am|bestellung\s+vom`,
+  es: String.raw`fecha\s+(?:del?\s+)?pedido|pedido\s+realizado\s+el`,
+  it: String.raw`data\s+(?:dell'|del\s+)?ordine|ordine\s+effettuato\s+il`,
+  nl: String.raw`besteldatum|besteld\s+op|orderdatum`,
 };
 
 /**
@@ -64,25 +64,25 @@ const ORDER_DATE_LABELS: Readonly<Record<PageLanguage, string>> = {
  * letter or a hyphen. A qualifier such as « (TVA incluse) » or « TTC » may sit between the label and the amount.
  */
 const TOTAL_LABELS: Readonly<Record<PageLanguage, string>> = {
-  fr: 'montant\\s+total|total\\s+ttc|total',
-  en: 'order\\s+total|grand\\s+total|total',
+  fr: String.raw`montant\s+total|total\s+ttc|total`,
+  en: String.raw`order\s+total|grand\s+total|total`,
   de: 'gesamtbetrag|gesamtsumme',
-  es: 'importe\\s+total|total',
-  it: 'importo\\s+totale|totale',
+  es: String.raw`importe\s+total|total`,
+  it: String.raw`importo\s+totale|totale`,
   nl: 'totaalbedrag|totaal',
 };
 /** Read only on a page with one order number and no amount at a full label (issue #227). */
 const SHORT_TOTAL_LABELS = { fr: SHORT_ORDER_LABELS.total } as const;
-const CUR = '(?:€|\\$|£|EUR|USD|GBP)';
+const CUR = String.raw`(?:€|\$|£|EUR|USD|GBP)`;
 const TOTAL_TAIL = new RegExp(
-  `^(?:\\s*\\([^)]{0,30}\\)|\\s+ttc\\b)?\\s*:?\\s*((?:${CUR}\\s*)?\\d(?:[\\d.,\\s]*\\d)?\\s*(?:${CUR})?)`,
+  String.raw`^(?:\s*\([^)]{0,30}\)|\s+ttc\b)?\s*:?\s*((?:${CUR}\s*)?\d(?:[\d.,\s]*\d)?\s*(?:${CUR})?)`,
   'i',
 );
 
 /** Next sibling a reader sees: comments and blanks are skipped, a `<br>` is not. */
 function nextVisible(node: Node): Node | null {
   let next = node.nextSibling;
-  while (next && (next.nodeType === 8 || (next.nodeType === 3 && !cleanText(next.nodeValue ?? ''))))
+  while (next && (next.nodeType === 8 || (next.nodeType === 3 && !cleanText((next as Text).data))))
     next = next.nextSibling;
   return next;
 }
@@ -112,7 +112,7 @@ function pageText(doc: Document): string {
   );
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement;
-    const part = cleanText(node.nodeValue ?? '');
+    const part = cleanText((node as Text).data);
     if (!part || parent?.closest('script,style,noscript,template')) continue;
     text += `${previous && sameLabel(previous, node) ? ' ' : '\n'}${part}`;
     previous = node;
@@ -147,12 +147,12 @@ function shortDateOf(after: string): string | null {
 function shortNumbersOf(text: string, doc: Document): ShortNumber[] {
   const titles = new Set(
     Array.from(doc.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"]'), (el) =>
-      cleanText(el.textContent ?? ''),
+      cleanText(el.textContent),
     ),
   );
   const all = [...text.matchAll(SHORT_NUMBER)];
   return all.flatMap((m, i) => {
-    const id = m[1] ?? '';
+    const [, id = ''] = m;
     if (!/\d/.test(id) || NOT_AN_ORDER.test(text.slice(Math.max(0, m.index - 20), m.index)))
       return [];
     const end = m.index + m[0].length;
@@ -180,7 +180,7 @@ function orderDateOf(text: string, doc: Document): string | null {
   // an ambiguous date is left to the user.
   const numericOrder = doc.documentElement.lang.toLowerCase() === 'en-us' ? 'MDY' : 'DMY';
   for (const [lang, labels] of Object.entries(ORDER_DATE_LABELS) as [PageLanguage, string][]) {
-    for (const m of text.matchAll(new RegExp(`\\b(?:${labels})\\s*:?`, 'gi'))) {
+    for (const m of text.matchAll(new RegExp(String.raw`\b(?:${labels})\s*:?`, 'gi'))) {
       const date = parseOrderDate(
         text.slice(m.index + m[0].length, m.index + m[0].length + 40),
         lang,
@@ -199,7 +199,8 @@ function orderDateOf(text: string, doc: Document): string | null {
 function totalOf(text: string, short: boolean): { amount: number; currency: string } | null {
   const seen = amountsOf(text, TOTAL_LABELS);
   const amounts = seen.length === 0 && short ? amountsOf(text, SHORT_TOTAL_LABELS) : seen;
-  return amounts.length === 1 ? (amounts[0] ?? null) : null;
+  const [only = null, ...others] = amounts;
+  return others.length === 0 ? only : null;
 }
 
 function amountsOf(
@@ -208,7 +209,9 @@ function amountsOf(
 ): { amount: number; currency: string }[] {
   const seen = new Map<string, { amount: number; currency: string }>();
   for (const [lang, labels] of Object.entries(byLanguage) as [PageLanguage, string][]) {
-    for (const m of text.matchAll(new RegExp(`(?<![\\p{L}-])(?:${labels})(?!\\p{L})`, 'giu'))) {
+    for (const m of text.matchAll(
+      new RegExp(String.raw`(?<![\p{L}-])(?:${labels})(?!\p{L})`, 'giu'),
+    )) {
       const tail = TOTAL_TAIL.exec(text.slice(m.index + m[0].length, m.index + m[0].length + 60));
       const price = tail?.[1] ? parsePrice(tail[1], lang) : null;
       if (price) seen.set(`${price.amount} ${price.currency}`, price);
@@ -227,7 +230,7 @@ function documentsOf(doc: Document, pageUrl: URL, orderNumber: string | null): D
   for (const a of doc.querySelectorAll('a[href]')) {
     let url: URL;
     try {
-      url = new URL(a.getAttribute('href') ?? '', pageUrl);
+      url = new URL(a.getAttribute('href') as string, pageUrl); // the selector requires `href`
     } catch {
       continue;
     }
@@ -340,7 +343,10 @@ export const GENERIC_EXTRACTOR: MerchantExtractor = {
     const p = GENERIC_EXTRACTOR.extract(doc, pageUrl);
     return (
       p.orderNumber.value !== null ||
-      p.documents.some((d) => d.kind === 'invoice' && /\.pdf$/i.test(new URL(d.url ?? '').pathname))
+      // A detected document always has its `url`.
+      p.documents.some(
+        (d) => d.kind === 'invoice' && /\.pdf$/i.test(new URL(d.url as string).pathname),
+      )
     );
   },
   resolveDocuments: async (doc, pageUrl) => read(doc, pageUrl).documents,

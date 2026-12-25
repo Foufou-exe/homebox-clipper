@@ -242,3 +242,35 @@ describe('photo-fetch: the 8 Amazon stores (006, FR-009, FR-017, Q-U16)', () => 
     },
   );
 });
+
+describe('photo-fetch: body read', () => {
+  /** A response without a readable stream: the body is read in one piece. */
+  const wholeBody = (bytes: Uint8Array) =>
+    ({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'Content-Type': 'image/jpeg' }),
+      body: null,
+      arrayBuffer: async () => bytes.slice().buffer,
+    }) as unknown as Response;
+
+  it('without a stream, the image is read and checked the same way', async () => {
+    const f = fakeFetch(() => wholeBody(JPEG));
+    const res = await fetchPhoto(photo(), f.fetch);
+    expect(res).toMatchObject({ ok: true, value: { mimeType: 'image/jpeg' } });
+    expect(res.ok && [...res.value.bytes]).toEqual([...JPEG]);
+  });
+
+  it('without a stream, a body over the limit is refused', async () => {
+    const f = fakeFetch(() => wholeBody(new Uint8Array(MAX_IMAGE_BYTES + 1)));
+    expect(await fetchPhoto(photo(), f.fetch)).toEqual({ ok: false, error: 'PHOTO_TOO_LARGE' });
+  });
+
+  it('a stream cut during the read → PHOTO_UNAVAILABLE', async () => {
+    const cut = new ReadableStream({ pull: (c) => c.error(new TypeError('cut')) });
+    const f = fakeFetch(
+      () => new Response(cut, { status: 200, headers: { 'Content-Type': 'image/jpeg' } }),
+    );
+    expect(await fetchPhoto(photo(), f.fetch)).toEqual({ ok: false, error: 'PHOTO_UNAVAILABLE' });
+  });
+});

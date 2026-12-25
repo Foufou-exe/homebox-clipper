@@ -3,6 +3,7 @@ import { collectionSettings } from '@/background/collections/settings';
 import { registerCollectionHandlers } from '@/background/collections/handlers';
 import { configStore } from '@/background/config/config-store';
 import { registerConfigHandlers } from '@/background/config/handlers';
+import { instanceStore } from '@/background/config/instance-store';
 import { registerLocationHandlers } from '@/background/location/handlers';
 import { registerTagHandlers } from '@/background/tags/handlers';
 import { dispatch } from '@/background/router';
@@ -401,5 +402,68 @@ describe('unreadable stored entry (M3) and concurrent writes (M1)', () => {
       chosen: { id: ID_W, name: 'Atelier' },
       seen: { id: ID_W, name: 'Atelier', several: true },
     });
+  });
+});
+
+describe('instance/collections and instance/set-collection: edge answers', () => {
+  it('a default collection left out of the list by an old server is still listed, in order', async () => {
+    vi.stubGlobal('fetch', mockFetch(...discovery([MAISON], ATELIER)).fetch);
+    const res = await call({ type: 'instance/collections', instanceId: 'inst-a' });
+    expect(res).toMatchObject({
+      ok: true,
+      value: {
+        collections: [
+          { id: ID_W, name: 'Atelier' },
+          { id: ID_M, name: 'Maison' },
+        ],
+        defaultCollection: { id: ID_W, name: 'Atelier' },
+      },
+    });
+  });
+
+  it('a chosen collection never read before and now missing: kept as chosen, seen stays null', async () => {
+    const chosen = { id: ID_X, name: 'Ancienne' };
+    await setA({ chosen, seen: null });
+    vi.stubGlobal('fetch', mockFetch(...discovery()).fetch);
+    const res = await call({ type: 'instance/collections', instanceId: 'inst-a' });
+    expect(res).toMatchObject({
+      ok: true,
+      value: { missing: true, setting: { chosen, seen: null } },
+    });
+    expect(await settingA()).toEqual({ chosen, seen: null });
+  });
+
+  it('instance removed during the discovery → INSTANCE_NOT_FOUND, nothing written', async () => {
+    const [groups, def] = discovery();
+    const m = mockFetch(groups!, async (c) => {
+      await instanceStore.remove('inst-a');
+      return def!(c);
+    });
+    vi.stubGlobal('fetch', m.fetch);
+    expect(await call({ type: 'instance/collections', instanceId: 'inst-a' })).toEqual({
+      ok: false,
+      error: 'INSTANCE_NOT_FOUND',
+    });
+    expect(await raw()).toBeUndefined();
+  });
+
+  it('set-collection: locked → LOCKED without any request', async () => {
+    await configStore.lock();
+    const m = mockFetch();
+    vi.stubGlobal('fetch', m.fetch);
+    expect(
+      await call({ type: 'instance/set-collection', instanceId: 'inst-a', collectionId: ID_W }),
+    ).toEqual({ ok: false, error: 'LOCKED' });
+    expect(m.calls).toEqual([]);
+  });
+
+  it('set-collection: the list cannot be read → the error, the previous setting is kept', async () => {
+    const before = { chosen: { id: ID_W, name: 'Atelier' }, seen: null };
+    await setA(before);
+    vi.stubGlobal('fetch', mockFetch(json(500, {})).fetch);
+    expect(
+      await call({ type: 'instance/set-collection', instanceId: 'inst-a', collectionId: ID_M }),
+    ).toEqual({ ok: false, error: 'COLLECTIONS_UNAVAILABLE' });
+    expect(await settingA()).toEqual(before);
   });
 });

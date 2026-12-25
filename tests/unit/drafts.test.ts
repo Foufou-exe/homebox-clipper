@@ -1,8 +1,15 @@
 import type { DetectedProduct, DetectedPurchase, ImportDraft, WarrantyDraft } from '@/shared/types';
 import type { MerchantId } from '@/shared/merchant-ids';
 import { MERCHANT_CATALOG } from '@/content/merchants/catalog';
-import { draftErrors, draftFrom, emptyDraft, proposalFor } from '@/ui/popup/drafts';
-import { setTestLanguage } from './i18n-harness';
+import {
+  draftErrors,
+  draftFrom,
+  emptyDraft,
+  formatSize,
+  proposalFor,
+  warrantyTexts,
+} from '@/ui/popup/drafts';
+import { loadCatalog, setTestLanguage } from './i18n-harness';
 
 const found = <T>(value: T) => ({ value, selector: 'x' });
 const none = { value: null, reason: 'not_found' as const };
@@ -231,5 +238,59 @@ describe('draftErrors: warranty (011)', () => {
     const base = draftFrom(purchase('amazon.nl'), product());
     expect(draftErrors(base)).toEqual([]);
     expect(draftErrors(withW({}))).toEqual([]);
+  });
+});
+
+const fr = loadCatalog('fr');
+const message = (key: string, value = '') => fr[key]!.replace('$1', value);
+
+describe('formatSize', () => {
+  it.each([
+    [undefined, ''],
+    [512, message('common.sizeBytes', '512')],
+    [2048, message('common.sizeKb', '2')],
+    [3 * 1024 * 1024 + 512 * 1024, message('common.sizeMb', '3.5')],
+  ])('%s bytes', (bytes, expected) => {
+    expect(formatSize(bytes)).toBe(expected);
+  });
+});
+
+describe('warrantyTexts: duration in the sentence', () => {
+  it('one year is singular, several years are counted', () => {
+    const year = message('warranty.duration.one');
+    const years = message('warranty.duration.other', '2');
+    expect(warrantyTexts().legal(12)).toBe(message('warranty.detail.legal', year));
+    expect(warrantyTexts().fallback(24)).toBe(message('warranty.detail.fallback', years));
+  });
+});
+
+describe('draftFrom: unknown shop without any amount', () => {
+  it('falls back to euros and leaves the price empty', () => {
+    const d = draftFrom(
+      {
+        ...purchase('amazon.fr'),
+        source: 'generic',
+        pageUrl: 'https://shop.example.com/order',
+        products: [],
+      },
+      null,
+    );
+    expect(d).toMatchObject({ currency: 'EUR', purchasePrice: null });
+  });
+});
+
+describe('draftErrors: text limits', () => {
+  it('a name over 255 characters and a description over 1000 are refused', () => {
+    const errors = draftErrors({
+      ...emptyDraft(),
+      name: 'a'.repeat(256),
+      description: 'b'.repeat(1001),
+    });
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        fr['fields.errors.nameTooLong'],
+        fr['fields.errors.descriptionTooLong'],
+      ]),
+    );
   });
 });

@@ -291,3 +291,102 @@ describe('TagPicker: 50 tags reached (review 014, point 2)', () => {
     expect(input(w).attributes('disabled')).toBeUndefined();
   });
 });
+
+describe('TagPicker : edge cases', () => {
+  const keyOn = (w: W, key: string) =>
+    input(w).element.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
+
+  it('adding a tag of an existing line checks it and takes the HomeBox id and spelling', async () => {
+    const w = mountPicker([line('amazon', { checked: false }), line('Divers')]);
+    await input(w).setValue('amazon');
+    await press(w, 'Enter');
+    expect(last(w)).toEqual([line('amazon', { name: 'Amazon', id: 't1' }), line('Divers')]);
+  });
+
+  it('a line that already has an id keeps its id and name', async () => {
+    const w = mountPicker([line('bureau', { id: 'known', checked: false })]);
+    await input(w).setValue('bureau');
+    await press(w, 'Enter');
+    expect(last(w)).toEqual([line('bureau', { id: 'known' })]);
+  });
+
+  it.each([
+    ['an empty name', '', 'tags.errors.empty'],
+    ['a name that is too long', 'a'.repeat(300), 'tags.errors.tooLong'],
+  ])('%s is refused with a message and nothing is added', async (_case, typed, key) => {
+    const w = mountPicker([]);
+    await input(w).setValue(typed);
+    await press(w, 'Enter');
+    expect(w.get('[role="alert"]').text()).toBe(fr[key]);
+    expect(w.emitted('update:lines')).toBeUndefined();
+  });
+
+  it('the 50th tag taken meanwhile: the addition is refused, the limit is said once', async () => {
+    const lines = Array.from({ length: 50 }, (_, i) => line(`Tag ${i}`));
+    const w = mountPicker(lines.slice(0, 49));
+    await input(w).setValue('Nouveau');
+    await w.setProps({ lines });
+    keyOn(w, 'Enter');
+    await w.vm.$nextTick();
+    expect(w.emitted('update:lines')).toBeUndefined();
+    expect(w.find('[role="alert"]').exists()).toBe(false);
+    expect(w.get('.limit').text()).toBe(fr['tags.errors.tooMany']);
+  });
+
+  it('after Escape, Enter adds the typed name and empties the field', async () => {
+    const w = mountPicker([]);
+    await input(w).setValue('Cadeau');
+    await press(w, 'Escape');
+    await press(w, 'Enter');
+    expect(last(w)).toEqual([line('Cadeau', { origin: 'user' })]);
+    expect((input(w).element as HTMLInputElement).value).toBe('');
+  });
+
+  it('a key other than the navigation ones leaves the list open', async () => {
+    const w = mountPicker([]);
+    await input(w).setValue('bur');
+    await press(w, 'Tab');
+    expect(input(w).attributes('aria-expanded')).toBe('true');
+    expect(w.emitted('update:lines')).toBeUndefined();
+  });
+
+  it('Escape reaches the parent only once the list is closed', async () => {
+    const parent = vi.fn();
+    document.body.addEventListener('keydown', parent);
+    const w = mountPicker([]);
+    await input(w).setValue('bur');
+    await press(w, 'Escape');
+    expect(parent).not.toHaveBeenCalled();
+    await press(w, 'Escape');
+    expect(parent).toHaveBeenCalledTimes(1);
+    document.body.removeEventListener('keydown', parent);
+  });
+
+  it('without any tag to offer, ArrowDown activates nothing', async () => {
+    const w = mountPicker([], 'ready', []);
+    await press(w, 'ArrowDown');
+    expect(input(w).attributes('aria-expanded')).toBe('false');
+    expect(input(w).attributes('aria-activedescendant')).toBeUndefined();
+  });
+
+  it('pointer: the hovered option is the active one, mousedown keeps the focus in the field', async () => {
+    const w = mountPicker([]);
+    await input(w).setValue('u');
+    const second = w.findAll('[role="option"]')[1]!;
+    await second.trigger('mouseenter');
+    expect(input(w).attributes('aria-activedescendant')).toBe(second.attributes('id'));
+    const down = new MouseEvent('mousedown', { cancelable: true });
+    second.element.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+  });
+
+  it('Enter on an option that disappeared meanwhile adds nothing', async () => {
+    const w = mountPicker([]);
+    await press(w, 'ArrowDown');
+    await press(w, 'ArrowDown');
+    await press(w, 'ArrowDown');
+    await w.setProps({ options: OPTIONS.slice(0, 1) });
+    await press(w, 'Enter');
+    expect(w.emitted('update:lines')).toBeUndefined();
+  });
+});

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import type { ErrorCode } from '@/shared/errors';
 import { send } from '@/shared/messages';
 import type { ConfigView } from '@/shared/types';
@@ -18,6 +18,9 @@ const emit = defineEmits<{ unlocked: [view: ConfigView] }>();
 const passphrase = ref('');
 const busy = ref(false);
 const error = ref<ErrorCode | null>(null);
+const field = ref<HTMLInputElement | null>(null);
+
+onMounted(() => field.value?.focus());
 
 async function unlock() {
   busy.value = true;
@@ -45,12 +48,12 @@ async function unlock() {
       <label class="hb-field__label" for="unlock-passphrase">{{ t('unlock.passphrase') }}</label>
       <input
         id="unlock-passphrase"
+        ref="field"
         v-model="passphrase"
         class="hb-input"
         type="password"
         autocomplete="current-password"
         required
-        autofocus
       />
     </div>
     <ErrorBanner v-if="error" :code="error" />

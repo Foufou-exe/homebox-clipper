@@ -9,7 +9,7 @@ const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true })
 function comparePaths(a: string[], b: string[]): number {
   const n = Math.min(a.length, b.length);
   for (let i = 0; i < n; i++) {
-    const c = collator.compare(a[i] ?? '', b[i] ?? '');
+    const c = collator.compare(a[i] as string, b[i] as string); // i < n
     if (c !== 0) return c;
   }
   return a.length - b.length;

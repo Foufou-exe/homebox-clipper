@@ -207,3 +207,11 @@ describe('credentials and view (FR-002, FR-005, FR-014, M3)', () => {
     expect((await configStore.getView()).instances?.[0]?.collectionInvalid).toBe(true);
   });
 });
+
+describe('collectionSettings: unreadable storage', () => {
+  it('a storage read that fails is an empty table (default collection), never an exception', async () => {
+    await write('inst-a', A.baseUrl, CHOSEN);
+    vi.spyOn(fakeBrowser.storage.local, 'get').mockRejectedValueOnce(new Error('storage'));
+    expect(await collectionSettings.entry('inst-a', A.baseUrl)).toEqual({ kind: 'none' });
+  });
+});

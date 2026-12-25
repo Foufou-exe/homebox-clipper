@@ -323,3 +323,20 @@ describe('checkDuplicates (015): any origin, with or without an order number (US
     expect(r.ok && r.value.similar.map((m) => m.id)).toEqual(['same']);
   });
 });
+
+describe('duplicate search: collection and empty name', () => {
+  it('a collection no longer reachable keeps its own error', async () => {
+    const r = await findDuplicates(
+      client(fail('COLLECTION_UNAVAILABLE')),
+      '999-0000000-0000001',
+      'x',
+    );
+    expect(r).toEqual({ ok: false, error: 'COLLECTION_UNAVAILABLE' });
+  });
+
+  it('a blank name is never searched for', async () => {
+    const c = client(ok([{ id: 'a', name: '' }]));
+    expect(await findDuplicatesByName(c, '   ')).toEqual({ ok: true, value: [] });
+    expect(c.searchEntities).not.toHaveBeenCalled();
+  });
+});

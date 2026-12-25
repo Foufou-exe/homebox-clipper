@@ -5,6 +5,7 @@ import {
   emptyDraft,
   fieldError,
   isTemplateDetail,
+  mergeChangedDetail,
   emptyLineTemplate,
   removeTemplate,
   templateChoiceFor,
@@ -346,5 +347,64 @@ describe('templateChoiceFor with excluded names (019, US4, T066)', () => {
       ...base,
       fields: base.fields.filter((f) => f.name !== 'Order number '),
     });
+  });
+});
+
+describe('isTemplateDetail: not an object', () => {
+  it.each([null, 'tpl-1'])('%j is unreadable', (value) => {
+    expect(isTemplateDetail(value)).toBe(false);
+  });
+  it('a null field makes the whole detail unreadable', () => {
+    expect(isTemplateDetail({ ...DETAIL, fields: [null] })).toBe(false);
+  });
+});
+
+describe('applyTemplate: default tags that HomeBox would refuse', () => {
+  const tagged = (name: string): TemplateDetail => ({ ...DETAIL, tags: [{ id: 'tag-1', name }] });
+
+  it('a blank or too long tag name of the template is skipped', () => {
+    for (const name of ['   ', 'a'.repeat(256)]) {
+      const { line: out } = applyTemplate(line(), tagged(name), ctx());
+      expect(out.tags).toEqual([amazon]);
+      expect(out.template.applied.tagKeys).toEqual([]);
+    }
+  });
+
+  it('an existing tag whose HomeBox name is too long is not added', () => {
+    const tagOptions = [{ id: 'tag-1', name: 'a'.repeat(256) }];
+    const { line: out } = applyTemplate(line(), tagged('Livres'), ctx({ tagOptions }));
+    expect(out.tags).toEqual([amazon]);
+  });
+});
+
+describe('mergeChangedDetail', () => {
+  const field = (name: string, textValue: string) => ({
+    type: 'text',
+    kind: 'text' as const,
+    name,
+    textValue,
+    numberValue: 0,
+    booleanValue: false,
+  });
+  const next: TemplateDetail = {
+    ...DETAIL,
+    fields: [field('Auteur', 'Jane Doe'), field('Auteur', 'John Doe')],
+  };
+
+  it('without a former detail every field is announced as added', () => {
+    const { template, changes } = mergeChangedDetail(emptyLineTemplate(), next);
+    expect(changes).toEqual(['+ Auteur', '+ Auteur']);
+    expect(template.values.fields.map((f) => f.raw)).toEqual(['Jane Doe', 'John Doe']);
+  });
+
+  it('two fields of the same name are matched by their rank: changed, then removed', () => {
+    const { template: first } = mergeChangedDetail(emptyLineTemplate(), next);
+    const changed = mergeChangedDetail(first, {
+      ...next,
+      fields: [field('Auteur', 'Jane Doe'), field('Auteur', 'Autre')],
+    });
+    expect(changed.changes).toEqual(['Auteur']);
+    const removed = mergeChangedDetail(first, { ...next, fields: [field('Auteur', 'Jane Doe')] });
+    expect(removed.changes).toEqual(['− Auteur']);
   });
 });

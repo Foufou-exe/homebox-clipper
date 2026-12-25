@@ -102,3 +102,9 @@ describe('isPrivateHost', () => {
     expect(isPrivateHost('10.0.0.1.nip.io')).toBe(false);
   });
 });
+
+describe('isPrivateHost: dotted numbers that are not an IPv4 address', () => {
+  it.each(['10.0.0.300', '10.0.1', '127.0.0.1.2'])('%s is not private', (host) => {
+    expect(isPrivateHost(host)).toBe(false);
+  });
+});

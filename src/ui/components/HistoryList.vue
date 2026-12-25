@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useId } from 'vue';
+import { nextTick, onMounted, ref, useId } from 'vue';
 import { itemUrl } from '@/background/homebox/client';
 import { groupByOrder } from '@/background/history/entry';
 import { MERCHANT_CATALOG } from '@/content/merchants/catalog';
@@ -30,11 +30,6 @@ const confirming = ref(false);
 const clearButton = ref<HTMLButtonElement | null>(null);
 const cancelButton = ref<HTMLButtonElement | null>(null);
 const confirmId = `history-clear-${useId()}`;
-
-const entries = computed<HistoryEntryView[]>(() =>
-  view.value?.state === 'ready' ? view.value.entries : [],
-);
-const groups = computed(() => groupByOrder(entries.value));
 
 async function reload(): Promise<void> {
   loading.value = true;
@@ -144,13 +139,18 @@ function instanceOf(entry: HistoryEntryView): InstanceView | null {
   if (entry.instanceId) return props.instances.find((i) => i.id === entry.instanceId) ?? null;
   return props.instances.find((i) => i.baseUrl === entry.instance) ?? null;
 }
-const linkTo = (entry: HistoryEntryView): string | null => {
+const linkTo = (entry: HistoryEntryView): string | undefined => {
   const instance = instanceOf(entry);
-  return entry.entityId !== null && instance ? itemUrl(instance.baseUrl, entry.entityId) : null;
+  return entry.entityId !== null && instance
+    ? itemUrl(instance.baseUrl, entry.entityId)
+    : undefined;
 };
 /** With several instances, each entry names its instance. */
-const instanceName = (entry: HistoryEntryView): string | null =>
-  props.instances.length > 1 ? (instanceOf(entry)?.name ?? null) : null;
+function instanceText(entry: HistoryEntryView): string | null {
+  if (props.instances.length <= 1) return null;
+  const name = instanceOf(entry)?.name;
+  return name ? t('history.instanceName', [name]) : null;
+}
 </script>
 
 <template>
@@ -164,7 +164,7 @@ const instanceName = (entry: HistoryEntryView): string | null =>
         ref="clearButton"
         class="clear-all hb-btn hb-btn--secondary"
         type="button"
-        :disabled="view.state === 'ready' && entries.length === 0"
+        :disabled="view.state === 'ready' && view.entries.length === 0"
         @click="askClear"
       >
         {{ t('history.clearAll') }}
@@ -211,11 +211,13 @@ const instanceName = (entry: HistoryEntryView): string | null =>
 
     <template v-else-if="view?.state === 'ready'">
       <p v-if="!view.enabled" class="notice" role="status">{{ t('history.disabledNotice') }}</p>
-      <p v-else-if="entries.length === 0" class="muted" role="status">{{ t('history.empty') }}</p>
+      <p v-else-if="view.entries.length === 0" class="muted" role="status">
+        {{ t('history.empty') }}
+      </p>
 
-      <ul v-if="entries.length" class="list">
+      <ul v-if="view.entries.length" class="list">
         <li
-          v-for="group in groups"
+          v-for="group in groupByOrder(view.entries)"
           :key="group.entries[0]!.id"
           :class="group.orderNumber === null ? 'single' : 'group'"
         >
@@ -252,9 +254,7 @@ const instanceName = (entry: HistoryEntryView): string | null =>
                   />{{ t(statusKey(entry)) }}
                 </span>
               </div>
-              <p v-if="instanceName(entry)" class="instance-name">
-                {{ t('history.instanceName', [instanceName(entry) ?? '']) }}
-              </p>
+              <p v-if="instanceText(entry)" class="instance-name">{{ instanceText(entry) }}</p>
               <p v-if="missingText(entry)" class="missing">{{ missingText(entry) }}</p>
               <p v-if="entry.reason" class="reason">
                 {{ t('history.reason', [reasonText(entry.reason, entry.completed === true)]) }}
@@ -269,7 +269,7 @@ const instanceName = (entry: HistoryEntryView): string | null =>
               <div class="actions hb-history-item__actions">
                 <a
                   v-if="linkTo(entry)"
-                  :href="linkTo(entry) ?? undefined"
+                  :href="linkTo(entry)"
                   target="_blank"
                   rel="noopener"
                   class="hb-link"

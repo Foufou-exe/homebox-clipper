@@ -10,4 +10,8 @@ document.documentElement.lang = uiLanguage();
 document.title = t('options.pageTitle');
 
 // Theme applied before mounting to avoid a flash of the wrong appearance.
-void initTheme().finally(() => createApp(App).mount('#app'));
+try {
+  await initTheme();
+} finally {
+  createApp(App).mount('#app');
+}

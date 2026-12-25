@@ -190,3 +190,17 @@ describe('order link setting (spec 025)', () => {
     },
   );
 });
+
+describe('OrderLinkSettings: lost answers', () => {
+  it.each([
+    ['a lost message', () => Promise.reject(new Error('closed'))],
+    ['no answer', () => undefined],
+  ])('%s when saving: the error is shown and the switch is put back', async (_case, reply) => {
+    serve({ 'order-link/set': reply });
+    const w = await mountField();
+    await box(w).setValue(true);
+    await flushPromises();
+    expect(w.text()).toContain(fr['error.BAD_MESSAGE']);
+    expect(box(w).element.checked).toBe(false);
+  });
+});

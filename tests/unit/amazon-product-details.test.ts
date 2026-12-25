@@ -422,3 +422,64 @@ describe('extractWithLookups: documents and product pages read in parallel, fail
     expect(purchase.products.every((p) => p.manufacturer === undefined)).toBe(true);
   });
 });
+
+describe('product pages that are broken or unusual', () => {
+  const product = (key: string): DetectedProduct => ({
+    ...amazonFr().extract(page('<div class="yohtmlc-item"></div>'), new URL(ORIGIN)).products[0]!,
+    key,
+  });
+  const maker =
+    '<table id="prodDetails"><tr><th>Fabricant</th><td>Fabricant Fictif</td></tr></table>';
+  const answer = (body: BodyInit | null, url = `${ORIGIN}/dp/B000000001`) => {
+    const res = new Response(body, { status: 200 });
+    Object.defineProperty(res, 'url', { value: url });
+    return res;
+  };
+  const lookUp = async (res: Response) => {
+    const out = await lookUpProductIdentifiers([product('B000000001')], ORIGIN, async () => res);
+    return out[0];
+  };
+
+  it('a detail row without label or without value is skipped', () => {
+    const doc = page(
+      '<table id="prodDetails"><tr><th>Fabricant</th></tr><tr><td>orphan</td></tr>' +
+        '<tr><th>Fabricant</th><td>Fabricant Fictif</td></tr></table>',
+    );
+    expect(readProductIdentifiers(doc).manufacturer.value).toBe('Fabricant Fictif');
+  });
+
+  it('a row selector that throws does not stop the following ones', () => {
+    const doc = page(maker);
+    vi.spyOn(doc, 'querySelectorAll').mockImplementationOnce(() => {
+      throw new Error('invalid selector');
+    });
+    expect(readProductIdentifiers(doc).manufacturer.value).toBe('Fabricant Fictif');
+  });
+
+  // Bytes, not a string: `Response` would declare a string as text/plain, which is refused on its own.
+  const untyped = () => new TextEncoder().encode(maker);
+
+  it('a page without Content-Type is read', async () => {
+    const read = await lookUp(answer(untyped()));
+    expect(read?.manufacturer?.value).toBe('Fabricant Fictif');
+  });
+
+  it.each([
+    ['an unreadable final address', () => answer(untyped(), 'not a url')],
+    ['no body', () => answer(null)],
+  ])('%s: page not read, the product is unchanged', async (_what, response) => {
+    expect(await lookUp(response())).toEqual(product('B000000001'));
+  });
+
+  it('a stream that cannot be cancelled is still abandoned beyond the limit', async () => {
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array(6_000_000));
+      },
+      cancel() {
+        throw new Error('already closed');
+      },
+    });
+    expect(await lookUp(answer(body))).toEqual(product('B000000001'));
+  });
+});

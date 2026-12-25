@@ -311,3 +311,33 @@ describe('CollectionField: unreadable stored setting (M3)', () => {
     expect(button(w, fr['collections.change']!)).toBeDefined();
   });
 });
+
+describe('CollectionField: closing, unlocking and empty answers', () => {
+  it('a second click closes the panel without reading the list again', async () => {
+    serve();
+    const w = await mountField(false);
+    await openPanel(w);
+    await openPanel(w);
+    expect(w.find('.panel').exists()).toBe(false);
+    expect(sent('instance/collections')).toHaveLength(1);
+  });
+
+  it('unlocking only offers the change again, the panel stays closed', async () => {
+    serve();
+    const w = await mountField(true);
+    await w.setProps({ locked: false });
+    expect(button(w, fr['collections.change']!)!.attributes('aria-expanded')).toBe('false');
+    expect(sent('instance/collections')).toHaveLength(0);
+  });
+
+  it('a save answered without the list is an error, never a success', async () => {
+    serve({ 'instance/set-collection': ok(undefined) });
+    const w = await mountField(false);
+    await openPanel(w);
+    await button(w, fr['collections.save']!)!.trigger('click');
+    await flushPromises();
+    expect(w.text()).toContain(fr['error.COLLECTIONS_UNAVAILABLE']);
+    expect(w.text()).not.toContain(fr['collections.saved']);
+    expect(w.emitted('changed')).toBeUndefined();
+  });
+});

@@ -421,7 +421,7 @@ async function createAddTarget(
   };
   const existing: StoredInstance[] = [];
   for (const instance of store?.instances ?? []) {
-    const legacy = keys[instance.id] ?? '';
+    const legacy = keys[instance.id] as string; // `legacyKeys` found one per instance
     existing.push({ ...instance, key: await sealApiKeyWith(key, legacy, instance.baseUrl) }); // NOSONAR: sequential on purpose (per-entry key sealing during migration)
   }
   return ok({ key, vault, keys, historyKey, existing, eraseHistory: recovered === null });

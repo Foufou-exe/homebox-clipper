@@ -543,3 +543,54 @@ describe('019: order-fields setting per instance purged with the instance (Q-U3,
     expect(await read()).toEqual({ 'inst-b': { ...SETTINGS['inst-b'], enabled: false } });
   });
 });
+
+describe('instance-store: malformed values', () => {
+  beforeEach(() => fakeBrowser.reset());
+
+  it('defaultName: an unparsable address is used as is, cut without splitting a surrogate pair', () => {
+    expect(defaultName('pas une url', [])).toBe('pas une url');
+    const head = 'a'.repeat(49);
+    // The pair straddles the limit: it leaves whole.
+    expect(defaultName(`${head}\u{1F600}`, [])).toBe(head);
+    // The pair ends exactly at the limit: it stays.
+    const whole = `${'a'.repeat(48)}\u{1F600}`;
+    expect(defaultName(`${whole}b`, [])).toBe(whole);
+  });
+
+  it.each([
+    ['an unknown migratedFrom', storeOf([inst()], { migratedFrom: 'other' as never })],
+    ['zero iterations', storeOf([inst()], { vault: { ...vault, iterations: 0 } })],
+    ['fractional iterations', storeOf([inst()], { vault: { ...vault, iterations: 1.5 } })],
+  ])('isValidStore refuses %s', (_, value) => {
+    expect(isValidStore(value)).toBe(false);
+  });
+
+  it.each([
+    [
+      'an encrypted key without ciphertext',
+      {
+        encryptedKey: {
+          kdf: 'PBKDF2-SHA256',
+          iterations: 1_000,
+          salt: 'c2FsdA==',
+          iv: 'aXY=',
+        },
+      },
+    ],
+    ['a malformed last check', { encryptedKey: null, lastCheck: 'yesterday' }],
+  ])('a former configuration with %s is not migrated and is left in place', async (_, over) => {
+    consoleSpies();
+    const homeboxConfig = { baseUrl: A.baseUrl, maskedKey: 'hb_••••', ...over };
+    await fakeBrowser.storage.local.set({ homeboxConfig });
+    expect(await instanceStore.read()).toBeNull();
+    expect(await instanceStore.migrate()).toBe('failed');
+    expect(await fakeBrowser.storage.local.get(null)).toEqual({ homeboxConfig });
+  });
+
+  it('remove(id) over an invalid store: null, nothing written', async () => {
+    const homeboxInstances = { v: 1, vault: null, instances: [] };
+    await fakeBrowser.storage.local.set({ homeboxInstances });
+    expect(await instanceStore.remove(A.id)).toBeNull();
+    expect(await fakeBrowser.storage.local.get(null)).toEqual({ homeboxInstances });
+  });
+});

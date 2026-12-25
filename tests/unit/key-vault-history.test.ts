@@ -4,6 +4,7 @@ import {
   decryptSecrets,
   encryptApiKey,
   encryptSecrets,
+  openHistoryKey,
 } from '@/background/config/key-vault';
 import { base64ToBytes, bytesToBase64 } from '@/shared/pdf';
 import { randomUUID } from 'node:crypto';
@@ -202,5 +203,24 @@ describe('key-vault: primitives exported for the vault of spec 016 (T009, additi
     });
     for (const bad of [null, 42, {}, { iv: 'x', ct: 'y' }])
       expect(await openHistoryKey(bad, key)).toBeNull();
+  });
+});
+
+describe('key-vault: history key that cannot be used', () => {
+  it('a sealed history key with a truncated IV never opens', async () => {
+    const { encryptedKey } = await encryptSecrets(KEY, hek(), PASS, URL, FAST);
+    const key = await derive(PASS, encryptedKey.salt, FAST);
+    const spy = vi.spyOn(crypto.subtle, 'decrypt');
+    expect(await openHistoryKey({ iv: 'AAAA', ct: 'AAAA' }, key)).toBeNull();
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('a new history key that cannot be sealed is unreadable; the API key is still returned', async () => {
+    const { encryptedKey } = await encryptSecrets(KEY, hek(), PASS, URL, FAST);
+    vi.spyOn(crypto.subtle, 'encrypt').mockRejectedValueOnce(new Error('broken'));
+    expect(await decryptSecrets(encryptedKey, undefined, PASS, URL)).toEqual({
+      apiKey: KEY,
+      history: 'unreadable',
+    });
   });
 });

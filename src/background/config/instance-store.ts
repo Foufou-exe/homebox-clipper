@@ -66,7 +66,7 @@ const nameKey = (name: string) => name.toLowerCase();
 function cut(value: string, max: number): string {
   if (value.length <= max) return value;
   const sliced = value.slice(0, max);
-  const last = sliced.codePointAt(sliced.length - 1) ?? 0;
+  const last = sliced.codePointAt(sliced.length - 1) as number; // never empty here
   return last >= 0xd800 && last <= 0xdbff ? sliced.slice(0, -1) : sliced;
 }
 
@@ -330,10 +330,6 @@ async function runMigration(): Promise<'none' | 'migrated' | 'resumed' | 'failed
 let ready: Promise<void> = Promise.resolve();
 
 export const instanceStore = {
-  get ready(): Promise<void> {
-    return ready;
-  },
-
   /**
    * Idempotent migration; every read waits for it (`ready`, set synchronously). `before` (the plaintext-key
    * migration of `configStore`) runs first, inside the same `ready`; its failure does not stop the migration.
@@ -342,10 +338,8 @@ export const instanceStore = {
   migrate(before?: () => Promise<void>): Promise<'none' | 'migrated' | 'resumed' | 'failed'> {
     const first = before ? before().catch(() => undefined) : Promise.resolve();
     const run = first.then(() => enqueueConfigWrite(runMigration));
-    ready = run.then(
-      () => undefined,
-      () => undefined,
-    );
+    const settled = () => undefined;
+    ready = run.then(settled, settled);
     return run;
   },
 
@@ -421,7 +415,9 @@ export const instanceStore = {
     const store = await instanceStore.read();
     if (!store) return null;
     const last = (await local().get(LAST_INSTANCE_KEY))[LAST_INSTANCE_KEY];
-    return store.instances.find((i) => i.id === last)?.id ?? store.instances[0]?.id ?? null;
+    // A validated store always holds at least one instance.
+    const [first] = store.instances as [StoredInstance, ...StoredInstance[]];
+    return store.instances.find((i) => i.id === last)?.id ?? first.id;
   },
 
   async setLastUsed(id: string): Promise<void> {

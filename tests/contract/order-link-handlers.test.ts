@@ -1,6 +1,7 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { ORDER_LINK_KEY, instanceStore } from '@/background/config/instance-store';
 import { registerOrderLinkHandlers } from '@/background/order-link/handlers';
+import { orderLinkSettings } from '@/background/order-link/settings';
 import { dispatch } from '@/background/router';
 import { A, B, buildStore, seedStore } from '../unit/instances-fixture';
 
@@ -101,5 +102,13 @@ describe('storage lifecycle (spec 025, FR-002)', () => {
     await fakeBrowser.storage.local.set({ [KEY]: { 'inst-a': { enabled: true } } });
     await instanceStore.clear();
     expect(await stored()).toBeUndefined();
+  });
+});
+
+describe('order-link settings: unreadable storage', () => {
+  it('a storage read that fails gives the default (option off), never an exception', async () => {
+    await orderLinkSettings.set('inst-a', { enabled: true });
+    vi.spyOn(fakeBrowser.storage.local, 'get').mockRejectedValueOnce(new Error('storage'));
+    expect(await orderLinkSettings.get('inst-a')).toEqual({ enabled: false });
   });
 });
