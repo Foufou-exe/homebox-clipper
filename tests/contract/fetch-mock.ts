@@ -28,11 +28,15 @@ export function mockFetch(...responders: Responder[]) {
   return { fetch: fn as unknown as typeof fetch, calls };
 }
 
-export const json = (status: number, body: unknown): Responder => () =>
-  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+export const json =
+  (status: number, body: unknown): Responder =>
+  () =>
+    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-export const html = (status: number, body = '<html></html>'): Responder => () =>
-  new Response(body, { status, headers: { 'Content-Type': 'text/html' } });
+export const html =
+  (status: number, body = '<html></html>'): Responder =>
+  () =>
+    new Response(body, { status, headers: { 'Content-Type': 'text/html' } });
 
 export const networkError = (): Responder => () => {
   throw new TypeError('Failed to fetch');

@@ -28,7 +28,8 @@ const inputId = `${uid}-input`;
 const listId = `${uid}-list`;
 const optionId = (i: number) => `${uid}-option-${i}`;
 
-const short = (s: string) => (s.length > DESCRIPTION_MAX ? `${s.slice(0, DESCRIPTION_MAX - 1)}…` : s);
+const short = (s: string) =>
+  s.length > DESCRIPTION_MAX ? `${s.slice(0, DESCRIPTION_MAX - 1)}…` : s;
 /** Two templates of the same name are told apart by their description, otherwise by a number. */
 function labelFor(o: TemplateOption, same: boolean, n: number): string {
   if (!same) return o.name;
@@ -57,7 +58,9 @@ const open = ref(false);
 const editing = ref(false);
 const query = ref('');
 const active = ref(-1);
-const selectedText = computed(() => labelled.value.find((o) => o.id === props.modelValue)?.label ?? t('templates.none'));
+const selectedText = computed(
+  () => labelled.value.find((o) => o.id === props.modelValue)?.label ?? t('templates.none'),
+);
 const inputValue = computed(() => (editing.value ? query.value : selectedText.value));
 const items = computed(() => {
   const words = fold(query.value).split(/\s+/).filter(Boolean);
@@ -65,7 +68,11 @@ const items = computed(() => {
   return [{ id: null as string | null, label: t('templates.none') }, ...matching];
 });
 const visible = computed(() => open.value);
-const activeId = computed(() => (open.value && active.value >= 0 && active.value < items.value.length ? optionId(active.value) : undefined));
+const activeId = computed(() =>
+  open.value && active.value >= 0 && active.value < items.value.length
+    ? optionId(active.value)
+    : undefined,
+);
 
 function openList() {
   if (props.disabled) return;

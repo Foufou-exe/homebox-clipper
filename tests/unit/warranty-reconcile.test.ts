@@ -34,7 +34,9 @@ describe('reconcileWarranty (011, Q-U5, FR-005, US1-4)', () => {
   });
 
   it('unknown duration: expiry unchanged', () => {
-    expect(reconcileWarranty(w({ durationMonths: null, expires: '2030-05-05' }), '2027-01-15').expires).toBe('2030-05-05');
+    expect(
+      reconcileWarranty(w({ durationMonths: null, expires: '2030-05-05' }), '2027-01-15').expires,
+    ).toBe('2030-05-05');
   });
 
   it('date erased then typed again: recomputed', () => {

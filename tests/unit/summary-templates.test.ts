@@ -904,12 +904,11 @@ describe('US6: template changed or deleted between the choice and the import', (
     expect(w.text()).toContain(fmt('templates.changedList', 'Livre', '+ Éditeur, − Collection'));
     expect(w.findAll('.template-section label').map((l) => l.text())).toContain('Éditeur');
     // New confirmation: now the same.
-    vi.mocked(send).mockImplementation(
-      ((orig) => (msg: { type: string; refs?: { id: string }[] }) =>
-        msg.type === 'template/check'
-          ? Promise.resolve(ok({ results: [{ id: 'tpl-1', state: 'same' }] }))
-          : orig(msg as never))(vi.mocked(send).getMockImplementation()!) as never,
-    );
+    const orig = vi.mocked(send).getMockImplementation()!;
+    vi.mocked(send).mockImplementation(((msg: { type: string; refs?: { id: string }[] }) =>
+      msg.type === 'template/check'
+        ? Promise.resolve(ok({ results: [{ id: 'tpl-1', state: 'same' }] }))
+        : orig(msg as never)) as never);
     await confirm(w);
     const t = submitted(w)!.drafts[0]!.template!;
     expect(t.fingerprint).toBe('d'.repeat(64));

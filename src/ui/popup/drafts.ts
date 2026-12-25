@@ -24,7 +24,16 @@ import {
   type WarrantyTexts,
 } from '@/shared/warranty';
 import { MAX_FIELD_NAME_BYTES, MAX_FIELD_TEXT_BYTES, utf8ByteLength } from '@/shared/utf8';
-import { MAX_TAGS_PER_PRODUCT, findExisting, normalizeTagName, proposeTags, tagKey, tagNameError, type TagLine, type TagSettings } from '@/shared/tags';
+import {
+  MAX_TAGS_PER_PRODUCT,
+  findExisting,
+  normalizeTagName,
+  proposeTags,
+  tagKey,
+  tagNameError,
+  type TagLine,
+  type TagSettings,
+} from '@/shared/tags';
 
 export function formatSize(bytes: number | undefined): string {
   if (bytes === undefined) return '';
@@ -97,7 +106,11 @@ export function proposalFor(
 }
 
 /** Editable draft pre-filled with the detected values (or empty if not detected). */
-export function draftFrom(purchase: DetectedPurchase, product: DetectedProduct | null, ctx?: DraftContext): ImportDraft {
+export function draftFrom(
+  purchase: DetectedPurchase,
+  product: DetectedProduct | null,
+  ctx?: DraftContext,
+): ImportDraft {
   const date = purchase.orderDate.value;
   const imageUrl = product?.imageUrl.value ?? null;
   const store = storeOf(purchase);
@@ -129,27 +142,50 @@ export function draftFrom(purchase: DetectedPurchase, product: DetectedProduct |
 }
 
 /** Fields not detected, flagged in the form (FR-008). */
-export function missingFields(purchase: DetectedPurchase | null, product: DetectedProduct | null): string[] {
+export function missingFields(
+  purchase: DetectedPurchase | null,
+  product: DetectedProduct | null,
+): string[] {
   if (!purchase) return [];
   const missing: string[] = [];
   if (!product || product.name.value === null) missing.push('name');
-  if ((!product || product.unitPrice.value === null) && !suggestedFields(purchase, product).includes('purchasePrice')) {
+  if (
+    (!product || product.unitPrice.value === null) &&
+    !suggestedFields(purchase, product).includes('purchasePrice')
+  ) {
     missing.push('purchasePrice');
   }
   if (purchase.orderDate.value === null) missing.push('purchaseDate');
   if (purchase.orderNumber.value === null) missing.push('orderNumber');
-  if (purchase.seller.value === null && !suggestedFields(purchase, product).includes('purchaseFrom')) missing.push('purchaseFrom');
+  if (
+    purchase.seller.value === null &&
+    !suggestedFields(purchase, product).includes('purchaseFrom')
+  )
+    missing.push('purchaseFrom');
   return missing;
 }
 
 /** Fields filled with a guess, flagged « suggested »: host as shop name (generic detection, issue #184), order total. */
-export function suggestedFields(purchase: DetectedPurchase | null, product: DetectedProduct | null): string[] {
+export function suggestedFields(
+  purchase: DetectedPurchase | null,
+  product: DetectedProduct | null,
+): string[] {
   if (!purchase) return [];
-  return [...(purchase.source === 'generic' && purchase.seller.value === null ? ['purchaseFrom'] : []), ...(!product && purchase.total?.value ? ['purchasePrice'] : [])];
+  return [
+    ...(purchase.source === 'generic' && purchase.seller.value === null ? ['purchaseFrom'] : []),
+    ...(!product && purchase.total?.value ? ['purchasePrice'] : []),
+  ];
 }
 
 /** Fields of the form that can be refused. */
-export type DraftField = 'name' | 'description' | 'purchasePrice' | 'purchaseDate' | 'purchaseFrom' | 'quantity';
+// prettier-ignore
+export type DraftField =
+  | 'name'
+  | 'description'
+  | 'purchasePrice'
+  | 'purchaseDate'
+  | 'purchaseFrom'
+  | 'quantity';
 
 /** Error of each invalid field of the form (the warranty has its own section). */
 export function fieldErrors(d: ImportDraft, today: string): Partial<Record<DraftField, string>> {
@@ -160,9 +196,11 @@ export function fieldErrors(d: ImportDraft, today: string): Partial<Record<Draft
   if (d.purchasePrice !== null && (!Number.isFinite(d.purchasePrice) || d.purchasePrice < 0)) {
     errors.purchasePrice = t('fields.errors.priceInvalid');
   }
-  if (d.purchaseDate !== null && d.purchaseDate > today) errors.purchaseDate = t('fields.errors.dateInFuture');
+  if (d.purchaseDate !== null && d.purchaseDate > today)
+    errors.purchaseDate = t('fields.errors.dateInFuture');
   if (d.purchaseFrom.length > 255) errors.purchaseFrom = t('fields.errors.sellerTooLong');
-  if (!Number.isInteger(d.quantity) || d.quantity < 1) errors.quantity = t('fields.errors.quantityInvalid');
+  if (!Number.isInteger(d.quantity) || d.quantity < 1)
+    errors.quantity = t('fields.errors.quantityInvalid');
   return errors;
 }
 
@@ -170,12 +208,16 @@ export function fieldErrors(d: ImportDraft, today: string): Partial<Record<Draft
 export function warrantyErrors(w: WarrantyDraft | null | undefined): string[] {
   if (!w) return [];
   const errors: string[] = [];
-  if (w.expires !== null && !isValidIsoDate(w.expires)) errors.push(t('warranty.errors.dateInvalid'));
+  if (w.expires !== null && !isValidIsoDate(w.expires))
+    errors.push(t('warranty.errors.dateInvalid'));
   if (w.details.length > 1000) errors.push(t('warranty.errors.detailsTooLong'));
   return errors;
 }
 
-export function draftErrors(d: ImportDraft, today = new Date().toISOString().slice(0, 10)): string[] {
+export function draftErrors(
+  d: ImportDraft,
+  today = new Date().toISOString().slice(0, 10),
+): string[] {
   return [...Object.values(fieldErrors(d, today)), ...warrantyErrors(d.warranty)];
 }
 
@@ -183,7 +225,11 @@ export function draftErrors(d: ImportDraft, today = new Date().toISOString().sli
  * Tags proposed for a product (spec 014), all checked: the store brand (if enabled and known), then the user rules
  * evaluated on the detected name, at opening only (E3). Manual entry: no store, no name, so nothing proposed.
  */
-export function tagLinesFor(merchantTagName: string | null, productName: string | null, settings: TagSettings): TagLine[] {
+export function tagLinesFor(
+  merchantTagName: string | null,
+  productName: string | null,
+  settings: TagSettings,
+): TagLine[] {
   return proposeTags({ merchantTagName, productName, settings }).map(({ name, origin }) => ({
     key: tagKey(name),
     name,
@@ -274,7 +320,8 @@ export function fieldError(input: Pick<FieldInput, 'view' | 'raw'>): FieldInput[
 /** Pre-fill (research D1): never `timeValue`, which is only a creation timestamp. */
 export function fieldInputFor(view: TemplateFieldView): FieldInput {
   let raw = view.textValue;
-  const invalid = (view.kind === 'number' && !isInteger(raw)) || (view.kind === 'time' && !isValidIsoDate(raw));
+  const invalid =
+    (view.kind === 'number' && !isInteger(raw)) || (view.kind === 'time' && !isValidIsoDate(raw));
   if (invalid) raw = '';
   return { view, raw, checked: view.booleanValue, error: null };
 }
@@ -285,22 +332,38 @@ export function fieldValue(input: FieldInput): TemplateFieldValue {
   switch (kind) {
     case 'number': {
       const raw = input.raw.trim();
-      if (raw === '') return { type, kind, name, textValue: '', numberValue: 0, booleanValue: false };
+      if (raw === '')
+        return { type, kind, name, textValue: '', numberValue: 0, booleanValue: false };
       const n = Number(raw);
       return { type, kind, name, textValue: String(n), numberValue: n, booleanValue: false };
     }
     case 'boolean':
-      return { type, kind, name, textValue: String(input.checked), numberValue: 0, booleanValue: input.checked };
+      return {
+        type,
+        kind,
+        name,
+        textValue: String(input.checked),
+        numberValue: 0,
+        booleanValue: input.checked,
+      };
     case 'unknown':
       // Read-only: the values of the template, as is (FR-008).
-      return { type, kind, name, textValue: input.view.textValue, numberValue: input.view.numberValue, booleanValue: input.view.booleanValue };
+      return {
+        type,
+        kind,
+        name,
+        textValue: input.view.textValue,
+        numberValue: input.view.numberValue,
+        booleanValue: input.view.booleanValue,
+      };
     default:
       return { type, kind, name, textValue: input.raw, numberValue: 0, booleanValue: false };
   }
 }
 
 /** Spec 019: a field merged with an order field (name trimmed in `exclude`) is neither sent nor checked here. */
-const notExcluded = (exclude: ReadonlySet<string>) => (f: FieldInput) => !exclude.has(f.view.name.trim());
+const notExcluded = (exclude: ReadonlySet<string>) => (f: FieldInput) =>
+  !exclude.has(f.view.name.trim());
 
 /**
  * True when the template of the line blocks the confirmation: loading, deleted, or a field in error. `exclude`
@@ -318,7 +381,10 @@ export function templateBlocks(t: LineTemplate, exclude: readonly string[] = [])
  * Choice sent with the import (data-model §3), built from the values shown; `null` without a ready template.
  * `exclude` (spec 019): the fields merged with an order field are not sent; without it, the behavior of spec 018.
  */
-export function templateChoiceFor(t: LineTemplate, exclude: readonly string[] = []): TemplateChoice | null {
+export function templateChoiceFor(
+  t: LineTemplate,
+  exclude: readonly string[] = [],
+): TemplateChoice | null {
   if (t.id === null || t.state !== 'ready' || !t.detail) return null;
   return {
     id: t.detail.id,
@@ -331,7 +397,8 @@ export function templateChoiceFor(t: LineTemplate, exclude: readonly string[] = 
   };
 }
 
-const bounded = (x: unknown, max: number, min = 0) => typeof x === 'string' && x.length >= min && x.length <= max;
+const bounded = (x: unknown, max: number, min = 0) =>
+  typeof x === 'string' && x.length >= min && x.length <= max;
 const boundedBytes = (x: unknown, max: number, min = 0) =>
   typeof x === 'string' && x.length <= max && utf8ByteLength(x) >= min && utf8ByteLength(x) <= max;
 
@@ -375,11 +442,17 @@ function templateTagLine(key: string, name: string, id: string, ctx: ApplyContex
   const existing = findExisting({ name, id }, ctx.tagOptions);
   if (!existing) return null;
   const hbName = normalizeTagName(existing.name);
-  return tagNameError(hbName) === null ? { key: tagKey(hbName), name: hbName, id: existing.id, origin: 'template', checked: true } : null;
+  return tagNameError(hbName) === null
+    ? { key: tagKey(hbName), name: hbName, id: existing.id, origin: 'template', checked: true }
+    : null;
 }
 
 /** Default tags of the template added to the line (FR-015): union by key, never a duplicate nor a mark on an existing line. */
-function templateTags(tags: TagLine[], detail: TemplateDetail, ctx: ApplyContext): { tags: TagLine[]; keys: string[] } {
+function templateTags(
+  tags: TagLine[],
+  detail: TemplateDetail,
+  ctx: ApplyContext,
+): { tags: TagLine[]; keys: string[] } {
   const out = [...tags];
   const keys: string[] = [];
   for (const tag of detail.tags) {
@@ -405,7 +478,13 @@ export function applyTemplate(
   ctx: ApplyContext,
 ): { line: TemplateLineState; location: LocationChoice | null } {
   const draft: ImportDraft = { ...input.draft };
-  const applied: LineTemplate['applied'] = { description: null, quantity: null, warranty: false, tagKeys: [], location: false };
+  const applied: LineTemplate['applied'] = {
+    description: null,
+    quantity: null,
+    warranty: false,
+    tagKeys: [],
+    location: false,
+  };
   if (draft.description.trim() === '' && detail.description !== '') {
     draft.description = detail.description;
     applied.description = detail.description;
@@ -415,12 +494,22 @@ export function applyTemplate(
     applied.quantity = detail.quantity;
   }
   if (!draft.warranty && (detail.lifetimeWarranty || detail.warrantyDetails !== '')) {
-    draft.warranty = { origin: 'template', lifetime: detail.lifetimeWarranty, expires: null, details: detail.warrantyDetails, durationMonths: null, edited: false };
+    draft.warranty = {
+      origin: 'template',
+      lifetime: detail.lifetimeWarranty,
+      expires: null,
+      details: detail.warrantyDetails,
+      durationMonths: null,
+      edited: false,
+    };
     applied.warranty = true;
   }
   const { tags, keys } = templateTags(input.tags, detail, ctx);
   applied.tagKeys = keys;
-  const proposed = ctx.currentLocation === null && detail.locationId ? ctx.locations.find((l) => l.id === detail.locationId) : undefined;
+  const proposed =
+    ctx.currentLocation === null && detail.locationId
+      ? ctx.locations.find((l) => l.id === detail.locationId)
+      : undefined;
   applied.location = proposed !== undefined;
   return {
     line: {
@@ -444,13 +533,20 @@ export function applyTemplate(
 }
 
 /** Removes what the template set and is still unchanged (FR-003, US1-8); `removeLocation` when it proposed one. */
-export function removeTemplate(input: TemplateLineState): { line: TemplateLineState; removeLocation: boolean } {
+export function removeTemplate(input: TemplateLineState): {
+  line: TemplateLineState;
+  removeLocation: boolean;
+} {
   const { applied } = input.template;
   const draft: ImportDraft = { ...input.draft };
-  if (applied.description !== null && draft.description === applied.description) draft.description = '';
+  if (applied.description !== null && draft.description === applied.description)
+    draft.description = '';
   if (applied.quantity !== null && draft.quantity === applied.quantity) draft.quantity = 1;
-  if (applied.warranty && draft.warranty?.origin === 'template' && !draft.warranty.edited) draft.warranty = null;
-  const tags = input.tags.filter((t) => !(t.origin === 'template' && applied.tagKeys.includes(t.key)));
+  if (applied.warranty && draft.warranty?.origin === 'template' && !draft.warranty.edited)
+    draft.warranty = null;
+  const tags = input.tags.filter(
+    (t) => !(t.origin === 'template' && applied.tagKeys.includes(t.key)),
+  );
   return { line: { draft, tags, template: emptyLineTemplate() }, removeLocation: applied.location };
 }
 
@@ -458,14 +554,22 @@ export function removeTemplate(input: TemplateLineState): { line: TemplateLineSt
  * A changed template (US6-2): the new detail replaces the old one, the values entered are kept for the fields of the
  * same `(name, type)` at the same occurrence. Returns the list of changes (fields added, removed, defaults changed).
  */
-export function mergeChangedDetail(t: LineTemplate, next: TemplateDetail): { template: LineTemplate; changes: string[] } {
+export function mergeChangedDetail(
+  t: LineTemplate,
+  next: TemplateDetail,
+): { template: LineTemplate; changes: string[] } {
   const old = t.detail;
   const occurrence = (fields: readonly TemplateFieldView[], i: number) => {
     const target = fields[i];
-    return target ? fields.slice(0, i).filter((f) => f.name === target.name && f.type === target.type).length : 0;
+    return target
+      ? fields.slice(0, i).filter((f) => f.name === target.name && f.type === target.type).length
+      : 0;
   };
-  const find = <T extends { name: string; type: string }>(list: readonly T[], f: TemplateFieldView, occ: number): T | undefined =>
-    list.filter((x) => x.name === f.name && x.type === f.type)[occ];
+  const find = <T extends { name: string; type: string }>(
+    list: readonly T[],
+    f: TemplateFieldView,
+    occ: number,
+  ): T | undefined => list.filter((x) => x.name === f.name && x.type === f.type)[occ];
   const fields = next.fields.map((view, i) => {
     const kept = find(
       t.values.fields.map((input) => ({ ...input, name: input.view.name, type: input.view.type })),
@@ -479,10 +583,18 @@ export function mergeChangedDetail(t: LineTemplate, next: TemplateDetail): { tem
   next.fields.forEach((f, i) => {
     const prev = find(before, f, occurrence(next.fields, i));
     if (!prev) changes.push(`+ ${f.name}`);
-    else if (prev.textValue !== f.textValue || prev.numberValue !== f.numberValue || prev.booleanValue !== f.booleanValue) changes.push(f.name);
+    else if (
+      prev.textValue !== f.textValue ||
+      prev.numberValue !== f.numberValue ||
+      prev.booleanValue !== f.booleanValue
+    )
+      changes.push(f.name);
   });
   before.forEach((f, i) => {
     if (!find(next.fields, f, occurrence(before, i))) changes.push(`− ${f.name}`);
   });
-  return { template: { ...t, state: 'ready', detail: next, values: { ...t.values, fields } }, changes };
+  return {
+    template: { ...t, state: 'ready', detail: next, values: { ...t.values, fields } },
+    changes,
+  };
 }

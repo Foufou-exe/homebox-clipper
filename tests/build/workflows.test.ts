@@ -125,7 +125,9 @@ describe('[workflows] codeql.yml: no schedule, pinned actions', () => {
     expect(code(codeql)).toMatch(/^ {2}workflow_dispatch:$/m);
     expect(jobs(codeql)).toEqual(['analyze']);
     expect(code(codeql)).toMatch(/^ {4}timeout-minutes: 15$/m);
-    expect(code(codeql)).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' }}");
+    expect(code(codeql)).toContain(
+      "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+    );
   });
 
   it('every action is pinned to a full commit SHA', () => {

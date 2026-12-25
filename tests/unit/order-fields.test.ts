@@ -132,7 +132,12 @@ describe('isOrderFieldSettings', () => {
 
   it('accepts empty names, one or several: these fields are not created', () => {
     expect(isOrderFieldSettings({ enabled: true, names: { ...NAMES, merchant: '' } })).toBe(true);
-    expect(isOrderFieldSettings({ enabled: true, names: { orderNumber: '', merchant: '', orderUrl: '' } })).toBe(true);
+    expect(
+      isOrderFieldSettings({
+        enabled: true,
+        names: { orderNumber: '', merchant: '', orderUrl: '' },
+      }),
+    ).toBe(true);
     expect(isOrderFieldSettings({ enabled: true, names: { ...NAMES, merchant: ' ' } })).toBe(false);
   });
 

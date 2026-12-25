@@ -31,7 +31,9 @@ describe('[sources] Firefox source archive allowlist', () => {
   });
 
   it('excludeSources drops private key and certificate files (*.pem, *.key, *.p12, *.pfx)', () => {
-    expect(zip.excludeSources).toEqual(expect.arrayContaining(['**/*.pem', '**/*.key', '**/*.p12', '**/*.pfx']));
+    expect(zip.excludeSources).toEqual(
+      expect.arrayContaining(['**/*.pem', '**/*.key', '**/*.p12', '**/*.pfx']),
+    );
   });
 
   it('dot files are not added to the source archive', () => {

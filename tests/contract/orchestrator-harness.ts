@@ -21,11 +21,20 @@ export const invoice: DocumentRef = {
 };
 
 export const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
-export const photoOk: FetchedPhoto = { bytes: JPEG, mimeType: 'image/jpeg', filename: 'photo-produit.jpg' };
+export const photoOk: FetchedPhoto = {
+  bytes: JPEG,
+  mimeType: 'image/jpeg',
+  filename: 'photo-produit.jpg',
+};
 
 /** Photo offered by default for the photo tests; `draft()` has none (no existing test is affected). */
 export function draftPhoto(over: Partial<DraftPhoto> = {}): DraftPhoto {
-  return { url: 'https://m.media-amazon.com/images/I/test-1._SL1000_.jpg', merchantId: 'amazon.fr', include: true, ...over };
+  return {
+    url: 'https://m.media-amazon.com/images/I/test-1._SL1000_.jpg',
+    merchantId: 'amazon.fr',
+    include: true,
+    ...over,
+  };
 }
 
 export function draft(overrides: Partial<ImportDraft> = {}): ImportDraft {
@@ -54,7 +63,11 @@ export function fakeClient(script: {
   create?: Step<{ id: string; name: string }>[];
   update?: Step<{ id: string; name: string }>[];
   attach?: Step<void>[];
-  get?: Step<{ id: string; name: string; attachments?: { id: string; type?: string; primary?: boolean }[] }>[];
+  get?: Step<{
+    id: string;
+    name: string;
+    attachments?: { id: string; type?: string; primary?: boolean }[];
+  }>[];
   /** Location tree returned by `listLocations` (empty by default). */
   tree?: Step<TreeItem[]>[];
 }) {

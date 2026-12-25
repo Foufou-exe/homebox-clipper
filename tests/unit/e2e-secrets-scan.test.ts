@@ -22,15 +22,23 @@ describe('e2e/lib/secrets-scan', () => {
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-  it.each(SECRETS)('détecte la valeur $kind dans un fichier texte (sous-dossier compris)', (secret) => {
-    mkdirSync(join(dir, 'captures'));
-    writeFileSync(join(dir, 'report.md'), '# Rapport\nRAS\n');
-    writeFileSync(join(dir, 'captures', 'notes.txt'), `sortie: ${secret.value}\n`);
-    expect(scanForSecrets(dir, SECRETS)).toEqual([{ file: join('captures', 'notes.txt'), kind: secret.kind }]);
-  });
+  it.each(SECRETS)(
+    'détecte la valeur $kind dans un fichier texte (sous-dossier compris)',
+    (secret) => {
+      mkdirSync(join(dir, 'captures'));
+      writeFileSync(join(dir, 'report.md'), '# Rapport\nRAS\n');
+      writeFileSync(join(dir, 'captures', 'notes.txt'), `sortie: ${secret.value}\n`);
+      expect(scanForSecrets(dir, SECRETS)).toEqual([
+        { file: join('captures', 'notes.txt'), kind: secret.kind },
+      ]);
+    },
+  );
 
   it('ignore les fichiers binaires (captures PNG)', () => {
-    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0x00]), Buffer.from(SECRETS[0]!.value)]);
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0x00]),
+      Buffer.from(SECRETS[0]!.value),
+    ]);
     writeFileSync(join(dir, 'S01-badge.png'), png);
     expect(isBinary(png)).toBe(true);
     expect(scanForSecrets(dir, SECRETS)).toEqual([]);

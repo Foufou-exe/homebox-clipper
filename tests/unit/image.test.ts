@@ -19,7 +19,10 @@ describe('isAllowedImageUrl (R6)', () => {
     ['other host', 'https://images.example.invalid/1.jpg'],
     ['credentials (user@)', 'https://m.media-amazon.com@evil.example/x.jpg'],
     ['user', 'https://user@m.media-amazon.com/images/I/x.jpg'],
-    ['user and password', `https://user:${randomUUID().slice(0, 8)}@m.media-amazon.com/images/I/x.jpg`], // ADAPTED (#165)
+    [
+      'user and password',
+      `https://user:${randomUUID().slice(0, 8)}@m.media-amazon.com/images/I/x.jpg`,
+    ], // ADAPTED (#165)
     ['http:', 'http://m.media-amazon.com/images/I/x.jpg'],
     ['data:', 'data:image/png;base64,iVBORw0KGgo='],
     ['explicit port', 'https://m.media-amazon.com:8443/images/I/x.jpg'],
@@ -43,7 +46,10 @@ const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0));
 
 describe('sniffImage (R7): the signature is authoritative', () => {
   it('JPEG', () => {
-    expect(sniffImage(bytes(0xff, 0xd8, 0xff, 0xe0, 0, 0))).toEqual({ mimeType: 'image/jpeg', extension: 'jpg' });
+    expect(sniffImage(bytes(0xff, 0xd8, 0xff, 0xe0, 0, 0))).toEqual({
+      mimeType: 'image/jpeg',
+      extension: 'jpg',
+    });
   });
 
   it('PNG', () => {

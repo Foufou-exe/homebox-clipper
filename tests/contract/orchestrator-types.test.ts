@@ -24,7 +24,13 @@ describe('orchestrator: one HomeBox type per document kind (007, Q-U4, FR-002, F
       doc('o1', 'order_document'),
     ];
     const r = await orchestrator.startImport(3, [draft({ documents: docs })], []);
-    expect(typesSent(client)).toEqual(['receipt', 'manual', 'warranty', 'attachment', 'attachment']);
+    expect(typesSent(client)).toEqual([
+      'receipt',
+      'manual',
+      'warranty',
+      'attachment',
+      'attachment',
+    ]);
     for (const [, f] of client.addAttachment.mock.calls) expect(f.primary).toBeUndefined();
     expect(r.ok && r.value[0]?.status).toBe('success');
     expect(r.ok && Object.values(r.value[0]!.steps.attachments)).toEqual(Array(5).fill('done'));
@@ -41,32 +47,52 @@ describe('orchestrator: one HomeBox type per document kind (007, Q-U4, FR-002, F
     );
     expect(r.ok && r.value.map((p) => p.status)).toEqual(['success', 'success']);
     expect(typesSent(client)).toEqual([
-      'receipt', 'manual', 'manual', 'warranty',
-      'receipt', 'manual', 'manual', 'warranty',
+      'receipt',
+      'manual',
+      'manual',
+      'warranty',
+      'receipt',
+      'manual',
+      'manual',
+      'warranty',
     ]);
   });
 });
 
 describe('orchestrator: 422 fallback to a plain attachment (007, R1, V5, Q-U6)', () => {
-  it.each(['manual', 'warranty'] as const)('422 on %s → one retry as attachment, same bytes and name, done', async (kind) => {
-    const { client, orchestrator } = setup({ attach: [err('ATTACHMENT_FAILED', 422)] });
-    const d = doc('x1', kind, 'guide.pdf');
-    const r = await orchestrator.startImport(3, [draft({ documents: [d] })], []);
-    expect(client.addAttachment).toHaveBeenCalledTimes(2);
-    const [first, second] = client.addAttachment.mock.calls.map(([, f]) => f);
-    expect(first?.type).toBe(kind);
-    expect(second?.type).toBe('attachment');
-    expect(second?.bytes).toEqual(first?.bytes);
-    expect(second?.filename).toBe(first?.filename);
-    expect(client.addAttachment.mock.calls[1]?.[0]).toBe(client.addAttachment.mock.calls[0]?.[0]);
-    expect(r.ok && r.value[0]).toMatchObject({ status: 'success', error: null, attachmentFallbacks: ['x1'] });
-    expect(r.ok && r.value[0]?.steps.attachments).toEqual({ x1: 'done' });
-  });
+  it.each(['manual', 'warranty'] as const)(
+    '422 on %s → one retry as attachment, same bytes and name, done',
+    async (kind) => {
+      const { client, orchestrator } = setup({ attach: [err('ATTACHMENT_FAILED', 422)] });
+      const d = doc('x1', kind, 'guide.pdf');
+      const r = await orchestrator.startImport(3, [draft({ documents: [d] })], []);
+      expect(client.addAttachment).toHaveBeenCalledTimes(2);
+      const [first, second] = client.addAttachment.mock.calls.map(([, f]) => f);
+      expect(first?.type).toBe(kind);
+      expect(second?.type).toBe('attachment');
+      expect(second?.bytes).toEqual(first?.bytes);
+      expect(second?.filename).toBe(first?.filename);
+      expect(client.addAttachment.mock.calls[1]?.[0]).toBe(client.addAttachment.mock.calls[0]?.[0]);
+      expect(r.ok && r.value[0]).toMatchObject({
+        status: 'success',
+        error: null,
+        attachmentFallbacks: ['x1'],
+      });
+      expect(r.ok && r.value[0]?.steps.attachments).toEqual({ x1: 'done' });
+    },
+  );
 
   it('partial import + fallback: no error reported for that document', async () => {
-    const { orchestrator } = setup({ attach: [err('ATTACHMENT_FAILED', 422)], update: [err('UPDATE_FAILED', 400)] });
+    const { orchestrator } = setup({
+      attach: [err('ATTACHMENT_FAILED', 422)],
+      update: [err('UPDATE_FAILED', 400)],
+    });
     const r = await orchestrator.startImport(3, [draft({ documents: [doc('m1', 'manual')] })], []);
-    expect(r.ok && r.value[0]).toMatchObject({ status: 'partial', error: 'UPDATE_FAILED', attachmentFallbacks: ['m1'] });
+    expect(r.ok && r.value[0]).toMatchObject({
+      status: 'partial',
+      error: 'UPDATE_FAILED',
+      attachmentFallbacks: ['m1'],
+    });
   });
 
   it.each([
@@ -82,15 +108,20 @@ describe('orchestrator: 422 fallback to a plain attachment (007, R1, V5, Q-U6)',
     expect(r.ok && 'attachmentFallbacks' in r.value[0]!).toBe(false);
   });
 
-  it.each(['invoice', 'order_document', 'delivery_note'] as const)('no fallback on a 422 for %s', async (kind) => {
-    const { client, orchestrator } = setup({ attach: [err('ATTACHMENT_FAILED', 422)] });
-    const r = await orchestrator.startImport(3, [draft({ documents: [doc('x', kind)] })], []);
-    expect(client.addAttachment).toHaveBeenCalledTimes(1);
-    expect(r.ok && r.value[0]).toMatchObject({ status: 'partial', error: 'ATTACHMENT_FAILED' });
-  });
+  it.each(['invoice', 'order_document', 'delivery_note'] as const)(
+    'no fallback on a 422 for %s',
+    async (kind) => {
+      const { client, orchestrator } = setup({ attach: [err('ATTACHMENT_FAILED', 422)] });
+      const r = await orchestrator.startImport(3, [draft({ documents: [doc('x', kind)] })], []);
+      expect(client.addAttachment).toHaveBeenCalledTimes(1);
+      expect(r.ok && r.value[0]).toMatchObject({ status: 'partial', error: 'ATTACHMENT_FAILED' });
+    },
+  );
 
   it('422 then failure of the retry: failed, ATTACHMENT_FAILED, exactly two calls', async () => {
-    const { client, orchestrator } = setup({ attach: [err('ATTACHMENT_FAILED', 422), err('ATTACHMENT_FAILED', 500)] });
+    const { client, orchestrator } = setup({
+      attach: [err('ATTACHMENT_FAILED', 422), err('ATTACHMENT_FAILED', 500)],
+    });
     const r = await orchestrator.startImport(3, [draft({ documents: [doc('m1', 'manual')] })], []);
     expect(client.addAttachment).toHaveBeenCalledTimes(2);
     expect(r.ok && r.value[0]).toMatchObject({ status: 'partial', error: 'ATTACHMENT_FAILED' });
@@ -103,7 +134,11 @@ describe('orchestrator: 422 fallback to a plain attachment (007, R1, V5, Q-U6)',
       vi.spyOn(console, k).mockImplementation(() => undefined),
     );
     const { orchestrator } = setup({ attach: [err('ATTACHMENT_FAILED', 422)] });
-    await orchestrator.startImport(3, [draft({ documents: [doc('m1', 'manual', 'secret-name.pdf')] })], []);
+    await orchestrator.startImport(
+      3,
+      [draft({ documents: [doc('m1', 'manual', 'secret-name.pdf')] })],
+      [],
+    );
     const output = JSON.stringify(spies.flatMap((s) => s.mock.calls));
     expect(output).not.toContain('secret-name');
     expect(output).not.toContain('m1');

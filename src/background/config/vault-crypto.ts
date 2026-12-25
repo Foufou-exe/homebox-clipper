@@ -104,7 +104,10 @@ export interface OpenedVault {
 }
 
 /** The vault key, or `null` when the derivation fails (unusable salt or parameters). */
-async function deriveOrNull(passphrase: string, vault: Pick<Vault, 'salt' | 'iterations'>): Promise<CryptoKey | null> {
+async function deriveOrNull(
+  passphrase: string,
+  vault: Pick<Vault, 'salt' | 'iterations'>,
+): Promise<CryptoKey | null> {
   try {
     return await deriveVaultKey(passphrase, vault);
   } catch {

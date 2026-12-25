@@ -24,7 +24,9 @@ describe('changeLabel / keyName: keys the draft no longer carries', () => {
   });
 
   it('a field key without a matching order field shows its role', () => {
-    expect(changeLabel({ key: 'field:orderNumber', category: 'order' }, base())).toBe('orderNumber');
+    expect(changeLabel({ key: 'field:orderNumber', category: 'order' }, base())).toBe(
+      'orderNumber',
+    );
     expect(keyName('field:orderNumber', base())).toContain('orderNumber');
   });
 
@@ -36,7 +38,12 @@ describe('changeLabel / keyName: keys the draft no longer carries', () => {
 
   it('missing optional draft values do not produce "undefined" or NaN', () => {
     const empty = base({ purchasePrice: null, purchaseDate: null });
-    for (const key of ['purchasePrice', 'purchaseDate', 'warrantyExpires', 'warrantyDetails'] as CompletionKey[]) {
+    for (const key of [
+      'purchasePrice',
+      'purchaseDate',
+      'warrantyExpires',
+      'warrantyDetails',
+    ] as CompletionKey[]) {
       const label = changeLabel({ key, category: 'purchase' }, empty);
       expect(label).not.toMatch(/undefined|NaN/);
     }
@@ -54,7 +61,9 @@ describe('changeLabel: values written, per key', () => {
   it('the seller is shown trimmed', () => {
     const d = base({ purchaseFrom: '  Amazon.fr  ' });
     expect(changeLabel({ key: 'purchaseFrom', category: 'purchase' }, d)).toContain('Amazon.fr');
-    expect(changeLabel({ key: 'purchaseFrom', category: 'purchase' }, d)).not.toContain('  Amazon.fr');
+    expect(changeLabel({ key: 'purchaseFrom', category: 'purchase' }, d)).not.toContain(
+      '  Amazon.fr',
+    );
   });
 
   it('a photo that becomes primary is labelled differently from an additional one', () => {
@@ -64,16 +73,28 @@ describe('changeLabel: values written, per key', () => {
   });
 
   it('lifetime warranty has its own label without any value', () => {
-    expect(changeLabel({ key: 'lifetimeWarranty', category: 'purchase' }, base())).toBe(loadCatalog('fr')['completion.change.lifetimeWarranty']);
+    expect(changeLabel({ key: 'lifetimeWarranty', category: 'purchase' }, base())).toBe(
+      loadCatalog('fr')['completion.change.lifetimeWarranty'],
+    );
   });
 });
 
 describe('choiceFor', () => {
-  const preview = (itemName: string): CompletionPreview => ({ entityId: 'e1', itemName, quantity: 1, changes: [], filled: [] });
+  const preview = (itemName: string): CompletionPreview => ({
+    entityId: 'e1',
+    itemName,
+    quantity: 1,
+    changes: [],
+    filled: [],
+  });
 
   it('a blank item name falls back to the product name, and names are cut at 255 characters', () => {
-    expect(choiceFor(preview('  '), new Set(), false, base({ name: 'Clavier' })).itemName).toBe('Clavier');
-    expect(choiceFor(preview('x'.repeat(300)), new Set(), false, base()).itemName).toHaveLength(255);
+    expect(choiceFor(preview('  '), new Set(), false, base({ name: 'Clavier' })).itemName).toBe(
+      'Clavier',
+    );
+    expect(choiceFor(preview('x'.repeat(300)), new Set(), false, base()).itemName).toHaveLength(
+      255,
+    );
   });
 
   it('keeps only the keys of the checked categories, and the quantity only when asked', () => {
@@ -85,7 +106,14 @@ describe('choiceFor', () => {
       ],
     };
     const d = base({ quantity: 4 });
-    expect(choiceFor(p, new Set(['tags']), false, d)).toEqual({ entityId: 'e1', itemName: 'Clavier', keys: ['tag:amazon'] });
-    expect(choiceFor(p, new Set(['purchase']), true, d)).toMatchObject({ keys: ['purchasePrice'], quantityIncrease: 4 });
+    expect(choiceFor(p, new Set(['tags']), false, d)).toEqual({
+      entityId: 'e1',
+      itemName: 'Clavier',
+      keys: ['tag:amazon'],
+    });
+    expect(choiceFor(p, new Set(['purchase']), true, d)).toMatchObject({
+      keys: ['purchasePrice'],
+      quantityIncrease: 4,
+    });
   });
 });

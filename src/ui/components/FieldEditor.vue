@@ -12,7 +12,9 @@ const today = new Date().toISOString().slice(0, 10);
 const errors = computed(() => fieldErrors(draft.value, today));
 const errorId = (field: DraftField) => `${id}-${field}-error`;
 const errorAttrs = (field: DraftField) =>
-  errors.value[field] ? { 'aria-invalid': 'true' as const, 'aria-describedby': errorId(field) } : {};
+  errors.value[field]
+    ? { 'aria-invalid': 'true' as const, 'aria-describedby': errorId(field) }
+    : {};
 const isSuggested = (field: string) => props.suggested?.includes(field) ?? false;
 const isMissing = (field: string) => props.missing?.includes(field) ?? false;
 
@@ -40,28 +42,64 @@ const orderNumber = computed({
         {{ t('fields.name') }} <span class="hb-field__required" aria-hidden="true">*</span>
         <span v-if="isMissing('name')" class="missing">{{ t('fields.notDetected') }}</span>
       </label>
-      <input :id="`${id}-name`" v-model="draft.name" class="hb-input" required maxlength="255" v-bind="errorAttrs('name')" />
-      <p v-if="errors.name" :id="errorId('name')" class="hb-field__error" role="alert">{{ errors.name }}</p>
+      <input
+        :id="`${id}-name`"
+        v-model="draft.name"
+        class="hb-input"
+        required
+        maxlength="255"
+        v-bind="errorAttrs('name')"
+      />
+      <p v-if="errors.name" :id="errorId('name')" class="hb-field__error" role="alert">
+        {{ errors.name }}
+      </p>
     </div>
 
     <div class="row">
       <div class="hb-field" :class="{ 'hb-field--suffix': draft.currency === 'EUR' }">
         <label class="hb-field__label" :for="`${id}-price`">
           {{ t('fields.price', [draft.currency]) }}
-          <span v-if="isMissing('purchasePrice')" class="missing">{{ t('fields.notDetected') }}</span>
-          <span v-if="isSuggested('purchasePrice')" class="missing">{{ t('fields.suggested') }}</span>
+          <span v-if="isMissing('purchasePrice')" class="missing">{{
+            t('fields.notDetected')
+          }}</span>
+          <span v-if="isSuggested('purchasePrice')" class="missing">{{
+            t('fields.suggested')
+          }}</span>
         </label>
         <div class="hb-field__control">
-          <input :id="`${id}-price`" v-model="price" class="hb-input" inputmode="decimal" v-bind="errorAttrs('purchasePrice')" />
+          <input
+            :id="`${id}-price`"
+            v-model="price"
+            class="hb-input"
+            inputmode="decimal"
+            v-bind="errorAttrs('purchasePrice')"
+          />
           <span v-if="draft.currency === 'EUR'" class="hb-field__suffix" aria-hidden="true">€</span>
         </div>
       </div>
       <div class="hb-field qty">
         <label class="hb-field__label" :for="`${id}-qty`">{{ t('fields.quantity') }}</label>
-        <input :id="`${id}-qty`" v-model.number="draft.quantity" class="hb-input" type="number" min="1" step="1" v-bind="errorAttrs('quantity')" />
+        <input
+          :id="`${id}-qty`"
+          v-model.number="draft.quantity"
+          class="hb-input"
+          type="number"
+          min="1"
+          step="1"
+          v-bind="errorAttrs('quantity')"
+        />
       </div>
-      <p v-if="errors.purchasePrice" :id="errorId('purchasePrice')" class="hb-field__error" role="alert">{{ errors.purchasePrice }}</p>
-      <p v-if="errors.quantity" :id="errorId('quantity')" class="hb-field__error" role="alert">{{ errors.quantity }}</p>
+      <p
+        v-if="errors.purchasePrice"
+        :id="errorId('purchasePrice')"
+        class="hb-field__error"
+        role="alert"
+      >
+        {{ errors.purchasePrice }}
+      </p>
+      <p v-if="errors.quantity" :id="errorId('quantity')" class="hb-field__error" role="alert">
+        {{ errors.quantity }}
+      </p>
     </div>
     <p v-if="draft.currency !== 'EUR'" class="warn" role="note">
       {{ t('fields.currencyWarning', [draft.currency]) }}
@@ -70,10 +108,26 @@ const orderNumber = computed({
     <div class="hb-field">
       <label class="hb-field__label" :for="`${id}-date`">
         {{ t('fields.date') }}
-        <span v-if="isMissing('purchaseDate')" class="missing">{{ t('fields.notDetectedFeminine') }}</span>
+        <span v-if="isMissing('purchaseDate')" class="missing">{{
+          t('fields.notDetectedFeminine')
+        }}</span>
       </label>
-      <input :id="`${id}-date`" v-model="date" class="hb-input" type="date" :max="today" v-bind="errorAttrs('purchaseDate')" />
-      <p v-if="errors.purchaseDate" :id="errorId('purchaseDate')" class="hb-field__error" role="alert">{{ errors.purchaseDate }}</p>
+      <input
+        :id="`${id}-date`"
+        v-model="date"
+        class="hb-input"
+        type="date"
+        :max="today"
+        v-bind="errorAttrs('purchaseDate')"
+      />
+      <p
+        v-if="errors.purchaseDate"
+        :id="errorId('purchaseDate')"
+        class="hb-field__error"
+        role="alert"
+      >
+        {{ errors.purchaseDate }}
+      </p>
     </div>
 
     <!-- Full width: an Amazon order number does not fit in half a row. -->
@@ -91,14 +145,42 @@ const orderNumber = computed({
         <span v-if="isMissing('purchaseFrom')" class="missing">{{ t('fields.notDetected') }}</span>
         <span v-if="isSuggested('purchaseFrom')" class="missing">{{ t('fields.suggested') }}</span>
       </label>
-      <input :id="`${id}-seller`" v-model="draft.purchaseFrom" class="hb-input" maxlength="255" v-bind="errorAttrs('purchaseFrom')" />
-      <p v-if="errors.purchaseFrom" :id="errorId('purchaseFrom')" class="hb-field__error" role="alert">{{ errors.purchaseFrom }}</p>
+      <input
+        :id="`${id}-seller`"
+        v-model="draft.purchaseFrom"
+        class="hb-input"
+        maxlength="255"
+        v-bind="errorAttrs('purchaseFrom')"
+      />
+      <p
+        v-if="errors.purchaseFrom"
+        :id="errorId('purchaseFrom')"
+        class="hb-field__error"
+        role="alert"
+      >
+        {{ errors.purchaseFrom }}
+      </p>
     </div>
 
     <div class="hb-field">
       <label class="hb-field__label" :for="`${id}-desc`">{{ t('fields.description') }}</label>
-      <textarea :id="`${id}-desc`" v-model="draft.description" class="hb-input" :placeholder="t('fields.descriptionExample')" rows="2" maxlength="1000" v-bind="errorAttrs('description')" />
-      <p v-if="errors.description" :id="errorId('description')" class="hb-field__error" role="alert">{{ errors.description }}</p>
+      <textarea
+        :id="`${id}-desc`"
+        v-model="draft.description"
+        class="hb-input"
+        :placeholder="t('fields.descriptionExample')"
+        rows="2"
+        maxlength="1000"
+        v-bind="errorAttrs('description')"
+      />
+      <p
+        v-if="errors.description"
+        :id="errorId('description')"
+        class="hb-field__error"
+        role="alert"
+      >
+        {{ errors.description }}
+      </p>
     </div>
   </fieldset>
 </template>

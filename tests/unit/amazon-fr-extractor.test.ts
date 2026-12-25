@@ -16,8 +16,12 @@ const isOrderPage = (name: string) => {
 
 describe('amazonFrExtractor', () => {
   it('matchesUrl : uniquement https://www.amazon.fr', () => {
-    expect(ex.matchesUrl(new URL('https://www.amazon.fr/gp/your-account/order-details'))).toBe(true);
-    expect(ex.matchesUrl(new URL('https://www.amazon.de/gp/your-account/order-details'))).toBe(false);
+    expect(ex.matchesUrl(new URL('https://www.amazon.fr/gp/your-account/order-details'))).toBe(
+      true,
+    );
+    expect(ex.matchesUrl(new URL('https://www.amazon.de/gp/your-account/order-details'))).toBe(
+      false,
+    );
     expect(ex.matchesUrl(new URL('http://www.amazon.fr/'))).toBe(false);
   });
 
@@ -76,7 +80,10 @@ describe('amazonFrExtractor', () => {
 
   it('old page layout: fields found via the fallback selectors', () => {
     const p = extract('order-alt-layout.html');
-    expect(p.orderNumber).toEqual({ value: '999-0000000-0000006', selector: '.order-date-invoice-item' });
+    expect(p.orderNumber).toEqual({
+      value: '999-0000000-0000006',
+      selector: '.order-date-invoice-item',
+    });
     expect(p.orderDate.value).toBe('2026-01-05');
     expect(p.products).toHaveLength(1);
     expect(p.products[0]?.name.value).toBe('Souris ergonomique verticale');
@@ -86,7 +93,7 @@ describe('amazonFrExtractor', () => {
     expect(p.seller.value).toBe('Amazon EU S.à r.l.');
   });
 
-  it("isOrderPage distinguishes a product page from an order page", () => {
+  it('isOrderPage distinguishes a product page from an order page', () => {
     expect(isOrderPage('order-single-item-invoice.html')).toBe(true);
     expect(isOrderPage('order-alt-layout.html')).toBe(true);
     expect(isOrderPage('not-an-order.html')).toBe(false);
@@ -98,7 +105,7 @@ describe('amazonFrExtractor', () => {
     expect(p.orderNumber).toEqual({ value: null, reason: 'not_found' });
   });
 
-  it("FR-010: only returns the DetectedPurchase fields (no address, no payment)", () => {
+  it('FR-010: only returns the DetectedPurchase fields (no address, no payment)', () => {
     const p = extract('order-single-item-invoice.html');
     expect(Object.keys(p).sort()).toEqual(
       ['documents', 'orderDate', 'orderNumber', 'pageUrl', 'products', 'seller', 'source'].sort(),
@@ -111,7 +118,11 @@ describe('amazonFrExtractor', () => {
 
   it('an invalid selector moves on to the next one', () => {
     const { doc } = loadFixture('order-single-item-invoice.html');
-    const f = firstField(doc, ['::invalid((', '[data-component="orderId"]'], (el) => el.textContent);
+    const f = firstField(
+      doc,
+      ['::invalid((', '[data-component="orderId"]'],
+      (el) => el.textContent,
+    );
     expect(f.value).toContain('999-0000000-0000001');
     expect(f.value !== null && f.selector).toBe('[data-component="orderId"]');
   });
@@ -129,7 +140,9 @@ describe('amazonFrExtractor', () => {
     });
     const docs = await ex.resolveDocuments(doc, url, fetchMock as unknown as typeof fetch);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/^https:\/\/www\.amazon\.fr\/gp\/shared-cs\/ajax\/invoice\/invoice\.html/);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(
+      /^https:\/\/www\.amazon\.fr\/gp\/shared-cs\/ajax\/invoice\/invoice\.html/,
+    );
     expect(docs.map((d) => d.url)).toEqual([
       'https://www.amazon.fr/documents/download/dddddddd-0000-0000-0000-000000000001/invoice.pdf',
     ]);
@@ -143,7 +156,10 @@ describe('amazonFrExtractor', () => {
       'https://m.media-amazon.com/images/I/test-lampe.jpg',
       'https://m.media-amazon.com/images/I/test-support.jpg',
     ]);
-    expect(purchase.products.map((p) => p.name.value)).toEqual(['Lampe de bureau LED', 'Support de téléphone']);
+    expect(purchase.products.map((p) => p.name.value)).toEqual([
+      'Lampe de bureau LED',
+      'Support de téléphone',
+    ]);
     expect(purchase.products.map((p) => p.key)).toEqual(['B000TEST07', 'B000TEST08']);
     expect(purchase.products[0]?.quantity.value).toBe(2);
     expect(purchase.seller.value).toBe('Boutique Factice SARL');
@@ -167,8 +183,12 @@ describe('amazonFrExtractor', () => {
     });
 
     it('lookalike host or http: refused', () => {
-      expect(withImages('<img src="https://m.media-amazon.com.evil.example/a.jpg">')?.imageUrl.value).toBeNull();
-      expect(withImages('<img src="http://m.media-amazon.com/images/I/a.jpg">')?.imageUrl.value).toBeNull();
+      expect(
+        withImages('<img src="https://m.media-amazon.com.evil.example/a.jpg">')?.imageUrl.value,
+      ).toBeNull();
+      expect(
+        withImages('<img src="http://m.media-amazon.com/images/I/a.jpg">')?.imageUrl.value,
+      ).toBeNull();
     });
 
     it('a logo from another host is rejected and the next selector (productImage) finds the photo', () => {
@@ -184,8 +204,12 @@ describe('amazonFrExtractor', () => {
     });
 
     it('the size token is rewritten to _SL1000_ (toPhotoUrl)', () => {
-      const product = withImages('<img alt="" src="https://m.media-amazon.com/images/I/test-keyboard._SS284_.jpg">');
-      expect(product?.imageUrl.value).toBe('https://m.media-amazon.com/images/I/test-keyboard._SL1000_.jpg');
+      const product = withImages(
+        '<img alt="" src="https://m.media-amazon.com/images/I/test-keyboard._SS284_.jpg">',
+      );
+      expect(product?.imageUrl.value).toBe(
+        'https://m.media-amazon.com/images/I/test-keyboard._SL1000_.jpg',
+      );
     });
 
     it('Amazon.fr declares m.media-amazon.com as its only image host', () => {
@@ -277,15 +301,23 @@ describe('amazonFrExtractor: anonymized fixtures of real pages', () => {
       expect(isOrderPage(fixture)).toBe(true);
       const p = extract(fixture);
       expect(p.orderNumber).toEqual({ value: order, selector: '[data-component="orderId"]' });
-      expect(p.orderDate).toEqual({ value: '2024-03-15', selector: '[data-component="orderDate"]' });
-      expect(p.seller).toEqual({ value: 'Vendeur Fictif', selector: '[data-component="orderedMerchant"]' });
+      expect(p.orderDate).toEqual({
+        value: '2024-03-15',
+        selector: '[data-component="orderDate"]',
+      });
+      expect(p.seller).toEqual({
+        value: 'Vendeur Fictif',
+        selector: '[data-component="orderedMerchant"]',
+      });
     });
 
     it('number of rows and fields of each product', () => {
       const { products } = extract(fixture);
       expect(products).toHaveLength(prices.length);
       expect(products.map((x) => x.key)).toEqual(rowNumbers.map((n) => `B00FAKE00${n}`));
-      expect(products.map((x) => x.name.value)).toEqual(rowNumbers.map((n) => `Produit fictif ${n}`));
+      expect(products.map((x) => x.name.value)).toEqual(
+        rowNumbers.map((n) => `Produit fictif ${n}`),
+      );
       expect(products.map((x) => x.unitPrice.value)).toEqual(prices);
       expect(products.every((x) => x.currency.value === 'EUR')).toBe(true);
       expect(products.map((x) => x.quantity.value)).toEqual(quantities);
@@ -319,7 +351,7 @@ describe('amazonFrExtractor: anonymized fixtures of real pages', () => {
       }
     });
 
-    it("no invoice is detected without going through the menu", () => {
+    it('no invoice is detected without going through the menu', () => {
       expect(extract(fixture).documents).toEqual([]);
     });
   });
@@ -339,7 +371,9 @@ describe('amazonFrExtractor: anonymized fixtures of real pages', () => {
 
   it("the menu's 'Récapitulatif de commande imprimable' link is not mistaken for an invoice", async () => {
     const { doc, url } = loadFixture('real-order-multi.html');
-    const fetchMock = vi.fn(async () => new Response(fixtureHtml('real-invoice-popover-multi.html'), { status: 200 }));
+    const fetchMock = vi.fn(
+      async () => new Response(fixtureHtml('real-invoice-popover-multi.html'), { status: 200 }),
+    );
     const docs = await ex.resolveDocuments(doc, url, fetchMock as unknown as typeof fetch);
     expect(docs.some((d) => d.url?.includes('print.html') === true)).toBe(false);
   });

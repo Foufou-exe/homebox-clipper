@@ -21,11 +21,20 @@ const fr = loadCatalog('fr');
 const config: ConfigView = {
   configured: true,
   // ADAPTED (016): the view lists the instances and names the default one (the target of the messages).
-  instances: [{ id: 'inst-a', name: 'homebox.example.com', baseUrl: 'https://homebox.example.com', maskedKey: 'hb_••••a1b2', lastCheck: null, keyState: 'ready' }],
+  instances: [
+    {
+      id: 'inst-a',
+      name: 'homebox.example.com',
+      baseUrl: 'https://homebox.example.com',
+      maskedKey: 'hb_••••a1b2',
+      lastCheck: null,
+      keyState: 'ready',
+    },
+  ],
   defaultInstanceId: 'inst-a',
   // ADAPTED (016, T100): no top-level compatibility fields (baseUrl, maskedKey, lastCheck) any more.
 };
-const found = <T,>(value: T) => ({ value, selector: 'x' });
+const found = <T>(value: T) => ({ value, selector: 'x' });
 const product = (key: string, seller: string | null = 'Amazon EU S.à r.l.'): DetectedProduct => ({
   key,
   name: found(`Produit ${key} Exemple`),
@@ -35,25 +44,41 @@ const product = (key: string, seller: string | null = 'Amazon EU S.à r.l.'): De
   imageUrl: { value: null, reason: 'not_found' },
   seller: seller === null ? { value: null, reason: 'not_found' } : found(seller),
 });
-const purchase = (products: DetectedProduct[], source: DetectedPurchase['source'] = 'amazon.fr'): DetectedPurchase => ({
+const purchase = (
+  products: DetectedProduct[],
+  source: DetectedPurchase['source'] = 'amazon.fr',
+): DetectedPurchase => ({
   source,
   pageUrl: 'https://www.amazon.fr/x',
   orderNumber: found('999-0000000-0000001'),
   orderDate: found('2026-11-03'),
   seller: found('Amazon EU S.à r.l.'),
   products,
-  documents: [{ id: 'detected-0', origin: 'detected', kind: 'invoice', label: 'facture-amazon-999.pdf', size: 2048 }],
+  documents: [
+    {
+      id: 'detected-0',
+      origin: 'detected',
+      kind: 'invoice',
+      label: 'facture-amazon-999.pdf',
+      size: 2048,
+    },
+  ],
 });
 
 type Mounted = Awaited<ReturnType<typeof mountSummary>>;
 
 async function mountSummary(p: DetectedPurchase | null) {
   vi.mocked(send).mockImplementation(((msg: { type: string }) => {
-    if (msg.type === 'detect/run') return Promise.resolve(p ? ok({ purchase: p, warnings: [] }) : fail('NOT_AN_ORDER_PAGE'));
+    if (msg.type === 'detect/run')
+      return Promise.resolve(p ? ok({ purchase: p, warnings: [] }) : fail('NOT_AN_ORDER_PAGE'));
     // ADAPTED (015): the duplicate/check reply also carries similar, moreSimilar and incomplete.
-    if (msg.type === 'duplicate/check') return Promise.resolve(ok({ matches: [], similar: [], moreSimilar: false, incomplete: false }));
+    if (msg.type === 'duplicate/check')
+      return Promise.resolve(
+        ok({ matches: [], similar: [], moreSimilar: false, incomplete: false }),
+      );
     // ADAPTED (018): template/list answers an instance without templates (no picker, no banner).
-    if (msg.type === 'template/list') return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' }));
+    if (msg.type === 'template/list')
+      return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' }));
     return Promise.resolve(ok({ locations: [], lastUsedId: null }));
   }) as never);
   const wrapper = mount(SummaryView, { props: { tabId: 1, config }, attachTo: document.body });
@@ -98,7 +123,9 @@ describe('SummaryView: one warranty section per product (011, Q-U17, R7, FR-001)
     const w = await mountSummary(purchase([product('a'), product('b')]));
     const card = w.findAll('.line')[0]!;
     const html = card.html();
-    expect(html.indexOf('class="editor hb-card"')).toBeLessThan(html.indexOf('class="warranty hb-section__content"'));
+    expect(html.indexOf('class="editor hb-card"')).toBeLessThan(
+      html.indexOf('class="warranty hb-section__content"'),
+    );
     await card.get('label.pick input[type="checkbox"]').setValue(false);
     expect(fields(w)).toHaveLength(1);
   });
@@ -127,7 +154,9 @@ describe('SummaryView: submit (011, R7, principle II)', () => {
     const w = await mountSummary(purchase([product('a')]));
     expect(fields(w)).toHaveLength(1);
     expect(w.emitted('submit')).toBeUndefined();
-    expect(vi.mocked(send).mock.calls.some(([m]) => (m as { type: string }).type === 'import/start')).toBe(false);
+    expect(
+      vi.mocked(send).mock.calls.some(([m]) => (m as { type: string }).type === 'import/start'),
+    ).toBe(false);
     await click(w);
     expect(w.emitted('submit')).toHaveLength(1);
   });
@@ -194,15 +223,26 @@ describe('SummaryView: manual entry (011, FR-003)', () => {
     expect(fields(w)).toHaveLength(1);
     expect(fields(w)[0]!.find('.reason').exists()).toBe(false);
     expect(fields(w)[0]!.text()).toContain(fr['warranty.none']);
-    expect(fields(w)[0]!.findAll('button').map((b) => b.text())).toContain(fr['warranty.add']);
-    await fields(w)[0]!.findAll('button').find((b) => b.text() === fr['warranty.add'])!.trigger('click');
+    expect(
+      fields(w)[0]!
+        .findAll('button')
+        .map((b) => b.text()),
+    ).toContain(fr['warranty.add']);
+    await fields(w)[0]!
+      .findAll('button')
+      .find((b) => b.text() === fr['warranty.add'])!
+      .trigger('click');
     expect(fields(w)[0]!.find('input[type="date"]').exists()).toBe(true);
   });
 });
 
 describe('SummaryView: warranty read on the page (011, Q-U17, US2, FR-004)', () => {
   it('two products with different page warranties: two independent sections, the page beats the legal one', async () => {
-    const { doc, url } = loadFixture('warranty-two-products.html', 'https://shop.example.com/orders/999-0000000-0000001', 'warranty-test');
+    const { doc, url } = loadFixture(
+      'warranty-two-products.html',
+      'https://shop.example.com/orders/999-0000000-0000001',
+      'warranty-test',
+    );
     const detected = warrantyMerchant().extract(doc, url);
     const w = await mountSummary({ ...detected, documents: purchase([]).documents });
     expect(fields(w)).toHaveLength(2);
@@ -220,7 +260,11 @@ describe('SummaryView: warranty read on the page (011, Q-U17, US2, FR-004)', () 
     expect(w.emitted('submit')).toBeUndefined();
     await click(w);
     const drafts = submitted(w).drafts;
-    expect(drafts[0]!.warranty).toMatchObject({ origin: 'page', details: 'Garantie 3 ans', durationMonths: 36 });
+    expect(drafts[0]!.warranty).toMatchObject({
+      origin: 'page',
+      details: 'Garantie 3 ans',
+      durationMonths: 36,
+    });
     expect(drafts[1]!.warranty).toMatchObject({ origin: 'page', lifetime: true, expires: null });
   });
 });
@@ -254,7 +298,9 @@ describe('SummaryView: the warranty setting, read at each opening (011, US3, FR-
     await setting({ v: 1, enabled: true, years: 3 });
     const w = await mountSummary(one());
     expect((warrantyDate(fields(w)[0]!).element as HTMLInputElement).value).toBe('2029-11-03');
-    expect((fields(w)[0]!.get('textarea').element as HTMLTextAreaElement).value).toBe('Garantie par défaut (3 ans)');
+    expect((fields(w)[0]!.get('textarea').element as HTMLTextAreaElement).value).toBe(
+      'Garantie par défaut (3 ans)',
+    );
   });
 
   it('3 years never creates a default outside the table or for a third-party seller', async () => {
@@ -267,7 +313,10 @@ describe('SummaryView: the warranty setting, read at each opening (011, US3, FR-
 
   it('"Add a warranty" outside the table proposes the duration of the setting, else 24 months', async () => {
     const add = async (w: Mounted) => {
-      await fields(w)[0]!.findAll('button').find((b) => b.text() === fr['warranty.add'])!.trigger('click');
+      await fields(w)[0]!
+        .findAll('button')
+        .find((b) => b.text() === fr['warranty.add'])!
+        .trigger('click');
       return (warrantyDate(fields(w)[0]!).element as HTMLInputElement).value;
     };
     await setting({ v: 1, enabled: true, years: 3 });

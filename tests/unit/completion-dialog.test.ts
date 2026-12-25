@@ -32,7 +32,8 @@ const item = (over: Partial<CompletionItem> = {}): CompletionItem => ({
   hasLocation: false,
   ...over,
 });
-const mountDialog = (items: CompletionItem[], busy = false) => mount(CompletionDialog, { props: { items, busy } });
+const mountDialog = (items: CompletionItem[], busy = false) =>
+  mount(CompletionDialog, { props: { items, busy } });
 const confirmButton = (w: ReturnType<typeof mountDialog>) => w.get('button.primary');
 const choicesOf = (w: ReturnType<typeof mountDialog>) =>
   w.emitted('confirm')![0]![0] as Record<string, CompletionChoice>;
@@ -53,7 +54,11 @@ describe('CompletionDialog', () => {
     const w = mountDialog([item()]);
     await w.get('input[data-category="tags"]').setValue(false);
     await confirmButton(w).trigger('click');
-    expect(choicesOf(w)['line-1']).toEqual({ entityId: 'e1', itemName: 'Clavier HomeBox', keys: ['purchasePrice'] });
+    expect(choicesOf(w)['line-1']).toEqual({
+      entityId: 'e1',
+      itemName: 'Clavier HomeBox',
+      keys: ['purchasePrice'],
+    });
   });
 
   it('checking the quantity box adds the quantity of the draft to the choice', async () => {
@@ -64,7 +69,10 @@ describe('CompletionDialog', () => {
   });
 
   it('a product whose preview failed shows the error and blocks the confirmation', async () => {
-    const w = mountDialog([item(), item({ key: 'line-2', preview: null, error: 'ITEM_NOT_FOUND' })]);
+    const w = mountDialog([
+      item(),
+      item({ key: 'line-2', preview: null, error: 'ITEM_NOT_FOUND' }),
+    ]);
     expect(w.find('[role="alert"]').exists()).toBe(true);
     expect(confirmButton(w).attributes('disabled')).toBeDefined();
     await confirmButton(w).trigger('click');
@@ -87,11 +95,18 @@ describe('CompletionDialog', () => {
   it('nothing to add: says so, and every category is disabled', () => {
     const w = mountDialog([item({ preview: preview({ changes: [] }) })]);
     expect(w.get('output').text()).toBe(fr['completion.nothing']);
-    for (const c of w.findAll('input[data-category]')) expect(c.attributes('disabled')).toBeDefined();
+    for (const c of w.findAll('input[data-category]'))
+      expect(c.attributes('disabled')).toBeDefined();
   });
 
   it('lists what is already set (names only) apart from the documents already attached', () => {
-    const doc = { id: 'detected-0', origin: 'detected', kind: 'invoice', label: 'facture.pdf', url: 'https://x.example.com/f.pdf' } as const;
+    const doc = {
+      id: 'detected-0',
+      origin: 'detected',
+      kind: 'invoice',
+      label: 'facture.pdf',
+      url: 'https://x.example.com/f.pdf',
+    } as const;
     const w = mountDialog([
       item({
         draft: draft({ documents: [doc] }),

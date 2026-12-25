@@ -26,7 +26,14 @@ export const ORDER_LINK_KEY = 'orderLinkByInstance';
 /** Target collection per instance (spec 024, storage.local): `{ chosen, seen }`, `{ id, name }` only, cleared with the instance. */
 export const COLLECTION_KEY = 'collectionByInstance';
 /** Tables keyed by instance id, purged with the instance (`remove`), in this order. */
-const PER_INSTANCE_KEYS = [LAST_LOCATION_KEY, DEFAULT_TEMPLATE_KEY, ORDER_FIELDS_KEY, ENTITY_TYPE_KEY, ORDER_LINK_KEY, COLLECTION_KEY] as const;
+const PER_INSTANCE_KEYS = [
+  LAST_LOCATION_KEY,
+  DEFAULT_TEMPLATE_KEY,
+  ORDER_FIELDS_KEY,
+  ENTITY_TYPE_KEY,
+  ORDER_LINK_KEY,
+  COLLECTION_KEY,
+] as const;
 export const MAX_INSTANCES = 10;
 export const MAX_NAME_LENGTH = 50;
 export const MIGRATED_ID = 'migrated';
@@ -381,13 +388,17 @@ export const instanceStore = {
       if (!isValidStore(store)) return null;
       const removed = store.instances.find((i) => i.id === id);
       if (!removed || store.instances.length < 2) return null;
-      await local().set({ [INSTANCES_KEY]: { ...store, instances: store.instances.filter((i) => i.id !== id) } });
+      await local().set({
+        [INSTANCES_KEY]: { ...store, instances: store.instances.filter((i) => i.id !== id) },
+      });
       // Its last location, its default template (spec 018) and its order-fields setting (spec 019, FR-008): the
       // configuration data of this instance only, one table after the other.
       for (const key of PER_INSTANCE_KEYS) {
         const table = stored[key];
         if (isObj(table) && id in table) {
-          await local().set({ [key]: Object.fromEntries(Object.entries(table).filter(([k]) => k !== id)) }); // NOSONAR: sequential on purpose (same order as before)
+          await local().set({
+            [key]: Object.fromEntries(Object.entries(table).filter(([k]) => k !== id)),
+          }); // NOSONAR: sequential on purpose (same order as before)
         }
       }
       if (stored[LAST_INSTANCE_KEY] === id) await local().remove(LAST_INSTANCE_KEY);

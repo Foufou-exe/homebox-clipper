@@ -15,7 +15,8 @@ import { registerTagHandlers } from '@/background/tags/handlers';
 import { A, B, PASSPHRASE, buildStore, seedStore } from '../unit/instances-fixture';
 
 const EXT = 'chrome-extension://abcdefghijklmnop/';
-const call = (msg: unknown) => dispatch(msg, { id: fakeBrowser.runtime.id, url: `${EXT}popup.html` });
+const call = (msg: unknown) =>
+  dispatch(msg, { id: fakeBrowser.runtime.id, url: `${EXT}popup.html` });
 const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -55,7 +56,9 @@ const failedPending = (): PendingImport => ({
 describe('import/start and import/retry handlers: active imports and concurrent resume', () => {
   beforeEach(() => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     // ADAPTED (016): the credentials carry the instance id.
     vi.spyOn(configStore, 'getCredentials').mockResolvedValue(
       ok({ id: 'inst-a', baseUrl: 'https://homebox.example.com', apiKey: 'hb_test_key_0000' }),
@@ -130,18 +133,21 @@ describe('import/start and import/retry handlers: active imports and concurrent 
         const url = String(input);
         if ((init.method ?? 'GET') === 'POST' && url.endsWith('/entities')) {
           bodies.push(JSON.parse(String(init.body)));
-          return createStatus === 201 ? reply(201, { id: 'e1', name: 'x' }) : reply(createStatus, {});
+          return createStatus === 201
+            ? reply(201, { id: 'e1', name: 'x' })
+            : reply(createStatus, {});
         }
         return reply(200, { id: 'e1', name: 'x' });
       });
     }
-    const memory = async () => (await fakeBrowser.storage.local.get('lastLocationByInstance')).lastLocationByInstance;
+    const memory = async () =>
+      (await fakeBrowser.storage.local.get('lastLocationByInstance')).lastLocationByInstance;
 
     it('import/start: the choice is sent as parentId and orderLocationId is remembered for this instance', async () => {
       vi.stubGlobal('fetch', homebox());
       await call({
         type: 'import/start',
-      instanceId: 'inst-a', // ADAPTED (016)
+        instanceId: 'inst-a', // ADAPTED (016)
         tabId: 5,
         manualFiles: [],
         orderLocationId: 'loc-g',
@@ -154,7 +160,13 @@ describe('import/start and import/retry handlers: active imports and concurrent 
     it('import/start without location: body without parentId, memory unchanged', async () => {
       vi.stubGlobal('fetch', homebox());
       await fakeBrowser.storage.local.set({ lastLocationByInstance: { [ORIGIN]: 'ancien' } });
-      await call({ type: 'import/start', instanceId: 'inst-a', tabId: 5, manualFiles: [], drafts: [draft({ documents: [] })] }); // ADAPTED (016)
+      await call({
+        type: 'import/start',
+        instanceId: 'inst-a',
+        tabId: 5,
+        manualFiles: [],
+        drafts: [draft({ documents: [] })],
+      }); // ADAPTED (016)
       expect(bodies[0]).not.toHaveProperty('parentId');
       expect(await memory()).toEqual({ [ORIGIN]: 'ancien' });
     });
@@ -163,7 +175,7 @@ describe('import/start and import/retry handlers: active imports and concurrent 
       vi.stubGlobal('fetch', homebox(500));
       await call({
         type: 'import/start',
-      instanceId: 'inst-a', // ADAPTED (016)
+        instanceId: 'inst-a', // ADAPTED (016)
         tabId: 5,
         manualFiles: [],
         orderLocationId: 'loc-g',
@@ -183,7 +195,9 @@ describe('import/start and import/retry handlers: active imports and concurrent 
       await pendingStore.save({ ...failedPending(), entityId: 'e9', status: 'partial' });
       const fetchMock = homebox();
       vi.stubGlobal('fetch', fetchMock);
-      expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [], location: GARAGE })).toEqual({
+      expect(
+        await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [], location: GARAGE }),
+      ).toEqual({
         ok: false,
         error: 'BAD_MESSAGE',
       });
@@ -196,23 +210,35 @@ describe('duplicate/check handler (015, Q-C2, FR-016)', () => {
   const ORIGIN = 'https://homebox.example.com';
   const KEY = 'hb_xxxxxxxx';
   // ADAPTED (016): duplicate/check names its target instance.
-  const MSG = { type: 'duplicate/check', instanceId: 'inst-a', orderNumber: '999-0000000-0000001', name: 'Câble USB-C 2 m noir' };
+  const MSG = {
+    type: 'duplicate/check',
+    instanceId: 'inst-a',
+    orderNumber: '999-0000000-0000001',
+    name: 'Câble USB-C 2 m noir',
+  };
 
   beforeEach(() => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
-    vi.spyOn(configStore, 'getCredentials').mockResolvedValue(ok({ id: 'inst-a', baseUrl: ORIGIN, apiKey: KEY })); // ADAPTED (016)
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
+    vi.spyOn(configStore, 'getCredentials').mockResolvedValue(
+      ok({ id: 'inst-a', baseUrl: ORIGIN, apiKey: KEY }),
+    ); // ADAPTED (016)
     registerImportHandlers();
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it.each(['NOT_CONFIGURED', 'LOCKED'] as const)('%s: error returned without any request', async (code) => {
-    vi.mocked(configStore.getCredentials).mockResolvedValue(fail(code));
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
-    expect(await call(MSG)).toEqual({ ok: false, error: code });
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
+  it.each(['NOT_CONFIGURED', 'LOCKED'] as const)(
+    '%s: error returned without any request',
+    async (code) => {
+      vi.mocked(configStore.getCredentials).mockResolvedValue(fail(code));
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+      expect(await call(MSG)).toEqual({ ok: false, error: code });
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 
   it('success: every request goes to the instance with the key; the reply only holds id, name, url', async () => {
     const calls: { url: string; auth: string | null }[] = [];
@@ -222,8 +248,15 @@ describe('duplicate/check handler (015, Q-C2, FR-016)', () => {
         const url = String(input);
         calls.push({ url, auth: new Headers(init.headers).get('Authorization') });
         const q = new URL(url).searchParams.get('q');
-        if (q === '"999-0000000-0000001"') return reply(200, { items: [{ id: 'd1', name: 'Câble USB-C 2 m noir' }] });
-        if (q === 'noir') return reply(200, { items: [{ id: 's1', name: 'Cable usb c noir 2m' }, { id: 'x', name: 'Lampe de bureau' }] });
+        if (q === '"999-0000000-0000001"')
+          return reply(200, { items: [{ id: 'd1', name: 'Câble USB-C 2 m noir' }] });
+        if (q === 'noir')
+          return reply(200, {
+            items: [
+              { id: 's1', name: 'Cable usb c noir 2m' },
+              { id: 'x', name: 'Lampe de bureau' },
+            ],
+          });
         return reply(200, { items: [] });
       }),
     );
@@ -251,7 +284,10 @@ describe('duplicate/check handler (015, Q-C2, FR-016)', () => {
   });
 
   it('401 on every search → DUPLICATE_CHECK_FAILED', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => reply(401, {})));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => reply(401, {})),
+    );
     expect(await call(MSG)).toEqual({ ok: false, error: 'DUPLICATE_CHECK_FAILED' });
   });
 });
@@ -276,7 +312,8 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
         seen.push({ url, method, auth: new Headers(init.headers).get('Authorization') });
         if (mode === 'network') throw new TypeError('Failed to fetch');
         if (mode === '500') return reply(500, {});
-        if (url.includes('/entities/tree')) return reply(200, [{ id: LOC_A, name: 'Garage', type: 'location', children: [] }]);
+        if (url.includes('/entities/tree'))
+          return reply(200, [{ id: LOC_A, name: 'Garage', type: 'location', children: [] }]);
         if (url.endsWith('/tags')) return reply(200, [{ id: 't1', name: 'Amazon' }]);
         if (url.includes('/entities?')) return reply(200, { items: [] });
         if (method === 'POST' && url.endsWith('/entities')) {
@@ -289,12 +326,21 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
   }
 
   const start = (instanceId: string, extra: Record<string, unknown> = {}) =>
-    call({ type: 'import/start', instanceId, tabId: 5, manualFiles: [], drafts: [draft({ documents: [] })], ...extra });
+    call({
+      type: 'import/start',
+      instanceId,
+      tabId: 5,
+      manualFiles: [],
+      drafts: [draft({ documents: [] })],
+      ...extra,
+    });
 
   beforeEach(async () => {
     fakeBrowser.reset();
     sendCalls.length = 0;
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     vi.spyOn(fakeBrowser.runtime, 'sendMessage').mockImplementation((async (m: unknown) => {
       sendCalls.push(m);
     }) as never);
@@ -303,7 +349,12 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
     registerImportHandlers();
     registerLocationHandlers();
     registerTagHandlers();
-    await seedStore(await buildStore({ instances: [A, B], historyKey: crypto.getRandomValues(new Uint8Array(32)) }));
+    await seedStore(
+      await buildStore({
+        instances: [A, B],
+        historyKey: crypto.getRandomValues(new Uint8Array(32)),
+      }),
+    );
     expect(await configStore.unlock(PASSPHRASE)).toEqual({ ok: true, value: undefined });
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -318,14 +369,22 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
     expect(JSON.stringify(seen)).not.toContain(A.apiKey);
   };
 
-  it.each(['ok', '500', 'network'] as const)('B (%s): location/list, tag/list, duplicate/check, import/start → 0 URL of A', async (mode) => {
-    const seen = homebox(mode);
-    await call({ type: 'location/list', instanceId: B.id });
-    await call({ type: 'tag/list', instanceId: B.id });
-    await call({ type: 'duplicate/check', instanceId: B.id, orderNumber: '999-0000000-0000001', name: 'Câble USB-C 2 m noir' });
-    await start(B.id);
-    onlyB(seen);
-  });
+  it.each(['ok', '500', 'network'] as const)(
+    'B (%s): location/list, tag/list, duplicate/check, import/start → 0 URL of A',
+    async (mode) => {
+      const seen = homebox(mode);
+      await call({ type: 'location/list', instanceId: B.id });
+      await call({ type: 'tag/list', instanceId: B.id });
+      await call({
+        type: 'duplicate/check',
+        instanceId: B.id,
+        orderNumber: '999-0000000-0000001',
+        name: 'Câble USB-C 2 m noir',
+      });
+      await start(B.id);
+      onlyB(seen);
+    },
+  );
 
   it('import/start to an unknown id → INSTANCE_NOT_FOUND, 0 request, nothing persisted (FR-020)', async () => {
     const seen = homebox();
@@ -337,7 +396,10 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
   it('the handler sets PendingImport.instanceId (store, notify and reply); lastInstanceId, last location and history follow', async () => {
     homebox();
     const save = vi.spyOn(pendingStore, 'save');
-    const res = (await start(B.id, { orderLocationId: LOC_A, drafts: [draft({ documents: [], location: { id: LOC_A, path: ['Garage'] } })] })) as {
+    const res = (await start(B.id, {
+      orderLocationId: LOC_A,
+      drafts: [draft({ documents: [], location: { id: LOC_A, path: ['Garage'] } })],
+    })) as {
       ok: boolean;
       value: PendingImport[];
     };
@@ -346,7 +408,9 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
     // Every persisted state carries the target (the success itself is purged from the session at the end).
     expect(save.mock.calls.length).toBeGreaterThan(0);
     expect(save.mock.calls.every(([p]) => p.instanceId === B.id)).toBe(true);
-    const progress = sendCalls.filter((m) => (m as { type: string }).type === 'import/progress') as { pending: PendingImport }[];
+    const progress = sendCalls.filter(
+      (m) => (m as { type: string }).type === 'import/progress',
+    ) as { pending: PendingImport }[];
     expect(progress.length).toBeGreaterThan(0);
     expect(progress.every((m) => m.pending.instanceId === B.id)).toBe(true);
     const local = await fakeBrowser.storage.local.get(null);
@@ -369,7 +433,10 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
     await fakeBrowser.storage.local.set({ lastInstanceId: B.id });
     await pendingStore.save({ ...failedPending(), instanceId: A.id });
     const seen = homebox();
-    const res = (await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })) as { ok: boolean; value: PendingImport };
+    const res = (await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })) as {
+      ok: boolean;
+      value: PendingImport;
+    };
     expect(res).toMatchObject({ ok: true, value: { status: 'success', instanceId: A.id } });
     for (const s of seen) {
       expect(s.url.startsWith(`${A.baseUrl}/`)).toBe(true);
@@ -383,13 +450,18 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
     delete legacy.instanceId;
     await pendingStore.save(legacy as PendingImport);
     const seen = homebox();
-    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toEqual({ ok: false, error: 'INSTANCE_NOT_FOUND' });
+    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toEqual({
+      ok: false,
+      error: 'INSTANCE_NOT_FOUND',
+    });
     expect(seen).toEqual([]);
   });
 
   it('import/retry of a pending import without instanceId: attached to the single instance', async () => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     vi.spyOn(fakeBrowser.runtime, 'sendMessage').mockResolvedValue(undefined);
     vi.spyOn(fakeBrowser.permissions, 'contains').mockResolvedValue(true as never);
     await seedStore(await buildStore({ instances: [B] }));
@@ -398,7 +470,10 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
     delete legacy.instanceId;
     await pendingStore.save(legacy as PendingImport);
     const seen = homebox();
-    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toMatchObject({ ok: true, value: { instanceId: B.id } });
+    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toMatchObject({
+      ok: true,
+      value: { instanceId: B.id },
+    });
     onlyB(seen);
   });
 
@@ -409,7 +484,11 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
     const saved: PendingImport[] = [];
     const o = createOrchestrator({
       client: createHomeBoxClient({ baseUrl: B.baseUrl, apiKey: B.apiKey }),
-      store: { save: async (p) => void saved.push(p), get: async () => null, purge: async () => undefined },
+      store: {
+        save: async (p) => void saved.push(p),
+        get: async () => null,
+        purge: async () => undefined,
+      },
       downloadDetected: async () => fail('DOWNLOAD_REFUSED'),
       fetchPhoto: async () => fail('PHOTO_UNAVAILABLE'),
       notify: () => undefined,
@@ -421,7 +500,9 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
   });
 
   it('no log contains an address, a name, an instance id, a key or the passphrase (FR-030)', async () => {
-    const spies = (['log', 'debug', 'info', 'warn', 'error'] as const).map((k) => vi.spyOn(console, k).mockImplementation(() => undefined));
+    const spies = (['log', 'debug', 'info', 'warn', 'error'] as const).map((k) =>
+      vi.spyOn(console, k).mockImplementation(() => undefined),
+    );
     homebox('500');
     await call({ type: 'location/list', instanceId: B.id });
     await call({ type: 'tag/list', instanceId: B.id });
@@ -430,7 +511,16 @@ describe('handlers target one instance only (016, SC-005, FR-016, FR-018, Q-C2, 
     homebox('network');
     await start(B.id);
     const output = JSON.stringify(spies.flatMap((s) => s.mock.calls));
-    for (const v of ['example.org', 'example.com', 'Atelier', 'Maison', B.id, A.id, 'hb_', PASSPHRASE]) {
+    for (const v of [
+      'example.org',
+      'example.com',
+      'Atelier',
+      'Maison',
+      B.id,
+      A.id,
+      'hb_',
+      PASSPHRASE,
+    ]) {
       expect(output).not.toContain(v);
     }
   });
@@ -454,14 +544,33 @@ describe('the target chosen in the summary, with two real instances (016, US3, S
         const method = init.method ?? 'GET';
         seen.push({ url, method, auth: new Headers(init.headers).get('Authorization') });
         const inA = url.startsWith(`${A.baseUrl}/`);
-        if (url.includes('/entities/tree')) return reply(200, [{ id: inA ? 'la' : 'lb', name: 'Garage', type: 'location', children: [] }]);
+        if (url.includes('/entities/tree'))
+          return reply(200, [
+            { id: inA ? 'la' : 'lb', name: 'Garage', type: 'location', children: [] },
+          ]);
         if (url.endsWith('/tags')) return reply(200, [{ id: inA ? 'ta' : 'tb', name: 'Amazon' }]);
         if (url.includes('/entities?')) {
-          return reply(200, { items: inA ? [{ id: 'dup-a', name: NAME, notes: '', description: 'Commande 999-0000000-0000001' }] : [] });
+          return reply(200, {
+            items: inA
+              ? [
+                  {
+                    id: 'dup-a',
+                    name: NAME,
+                    notes: '',
+                    description: 'Commande 999-0000000-0000001',
+                  },
+                ]
+              : [],
+          });
         }
-        if (method === 'POST' && url.endsWith('/entities')) return reply(createStatus, { id: 'e1', name: NAME });
+        if (method === 'POST' && url.endsWith('/entities'))
+          return reply(createStatus, { id: 'e1', name: NAME });
         if (url.includes('/attachments')) return reply(201, { id: 'att' });
-        return reply(200, { id: 'e1', name: NAME, tags: [{ id: inA ? 'ta' : 'tb', name: 'Amazon' }] });
+        return reply(200, {
+          id: 'e1',
+          name: NAME,
+          tags: [{ id: inA ? 'ta' : 'tb', name: 'Amazon' }],
+        });
       }),
     );
     return seen;
@@ -469,12 +578,21 @@ describe('the target chosen in the summary, with two real instances (016, US3, S
 
   beforeEach(async () => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
-    vi.spyOn(fakeBrowser.runtime, 'sendMessage').mockImplementation((async () => undefined) as never);
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
+    vi.spyOn(fakeBrowser.runtime, 'sendMessage').mockImplementation(
+      (async () => undefined) as never,
+    );
     vi.spyOn(fakeBrowser.permissions, 'contains').mockResolvedValue(true as never);
     activeImports.clear();
     registerImportHandlers();
-    await seedStore(await buildStore({ instances: [A, B], historyKey: crypto.getRandomValues(new Uint8Array(32)) }));
+    await seedStore(
+      await buildStore({
+        instances: [A, B],
+        historyKey: crypto.getRandomValues(new Uint8Array(32)),
+      }),
+    );
     expect(await configStore.unlock(PASSPHRASE)).toEqual({ ok: true, value: undefined });
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -489,14 +607,26 @@ describe('the target chosen in the summary, with two real instances (016, US3, S
 
   it('import/start to B: creation, attachment and tags go to B only, with B’s key (the search is the duplicate check below)', async () => {
     const seen = homebox();
-    const doc = { id: 'manual-1', origin: 'manual' as const, kind: 'invoice' as const, label: 'facture.pdf', size: 20 };
+    const doc = {
+      id: 'manual-1',
+      origin: 'manual' as const,
+      kind: 'invoice' as const,
+      label: 'facture.pdf',
+      size: 20,
+    };
     const res = (await call({
       type: 'import/start',
       instanceId: B.id,
       tabId: 5,
       manualFiles: [{ docId: 'manual-1', filename: 'facture.pdf', base64: PDF_B64 }],
       orderLocationId: 'lb',
-      drafts: [draft({ documents: [doc], location: { id: 'lb', path: ['Garage'] }, tags: [{ name: 'Amazon' }] })],
+      drafts: [
+        draft({
+          documents: [doc],
+          location: { id: 'lb', path: ['Garage'] },
+          tags: [{ name: 'Amazon' }],
+        }),
+      ],
     })) as { ok: boolean; value: PendingImport[] };
     expect(res.value[0]?.entityId).toBe('e1');
     expect(seen.some((s) => s.method === 'POST' && s.url.endsWith('/entities'))).toBe(true);
@@ -526,11 +656,21 @@ describe('the target chosen in the summary, with two real instances (016, US3, S
 
   it('duplicates: an identical object present in A is not reported when the target is B', async () => {
     const seen = homebox();
-    const dupA = (await call({ type: 'duplicate/check', instanceId: A.id, orderNumber: '999-0000000-0000001', name: NAME })) as {
+    const dupA = (await call({
+      type: 'duplicate/check',
+      instanceId: A.id,
+      orderNumber: '999-0000000-0000001',
+      name: NAME,
+    })) as {
       ok: true;
       value: { matches: unknown[] };
     };
-    const dupB = (await call({ type: 'duplicate/check', instanceId: B.id, orderNumber: '999-0000000-0000001', name: NAME })) as {
+    const dupB = (await call({
+      type: 'duplicate/check',
+      instanceId: B.id,
+      orderNumber: '999-0000000-0000001',
+      name: NAME,
+    })) as {
       ok: true;
       value: { matches: unknown[]; similar: unknown[] };
     };
@@ -544,14 +684,24 @@ describe('the target chosen in the summary, with two real instances (016, US3, S
   it('lastInstanceId unchanged after a partial import to B', async () => {
     await fakeBrowser.storage.local.set({ lastInstanceId: A.id });
     homebox();
-    vi.mocked(fetch).mockImplementation((async (input: RequestInfo | URL, init: RequestInit = {}) => {
+    vi.mocked(fetch).mockImplementation((async (
+      input: RequestInfo | URL,
+      init: RequestInit = {},
+    ) => {
       const url = String(input);
       if (url.includes('/entities?')) return reply(200, { items: [] });
-      if ((init.method ?? 'GET') === 'POST' && url.endsWith('/entities')) return reply(201, { id: 'e1', name: NAME });
+      if ((init.method ?? 'GET') === 'POST' && url.endsWith('/entities'))
+        return reply(201, { id: 'e1', name: NAME });
       if (url.includes('/attachments')) return reply(500, {});
       return reply(200, { id: 'e1', name: NAME });
     }) as never);
-    const doc = { id: 'manual-1', origin: 'manual' as const, kind: 'invoice' as const, label: 'facture.pdf', size: 20 };
+    const doc = {
+      id: 'manual-1',
+      origin: 'manual' as const,
+      kind: 'invoice' as const,
+      label: 'facture.pdf',
+      size: 20,
+    };
     const res = (await call({
       type: 'import/start',
       instanceId: B.id,
@@ -567,7 +717,9 @@ describe('the target chosen in the summary, with two real instances (016, US3, S
 describe('active imports per instance and pending removal by instance (016, US4, Q-C2, T080)', () => {
   beforeEach(() => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     vi.spyOn(configStore, 'getCredentials').mockImplementation(async (id: string) =>
       ok({ id, baseUrl: 'https://homebox.example.com', apiKey: 'hb_test_key_0000' }),
     );
@@ -580,7 +732,13 @@ describe('active imports per instance and pending removal by instance (016, US4,
   it('import/start: activeTargets[instance] is incremented during the import and released at the end; activeImports unchanged', async () => {
     const hb = blockedHomebox();
     vi.stubGlobal('fetch', hb.fetchMock);
-    const started = call({ type: 'import/start', instanceId: 'inst-b', tabId: 5, manualFiles: [], drafts: [draft({ documents: [] })] });
+    const started = call({
+      type: 'import/start',
+      instanceId: 'inst-b',
+      tabId: 5,
+      manualFiles: [],
+      drafts: [draft({ documents: [] })],
+    });
     await vi.waitFor(() => expect(hb.posts).toHaveLength(1));
     expect(activeTargets.get('inst-b')).toBe(1);
     expect(activeTargets.get('inst-a')).toBeUndefined();
@@ -603,7 +761,10 @@ describe('active imports per instance and pending removal by instance (016, US4,
     expect(activeTargets.get('inst-a') ?? 0).toBe(0);
     vi.mocked(configStore.getCredentials).mockResolvedValue(fail('LOCKED'));
     await pendingStore.save(failedPending());
-    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toEqual({ ok: false, error: 'LOCKED' });
+    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toEqual({
+      ok: false,
+      error: 'LOCKED',
+    });
     expect(activeTargets.get('inst-a') ?? 0).toBe(0);
   });
 
@@ -636,7 +797,8 @@ describe('a resume always targets the instance of origin (016, US6, SC-006, FR-0
         seen.push({ url, method, auth: new Headers(init.headers).get('Authorization') });
         if (mode === 'network') throw new TypeError('Failed to fetch');
         if (url.includes('/entities?')) return reply(200, { items: [] });
-        if (method === 'POST' && url.endsWith('/entities')) return reply(201, { id: 'e1', name: 'x' });
+        if (method === 'POST' && url.endsWith('/entities'))
+          return reply(201, { id: 'e1', name: 'x' });
         return reply(200, { id: 'e1', name: 'x' });
       }),
     );
@@ -654,15 +816,24 @@ describe('a resume always targets the instance of origin (016, US6, SC-006, FR-0
 
   beforeEach(async () => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
-    vi.spyOn(fakeBrowser.runtime, 'sendMessage').mockImplementation((async () => undefined) as never);
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
+    vi.spyOn(fakeBrowser.runtime, 'sendMessage').mockImplementation(
+      (async () => undefined) as never,
+    );
     vi.spyOn(fakeBrowser.permissions, 'contains').mockResolvedValue(true as never);
     vi.spyOn(fakeBrowser.permissions, 'remove').mockResolvedValue(true as never);
     activeImports.clear();
     activeTargets.clear();
     registerImportHandlers();
     registerConfigHandlers();
-    await seedStore(await buildStore({ instances: [A, B], historyKey: crypto.getRandomValues(new Uint8Array(32)) }));
+    await seedStore(
+      await buildStore({
+        instances: [A, B],
+        historyKey: crypto.getRandomValues(new Uint8Array(32)),
+      }),
+    );
     expect(await configStore.unlock(PASSPHRASE)).toEqual({ ok: true, value: undefined });
     // B is the proposed instance (last successful import) when the resume of A is asked.
     await fakeBrowser.storage.local.set({ lastInstanceId: B.id });
@@ -673,19 +844,29 @@ describe('a resume always targets the instance of origin (016, US6, SC-006, FR-0
     expect((await configStore.getView()).defaultInstanceId).toBe(B.id);
     await pendingStore.save({ ...failedPending(), instanceId: A.id });
     const seen = homebox();
-    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toMatchObject({ ok: true, value: { instanceId: A.id } });
+    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toMatchObject({
+      ok: true,
+      value: { instanceId: A.id },
+    });
     onlyA(seen);
   });
 
   it('(b) a location chosen at the resume is used with the instance of the import', async () => {
     await pendingStore.save({ ...failedPending(), instanceId: A.id, error: 'LOCATION_NOT_FOUND' });
     const seen = homebox();
-    const res = await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [], location: { id: 'loc-a2', path: ['Cave'] } });
+    const res = await call({
+      type: 'import/retry',
+      pendingId: 'r1',
+      manualFiles: [],
+      location: { id: 'loc-a2', path: ['Cave'] },
+    });
     expect(res).toMatchObject({ ok: true, value: { instanceId: A.id } });
     const post = seen.find((s) => s.method === 'POST' && s.url.endsWith('/entities'))!;
     expect(post.url).toBe(`${A.baseUrl}/api/v1/entities`);
     onlyA(seen);
-    expect((await fakeBrowser.storage.local.get('lastLocationByInstance')).lastLocationByInstance ?? {}).not.toHaveProperty(B.id);
+    expect(
+      (await fakeBrowser.storage.local.get('lastLocationByInstance')).lastLocationByInstance ?? {},
+    ).not.toHaveProperty(B.id);
   });
 
   it('(c) A deleted: its pending import is erased with it, import/retry → BAD_MESSAGE, 0 request (US6-2)', async () => {
@@ -693,14 +874,20 @@ describe('a resume always targets the instance of origin (016, US6, SC-006, FR-0
     const seen = homebox();
     expect(await call({ type: 'instance/delete', instanceId: A.id })).toMatchObject({ ok: true });
     expect(await pendingStore.get('r1')).toBeNull();
-    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toEqual({ ok: false, error: 'BAD_MESSAGE' });
+    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toEqual({
+      ok: false,
+      error: 'BAD_MESSAGE',
+    });
     expect(seen).toEqual([]);
   });
 
   it('(d) A unreachable at the resume: the usual error, no request to B (US6-3)', async () => {
     await pendingStore.save({ ...failedPending(), instanceId: A.id });
     const seen = homebox('network');
-    const res = (await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })) as { ok: boolean; value?: PendingImport };
+    const res = (await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })) as {
+      ok: boolean;
+      value?: PendingImport;
+    };
     expect(res.value?.status ?? 'failed').not.toBe('success');
     onlyA(seen);
   });
@@ -708,7 +895,13 @@ describe('a resume always targets the instance of origin (016, US6, SC-006, FR-0
   it('(e) an instanceId or a baseUrl slipped into import/retry is ignored: the target stays the one of the import', async () => {
     await pendingStore.save({ ...failedPending(), instanceId: A.id });
     const seen = homebox();
-    await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [], instanceId: B.id, baseUrl: B.baseUrl });
+    await call({
+      type: 'import/retry',
+      pendingId: 'r1',
+      manualFiles: [],
+      instanceId: B.id,
+      baseUrl: B.baseUrl,
+    });
     onlyA(seen);
   });
 
@@ -716,19 +909,33 @@ describe('a resume always targets the instance of origin (016, US6, SC-006, FR-0
     await pendingStore.save({ ...failedPending(), instanceId: A.id });
     await configStore.lock();
     const seen = homebox('network');
-    expect(await call({ type: 'import/abandon', pendingId: 'r1' })).toEqual({ ok: true, value: undefined });
+    expect(await call({ type: 'import/abandon', pendingId: 'r1' })).toEqual({
+      ok: true,
+      value: undefined,
+    });
     expect(await pendingStore.get('r1')).toBeNull();
     expect(seen).toEqual([]);
   });
 
   it('(g) recoverOrphan keeps instanceId; the reconciliation writes into the history entry of this instance', async () => {
     const key = await importHistoryKey((await configStore.getHistoryKey())!);
-    const orphan: PendingImport = { ...failedPending(), id: 'o1', instanceId: A.id, status: 'running', entityId: 'e9', error: null };
+    const orphan: PendingImport = {
+      ...failedPending(),
+      id: 'o1',
+      instanceId: A.id,
+      status: 'running',
+      entityId: 'e9',
+      error: null,
+    };
     await historyStore.forKey(key, A.id).start(orphan, A.baseUrl);
     await pendingStore.save(orphan);
     const list = (await call({ type: 'import/pending', tabId: 5 })) as PendingImport[];
-    expect(list).toEqual([expect.objectContaining({ id: 'o1', status: 'partial', orphaned: true, instanceId: A.id })]);
-    const env = (await fakeBrowser.storage.local.get('importHistory:o1'))['importHistory:o1'] as { inst?: string };
+    expect(list).toEqual([
+      expect.objectContaining({ id: 'o1', status: 'partial', orphaned: true, instanceId: A.id }),
+    ]);
+    const env = (await fakeBrowser.storage.local.get('importHistory:o1'))['importHistory:o1'] as {
+      inst?: string;
+    };
     expect(env.inst).toBe(A.id);
     const entry = await open(env, key, 'o1');
     expect(entry).toMatchObject({ status: 'partial', interrupted: true, instance: A.baseUrl });

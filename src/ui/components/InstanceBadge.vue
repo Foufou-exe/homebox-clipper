@@ -12,12 +12,22 @@ const status = computed(() => props.instance.lastCheck?.status);
 
 <template>
   <div class="instance hb-status" :aria-label="t('common.instanceAria')">
-    <span class="dot hb-status__dot" :class="[status ?? 'unknown', { 'hb-status--down': status === 'error' }]" aria-hidden="true" />
+    <span
+      class="dot hb-status__dot"
+      :class="[status ?? 'unknown', { 'hb-status--down': status === 'error' }]"
+      aria-hidden="true"
+    />
     <span class="label">{{ t('common.instanceLabel') }}</span>
     <strong class="url hb-status__host">{{ instance.baseUrl }}</strong>
-    <span v-if="instance.lastCheck?.version" class="version">v{{ instance.lastCheck.version }}</span>
+    <span v-if="instance.lastCheck?.version" class="version"
+      >v{{ instance.lastCheck.version }}</span
+    >
     <span class="hb-status__spacer" />
-    <span v-if="isHttp" class="http hb-badge hb-badge--warning" :title="t('common.httpWarningHint')">
+    <span
+      v-if="isHttp"
+      class="http hb-badge hb-badge--warning"
+      :title="t('common.httpWarningHint')"
+    >
       {{ t('common.httpWarning') }}
     </span>
   </div>

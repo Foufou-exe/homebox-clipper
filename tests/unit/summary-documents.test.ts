@@ -1,7 +1,13 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { ok } from '@/shared/errors';
 import { send } from '@/shared/messages';
-import type { ConfigView, DetectedProduct, DetectedPurchase, DocumentRef, ImportDraft } from '@/shared/types';
+import type {
+  ConfigView,
+  DetectedProduct,
+  DetectedPurchase,
+  DocumentRef,
+  ImportDraft,
+} from '@/shared/types';
 import SummaryView from '@/ui/popup/SummaryView.vue';
 import { loadCatalog } from './i18n-harness';
 
@@ -14,11 +20,20 @@ const fr = loadCatalog('fr');
 const config: ConfigView = {
   configured: true,
   // ADAPTED (016): the view lists the instances and names the default one (the target of the messages).
-  instances: [{ id: 'inst-a', name: 'homebox.example.com', baseUrl: 'https://homebox.example.com', maskedKey: 'hb_••••a1b2', lastCheck: null, keyState: 'ready' }],
+  instances: [
+    {
+      id: 'inst-a',
+      name: 'homebox.example.com',
+      baseUrl: 'https://homebox.example.com',
+      maskedKey: 'hb_••••a1b2',
+      lastCheck: null,
+      keyState: 'ready',
+    },
+  ],
   defaultInstanceId: 'inst-a',
   // ADAPTED (016, T100): no top-level compatibility fields (baseUrl, maskedKey, lastCheck) any more.
 };
-const found = <T,>(value: T) => ({ value, selector: 'x' });
+const found = <T>(value: T) => ({ value, selector: 'x' });
 const product = (key: string): DetectedProduct => ({
   key,
   name: found(`Produit ${key} Exemple`),
@@ -27,8 +42,17 @@ const product = (key: string): DetectedProduct => ({
   quantity: found(1),
   imageUrl: { value: null, reason: 'not_found' },
 });
-const detected: DocumentRef = { id: 'detected-0', origin: 'detected', kind: 'invoice', label: 'facture-amazon-999.pdf', size: 2048 };
-const purchase = (products: DetectedProduct[], documents: DocumentRef[] = [detected]): DetectedPurchase => ({
+const detected: DocumentRef = {
+  id: 'detected-0',
+  origin: 'detected',
+  kind: 'invoice',
+  label: 'facture-amazon-999.pdf',
+  size: 2048,
+};
+const purchase = (
+  products: DetectedProduct[],
+  documents: DocumentRef[] = [detected],
+): DetectedPurchase => ({
   source: 'amazon.fr',
   pageUrl: 'https://www.amazon.fr/x',
   orderNumber: found('999-0000000-0000001'),
@@ -41,11 +65,16 @@ const purchase = (products: DetectedProduct[], documents: DocumentRef[] = [detec
 
 async function mountSummary(products = [product('a')], documents?: DocumentRef[]) {
   vi.mocked(send).mockImplementation(((msg: { type: string }) => {
-    if (msg.type === 'detect/run') return Promise.resolve(ok({ purchase: purchase(products, documents), warnings: [] }));
+    if (msg.type === 'detect/run')
+      return Promise.resolve(ok({ purchase: purchase(products, documents), warnings: [] }));
     // ADAPTED (015): the duplicate/check reply also carries similar, moreSimilar and incomplete.
-    if (msg.type === 'duplicate/check') return Promise.resolve(ok({ matches: [], similar: [], moreSimilar: false, incomplete: false }));
+    if (msg.type === 'duplicate/check')
+      return Promise.resolve(
+        ok({ matches: [], similar: [], moreSimilar: false, incomplete: false }),
+      );
     // ADAPTED (018): template/list answers an instance without templates (no picker, no banner).
-    if (msg.type === 'template/list') return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' }));
+    if (msg.type === 'template/list')
+      return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' }));
     return Promise.resolve(ok({ locations: [], lastUsedId: null }));
   }) as never);
   const wrapper = mount(SummaryView, { props: { tabId: 1, config } });
@@ -53,7 +82,12 @@ async function mountSummary(products = [product('a')], documents?: DocumentRef[]
   return wrapper;
 }
 
-async function addLocal(wrapper: Awaited<ReturnType<typeof mountSummary>>, kind: string, name: string, replace?: boolean) {
+async function addLocal(
+  wrapper: Awaited<ReturnType<typeof mountSummary>>,
+  kind: string,
+  name: string,
+  replace?: boolean,
+) {
   const picker = wrapper.findComponent({ name: 'DocumentPicker' });
   await picker.find('select').setValue(kind);
   if (replace !== undefined) {
@@ -69,10 +103,12 @@ async function addLocal(wrapper: Awaited<ReturnType<typeof mountSummary>>, kind:
   await flushPromises();
 }
 
-const rows = (w: Awaited<ReturnType<typeof mountSummary>>) => w.findAll('ul.docs > li').filter((li) => li.find('select').exists());
+const rows = (w: Awaited<ReturnType<typeof mountSummary>>) =>
+  w.findAll('ul.docs > li').filter((li) => li.find('select').exists());
 const submitted = (w: Awaited<ReturnType<typeof mountSummary>>) =>
   (w.emitted('submit')?.[0] as [{ drafts: ImportDraft[]; manualFiles: { docId: string }[] }])[0];
-const importStarts = () => vi.mocked(send).mock.calls.filter(([m]) => (m as { type: string }).type === 'import/start');
+const importStarts = () =>
+  vi.mocked(send).mock.calls.filter(([m]) => (m as { type: string }).type === 'import/start');
 
 describe('SummaryView: kind of each document (007, Q-U14, FR-007)', () => {
   beforeEach(() => {
@@ -86,10 +122,20 @@ describe('SummaryView: kind of each document (007, Q-U14, FR-007)', () => {
     expect(r).toHaveLength(2);
     for (const li of r) {
       const options = li.findAll('option');
-      expect(options.map((o) => o.attributes('value'))).toEqual(['invoice', 'manual', 'warranty', 'delivery_note', 'order_document']);
+      expect(options.map((o) => o.attributes('value'))).toEqual([
+        'invoice',
+        'manual',
+        'warranty',
+        'delivery_note',
+        'order_document',
+      ]);
     }
-    expect(r[0]!.find('select').attributes('aria-label')).toBe(fr['documents.kindFor']!.replace('$1', 'facture-amazon-999.pdf'));
-    expect(r[1]!.find('select').attributes('aria-label')).toBe(fr['documents.kindFor']!.replace('$1', 'guide.pdf'));
+    expect(r[0]!.find('select').attributes('aria-label')).toBe(
+      fr['documents.kindFor']!.replace('$1', 'facture-amazon-999.pdf'),
+    );
+    expect(r[1]!.find('select').attributes('aria-label')).toBe(
+      fr['documents.kindFor']!.replace('$1', 'guide.pdf'),
+    );
     expect((r[1]!.find('select').element as HTMLSelectElement).value).toBe('manual');
     expect(w.find('.docs .chip').exists()).toBe(false);
   });
@@ -120,18 +166,29 @@ describe('SummaryView: kind of each document (007, Q-U14, FR-007)', () => {
     expect(submitted(w).drafts[0]!.documents[0]!.kind).toBe('order_document');
   });
 
-  it.each(['manual', 'warranty', 'delivery_note'])('adding a %s does not uncheck the detected invoice', async (kind) => {
-    const w = await mountSummary();
-    await addLocal(w, kind, 'doc.pdf');
-    expect((rows(w)[0]!.find('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true);
-    expect((rows(w)[1]!.find('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true);
-  });
+  it.each(['manual', 'warranty', 'delivery_note'])(
+    'adding a %s does not uncheck the detected invoice',
+    async (kind) => {
+      const w = await mountSummary();
+      await addLocal(w, kind, 'doc.pdf');
+      expect((rows(w)[0]!.find('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(
+        true,
+      );
+      expect((rows(w)[1]!.find('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(
+        true,
+      );
+    },
+  );
 
   it('adding an invoice with "replace the detected invoice" checked unchecks it (today\'s behaviour)', async () => {
     const w = await mountSummary();
     await addLocal(w, 'invoice', 'ma-facture.pdf', true);
-    expect((rows(w)[0]!.find('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(false);
-    expect((rows(w)[1]!.find('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true);
+    expect((rows(w)[0]!.find('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(
+      false,
+    );
+    expect((rows(w)[1]!.find('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(
+      true,
+    );
   });
 
   it('several products: every draft receives the checked documents with their current kind (V9)', async () => {
@@ -174,7 +231,12 @@ describe('SummaryView: detected delivery note (007, Q-U15)', () => {
   });
 
   it('is listed, checked, typed "Bon de livraison"; the select moves it to Manual and submit sends manual', async () => {
-    const note: DocumentRef = { id: 'detected-delivery-0', origin: 'detected', kind: 'delivery_note', label: 'bon-de-livraison-shop.pdf' };
+    const note: DocumentRef = {
+      id: 'detected-delivery-0',
+      origin: 'detected',
+      kind: 'delivery_note',
+      label: 'bon-de-livraison-shop.pdf',
+    };
     const w = await mountSummary([product('a')], [detected, note]);
     const row = rows(w)[1]!;
     expect((row.find('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true);

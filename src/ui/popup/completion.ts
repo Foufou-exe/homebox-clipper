@@ -20,8 +20,10 @@ import { errorMessage, formatDate, t, uiLanguage, type MessageKey } from '@/ui/i
  */
 
 /** Choice of one product in the duplicate dialog; `create` by default (FR-001). */
+// prettier-ignore
 export type LineChoice =
-  { kind: 'create' } | { kind: 'complete'; entityId: string; itemName: string; url: string };
+  | { kind: 'create' }
+  | { kind: 'complete'; entityId: string; itemName: string; url: string };
 
 /** Categories of the confirmation, in display order (U1). */
 export const COMPLETION_CATEGORIES: readonly CompletionCategory[] = [

@@ -30,7 +30,9 @@ const inputId = (k: IdentifierKey) => `${props.idPrefix}-id-${k}`;
 const errorId = (k: IdentifierKey) => `${props.idPrefix}-id-${k}-err`;
 const helpId = (k: IdentifierKey) => `${props.idPrefix}-id-${k}-help`;
 const describedBy = (k: IdentifierKey) =>
-  [k === 'serialNumber' ? helpId(k) : '', tooLong.value.has(k) ? errorId(k) : ''].filter(Boolean).join(' ') || undefined;
+  [k === 'serialNumber' ? helpId(k) : '', tooLong.value.has(k) ? errorId(k) : '']
+    .filter(Boolean)
+    .join(' ') || undefined;
 
 function update(key: IdentifierKey, e: Event) {
   emit('update:modelValue', { ...props.modelValue, [key]: (e.target as HTMLInputElement).value });
@@ -59,8 +61,12 @@ function update(key: IdentifierKey, e: Event) {
           :aria-describedby="describedBy(k)"
           @input="update(k, $event)"
         />
-        <p v-if="k === 'serialNumber'" :id="helpId(k)" class="hb-field__hint note">{{ t('identifiers.serialHelp') }}</p>
-        <p v-if="tooLong.has(k)" :id="errorId(k)" class="hb-field__error error" role="alert">{{ t('identifiers.tooLong', [String(MAX_IDENTIFIER_BYTES)]) }}</p>
+        <p v-if="k === 'serialNumber'" :id="helpId(k)" class="hb-field__hint note">
+          {{ t('identifiers.serialHelp') }}
+        </p>
+        <p v-if="tooLong.has(k)" :id="errorId(k)" class="hb-field__error error" role="alert">
+          {{ t('identifiers.tooLong', [String(MAX_IDENTIFIER_BYTES)]) }}
+        </p>
       </div>
     </fieldset>
   </details>

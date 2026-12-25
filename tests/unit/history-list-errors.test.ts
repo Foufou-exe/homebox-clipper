@@ -13,7 +13,14 @@ vi.mock('@/shared/messages', async (importOriginal) => ({
 const fr = loadCatalog('fr');
 const BASE = 'https://homebox.example.com';
 const INSTANCES: InstanceView[] = [
-  { id: 'inst-a', name: 'homebox.example.com', baseUrl: BASE, maskedKey: 'hb_••••a1b2', lastCheck: null, keyState: 'ready' },
+  {
+    id: 'inst-a',
+    name: 'homebox.example.com',
+    baseUrl: BASE,
+    maskedKey: 'hb_••••a1b2',
+    lastCheck: null,
+    keyState: 'ready',
+  },
 ];
 const entry = (over: Partial<HistoryEntryView> = {}): HistoryEntryView => ({
   v: 1,
@@ -32,15 +39,24 @@ const entry = (over: Partial<HistoryEntryView> = {}): HistoryEntryView => ({
   resumable: false,
   ...over,
 });
-const ready = (entries: HistoryEntryView[]): HistoryListView => ({ state: 'ready', enabled: true, entries });
+const ready = (entries: HistoryEntryView[]): HistoryListView => ({
+  state: 'ready',
+  enabled: true,
+  entries,
+});
 
 /** `history/list` answers `view`; every other message answers `other`. */
 function serve(view: unknown, other: unknown = ok(undefined)) {
-  vi.mocked(send).mockImplementation((msg) => Promise.resolve(msg.type === 'history/list' ? view : other) as never);
+  vi.mocked(send).mockImplementation(
+    (msg) => Promise.resolve(msg.type === 'history/list' ? view : other) as never,
+  );
 }
 async function mountList(view: unknown, other?: unknown) {
   serve(view, other);
-  const w = mount(HistoryList, { props: { instances: INSTANCES, variant: 'popup' }, attachTo: document.body });
+  const w = mount(HistoryList, {
+    props: { instances: INSTANCES, variant: 'popup' },
+    attachTo: document.body,
+  });
   await flushPromises();
   return w;
 }

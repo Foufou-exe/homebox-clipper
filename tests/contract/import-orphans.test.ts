@@ -11,7 +11,8 @@ import { draft } from './orchestrator-harness';
 import { randomUUID } from 'node:crypto';
 
 const EXT = 'chrome-extension://abcdefghijklmnop/';
-const call = (msg: unknown) => dispatch(msg, { id: fakeBrowser.runtime.id, url: `${EXT}popup.html` });
+const call = (msg: unknown) =>
+  dispatch(msg, { id: fakeBrowser.runtime.id, url: `${EXT}popup.html` });
 
 const running = (id: string, entityId: string | null): PendingImport => ({
   id,
@@ -19,7 +20,12 @@ const running = (id: string, entityId: string | null): PendingImport => ({
   pageUrl: null,
   draft: draft(),
   entityId,
-  steps: { create: entityId ? 'done' : 'pending', update: 'pending', attachments: { 'detected-0': 'pending' }, photo: 'unavailable' },
+  steps: {
+    create: entityId ? 'done' : 'pending',
+    update: 'pending',
+    attachments: { 'detected-0': 'pending' },
+    photo: 'unavailable',
+  },
   photoError: null,
   photoAttempted: false,
   status: 'running',
@@ -29,7 +35,9 @@ const running = (id: string, entityId: string | null): PendingImport => ({
 describe('orphaned imports after the service worker stops (R8)', () => {
   beforeEach(() => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     activeImports.clear();
     registerImportHandlers();
   });
@@ -58,7 +66,11 @@ describe('orphaned imports after the service worker stops (R8)', () => {
   });
 
   it('an already finished import is not modified', async () => {
-    await pendingStore.save({ ...running('d', 'e1'), status: 'partial', error: 'ATTACHMENT_FAILED' });
+    await pendingStore.save({
+      ...running('d', 'e1'),
+      status: 'partial',
+      error: 'ATTACHMENT_FAILED',
+    });
     const list = (await call({ type: 'import/pending', tabId: 5 })) as PendingImport[];
     expect(list[0]).toMatchObject({ status: 'partial', error: 'ATTACHMENT_FAILED' });
   });
@@ -66,7 +78,12 @@ describe('orphaned imports after the service worker stops (R8)', () => {
   it('running whose creation POST has started (createAttempted) → failed, orphaned and createUncertain', async () => {
     await pendingStore.save({ ...running('f', null), createAttempted: true });
     const list = (await call({ type: 'import/pending', tabId: 5 })) as PendingImport[];
-    expect(list[0]).toMatchObject({ id: 'f', status: 'failed', orphaned: true, createUncertain: true });
+    expect(list[0]).toMatchObject({
+      id: 'f',
+      status: 'failed',
+      orphaned: true,
+      createUncertain: true,
+    });
     expect((await pendingStore.get('f'))?.createUncertain).toBe(true);
   });
 
@@ -89,11 +106,14 @@ describe('orphaned imports: history reconciliation (012, Q-U13, Q-U36)', () => {
     await pendingStore.save(p);
     return key;
   }
-  const entryOf = async (key: CryptoKey, id: string) => open((await fakeBrowser.storage.local.get(null))[`importHistory:${id}`], key, id);
+  const entryOf = async (key: CryptoKey, id: string) =>
+    open((await fakeBrowser.storage.local.get(null))[`importHistory:${id}`], key, id);
 
   beforeEach(() => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     activeImports.clear();
     registerImportHandlers();
     registerHistoryHandlers();
@@ -104,8 +124,17 @@ describe('orphaned imports: history reconciliation (012, Q-U13, Q-U36)', () => {
     await historyStore.start(key, running('h2', null), HB);
     await pendingStore.save(running('h2', null));
     await call({ type: 'import/pending', tabId: 5 });
-    expect(await entryOf(key, 'h1')).toMatchObject({ status: 'partial', interrupted: true, reason: null });
-    expect(await entryOf(key, 'h2')).toMatchObject({ status: 'failed', interrupted: true, reason: null, missing: [] });
+    expect(await entryOf(key, 'h1')).toMatchObject({
+      status: 'partial',
+      interrupted: true,
+      reason: null,
+    });
+    expect(await entryOf(key, 'h2')).toMatchObject({
+      status: 'failed',
+      interrupted: true,
+      reason: null,
+      missing: [],
+    });
   });
 
   it('best effort: without the history key (locked) recoverOrphan does not throw; reconciliation at history/list after unlock', async () => {
@@ -115,7 +144,9 @@ describe('orphaned imports: history reconciliation (012, Q-U13, Q-U36)', () => {
     expect(list[0]).toMatchObject({ status: 'partial' });
     expect(await entryOf(key, 'h1')).toMatchObject({ status: 'running' });
     await configStore.unlock(PASS);
-    const res = (await call({ type: 'history/list' })) as { value: { entries: { status: string; interrupted?: boolean }[] } };
+    const res = (await call({ type: 'history/list' })) as {
+      value: { entries: { status: string; interrupted?: boolean }[] };
+    };
     expect(res.value.entries[0]).toMatchObject({ status: 'partial', interrupted: true });
   });
 
@@ -123,7 +154,9 @@ describe('orphaned imports: history reconciliation (012, Q-U13, Q-U36)', () => {
     const key = await withHistory(running('h1', null));
     activeImports.add('h1');
     activeImports.clear();
-    const res = (await call({ type: 'history/list' })) as { value: { entries: { status: string; interrupted?: boolean }[] } };
+    const res = (await call({ type: 'history/list' })) as {
+      value: { entries: { status: string; interrupted?: boolean }[] };
+    };
     expect(res.value.entries[0]).toMatchObject({ status: 'failed', interrupted: true });
     expect(await entryOf(key, 'h1')).toMatchObject({ status: 'failed', interrupted: true });
   });
@@ -132,7 +165,9 @@ describe('orphaned imports: history reconciliation (012, Q-U13, Q-U36)', () => {
 describe('orphaned imports of a deleted instance (016, US4, T080)', () => {
   beforeEach(() => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     activeImports.clear();
     registerImportHandlers();
   });
@@ -151,6 +186,10 @@ describe('orphaned imports of a deleted instance (016, US4, T080)', () => {
     await pendingStore.save({ ...running('b', 'e2'), instanceId: 'inst-b' });
     await pendingStore.removeByInstance('inst-b');
     const left = await fakeBrowser.storage.session.get(null);
-    expect(Object.keys(left).filter((k) => k.startsWith('pendingImport:')).map((k) => k.split(':')[2])).toEqual(['a']);
+    expect(
+      Object.keys(left)
+        .filter((k) => k.startsWith('pendingImport:'))
+        .map((k) => k.split(':')[2]),
+    ).toEqual(['a']);
   });
 });

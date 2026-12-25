@@ -147,7 +147,10 @@ describe('scripts/check-config.ts', () => {
 
     it('checkForm : labels et body absents ou non listes → seul l’avertissement manque', () => {
       const dir = copyValid();
-      writeFileSync(join(dir, '.github/DISCUSSION_TEMPLATE/ideas.yml'), 'labels: bug\nbody: rien\n');
+      writeFileSync(
+        join(dir, '.github/DISCUSSION_TEMPLATE/ideas.yml'),
+        'labels: bug\nbody: rien\n',
+      );
       const r = runAt(dir);
       const f = '.github/DISCUSSION_TEMPLATE/ideas.yml';
       expect(r.output.split('\n').filter((l) => l.includes(f))).toEqual([

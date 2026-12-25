@@ -28,7 +28,9 @@ interface UpdateReady {
 function parseNotice(raw: unknown): UpdateNotice | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const { v, version, dismissed } = raw as Record<string, unknown>;
-  return v === 1 && isVersion(version) && typeof dismissed === 'boolean' ? { v: 1, version, dismissed } : null;
+  return v === 1 && isVersion(version) && typeof dismissed === 'boolean'
+    ? { v: 1, version, dismissed }
+    : null;
 }
 
 function parseReady(raw: unknown): UpdateReady | null {

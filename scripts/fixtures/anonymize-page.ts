@@ -12,7 +12,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkText } from './check-fixture';
-import { type AnonymizeConfig, ConfigError, parseConfigText, renderTemplate } from './lib/anonymize-config';
+import {
+  type AnonymizeConfig,
+  ConfigError,
+  parseConfigText,
+  renderTemplate,
+} from './lib/anonymize-config';
 import { EXIT_FINDINGS, EXIT_OK, EXIT_USAGE } from './lib/findings';
 import { parseCapture, visibleText } from './lib/dom';
 import { isFictionalShape } from './lib/fictional';
@@ -83,7 +88,8 @@ function keptAttributes(el: Element, ctx: Ctx): [string, string][] {
 }
 
 /** Path and query of an href (origin removed), the part the link patterns are tested against. */
-const pathOf = (href: string) => href.trim().replace(/^(?:[a-z][a-z0-9+.-]{0,15}:)?\/\/[^/?#]*/i, '');
+const pathOf = (href: string) =>
+  href.trim().replace(/^(?:[a-z][a-z0-9+.-]{0,15}:)?\/\/[^/?#]*/i, '');
 
 function fictionalHref(href: string, ctx: Ctx): string {
   const path = pathOf(href);
@@ -99,7 +105,8 @@ function fictionalHref(href: string, ctx: Ctx): string {
 
 function fictionalSrc(src: string, ctx: Ctx): string | null {
   const host = /^(?:https?:)?\/\/([^/?#:]+)/i.exec(src)?.[1]?.toLowerCase();
-  if (host === undefined || !ctx.config.imageHosts.map((h) => h.toLowerCase()).includes(host)) return null;
+  if (host === undefined || !ctx.config.imageHosts.map((h) => h.toLowerCase()).includes(host))
+    return null;
   if (!ctx.images.has(src)) ctx.images.set(src, ctx.images.size + 1);
   return `https://${host}/images/fictional-${ctx.images.get(src)}.jpg`;
 }
@@ -135,7 +142,8 @@ function priceLike(value: string, ctx: Ctx): string {
 
 /** Same order number, same fictional number; the first one of the page is `--order-index`. */
 function fictionalOrder(number: string, ctx: Ctx): string {
-  const known = ctx.orders.get(number) ?? renderTemplate('999-0000000-{n:7}', ctx.firstOrder + ctx.orders.size);
+  const known =
+    ctx.orders.get(number) ?? renderTemplate('999-0000000-{n:7}', ctx.firstOrder + ctx.orders.size);
   ctx.orders.set(number, known);
   return known;
 }
@@ -229,12 +237,20 @@ function valuesOf(doc: Document, scope: Element): Set<string> {
 
 /** Leaks: values of the capture still present in the fixture (labels, fictional values and `#` excluded). */
 function leakCount(captureValues: Set<string>, fixture: Element, ctx: Ctx): number {
-  const samples = ctx.config.kinds.flatMap((k) => (k.sample ? [k.sample, ...(k.sample.match(/\d{4,}/g) ?? [])] : []));
+  const samples = ctx.config.kinds.flatMap((k) =>
+    k.sample ? [k.sample, ...(k.sample.match(/\d{4,}/g) ?? [])] : [],
+  );
   const allowed = new Set([...ctx.config.keepLabels, ...ctx.config.expectLabels, ...samples, '#']);
   let leaks = 0;
   for (const v of valuesOf(fixture.ownerDocument, fixture)) {
-    const fictional = FILLERS.has(v) || /^(?:Texte|Produit) fictif \d+$/.test(v) || isFictionalShape(v);
-    if (captureValues.has(v) && !allowed.has(v) && !fictional && !/^https:\/\/[^/]+\/images\/fictional-\d+\.jpg$/.test(v)) {
+    const fictional =
+      FILLERS.has(v) || /^(?:Texte|Produit) fictif \d+$/.test(v) || isFictionalShape(v);
+    if (
+      captureValues.has(v) &&
+      !allowed.has(v) &&
+      !fictional &&
+      !/^https:\/\/[^/]+\/images\/fictional-\d+\.jpg$/.test(v)
+    ) {
       leaks += 1;
     }
   }
@@ -250,9 +266,14 @@ const page = (lang: string, body: string) =>
   `<!doctype html>\n<html lang="${lang}">\n<head><meta charset="utf-8"></head>\n<body>\n${body}\n</body>\n</html>\n`;
 
 /** Anonymizes a captured page. Throws `MissingContentError` when an expected label is absent. */
-export function anonymizePage(rawHtml: string, config: AnonymizeConfig, orderIndex = 1): PageResult {
+export function anonymizePage(
+  rawHtml: string,
+  config: AnonymizeConfig,
+  orderIndex = 1,
+): PageResult {
   const doc = parseCapture(rawHtml);
-  if (missingLabels(doc, config.expectLabels) > 0) throw new MissingContentError('expected content missing from the capture');
+  if (missingLabels(doc, config.expectLabels) > 0)
+    throw new MissingContentError('expected content missing from the capture');
   const root = (config.root ? doc.querySelector(config.root) : doc.body) as Element | null;
   if (!root) throw new MissingContentError('root selector matches nothing in the capture');
   const captureValues = valuesOf(doc, root);
@@ -272,7 +293,10 @@ export function anonymizePage(rawHtml: string, config: AnonymizeConfig, orderInd
   rewriteTexts(root, ctx);
   const html = page(config.lang, root.outerHTML);
   const leaks = leakCount(captureValues, root, ctx);
-  const checkFindings = checkText('fixture.html', html, { allowedHosts: config.imageHosts, denylist: [] }).length;
+  const checkFindings = checkText('fixture.html', html, {
+    allowedHosts: config.imageHosts,
+    denylist: [],
+  }).length;
   return { html, counts: ctx.counts, leaks, checkFindings };
 }
 
@@ -300,22 +324,32 @@ export function pathRefusal(inPath: string, outPath: string): string | null {
   return null;
 }
 
-function parseArgs(argv: readonly string[]): { config: string; in: string; out: string; index: number } | null {
+function parseArgs(
+  argv: readonly string[],
+): { config: string; in: string; out: string; index: number } | null {
   const value = (name: string) => {
     const i = argv.indexOf(name);
     return i === -1 ? undefined : argv[i + 1];
   };
-  const [config, input, out, index] = [value('--config'), value('--in'), value('--out'), value('--order-index') ?? '1'];
+  const [config, input, out, index] = [
+    value('--config'),
+    value('--in'),
+    value('--out'),
+    value('--order-index') ?? '1',
+  ];
   if (!config || !input || !out || !/^\d{1,7}$/.test(index)) return null;
   return { config, in: input, out, index: Number(index) };
 }
 
-const USAGE = 'Usage: bun scripts/fixtures/anonymize-page.ts --config <anonymize.config.json> --in <capture.html> --out <fixture.html> [--order-index <n>]';
+const USAGE =
+  'Usage: bun scripts/fixtures/anonymize-page.ts --config <anonymize.config.json> --in <capture.html> --out <fixture.html> [--order-index <n>]';
 
 export function runAnonymize(argv: readonly string[], cwd: string = process.cwd()): RunResult {
   const args = parseArgs(argv);
   if (!args) return { code: EXIT_USAGE, stdout: [], stderr: [USAGE] };
-  const [configPath, inPath, outPath] = [args.config, args.in, args.out].map((p) => resolve(cwd, p)) as [string, string, string];
+  const [configPath, inPath, outPath] = [args.config, args.in, args.out].map((p) =>
+    resolve(cwd, p),
+  ) as [string, string, string];
   const refusal = pathRefusal(inPath, outPath);
   if (refusal) return { code: EXIT_USAGE, stdout: [], stderr: [refusal] };
   let result: PageResult;
@@ -324,12 +358,24 @@ export function runAnonymize(argv: readonly string[], cwd: string = process.cwd(
     result = anonymizePage(readFileSync(inPath, 'utf8'), config, args.index);
   } catch (e) {
     const known = e instanceof ConfigError || e instanceof MissingContentError;
-    return { code: EXIT_USAGE, stdout: [], stderr: [known ? (e as Error).message : 'cannot process the input (unreadable file or invalid selector)'] };
+    return {
+      code: EXIT_USAGE,
+      stdout: [],
+      stderr: [
+        known
+          ? (e as Error).message
+          : 'cannot process the input (unreadable file or invalid selector)',
+      ],
+    };
   }
   const { counts, leaks, checkFindings } = result;
   const line = `textsReplaced=${counts.textsReplaced} attributesDropped=${counts.attributesDropped} elementsRemoved=${counts.elementsRemoved} leaks=${leaks} checkFindings=${checkFindings}`;
   if (leaks > 0 || checkFindings > 0) {
-    return { code: EXIT_FINDINGS, stdout: [line], stderr: ['fixture NOT written: leak or checker finding'] };
+    return {
+      code: EXIT_FINDINGS,
+      stdout: [line],
+      stderr: ['fixture NOT written: leak or checker finding'],
+    };
   }
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, result.html);

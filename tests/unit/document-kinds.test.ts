@@ -1,10 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { DOCUMENT_KINDS, homeboxTypeOf, isDocumentKind, isOptionalHomeboxType, type DocumentKind } from '@/shared/document-kinds';
+import {
+  DOCUMENT_KINDS,
+  homeboxTypeOf,
+  isDocumentKind,
+  isOptionalHomeboxType,
+  type DocumentKind,
+} from '@/shared/document-kinds';
 
 describe('document kinds (007, Q-U1)', () => {
   it('DOCUMENT_KINDS is exactly the five kinds, in order', () => {
-    expect([...DOCUMENT_KINDS]).toEqual(['invoice', 'manual', 'warranty', 'delivery_note', 'order_document']);
+    expect([...DOCUMENT_KINDS]).toEqual([
+      'invoice',
+      'manual',
+      'warranty',
+      'delivery_note',
+      'order_document',
+    ]);
   });
 
   it.each([
@@ -17,9 +29,12 @@ describe('document kinds (007, Q-U1)', () => {
     expect(homeboxTypeOf(kind)).toBe(type);
   });
 
-  it.each(['foo', undefined, null, 42, '', {}, []])('homeboxTypeOf is total: %j → attachment, no exception', (v) => {
-    expect(homeboxTypeOf(v as unknown as DocumentKind)).toBe('attachment');
-  });
+  it.each(['foo', undefined, null, 42, '', {}, []])(
+    'homeboxTypeOf is total: %j → attachment, no exception',
+    (v) => {
+      expect(homeboxTypeOf(v as unknown as DocumentKind)).toBe('attachment');
+    },
+  );
 
   it('never returns photo or a value outside AttachmentType', () => {
     const allowed = ['receipt', 'attachment', 'manual', 'warranty'];
@@ -46,7 +61,13 @@ describe('document kinds (007, Q-U1)', () => {
 });
 
 describe('isOptionalHomeboxType (007)', () => {
-  it.each([['manual', true], ['warranty', true], ['receipt', false], ['attachment', false], ['photo', false]] as const)('%s → %s', (t, expected) => {
+  it.each([
+    ['manual', true],
+    ['warranty', true],
+    ['receipt', false],
+    ['attachment', false],
+    ['photo', false],
+  ] as const)('%s → %s', (t, expected) => {
     expect(isOptionalHomeboxType(t)).toBe(expected);
   });
 });

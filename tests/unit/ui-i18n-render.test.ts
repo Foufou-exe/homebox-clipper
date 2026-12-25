@@ -1553,14 +1553,12 @@ describe('location choice (US2, US3)', () => {
       const wrapper = mount(PopupApp);
       await flushPromises();
       // ADAPTED (016, T075): the summary emits its target instance with the payload (shape only).
-      wrapper
-        .findComponent(SummaryView)
-        .vm.$emit('submit', {
-          instanceId: 'inst-a',
-          drafts: [draft()],
-          manualFiles: [],
-          orderLocationId: 'g',
-        });
+      wrapper.findComponent(SummaryView).vm.$emit('submit', {
+        instanceId: 'inst-a',
+        drafts: [draft()],
+        manualFiles: [],
+        orderLocationId: 'g',
+      });
       await flushPromises();
       expect(send).toHaveBeenCalledWith(
         expect.objectContaining({ type: 'import/start', orderLocationId: 'g' }),
@@ -2528,14 +2526,12 @@ describe('015 duplicate check: failure banner on the result screen (FR-013, Q-U4
     ] as never);
   }
   const submitFrom = async (wrapper: VueWrapper, duplicateCheckFailed: boolean) => {
-    wrapper
-      .findComponent(SummaryView)
-      .vm.$emit('submit', {
-        drafts: [draft()],
-        manualFiles: [],
-        orderLocationId: null,
-        duplicateCheckFailed,
-      });
+    wrapper.findComponent(SummaryView).vm.$emit('submit', {
+      drafts: [draft()],
+      manualFiles: [],
+      orderLocationId: null,
+      duplicateCheckFailed,
+    });
     await flushPromises();
   };
 

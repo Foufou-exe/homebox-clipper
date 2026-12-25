@@ -13,7 +13,11 @@ const texts: WarrantyTexts = {
   withPage: (d, p) => `${d}|${p}`,
 };
 
-const page = (months: number, label = `page ${months}`): PageWarranty => ({ months, lifetime: false, label });
+const page = (months: number, label = `page ${months}`): PageWarranty => ({
+  months,
+  lifetime: false,
+  label,
+});
 const lifetimePage: PageWarranty = { months: null, lifetime: true, label: 'A vie' };
 
 const input = (over: Partial<WarrantyInput> = {}): WarrantyInput => ({
@@ -27,7 +31,14 @@ const input = (over: Partial<WarrantyInput> = {}): WarrantyInput => ({
 });
 
 const legal = (months: number, expires: string | null, details: string) => ({
-  warranty: { origin: 'legal', expires, lifetime: false, details, durationMonths: months, edited: false },
+  warranty: {
+    origin: 'legal',
+    expires,
+    lifetime: false,
+    details,
+    durationMonths: months,
+    edited: false,
+  },
   reason: null,
 });
 
@@ -45,21 +56,32 @@ describe('proposeWarranty: legal default (011, Q-U4, FR-002, SC-001)', () => {
   });
 
   it('29 February + legal 2 years: 28 February', () => {
-    expect(proposeWarranty(input({ purchaseDate: '2028-02-29' }))).toEqual(legal(24, '2030-02-28', 'L24'));
+    expect(proposeWarranty(input({ purchaseDate: '2028-02-29' }))).toEqual(
+      legal(24, '2030-02-28', 'L24'),
+    );
   });
 
-  it.each([null, '', '2026-02-30', '03/11/2026'])('purchase date %j: no expiry invented', (purchaseDate) => {
-    expect(proposeWarranty(input({ purchaseDate }))).toEqual(legal(24, null, 'L24'));
-  });
+  it.each([null, '', '2026-02-30', '03/11/2026'])(
+    'purchase date %j: no expiry invented',
+    (purchaseDate) => {
+      expect(proposeWarranty(input({ purchaseDate }))).toEqual(legal(24, null, 'L24'));
+    },
+  );
 });
 
 describe('proposeWarranty: no default (011, FR-003, SC-003, clarifications 1 and 2)', () => {
-  it.each(['NL', 'US', 'GB', null, 'XX', 'AT', 'fr'])('country %j: empty section, reason country', (country) => {
-    expect(proposeWarranty(input({ country }))).toEqual({ warranty: null, reason: 'country' });
-  });
+  it.each(['NL', 'US', 'GB', null, 'XX', 'AT', 'fr'])(
+    'country %j: empty section, reason country',
+    (country) => {
+      expect(proposeWarranty(input({ country }))).toEqual({ warranty: null, reason: 'country' });
+    },
+  );
 
   it('third-party seller: empty section, reason seller', () => {
-    expect(proposeWarranty(input({ sellerIsStore: false }))).toEqual({ warranty: null, reason: 'seller' });
+    expect(proposeWarranty(input({ sellerIsStore: false }))).toEqual({
+      warranty: null,
+      reason: 'seller',
+    });
   });
 
   it('third-party seller with a 3-year page warranty: the page one, no legal', () => {
@@ -77,7 +99,9 @@ describe('proposeWarranty: no default (011, FR-003, SC-003, clarifications 1 and
 
   it('order of reasons: disabled, then country, then seller', () => {
     const off = { v: 1 as const, enabled: false, years: null };
-    expect(proposeWarranty(input({ settings: off, country: 'NL', sellerIsStore: false })).reason).toBe('disabled');
+    expect(
+      proposeWarranty(input({ settings: off, country: 'NL', sellerIsStore: false })).reason,
+    ).toBe('disabled');
     expect(proposeWarranty(input({ country: 'NL', sellerIsStore: false })).reason).toBe('country');
     expect(proposeWarranty(input({ country: 'FR', sellerIsStore: false })).reason).toBe('seller');
   });
@@ -91,26 +115,33 @@ describe('proposeWarranty: the user setting (011, FR-007, US3)', () => {
   });
 
   it('3 years in Spain (= legal): the legal detail', () => {
-    expect(proposeWarranty(input({ country: 'ES', settings: { v: 1, enabled: true, years: 3 } }))).toEqual(
-      legal(36, '2029-11-03', 'L36'),
-    );
+    expect(
+      proposeWarranty(input({ country: 'ES', settings: { v: 1, enabled: true, years: 3 } })),
+    ).toEqual(legal(36, '2029-11-03', 'L36'));
   });
 
   it('2 years in Spain: fallback detail, 24 months', () => {
-    expect(proposeWarranty(input({ country: 'ES', settings: { v: 1, enabled: true, years: 2 } }))).toEqual(
-      legal(24, '2028-11-03', 'F24'),
-    );
+    expect(
+      proposeWarranty(input({ country: 'ES', settings: { v: 1, enabled: true, years: 2 } })),
+    ).toEqual(legal(24, '2028-11-03', 'F24'));
   });
 
   it('3 years outside the table: never a default', () => {
-    expect(proposeWarranty(input({ country: 'NL', settings: { v: 1, enabled: true, years: 3 } }))).toEqual({
+    expect(
+      proposeWarranty(input({ country: 'NL', settings: { v: 1, enabled: true, years: 3 } })),
+    ).toEqual({
       warranty: null,
       reason: 'country',
     });
   });
 
   it('setting off with a 3-year page warranty: the page is still proposed (US3-3)', () => {
-    const r = proposeWarranty(input({ settings: { v: 1, enabled: false, years: null }, pageWarranty: page(36, 'Garantie 3 ans') }));
+    const r = proposeWarranty(
+      input({
+        settings: { v: 1, enabled: false, years: null },
+        pageWarranty: page(36, 'Garantie 3 ans'),
+      }),
+    );
     expect(r.warranty).toEqual({
       origin: 'page',
       expires: '2029-11-03',
@@ -142,13 +173,17 @@ describe('proposeWarranty: the longest wins (011, FR-004, R4)', () => {
 
   it('page 24 = default 24: the page wins', () => {
     const r = proposeWarranty(input({ pageWarranty: page(24, 'Garantie 2 ans') }));
-    expect(r.warranty).toMatchObject({ origin: 'page', details: 'Garantie 2 ans', durationMonths: 24 });
+    expect(r.warranty).toMatchObject({
+      origin: 'page',
+      details: 'Garantie 2 ans',
+      durationMonths: 24,
+    });
   });
 
   it('Spain, page 24 < legal 36: legal, detail mentions the page', () => {
-    expect(proposeWarranty(input({ country: 'ES', pageWarranty: page(24, 'Garantie 2 ans') }))).toEqual(
-      legal(36, '2029-11-03', 'L36|Garantie 2 ans'),
-    );
+    expect(
+      proposeWarranty(input({ country: 'ES', pageWarranty: page(24, 'Garantie 2 ans') })),
+    ).toEqual(legal(36, '2029-11-03', 'L36|Garantie 2 ans'));
   });
 
   it('lifetime page: lifetime, no date, longer than anything', () => {
@@ -168,8 +203,13 @@ describe('proposeWarranty: the longest wins (011, FR-004, R4)', () => {
   });
 
   it('extension: 60 months', () => {
-    const r = proposeWarranty(input({ pageWarranty: page(60, 'Garantie 2 ans + extension 3 ans') }));
-    expect(r.warranty).toMatchObject({ expires: '2031-11-03', details: 'Garantie 2 ans + extension 3 ans' });
+    const r = proposeWarranty(
+      input({ pageWarranty: page(60, 'Garantie 2 ans + extension 3 ans') }),
+    );
+    expect(r.warranty).toMatchObject({
+      expires: '2031-11-03',
+      details: 'Garantie 2 ans + extension 3 ans',
+    });
   });
 });
 

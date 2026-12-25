@@ -66,7 +66,13 @@ describe('import/start: drafts[].entityTypeId', () => {
 
 describe('import/start: entityTypesRead', () => {
   it('absent or boolean accepted, anything else refused', () => {
-    const base = { type: 'import/start', instanceId: 'inst-a', tabId: 1, manualFiles: [], drafts: [draft()] };
+    const base = {
+      type: 'import/start',
+      instanceId: 'inst-a',
+      tabId: 1,
+      manualFiles: [],
+      drafts: [draft()],
+    };
     expect(isMessage(base)).toBe(true);
     expect(isMessage({ ...base, entityTypesRead: true })).toBe(true);
     expect(isMessage({ ...base, entityTypesRead: 'yes' })).toBe(false);

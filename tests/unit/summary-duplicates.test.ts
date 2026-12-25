@@ -27,7 +27,16 @@ const BASE = 'https://homebox.example.com';
 const config: ConfigView = {
   configured: true,
   // ADAPTED (016): the view lists the instances and names the default one (the target of the messages).
-  instances: [{ id: 'inst-a', name: 'homebox.example.com', baseUrl: BASE, maskedKey: 'hb_••••a1b2', lastCheck: null, keyState: 'ready' }],
+  instances: [
+    {
+      id: 'inst-a',
+      name: 'homebox.example.com',
+      baseUrl: BASE,
+      maskedKey: 'hb_••••a1b2',
+      lastCheck: null,
+      keyState: 'ready',
+    },
+  ],
   defaultInstanceId: 'inst-a',
   // ADAPTED (016, T100): no top-level compatibility fields (baseUrl, maskedKey, lastCheck) any more.
 };
@@ -87,7 +96,8 @@ async function mountSummary(p: DetectedPurchase, replies: Record<string, Reply> 
       return Promise.resolve(r ?? check());
     }
     // ADAPTED (018): template/list answers an instance without templates (no picker, no banner).
-    if (msg.type === 'template/list') return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' }));
+    if (msg.type === 'template/list')
+      return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' }));
     return Promise.resolve(ok({ locations: [], lastUsedId: null }));
   }) as never);
   const wrapper = mount(SummaryView, { props: { tabId: 1, config }, attachTo: document.body });
@@ -273,7 +283,9 @@ describe('SummaryView: similar items in the duplicate dialog (015, US1)', () => 
     const w = await mountSummary(purchase([product('a', CABLE), product('b', DRILL)]));
     await w.findAll('.line > label.pick input[type="checkbox"]')[1]!.setValue(false);
     await add(w);
-    expect(sentChecks()).toEqual([{ type: 'duplicate/check', instanceId: 'inst-a', orderNumber: NUMBER, name: CABLE }]); // ADAPTED (016)
+    expect(sentChecks()).toEqual([
+      { type: 'duplicate/check', instanceId: 'inst-a', orderNumber: NUMBER, name: CABLE },
+    ]); // ADAPTED (016)
   });
 
   it('a name edited before confirmation is the one sent', async () => {
@@ -281,7 +293,12 @@ describe('SummaryView: similar items in the duplicate dialog (015, US1)', () => 
     await w.findComponent(FieldEditor).find('input[id$="-name"]').setValue('Câble USB-C tressé');
     await add(w);
     expect(sentChecks()).toEqual([
-      { type: 'duplicate/check', instanceId: 'inst-a', orderNumber: NUMBER, name: 'Câble USB-C tressé' }, // ADAPTED (016)
+      {
+        type: 'duplicate/check',
+        instanceId: 'inst-a',
+        orderNumber: NUMBER,
+        name: 'Câble USB-C tressé',
+      }, // ADAPTED (016)
     ]);
   });
 });
@@ -401,7 +418,9 @@ describe('SummaryView: products without an order number are checked too (015, US
   it('US2-3: a checked product without an order number sends duplicate/check with orderNumber ""', async () => {
     const w = await mountSummary(purchase([product('a', DRILL)], null));
     await add(w);
-    expect(sentChecks()).toEqual([{ type: 'duplicate/check', instanceId: 'inst-a', orderNumber: '', name: DRILL }]); // ADAPTED (016)
+    expect(sentChecks()).toEqual([
+      { type: 'duplicate/check', instanceId: 'inst-a', orderNumber: '', name: DRILL },
+    ]); // ADAPTED (016)
   });
 
   it('a product without an order number with a similar item → dialog, group named after it, item under "Ressemblances"', async () => {

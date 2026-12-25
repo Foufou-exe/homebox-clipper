@@ -41,6 +41,7 @@ const WEBP = [0x57, 0x45, 0x42, 0x50]; // "WEBP", after 4 size bytes
 export function sniffImage(bytes: Uint8Array): ImageKind | null {
   if (startsWith(bytes, JPEG)) return { mimeType: 'image/jpeg', extension: 'jpg' };
   if (startsWith(bytes, PNG)) return { mimeType: 'image/png', extension: 'png' };
-  if (startsWith(bytes, RIFF) && startsWith(bytes, WEBP, 8)) return { mimeType: 'image/webp', extension: 'webp' };
+  if (startsWith(bytes, RIFF) && startsWith(bytes, WEBP, 8))
+    return { mimeType: 'image/webp', extension: 'webp' };
   return null;
 }

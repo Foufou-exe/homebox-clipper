@@ -6,7 +6,9 @@ import { parseMeta, scenarioProblems } from '../../e2e/lib/scenario';
 
 const DIR = join(__dirname, '..', '..', 'e2e', 'scenarios');
 const ROOT = join(__dirname, '..', '..');
-const files = readdirSync(DIR).filter((f) => /^S\d{2}-.+\.md$/.test(f)).sort();
+const files = readdirSync(DIR)
+  .filter((f) => /^S\d{2}-.+\.md$/.test(f))
+  .sort();
 
 describe('e2e/scenarios (contracts/scenario-format.md)', () => {
   it('contient au moins les scénarios du MVP et le modèle', () => {
@@ -20,7 +22,8 @@ describe('e2e/scenarios (contracts/scenario-format.md)', () => {
     const text = readFileSync(join(DIR, file), 'utf8');
     expect(scenarioProblems(file, text)).toEqual([]);
     const meta = parseMeta(text);
-    for (const dep of meta.depends_on) expect(ids.has(dep), `${file}: depends_on ${dep}`).toBe(true);
+    for (const dep of meta.depends_on)
+      expect(ids.has(dep), `${file}: depends_on ${dep}`).toBe(true);
     for (const route of parseRoutes(text)) {
       expect(() => readFileSync(join(ROOT, route.file)), `${file}: ${route.file}`).not.toThrow();
     }

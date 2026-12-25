@@ -51,7 +51,10 @@ async function readLimited(res: Response): Promise<Uint8Array | null> {
  * against the merchant's list, even if the extractor has already filtered it. Logs `{ endpoint, status, ms }`,
  * never the URL.
  */
-export async function fetchPhoto(photo: DraftPhoto, fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis)): Promise<Result<FetchedPhoto>> {
+export async function fetchPhoto(
+  photo: DraftPhoto,
+  fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis),
+): Promise<Result<FetchedPhoto>> {
   const hosts = MERCHANTS.find((m) => m.id === photo.merchantId)?.imageHosts;
   if (!hosts || !isAllowedImageUrl(photo.url, hosts)) return fail('PHOTO_UNAVAILABLE');
 
@@ -72,7 +75,8 @@ export async function fetchPhoto(photo: DraftPhoto, fetchImpl: typeof fetch = gl
   log('photo fetch', { endpoint: 'photo fetch', status: res.status, ms: Date.now() - started });
 
   if (!res.ok) return fail('PHOTO_UNAVAILABLE');
-  if (!res.headers.get('Content-Type')?.toLowerCase().startsWith('image/')) return fail('PHOTO_NOT_IMAGE');
+  if (!res.headers.get('Content-Type')?.toLowerCase().startsWith('image/'))
+    return fail('PHOTO_NOT_IMAGE');
   const declared = Number(res.headers.get('Content-Length'));
   if (Number.isFinite(declared) && declared > MAX_IMAGE_BYTES) return fail('PHOTO_TOO_LARGE');
 

@@ -177,13 +177,24 @@ describe('orchestrator with history (012, US1)', () => {
 
 describe('orchestrator with history: incomplete imports and resume (012, US2)', () => {
   afterEach(() => vi.restoreAllMocks());
-  const orderDoc = { id: 'detected-1', origin: 'detected' as const, kind: 'order_document' as const, label: 'bon.pdf', url: 'https://www.amazon.fr/doc.pdf' };
+  const orderDoc = {
+    id: 'detected-1',
+    origin: 'detected' as const,
+    kind: 'order_document' as const,
+    label: 'bon.pdf',
+    url: 'https://www.amazon.fr/doc.pdf',
+  };
 
   it('Q-U6: invoice refused → partial, missing invoice, error code; successful resume → same key, complete, importedAt kept', async () => {
     const { orchestrator, read } = await setupHistory({ attach: [err('ATTACHMENT_FAILED', 500)] });
     await orchestrator.startImport(1, [draft()], []);
     const partial = await read('p1');
-    expect(partial).toMatchObject({ status: 'partial', missing: ['invoice'], reason: 'ATTACHMENT_FAILED', entityId: 'e1' });
+    expect(partial).toMatchObject({
+      status: 'partial',
+      missing: ['invoice'],
+      reason: 'ATTACHMENT_FAILED',
+      entityId: 'e1',
+    });
     const r = await orchestrator.retryImport('p1');
     expect(r.ok && r.value.status).toBe('success');
     expect(await historyKeys()).toEqual(['importHistory:p1']);
@@ -195,17 +206,29 @@ describe('orchestrator with history: incomplete imports and resume (012, US2)', 
   it('Q-U7: creation failure (HTTP 500) → failed, no entityId, CREATE_FAILED; UNAUTHORIZED → UNAUTHORIZED', async () => {
     const a = await setupHistory({ create: [err('CREATE_FAILED', 500)] });
     await a.orchestrator.startImport(1, [draft()], []);
-    expect(await a.read('p1')).toMatchObject({ status: 'failed', entityId: null, missing: [], reason: 'CREATE_FAILED' });
+    expect(await a.read('p1')).toMatchObject({
+      status: 'failed',
+      entityId: null,
+      missing: [],
+      reason: 'CREATE_FAILED',
+    });
     const b = await setupHistory({ create: [err('UNAUTHORIZED', 401)] });
     await b.orchestrator.startImport(1, [draft()], []);
     expect(await b.read('p1')).toMatchObject({ status: 'failed', reason: 'UNAUTHORIZED' });
   });
 
   it('failed → partial: creation succeeds on resume but a later step fails; entityId is set', async () => {
-    const { orchestrator, read } = await setupHistory({ create: [err('CREATE_FAILED', 500)], attach: [err('ATTACHMENT_FAILED', 500)] });
+    const { orchestrator, read } = await setupHistory({
+      create: [err('CREATE_FAILED', 500)],
+      attach: [err('ATTACHMENT_FAILED', 500)],
+    });
     await orchestrator.startImport(1, [draft()], []);
     await orchestrator.retryImport('p1');
-    expect(await read('p1')).toMatchObject({ status: 'partial', entityId: 'e1', missing: ['invoice'] });
+    expect(await read('p1')).toMatchObject({
+      status: 'partial',
+      entityId: 'e1',
+      missing: ['invoice'],
+    });
   });
 
   it('failed → complete', async () => {
@@ -217,13 +240,31 @@ describe('orchestrator with history: incomplete imports and resume (012, US2)', 
 
   it('partial → partial: missing shrinks, reason updated; entityId stays when a resume fails', async () => {
     const { orchestrator, read } = await setupHistory({
-      attach: [err('ATTACHMENT_FAILED', 500), err('ATTACHMENT_FAILED', 500), ok(undefined), err('ATTACHMENT_FAILED', 500)],
+      attach: [
+        err('ATTACHMENT_FAILED', 500),
+        err('ATTACHMENT_FAILED', 500),
+        ok(undefined),
+        err('ATTACHMENT_FAILED', 500),
+      ],
       update: [err('UPDATE_FAILED', 500)],
     });
-    await orchestrator.startImport(1, [draft({ documents: [draft().documents[0]!, orderDoc] })], []);
-    expect(await read('p1')).toMatchObject({ status: 'partial', missing: ['details', 'invoice', 'documents'], reason: 'UPDATE_FAILED' });
+    await orchestrator.startImport(
+      1,
+      [draft({ documents: [draft().documents[0]!, orderDoc] })],
+      [],
+    );
+    expect(await read('p1')).toMatchObject({
+      status: 'partial',
+      missing: ['details', 'invoice', 'documents'],
+      reason: 'UPDATE_FAILED',
+    });
     await orchestrator.retryImport('p1');
-    expect(await read('p1')).toMatchObject({ status: 'partial', missing: ['documents'], reason: 'ATTACHMENT_FAILED', entityId: 'e1' });
+    expect(await read('p1')).toMatchObject({
+      status: 'partial',
+      missing: ['documents'],
+      reason: 'ATTACHMENT_FAILED',
+      entityId: 'e1',
+    });
   });
 
   it('abandon does not modify the entry', async () => {
@@ -249,17 +290,35 @@ describe('history of an import with a template (018, Q-R3, FR-029)', () => {
 
   it('the entry holds nothing of the template; TEMPLATE_FIELDS_FAILED is an accepted reason', async () => {
     const { normalizeTemplate } = await import('@/background/templates/normalize');
-    const template = { id: 'tpl-1', name: 'Livre', updatedAt: '2026-11-01T10:00:00Z', fields: [{ id: 'tf1', type: 'text', name: 'Auteur', textValue: '' }] };
+    const template = {
+      id: 'tpl-1',
+      name: 'Livre',
+      updatedAt: '2026-11-01T10:00:00Z',
+      fields: [{ id: 'tf1', type: 'text', name: 'Auteur', textValue: '' }],
+    };
     const norm = await normalizeTemplate(template);
     if (!norm.ok) throw new Error('fixture');
     const fingerprint = norm.value.fingerprint;
     const { orchestrator, client, read } = await setupHistory();
-    const fields = [{ id: 'f1', type: 'text', name: 'Auteur', textValue: 'Jane Doe', numberValue: 0, booleanValue: false }];
+    const fields = [
+      {
+        id: 'f1',
+        type: 'text',
+        name: 'Auteur',
+        textValue: 'Jane Doe',
+        numberValue: 0,
+        booleanValue: false,
+      },
+    ];
     Object.assign(client, {
       getTemplate: vi.fn(async () => ok(template)),
-      createFromTemplate: vi.fn(async () => ok({ id: 'e1', name: 'x', parent: { id: 'loc-1' }, fields })),
+      createFromTemplate: vi.fn(async () =>
+        ok({ id: 'e1', name: 'x', parent: { id: 'loc-1' }, fields }),
+      ),
     });
-    client.getEntity.mockImplementation(async (id: string) => ok({ id, name: 'x', fields } as never));
+    client.getEntity.mockImplementation(async (id: string) =>
+      ok({ id, name: 'x', fields } as never),
+    );
     const r = await orchestrator.startImport(
       1,
       [
@@ -272,7 +331,16 @@ describe('history of an import with a template (018, Q-R3, FR-029)', () => {
             insured: false,
             manufacturer: '',
             modelNumber: '',
-            fields: [{ type: 'text', kind: 'text', name: 'Auteur', textValue: 'Jane Doe', numberValue: 0, booleanValue: false }],
+            fields: [
+              {
+                type: 'text',
+                kind: 'text',
+                name: 'Auteur',
+                textValue: 'Jane Doe',
+                numberValue: 0,
+                booleanValue: false,
+              },
+            ],
           },
         }),
       ],
@@ -280,7 +348,16 @@ describe('history of an import with a template (018, Q-R3, FR-029)', () => {
     );
     expect(r.ok && r.value[0]?.status).toBe('success');
     const text = JSON.stringify(await read('p1'));
-    for (const s of ['tpl-1', 'Livre', 'Auteur', 'Jane Doe', fingerprint, 'fingerprint', 'template']) expect(text).not.toContain(s);
+    for (const s of [
+      'tpl-1',
+      'Livre',
+      'Auteur',
+      'Jane Doe',
+      fingerprint,
+      'fingerprint',
+      'template',
+    ])
+      expect(text).not.toContain(s);
   });
 
   it('TEMPLATE_FIELDS_FAILED is a member of ERROR_CODES (accepted history reason)', async () => {
@@ -298,19 +375,43 @@ describe('history of an import with order fields (019, Q-C4, FR-028)', () => {
     { role: 'merchant' as const, name: 'Merchant', value: 'Amazon.fr' },
     { role: 'orderUrl' as const, name: 'Order URL', value: ORDER_URL },
   ];
-  const field = (name: string, textValue: string) => ({ type: 'text', name, textValue, numberValue: 0, booleanValue: false });
+  const field = (name: string, textValue: string) => ({
+    type: 'text',
+    name,
+    textValue,
+    numberValue: 0,
+    booleanValue: false,
+  });
 
   it.each([
-    ['success', [field('Order number', NUMBER), field('Merchant', 'Amazon.fr'), field('Order URL', ORDER_URL)], 'success'],
+    [
+      'success',
+      [
+        field('Order number', NUMBER),
+        field('Merchant', 'Amazon.fr'),
+        field('Order URL', ORDER_URL),
+      ],
+      'success',
+    ],
     ['read-back mismatch', [field('Order number', NUMBER)], 'partial'],
-  ])('%s: the entry holds no field name, no orderFields key, no step of the order fields', async (_label, readFields, status) => {
-    const { orchestrator, client, read } = await setupHistory();
-    client.getEntity.mockImplementation(async (id: string) => ok({ id, name: 'x', fields: readFields } as never));
-    const r = await orchestrator.startImport(1, [draft({ orderNumber: NUMBER, pageUrl: ORDER_URL, documents: [], orderFields })], []);
-    expect(r.ok && r.value[0]?.status).toBe(status);
-    const text = JSON.stringify(await read('p1'));
-    for (const s of ['Order number', 'Merchant', 'Order URL', 'orderFields', 'orderFieldsError']) expect(text).not.toContain(s);
-  });
+  ])(
+    '%s: the entry holds no field name, no orderFields key, no step of the order fields',
+    async (_label, readFields, status) => {
+      const { orchestrator, client, read } = await setupHistory();
+      client.getEntity.mockImplementation(async (id: string) =>
+        ok({ id, name: 'x', fields: readFields } as never),
+      );
+      const r = await orchestrator.startImport(
+        1,
+        [draft({ orderNumber: NUMBER, pageUrl: ORDER_URL, documents: [], orderFields })],
+        [],
+      );
+      expect(r.ok && r.value[0]?.status).toBe(status);
+      const text = JSON.stringify(await read('p1'));
+      for (const s of ['Order number', 'Merchant', 'Order URL', 'orderFields', 'orderFieldsError'])
+        expect(text).not.toContain(s);
+    },
+  );
 
   it('ORDER_FIELDS_FAILED is a member of ERROR_CODES (accepted history reason)', async () => {
     const { ERROR_CODES } = await import('@/shared/errors');

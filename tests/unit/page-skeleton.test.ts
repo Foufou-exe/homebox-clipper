@@ -64,7 +64,22 @@ describe('page-skeleton: skeletonOf', () => {
   });
 
   it('contains no real text, no attribute value, no comment, no head content', () => {
-    for (const marker of [NAME, 'Marqueur', 'ZZ1', 'zz1', MAIL, PHONE, STREET, 'rue', 'Jean', 'mars', 'shop.test/dp', 'B00ABC1234', 'sig=', '#frag']) {
+    for (const marker of [
+      NAME,
+      'Marqueur',
+      'ZZ1',
+      'zz1',
+      MAIL,
+      PHONE,
+      STREET,
+      'rue',
+      'Jean',
+      'mars',
+      'shop.test/dp',
+      'B00ABC1234',
+      'sig=',
+      '#frag',
+    ]) {
       expect(text).not.toContain(marker);
     }
     expect(text).not.toContain('var s');
@@ -73,14 +88,17 @@ describe('page-skeleton: skeletonOf', () => {
   it('counts elements and texts, honours root and max depth', () => {
     expect(elements).toBeGreaterThan(5);
     expect(texts).toBeGreaterThan(3);
-    expect(skeletonOf(PAGE, { root: '.order-date' }).text.trim()).toBe('span.order-date "99 aaaa 9999"');
+    expect(skeletonOf(PAGE, { root: '.order-date' }).text.trim()).toBe(
+      'span.order-date "99 aaaa 9999"',
+    );
     expect(skeletonOf(PAGE, { maxDepth: 0 }).text).toContain('…');
   });
 });
 
 describe('page-skeleton: declarative shadow roots', () => {
   it('shows the content of a serialized shadow root', () => {
-    const html = '<body><div id="host"><template shadowrootmode="open"><span class="in-shadow">Aaa</span></template></div></body>';
+    const html =
+      '<body><div id="host"><template shadowrootmode="open"><span class="in-shadow">Aaa</span></template></div></body>';
     expect(skeletonOf(html).text).toContain('span.in-shadow "Aaa"');
   });
 });

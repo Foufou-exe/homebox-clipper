@@ -19,7 +19,8 @@ const setPolicy = (policy: string) =>
   fakeBrowser.storage.local.set({ lockSettings: { v: 1, policy } });
 const at = (ms: number) => vi.setSystemTime(T0 + ms);
 // ADAPTED (016): getCredentials names its instance; the id is the default instance of the view.
-const credentials = async () => configStore.getCredentials((await configStore.getView()).defaultInstanceId ?? '');
+const credentials = async () =>
+  configStore.getCredentials((await configStore.getView()).defaultInstanceId ?? '');
 
 describe('config-store: automatic lock (013, Q-U3)', () => {
   beforeEach(() => {

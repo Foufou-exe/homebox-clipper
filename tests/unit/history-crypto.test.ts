@@ -171,24 +171,34 @@ describe('history-crypto (FR-014, Q-U28 to Q-U30)', () => {
 });
 
 describe('history crypto: missing values of 007', () => {
-  it.each(['manual', 'warranty', 'deliveryNote'] as const)('open accepts an entry whose missing contains %s', async (value) => {
-    const k = await key();
-    const e = entry({ status: 'partial', missing: [value], reason: null });
-    expect(await open(await seal(e, k, ID), k, ID)).toEqual(e);
-  });
+  it.each(['manual', 'warranty', 'deliveryNote'] as const)(
+    'open accepts an entry whose missing contains %s',
+    async (value) => {
+      const k = await key();
+      const e = entry({ status: 'partial', missing: [value], reason: null });
+      expect(await open(await seal(e, k, ID), k, ID)).toEqual(e);
+    },
+  );
 
   it.each(['delivery_note', 'foo'])('open still refuses the unknown value %s', async (value) => {
     const k = await key();
-    const raw = await rawSeal(new TextEncoder().encode(JSON.stringify({ ...entry(), status: 'partial', missing: [value] })), k);
+    const raw = await rawSeal(
+      new TextEncoder().encode(JSON.stringify({ ...entry(), status: 'partial', missing: [value] })),
+      k,
+    );
     expect(await open(raw, k, ID)).toBeNull();
   });
 });
 
 describe('history-crypto: envelope with inst (016, T015)', () => {
   it('open ignores inst: an envelope with inst opens as before; the content whitelist is unchanged', async () => {
-    const { generateHistoryKey: gen, importHistoryKey: imp, open: openEnv, seal: sealEnv, isValidEntry: valid } = await import(
-      '@/background/history/history-crypto'
-    );
+    const {
+      generateHistoryKey: gen,
+      importHistoryKey: imp,
+      open: openEnv,
+      seal: sealEnv,
+      isValidEntry: valid,
+    } = await import('@/background/history/history-crypto');
     const key = await imp(gen());
     const content = {
       v: 1 as const,

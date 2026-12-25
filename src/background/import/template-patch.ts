@@ -10,7 +10,9 @@ import type { ImportDraft, TemplateChoice, TemplateFieldValue } from '@/shared/t
  * Values of the template sent explicitly by the PUT: the warranty shown (spec 011 first, otherwise the template) is
  * the final value. Only ever applied to an object created by this same import (invariant 6).
  */
-export function templatePatch(draft: ImportDraft & { template: TemplateChoice }): Partial<EntityUpdate> {
+export function templatePatch(
+  draft: ImportDraft & { template: TemplateChoice },
+): Partial<EntityUpdate> {
   const w = draft.warranty ?? null;
   return {
     insured: draft.template.insured,
@@ -37,12 +39,21 @@ const copy = (f: EntityField): EntityField => ({
  * `(name, type)`; one without a match is sent without `id` (created); a current field left unpaired is sent back as is
  * (#109, invariant 7), so a resume never removes a field added meanwhile in HomeBox.
  */
-export function fieldsFor(current: EntityField[] | null | undefined, confirmed: readonly TemplateFieldValue[]): EntityField[] {
+export function fieldsFor(
+  current: EntityField[] | null | undefined,
+  confirmed: readonly TemplateFieldValue[],
+): EntityField[] {
   const pool = Array.isArray(current) ? current : [];
   const used = new Set<number>();
   const out: EntityField[] = confirmed.map((c) => {
     const index = pool.findIndex((f, i) => !used.has(i) && f.name === c.name && f.type === c.type);
-    const values = { type: c.type, name: c.name, textValue: c.textValue, numberValue: c.numberValue, booleanValue: c.booleanValue };
+    const values = {
+      type: c.type,
+      name: c.name,
+      textValue: c.textValue,
+      numberValue: c.numberValue,
+      booleanValue: c.booleanValue,
+    };
     const match = pool[index];
     if (!match) return values;
     used.add(index);
@@ -76,11 +87,16 @@ function sameValues(read: EntityField, c: TemplateFieldValue): boolean {
  * Read-back (FR-018): every confirmed field must be present on the object, each matched by a distinct read field of
  * the same `(name, type)` with equal values. Extra read fields are tolerated.
  */
-export function fieldsMatch(read: EntityField[] | null | undefined, confirmed: readonly TemplateFieldValue[]): boolean {
+export function fieldsMatch(
+  read: EntityField[] | null | undefined,
+  confirmed: readonly TemplateFieldValue[],
+): boolean {
   const pool = Array.isArray(read) ? read : [];
   const used = new Set<number>();
   return confirmed.every((c) => {
-    const index = pool.findIndex((f, i) => !used.has(i) && f.name === c.name && f.type === c.type && sameValues(f, c));
+    const index = pool.findIndex(
+      (f, i) => !used.has(i) && f.name === c.name && f.type === c.type && sameValues(f, c),
+    );
     if (index < 0) return false;
     used.add(index);
     return true;

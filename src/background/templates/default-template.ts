@@ -8,7 +8,14 @@ type ByInstance = Record<string, DefaultTemplateRef>;
 const isRef = (x: unknown): x is DefaultTemplateRef => {
   if (typeof x !== 'object' || x === null) return false;
   const { id, name } = x as Record<string, unknown>;
-  return typeof id === 'string' && id.length >= 1 && id.length <= 64 && typeof name === 'string' && name.length >= 1 && name.length <= 255;
+  return (
+    typeof id === 'string' &&
+    id.length >= 1 &&
+    id.length <= 64 &&
+    typeof name === 'string' &&
+    name.length >= 1 &&
+    name.length <= 255
+  );
 };
 
 /** Reads the table, ignoring any value or entry that is not `{ instanceId: { id, name } }` (corrupted storage). */
@@ -18,7 +25,10 @@ async function read(): Promise<ByInstance> {
   return Object.fromEntries(
     Object.entries(stored as Record<string, unknown>)
       .filter(([, v]) => isRef(v))
-      .map(([k, v]) => [k, { id: (v as DefaultTemplateRef).id, name: (v as DefaultTemplateRef).name }]),
+      .map(([k, v]) => [
+        k,
+        { id: (v as DefaultTemplateRef).id, name: (v as DefaultTemplateRef).name },
+      ]),
   );
 }
 
@@ -35,7 +45,9 @@ export const defaultTemplate = {
   /** Read-modify-write in the configuration write queue: ordered with `instanceStore.remove` (no orphan entry). */
   set(instanceId: string, ref: DefaultTemplateRef): Promise<void> {
     return enqueueConfigWrite(async () => {
-      await browser.storage.local.set({ [DEFAULT_TEMPLATE_KEY]: { ...(await read()), [instanceId]: { id: ref.id, name: ref.name } } });
+      await browser.storage.local.set({
+        [DEFAULT_TEMPLATE_KEY]: { ...(await read()), [instanceId]: { id: ref.id, name: ref.name } },
+      });
     });
   },
 

@@ -1,7 +1,11 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { configStore } from '@/background/config/config-store';
 import { DEFAULT_WARRANTY_SETTINGS } from '@/shared/warranty';
-import { loadWarrantySettings, parseWarrantySettings, saveWarrantySettings } from '@/ui/warranty-settings';
+import {
+  loadWarrantySettings,
+  parseWarrantySettings,
+  saveWarrantySettings,
+} from '@/ui/warranty-settings';
 import { randomUUID } from 'node:crypto';
 
 const PASS = randomUUID(); // ADAPTED (#165)
@@ -28,20 +32,33 @@ describe('parseWarrantySettings: safe reading (011, Q-U6, FR-007)', () => {
     expect(DEFAULT_WARRANTY_SETTINGS).toEqual({ v: 1, enabled: true, years: null });
   });
 
-  it.each([null, 1, 3, 10])('years %j is valid (null = the legal duration of the country)', (years) => {
-    expect(parseWarrantySettings({ v: 1, enabled: true, years })).toEqual({ v: 1, enabled: true, years });
-  });
+  it.each([null, 1, 3, 10])(
+    'years %j is valid (null = the legal duration of the country)',
+    (years) => {
+      expect(parseWarrantySettings({ v: 1, enabled: true, years })).toEqual({
+        v: 1,
+        enabled: true,
+        years,
+      });
+    },
+  );
 
   it('{ enabled: false, years: 10 } is read as is', () => {
-    expect(parseWarrantySettings({ v: 1, enabled: false, years: 10 })).toEqual({ v: 1, enabled: false, years: 10 });
+    expect(parseWarrantySettings({ v: 1, enabled: false, years: 10 })).toEqual({
+      v: 1,
+      enabled: false,
+      years: 10,
+    });
   });
 
   it('extra properties are dropped', () => {
-    expect(parseWarrantySettings({ v: 1, enabled: true, years: null, date: '2028-11-03' })).toEqual({
-      v: 1,
-      enabled: true,
-      years: null,
-    });
+    expect(parseWarrantySettings({ v: 1, enabled: true, years: null, date: '2028-11-03' })).toEqual(
+      {
+        v: 1,
+        enabled: true,
+        years: null,
+      },
+    );
   });
 });
 
@@ -78,7 +95,10 @@ describe('loadWarrantySettings / saveWarrantySettings (011, R8)', () => {
 
   it('the setting survives the deletion of the configuration', async () => {
     await saveWarrantySettings({ v: 1, enabled: false, years: 2 });
-    await configStore.save({ baseUrl: 'https://homebox.example.com', apiKey: 'hb_xxxxxxxx', passphrase: PASS }, 1_000);
+    await configStore.save(
+      { baseUrl: 'https://homebox.example.com', apiKey: 'hb_xxxxxxxx', passphrase: PASS },
+      1_000,
+    );
     await configStore.delete();
     expect(await loadWarrantySettings()).toEqual({ v: 1, enabled: false, years: 2 });
   });

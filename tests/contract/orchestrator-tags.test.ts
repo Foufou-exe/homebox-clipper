@@ -54,7 +54,8 @@ function fakeClient(script: Script) {
     const e = entities.get(id)!;
     if (script.tagsField === 'absent') return { id, name: e.name };
     // Go: a nil slice is serialised as null, and a nil slice is always empty.
-    if (script.tagsField === 'null' && e.tags.length === 0) return { id, name: e.name, tags: null } as unknown as EntityOut;
+    if (script.tagsField === 'null' && e.tags.length === 0)
+      return { id, name: e.name, tags: null } as unknown as EntityOut;
     return { id, name: e.name, tags: e.tags.map((t) => ({ id: t })) };
   };
   const client = {
@@ -556,7 +557,10 @@ describe('T-12 (extended) and T-13 with creation', () => {
 
 describe('object read without a tags field (review 014, point 3)', () => {
   it('nothing is assumed: no tagIds sent, purchase PUT done, tags failed, TAG_FAILED, partial and retryable', async () => {
-    const s = setup({ list: [ok([{ id: 't1', name: 'Amazon' }]), ok([{ id: 't1', name: 'Amazon' }])], tagsField: 'absent' });
+    const s = setup({
+      list: [ok([{ id: 't1', name: 'Amazon' }]), ok([{ id: 't1', name: 'Amazon' }])],
+      tagsField: 'absent',
+    });
     const [p] = await start(s, [product([{ name: 'Amazon', id: 't1' }])]);
     expect(s.puts).toHaveLength(1);
     expect('tagIds' in s.puts[0]!.data).toBe(false);
@@ -572,7 +576,10 @@ describe('object read without a tags field (review 014, point 3)', () => {
   });
 
   it('retry once the object exposes its tags: tags-only PUT with the union, success', async () => {
-    const script: Script = { list: [ok([{ id: 't1', name: 'Amazon' }]), ok([{ id: 't1', name: 'Amazon' }])], tagsField: 'absent' };
+    const script: Script = {
+      list: [ok([{ id: 't1', name: 'Amazon' }]), ok([{ id: 't1', name: 'Amazon' }])],
+      tagsField: 'absent',
+    };
     const s = setup(script);
     const [p] = await start(s, [product([{ name: 'Amazon', id: 't1' }])]);
     script.tagsField = 'array';
@@ -600,7 +607,12 @@ describe('object read with "tags": null (Go nil slice = no tag)', () => {
 describe('018: tags of a template (noCreate, FR-015, data-model §3)', () => {
   it('a noCreate choice missing from the list is not created and fails alone (TAG_FAILED)', async () => {
     const s = setup({ list: [ok([{ id: 't1', name: 'Amazon' }])] });
-    const [p] = await start(s, [product([{ name: 'Amazon', id: 't1' }, { name: 'Livres', id: 'tag-1', noCreate: true }])]);
+    const [p] = await start(s, [
+      product([
+        { name: 'Amazon', id: 't1' },
+        { name: 'Livres', id: 'tag-1', noCreate: true },
+      ]),
+    ]);
     expect(s.client.createTag).not.toHaveBeenCalled();
     expect(s.calls).toEqual(['createEntity', 'listTags', 'updateEntity']);
     expect(s.puts[0]!.data.tagIds).toEqual(['t1']);
@@ -638,10 +650,24 @@ describe('018: tags of a template (noCreate, FR-015, data-model §3)', () => {
       }),
     });
     const [p] = await start(s, [
-      product([{ name: 'Amazon', id: 't1' }, { name: 'Livres', id: 'tag-1', noCreate: true }], {
-        location: { id: 'loc-1', path: ['Maison'] },
-        template: { id: 'tpl-1', name: 'Livre', fingerprint: norm.value.fingerprint, insured: false, manufacturer: '', modelNumber: '', fields: [] },
-      }),
+      product(
+        [
+          { name: 'Amazon', id: 't1' },
+          { name: 'Livres', id: 'tag-1', noCreate: true },
+        ],
+        {
+          location: { id: 'loc-1', path: ['Maison'] },
+          template: {
+            id: 'tpl-1',
+            name: 'Livre',
+            fingerprint: norm.value.fingerprint,
+            insured: false,
+            manufacturer: '',
+            modelNumber: '',
+            fields: [],
+          },
+        },
+      ),
     ]);
     expect(s.client.createTag).not.toHaveBeenCalled();
     expect(s.client.createEntity).not.toHaveBeenCalled();

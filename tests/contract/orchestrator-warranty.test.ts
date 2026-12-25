@@ -31,7 +31,11 @@ describe('orchestrator: warranty in the existing PUT (011, Q-U12, FR-006)', () =
 
   it('lifetime: lifetimeWarranty true and no date', async () => {
     const { client, orchestrator } = setup();
-    await orchestrator.startImport(3, [draft({ warranty: warranty({ lifetime: true, details: '' }) })], []);
+    await orchestrator.startImport(
+      3,
+      [draft({ warranty: warranty({ lifetime: true, details: '' }) })],
+      [],
+    );
     expect(body(client)).toMatchObject({ lifetimeWarranty: true });
     expect(body(client)).not.toHaveProperty('warrantyExpires');
   });
@@ -55,9 +59,15 @@ describe('orchestrator: warranty in the existing PUT (011, Q-U12, FR-006)', () =
     const b = await withW.orchestrator.startImport(3, [draft({ warranty: warranty() })], []);
     expect(withW.client.createEntity).toHaveBeenCalledTimes(1);
     expect(withW.client.updateEntity).toHaveBeenCalledTimes(1);
-    expect(withW.client.createEntity.mock.calls.length).toBe(without.client.createEntity.mock.calls.length);
-    expect(withW.client.addAttachment.mock.calls.length).toBe(without.client.addAttachment.mock.calls.length);
-    expect(withW.client.getEntity.mock.calls.length).toBe(without.client.getEntity.mock.calls.length);
+    expect(withW.client.createEntity.mock.calls.length).toBe(
+      without.client.createEntity.mock.calls.length,
+    );
+    expect(withW.client.addAttachment.mock.calls.length).toBe(
+      without.client.addAttachment.mock.calls.length,
+    );
+    expect(withW.client.getEntity.mock.calls.length).toBe(
+      without.client.getEntity.mock.calls.length,
+    );
     expect(a.ok && b.ok && b.value[0]?.steps).toEqual(a.ok && a.value[0]?.steps);
   });
 
@@ -95,7 +105,10 @@ describe('orchestrator: an existing warranty is never overwritten (011, Q-U13, F
   });
 
   it('an existing lifetime flag is kept', async () => {
-    const { put } = await resumeWith({ lifetimeWarranty: true }, warranty({ lifetime: true, details: '' }));
+    const { put } = await resumeWith(
+      { lifetimeWarranty: true },
+      warranty({ lifetime: true, details: '' }),
+    );
     expect(put.lifetimeWarranty).toBe(true);
     expect(put).not.toHaveProperty('warrantyExpires');
   });
@@ -111,7 +124,9 @@ describe('orchestrator: an existing warranty is never overwritten (011, Q-U13, F
 describe('orchestrator: probable duplicate, "Create anyway" (011, FR-008)', () => {
   it('creates a new object and never updates the existing one', async () => {
     const { client, orchestrator } = setup();
-    client.searchEntities.mockResolvedValue(ok([{ id: 'dup1', name: 'Clavier sans fil Exemple Pro' }]));
+    client.searchEntities.mockResolvedValue(
+      ok([{ id: 'dup1', name: 'Clavier sans fil Exemple Pro' }]),
+    );
     const r = await orchestrator.startImport(3, [draft({ warranty: warranty() })], []);
     expect(r.ok && r.value[0]?.entityId).toBe('e1');
     expect(client.createEntity).toHaveBeenCalledTimes(1);
@@ -122,7 +137,9 @@ describe('orchestrator: probable duplicate, "Create anyway" (011, FR-008)', () =
 
 describe('orchestrator: no log added, nothing in the history (011, Q-U12 e/f, principle I)', () => {
   const spies = () =>
-    (['log', 'debug', 'info', 'warn', 'error'] as const).map((k) => vi.spyOn(console, k).mockImplementation(() => undefined));
+    (['log', 'debug', 'info', 'warn', 'error'] as const).map((k) =>
+      vi.spyOn(console, k).mockImplementation(() => undefined),
+    );
 
   it('the console output is identical with and without a warranty, and carries no warranty data', async () => {
     const run = async (w: WarrantyDraft | null) => {
@@ -136,7 +153,8 @@ describe('orchestrator: no log added, nothing in the history (011, Q-U12 e/f, pr
     const without = await run(null);
     const withW = await run(warranty({ details: 'Détail secret de garantie' }));
     expect(withW).toBe(without);
-    for (const marker of ['2028-11-03', 'Détail secret', 'Garantie légale']) expect(withW).not.toContain(marker);
+    for (const marker of ['2028-11-03', 'Détail secret', 'Garantie légale'])
+      expect(withW).not.toContain(marker);
   });
 
   it('the history entry keeps its exact keys and carries no warranty data', () => {
@@ -146,15 +164,36 @@ describe('orchestrator: no log added, nothing in the history (011, Q-U12 e/f, pr
       pageUrl: 'https://www.amazon.fr/your-orders/order-details',
       draft: draft({ warranty: warranty() }),
       entityId: 'e1',
-      steps: { create: 'done', update: 'done', attachments: { 'detected-0': 'done' }, photo: 'not_requested' },
+      steps: {
+        create: 'done',
+        update: 'done',
+        attachments: { 'detected-0': 'done' },
+        photo: 'not_requested',
+      },
       status: 'success',
       error: null,
       photoError: null,
       photoAttempted: false,
     };
-    const entry = toEntry(pending, { importedAt: '2026-11-12T10:00:00.000Z', instance: 'https://homebox.example.com' });
+    const entry = toEntry(pending, {
+      importedAt: '2026-11-12T10:00:00.000Z',
+      instance: 'https://homebox.example.com',
+    });
     expect(Object.keys(entry).sort()).toEqual(
-      ['entityId', 'id', 'importedAt', 'instance', 'merchantId', 'missing', 'name', 'orderNumber', 'purchaseDate', 'reason', 'status', 'v'].sort(),
+      [
+        'entityId',
+        'id',
+        'importedAt',
+        'instance',
+        'merchantId',
+        'missing',
+        'name',
+        'orderNumber',
+        'purchaseDate',
+        'reason',
+        'status',
+        'v',
+      ].sort(),
     );
     const json = JSON.stringify(entry);
     expect(json).not.toContain('2028-11-03');

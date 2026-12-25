@@ -2,7 +2,13 @@
  * Document kinds a user can attach (spec 007). Single source of truth: the interface kind and the
  * HomeBox attachment type are linked here and nowhere else (V4).
  */
-export const DOCUMENT_KINDS = ['invoice', 'manual', 'warranty', 'delivery_note', 'order_document'] as const;
+export const DOCUMENT_KINDS = [
+  'invoice',
+  'manual',
+  'warranty',
+  'delivery_note',
+  'order_document',
+] as const;
 
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
@@ -13,7 +19,8 @@ export const isDocumentKind = (x: unknown): x is DocumentKind =>
   typeof x === 'string' && (DOCUMENT_KINDS as readonly string[]).includes(x);
 
 /** Types a HomeBox instance may refuse (HTTP 422): the document is then resent once as a plain attachment. */
-export const isOptionalHomeboxType = (t: AttachmentType): boolean => t === 'manual' || t === 'warranty';
+export const isOptionalHomeboxType = (t: AttachmentType): boolean =>
+  t === 'manual' || t === 'warranty';
 
 /** Interface kind → HomeBox type (research.md R1). Total: an unknown value → 'attachment'. */
 export function homeboxTypeOf(kind: DocumentKind): Exclude<AttachmentType, 'photo'> {

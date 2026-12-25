@@ -426,7 +426,12 @@ describe('instance-store: storage', () => {
 });
 
 describe('018: default template per instance purged with the instance (Q-U3, US4-7)', () => {
-  const C = { id: 'inst-c', name: 'Bureau', baseUrl: 'https://bureau.example.net', apiKey: 'hb_cccccccc' };
+  const C = {
+    id: 'inst-c',
+    name: 'Bureau',
+    baseUrl: 'https://bureau.example.net',
+    apiKey: 'hb_cccccccc',
+  };
   const DEFAULTS = {
     'inst-a': { id: 'tpl-1', name: 'Livre' },
     'inst-b': { id: 'tpl-2', name: 'Jeu' },
@@ -438,7 +443,9 @@ describe('018: default template per instance purged with the instance (Q-U3, US4
     await seedStore(await buildStore({ instances: [A, B, C] }));
     await fakeBrowser.storage.local.set({ defaultTemplateByInstance: DEFAULTS });
     expect((await instanceStore.remove('inst-b'))?.id).toBe('inst-b');
-    expect((await fakeBrowser.storage.local.get('defaultTemplateByInstance')).defaultTemplateByInstance).toEqual({
+    expect(
+      (await fakeBrowser.storage.local.get('defaultTemplateByInstance')).defaultTemplateByInstance,
+    ).toEqual({
       'inst-a': { id: 'tpl-1', name: 'Livre' },
       'inst-c': { id: 'tpl-1', name: 'Livre' },
     });
@@ -446,9 +453,13 @@ describe('018: default template per instance purged with the instance (Q-U3, US4
 
   it('remove(id) without a default for this instance: the table is untouched', async () => {
     await seedStore(await buildStore({ instances: [A, B] }));
-    await fakeBrowser.storage.local.set({ defaultTemplateByInstance: { 'inst-a': { id: 'tpl-1', name: 'Livre' } } });
+    await fakeBrowser.storage.local.set({
+      defaultTemplateByInstance: { 'inst-a': { id: 'tpl-1', name: 'Livre' } },
+    });
     await instanceStore.remove('inst-b');
-    expect((await fakeBrowser.storage.local.get('defaultTemplateByInstance')).defaultTemplateByInstance).toEqual({
+    expect(
+      (await fakeBrowser.storage.local.get('defaultTemplateByInstance')).defaultTemplateByInstance,
+    ).toEqual({
       'inst-a': { id: 'tpl-1', name: 'Livre' },
     });
   });
@@ -462,14 +473,23 @@ describe('018: default template per instance purged with the instance (Q-U3, US4
 });
 
 describe('019: order-fields setting per instance purged with the instance (Q-U3, FR-008, US5-3)', () => {
-  const C = { id: 'inst-c', name: 'Bureau', baseUrl: 'https://bureau.example.net', apiKey: 'hb_cccccccc' };
+  const C = {
+    id: 'inst-c',
+    name: 'Bureau',
+    baseUrl: 'https://bureau.example.net',
+    apiKey: 'hb_cccccccc',
+  };
   const NAMES = { orderNumber: 'Order number', merchant: 'Merchant', orderUrl: 'Order URL' };
   const SETTINGS = {
     'inst-a': { enabled: true, names: NAMES },
-    'inst-b': { enabled: true, names: { orderNumber: 'N° commande', merchant: 'Boutique', orderUrl: 'Lien' } },
+    'inst-b': {
+      enabled: true,
+      names: { orderNumber: 'N° commande', merchant: 'Boutique', orderUrl: 'Lien' },
+    },
     'inst-c': { enabled: false, names: NAMES },
   };
-  const read = async () => (await fakeBrowser.storage.local.get('orderFieldsByInstance')).orderFieldsByInstance;
+  const read = async () =>
+    (await fakeBrowser.storage.local.get('orderFieldsByInstance')).orderFieldsByInstance;
   beforeEach(() => fakeBrowser.reset());
 
   it('ORDER_FIELDS_KEY is orderFieldsByInstance', () => {
@@ -491,7 +511,11 @@ describe('019: order-fields setting per instance purged with the instance (Q-U3,
       defaultTemplateByInstance: { 'inst-b': { id: 'tpl-1', name: 'Livre' } },
     });
     await Promise.all([instanceStore.remove('inst-b'), instanceStore.remove('inst-a')]);
-    const left = await fakeBrowser.storage.local.get(['orderFieldsByInstance', 'lastLocationByInstance', 'defaultTemplateByInstance']);
+    const left = await fakeBrowser.storage.local.get([
+      'orderFieldsByInstance',
+      'lastLocationByInstance',
+      'defaultTemplateByInstance',
+    ]);
     expect(left.orderFieldsByInstance).toEqual({ 'inst-a': SETTINGS['inst-a'] });
     expect(left.lastLocationByInstance).toEqual({ 'inst-a': 'loc-1' });
     expect(left.defaultTemplateByInstance).toEqual({});
@@ -499,7 +523,9 @@ describe('019: order-fields setting per instance purged with the instance (Q-U3,
 
   it('remove(id) without a setting for this instance: the table is untouched', async () => {
     await seedStore(await buildStore({ instances: [A, B] }));
-    await fakeBrowser.storage.local.set({ orderFieldsByInstance: { 'inst-a': SETTINGS['inst-a'] } });
+    await fakeBrowser.storage.local.set({
+      orderFieldsByInstance: { 'inst-a': SETTINGS['inst-a'] },
+    });
     await instanceStore.remove('inst-b');
     expect(await read()).toEqual({ 'inst-a': SETTINGS['inst-a'] });
   });

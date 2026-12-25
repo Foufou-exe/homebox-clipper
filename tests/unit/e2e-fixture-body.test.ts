@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { fixtureBody, FixtureBodyError, MAX_FIXTURE_BYTES, withCharset } from '../../e2e/lib/fixture-body';
+import {
+  fixtureBody,
+  FixtureBodyError,
+  MAX_FIXTURE_BYTES,
+  withCharset,
+} from '../../e2e/lib/fixture-body';
 
 describe('e2e/lib/fixture-body', () => {
   it('ajoute <meta charset="utf-8"> juste après <head> quand le charset est absent', () => {
@@ -10,7 +15,8 @@ describe('e2e/lib/fixture-body', () => {
 
   it('laisse inchangée une page qui déclare déjà son charset (meta charset ou http-equiv)', () => {
     const a = '<html><head><meta charset="windows-1252"></head><body></body></html>';
-    const b = '<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head></html>';
+    const b =
+      '<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head></html>';
     expect(withCharset(a)).toBe(a);
     expect(withCharset(b)).toBe(b);
   });
@@ -19,7 +25,9 @@ describe('e2e/lib/fixture-body', () => {
     expect(withCharset('<html lang="fr-fr"><body>€</body></html>')).toBe(
       '<html lang="fr-fr"><head><meta charset="utf-8"></head><body>€</body></html>',
     );
-    expect(withCharset('<ul><li>Facture</li></ul>')).toBe('<head><meta charset="utf-8"></head><ul><li>Facture</li></ul>');
+    expect(withCharset('<ul><li>Facture</li></ul>')).toBe(
+      '<head><meta charset="utf-8"></head><ul><li>Facture</li></ul>',
+    );
   });
 
   it('sert un PDF ASCII tel quel et refuse un PDF sans signature ou non ASCII', () => {

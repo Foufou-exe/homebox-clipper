@@ -62,7 +62,11 @@ describe('UpdateBanner: notice (013, Q-U8, FR-011 to FR-013)', () => {
     expect(w.find('[role="alert"]').exists()).toBe(false);
     expect(region.text()).toContain(msg('update.notice', ['0.4.0']));
     const link = region.get('a');
-    expect(link.attributes()).toMatchObject({ href: NOTES, target: '_blank', rel: 'noopener noreferrer' });
+    expect(link.attributes()).toMatchObject({
+      href: NOTES,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    });
     expect(link.attributes('aria-label')).toBe(msg('update.notesAria', ['0.4.0']));
     expect(link.text()).toBe(fr['update.notesLink']);
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -82,7 +86,9 @@ describe('UpdateBanner: notice (013, Q-U8, FR-011 to FR-013)', () => {
 
   it('after dismissing, the focus moves to the following content', async () => {
     serve({ 'update/state': updateState({ notice: '0.4.0' }), 'update/dismiss': ok(undefined) });
-    const Host = defineComponent({ render: () => h('div', [h(UpdateBanner), h('button', { id: 'next' }, 'x')]) });
+    const Host = defineComponent({
+      render: () => h('div', [h(UpdateBanner), h('button', { id: 'next' }, 'x')]),
+    });
     const w = mount(Host, { attachTo: document.body });
     await flushPromises();
     await w.get(`button[aria-label="${fr['update.dismissAria']}"]`).trigger('click');
@@ -113,7 +119,10 @@ describe('UpdateBanner: "Update now" (013, Q-U8, FR-014, FR-015)', () => {
   });
 
   it('busy answer → blocked state', async () => {
-    serve({ 'update/state': updateState({ ready: '0.5.0' }), 'update/apply': { applied: false, reason: 'busy' } });
+    serve({
+      'update/state': updateState({ ready: '0.5.0' }),
+      'update/apply': { applied: false, reason: 'busy' },
+    });
     const w = await banner();
     const button = () => w.findAll('button').find((b) => b.text() === fr['update.applyButton'])!;
     await button().trigger('click');
@@ -137,7 +146,10 @@ describe('UpdateBanner: "Update now" (013, Q-U8, FR-014, FR-015)', () => {
     ['empty object', {}],
     ['a result', { ok: true }],
     ['a configuration view', { configured: false }],
-    ['a notice that is not a version', { installed: '0.4.0', notice: '<b>x</b>', ready: null, blocked: false }],
+    [
+      'a notice that is not a version',
+      { installed: '0.4.0', notice: '<b>x</b>', ready: null, blocked: false },
+    ],
   ])('malformed answer (%s): nothing displayed, no exception', async (_l, answer) => {
     serve({ 'update/state': answer });
     const w = await banner();
@@ -154,7 +166,16 @@ describe('UpdateBanner: "Update now" (013, Q-U8, FR-014, FR-015)', () => {
     // ADAPTED (016, T100): the instance carries the address (no top-level compatibility fields).
     const locked: ConfigView = {
       configured: true,
-      instances: [{ id: 'inst-a', name: 'homebox.example.com', baseUrl: 'https://homebox.example.com', maskedKey: 'hb_••••a1b2', lastCheck: null, keyState: 'locked' }],
+      instances: [
+        {
+          id: 'inst-a',
+          name: 'homebox.example.com',
+          baseUrl: 'https://homebox.example.com',
+          maskedKey: 'hb_••••a1b2',
+          lastCheck: null,
+          keyState: 'locked',
+        },
+      ],
       defaultInstanceId: 'inst-a',
       locked: true,
     };
@@ -166,10 +187,14 @@ describe('UpdateBanner: "Update now" (013, Q-U8, FR-014, FR-015)', () => {
   });
 
   it('keyboard: visible focus on the link and the buttons', () => {
-    const src = readFileSync(resolve(__dirname, '../../src/ui/components/UpdateBanner.vue'), 'utf8');
+    const src = readFileSync(
+      resolve(__dirname, '../../src/ui/components/UpdateBanner.vue'),
+      'utf8',
+    );
     const style = src.slice(src.indexOf('<style'));
     expect(style).toMatch(/focus-visible\s*{[^}]*outline:\s*2px solid var\(--color-focus\)/);
-    for (const cls of ['notes', 'close', 'apply']) expect(style, cls).toContain(`.${cls}:focus-visible`);
+    for (const cls of ['notes', 'close', 'apply'])
+      expect(style, cls).toContain(`.${cls}:focus-visible`);
     const src2 = src.slice(0, src.indexOf('<style'));
     expect(src2).toMatch(/<a[^>]*class="notes"/);
     expect(src2).toMatch(/<button[^>]*class="close"/);

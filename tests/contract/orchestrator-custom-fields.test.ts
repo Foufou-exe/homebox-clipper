@@ -10,9 +10,23 @@ import { draft } from './orchestrator-harness';
 
 /** Issue #109: an object read back with custom fields keeps them through the import PUT. Fictitious values. */
 const FIELDS = [
-  { id: 'f1', name: 'Color', type: 'text', textValue: 'black', numberValue: 0, booleanValue: false },
+  {
+    id: 'f1',
+    name: 'Color',
+    type: 'text',
+    textValue: 'black',
+    numberValue: 0,
+    booleanValue: false,
+  },
   { id: 'f2', name: 'Ports', type: 'number', textValue: '', numberValue: 4, booleanValue: false },
-  { id: 'f3', name: 'Wireless', type: 'boolean', textValue: '', numberValue: 0, booleanValue: true },
+  {
+    id: 'f3',
+    name: 'Wireless',
+    type: 'boolean',
+    textValue: '',
+    numberValue: 0,
+    booleanValue: true,
+  },
 ];
 
 async function run(fields: EntityOut['fields']) {
@@ -42,8 +56,20 @@ async function run(fields: EntityOut['fields']) {
     downloadDetected: vi.fn(async () => ok({ base64: '' })),
     fetchPhoto: vi.fn(async () => fail('PHOTO_UNAVAILABLE')),
     history: {
-      start: async (p) => void history.push(toEntry(p, { importedAt: '2026-11-18T10:00:00.000Z', instance: 'https://homebox.example.com' })),
-      update: async (p) => void history.push(toEntry(p, { importedAt: '2026-11-18T10:00:00.000Z', instance: 'https://homebox.example.com' })),
+      start: async (p) =>
+        void history.push(
+          toEntry(p, {
+            importedAt: '2026-11-18T10:00:00.000Z',
+            instance: 'https://homebox.example.com',
+          }),
+        ),
+      update: async (p) =>
+        void history.push(
+          toEntry(p, {
+            importedAt: '2026-11-18T10:00:00.000Z',
+            instance: 'https://homebox.example.com',
+          }),
+        ),
     },
     notify: () => {},
     newId: () => 'p1',
@@ -69,7 +95,14 @@ describe('custom fields survive the import PUT (#109)', () => {
 
 describe('a date field kept in textValue survives the import PUT without template (018, Q-C5, #109)', () => {
   it('a time field { textValue: 2026-11-01 } is sent back as is', async () => {
-    const date = { id: 'f4', type: 'time', name: 'Lu le', textValue: '2026-11-01', numberValue: 0, booleanValue: false };
+    const date = {
+      id: 'f4',
+      type: 'time',
+      name: 'Lu le',
+      textValue: '2026-11-01',
+      numberValue: 0,
+      booleanValue: false,
+    };
     const puts = await run([...FIELDS, date]);
     expect(puts.length).toBeGreaterThan(0);
     for (const put of puts) {

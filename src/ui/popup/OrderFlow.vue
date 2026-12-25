@@ -31,7 +31,13 @@ function back(target: string | null) {
 </script>
 
 <template>
-  <SummaryView v-if="!orders" :tab-id="tabId" :config="config" @orders="orders = $event" @submit="emit('submit', $event)" />
+  <SummaryView
+    v-if="!orders"
+    :tab-id="tabId"
+    :config="config"
+    @orders="orders = $event"
+    @submit="emit('submit', $event)"
+  />
   <OrderPicker v-else-if="picked === null" :orders="orders" :focused="last" @pick="pick" />
   <SummaryView
     v-else

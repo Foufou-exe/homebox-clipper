@@ -49,7 +49,10 @@ function normalizeWithIndex(text: string): { norm: string; index: number[] } {
 const normalizeValue = (v: string) => normalizeWithIndex(v).norm;
 
 /** Forbidden needles: each value, and each word of 3 characters or more of a value. */
-export function denylistNeedles(values: readonly string[]): { whole: string[]; words: Set<string> } {
+export function denylistNeedles(values: readonly string[]): {
+  whole: string[];
+  words: Set<string>;
+} {
   const whole = values.map(normalizeValue).filter((v) => v.length > 0);
   const words = new Set<string>();
   for (const value of values) {
@@ -72,7 +75,8 @@ function denyHits(line: string, denylist: readonly string[]): { column: number; 
     }
   }
   for (const m of line.matchAll(/[\p{L}\p{N}]+/gu)) {
-    if (words.has(normalizeValue(m[0]))) hits.push({ column: (m.index ?? 0) + 1, length: m[0].length });
+    if (words.has(normalizeValue(m[0])))
+      hits.push({ column: (m.index ?? 0) + 1, length: m[0].length });
   }
   return hits;
 }
@@ -98,7 +102,13 @@ function positionOf(starts: number[], offset: number): { line: number; column: n
 export function checkText(file: string, text: string, options: CheckOptions): Finding[] {
   const findings: Finding[] = [];
   if (Buffer.byteLength(text, 'utf8') > MAX_BYTES) {
-    findings.push({ file, line: 1, column: 1, rule: 'CHK-SIZE', length: Buffer.byteLength(text, 'utf8') });
+    findings.push({
+      file,
+      line: 1,
+      column: 1,
+      rule: 'CHK-SIZE',
+      length: Buffer.byteLength(text, 'utf8'),
+    });
   }
   text.split('\n').forEach((raw, i) => {
     const line = raw.replace(/\r$/, '');
@@ -108,12 +118,23 @@ export function checkText(file: string, text: string, options: CheckOptions): Fi
       }
     }
     for (const hit of denyHits(line, options.denylist)) {
-      findings.push({ file, line: i + 1, column: hit.column, rule: 'CHK-DENY', length: hit.length });
+      findings.push({
+        file,
+        line: i + 1,
+        column: hit.column,
+        rule: 'CHK-DENY',
+        length: hit.length,
+      });
     }
   });
   const starts = lineStarts(text);
   for (const hit of elementHits(text)) {
-    findings.push({ file, ...positionOf(starts, hit.offset), rule: 'CHK-ELEMENT', length: hit.length });
+    findings.push({
+      file,
+      ...positionOf(starts, hit.offset),
+      rule: 'CHK-ELEMENT',
+      length: hit.length,
+    });
   }
   return sortFindings(findings);
 }
@@ -126,9 +147,12 @@ export function collectFiles(paths: readonly string[]): string[] {
       files.push(path);
       return;
     }
-    for (const entry of readdirSync(path, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+    for (const entry of readdirSync(path, { withFileTypes: true }).sort((a, b) =>
+      a.name.localeCompare(b.name, 'en'),
+    )) {
       if (entry.isDirectory() && !SKIPPED_DIRS.has(entry.name)) walk(resolve(path, entry.name));
-      else if (entry.isFile() && entry.name.endsWith('.html')) files.push(resolve(path, entry.name));
+      else if (entry.isFile() && entry.name.endsWith('.html'))
+        files.push(resolve(path, entry.name));
     }
   };
   paths.forEach(walk);
@@ -191,7 +215,8 @@ function parseArgs(argv: readonly string[]): ParsedArgs | null {
   return parsed.paths.length > 0 ? parsed : null;
 }
 
-const USAGE = 'Usage: bun scripts/fixtures/check-fixture.ts [--denylist <file>] [--allow-host <host>]... [--quiet] <path>...';
+const USAGE =
+  'Usage: bun scripts/fixtures/check-fixture.ts [--denylist <file>] [--allow-host <host>]... [--quiet] <path>...';
 
 /** Runs the checker; paths are resolved against `cwd` and printed relative to it. */
 export function runCheck(argv: readonly string[], cwd: string = process.cwd()): RunResult {
@@ -203,10 +228,13 @@ export function runCheck(argv: readonly string[], cwd: string = process.cwd()): 
       const file = resolve(cwd, args.denylist);
       const refusal = denylistRefusal(file);
       if (refusal) return { code: EXIT_USAGE, stdout: [], stderr: [refusal] };
-      denylist = readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => l.trim() !== '');
+      denylist = readFileSync(file, 'utf8')
+        .split(/\r?\n/)
+        .filter((l) => l.trim() !== '');
     }
     const missing = args.paths.find((p) => !existsSync(resolve(cwd, p)));
-    if (missing !== undefined) return { code: EXIT_USAGE, stderr: [`not found: ${missing}`], stdout: [] };
+    if (missing !== undefined)
+      return { code: EXIT_USAGE, stderr: [`not found: ${missing}`], stdout: [] };
     const files = collectFiles(args.paths.map((p) => resolve(cwd, p)));
     const options: CheckOptions = { allowedHosts: args.allowHosts, denylist };
     const findings = sortFindings(
@@ -216,7 +244,11 @@ export function runCheck(argv: readonly string[], cwd: string = process.cwd()): 
     stdout.push(formatSummary(files.length, findings));
     return { code: exitCodeFor(findings), stdout, stderr: [] };
   } catch (e) {
-    return { code: EXIT_USAGE, stdout: [], stderr: [`cannot read input: ${(e as NodeJS.ErrnoException).code ?? 'error'}`] };
+    return {
+      code: EXIT_USAGE,
+      stdout: [],
+      stderr: [`cannot read input: ${(e as NodeJS.ErrnoException).code ?? 'error'}`],
+    };
   }
 }
 

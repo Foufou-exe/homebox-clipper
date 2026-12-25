@@ -3,7 +3,9 @@ import type { DetectedPurchase, Field } from '@/shared/types';
 
 /** Fictional merchant of the tests (issue #227): a page that lists several orders. NOT part of the registry. */
 const field = <T>(value: T | null | undefined): Field<T> =>
-  value === null || value === undefined ? { value: null, reason: 'not_found' } : { value, selector: 'x' };
+  value === null || value === undefined
+    ? { value: null, reason: 'not_found' }
+    : { value, selector: 'x' };
 
 function orderOf(el: Element, pageUrl: URL): DetectedPurchase {
   const total = el.querySelector('.total')?.getAttribute('data-value');
@@ -32,7 +34,8 @@ function orderOf(el: Element, pageUrl: URL): DetectedPurchase {
   };
 }
 
-const all = (doc: Document, url: URL) => [...doc.querySelectorAll('.order')].map((el) => orderOf(el, url));
+const all = (doc: Document, url: URL) =>
+  [...doc.querySelectorAll('.order')].map((el) => orderOf(el, url));
 
 export const SEVERAL_ORDERS_MERCHANT: MerchantExtractor = {
   id: 'amazon.fr',

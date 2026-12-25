@@ -41,7 +41,10 @@ const digitsOf = (s: string) => s.replace(/\D/g, '');
 
 /** `class="..."` values are structural tokens, not data: they are blanked (same length) before token scans. */
 export function maskClassValues(line: string): string {
-  return line.replace(/(\sclass\s{0,3}=\s{0,3}")([^"]{0,2000})"/gi, (_m, head: string, value: string) => `${head}${' '.repeat(value.length)}"`);
+  return line.replace(
+    /(\sclass\s{0,3}=\s{0,3}")([^"]{0,2000})"/gi,
+    (_m, head: string, value: string) => `${head}${' '.repeat(value.length)}"`,
+  );
 }
 
 function luhn(digits: string): boolean {
@@ -91,7 +94,8 @@ const PHONE_PATTERNS: RegExp[] = [
   /(?<![\w.-])\(\d{3}\)[ .-]?\d{3}[ .-]\d{4}(?!\d)/g,
   /(?<![\w.-])\d{2,4}(?:[ .-]\d{2,4}){2,5}(?![\w.-])/g,
 ];
-const isDateLike = (s: string) => /^\d{4}[ .-]\d{2}[ .-]\d{2}(?!\d)/.test(s) || /^\d{1,2}[ .-]\d{1,2}[ .-]\d{4}(?!\d)/.test(s);
+const isDateLike = (s: string) =>
+  /^\d{4}[ .-]\d{2}[ .-]\d{2}(?!\d)/.test(s) || /^\d{1,2}[ .-]\d{1,2}[ .-]\d{4}(?!\d)/.test(s);
 const phoneRule: LineRule = {
   id: 'CHK-PHONE',
   test: (line) =>
@@ -180,13 +184,21 @@ const POSTAL_PATTERNS: RegExp[] = [
 const postalRule: LineRule = {
   id: 'CHK-POSTAL',
   test: (line) =>
-    POSTAL_PATTERNS.flatMap((re) => scan(line, re, (m) => !/^0+$/.test(digitsOf(m[0])) && !FICTIONAL_POSTAL_CODES.includes(digitsOf(m[0])))),
+    POSTAL_PATTERNS.flatMap((re) =>
+      scan(
+        line,
+        re,
+        (m) => !/^0+$/.test(digitsOf(m[0])) && !FICTIONAL_POSTAL_CODES.includes(digitsOf(m[0])),
+      ),
+    ),
 };
 
-const UUID = /(?<![\w-])[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\w-])/g;
+const UUID =
+  /(?<![\w-])[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\w-])/g;
 /** Fictional UUID: zeros with a counter, or every group made of one repeated character or of a fictional counter. */
 const isFictionalUuid = (uuid: string) =>
-  isFictionalShape(uuid.replaceAll('-', '')) || uuid.split('-').every((g) => /^(.)\1*$/.test(g) || isFictionalShape(g));
+  isFictionalShape(uuid.replaceAll('-', '')) ||
+  uuid.split('-').every((g) => /^(.)\1*$/.test(g) || isFictionalShape(g));
 const isMixedCase = (s: string) => /[a-z]/.test(s) && /[A-Z]/.test(s) && /\d/.test(s);
 const tokenRule: LineRule = {
   id: 'CHK-TOKEN',
@@ -215,14 +227,18 @@ const cookieRule: LineRule = {
   test: (line) => [...scanSplit(line, COOKIE_NAME, cookieTail), ...scan(line, BEARER)],
 };
 
-const SIGURL_NAME = /[?&;](?:signature|sig|sid|session|[a-z0-9_-]{0,30}token|expires|x-amz-[a-z0-9-]{1,40}|key|auth)=/gi;
+const SIGURL_NAME =
+  /[?&;](?:signature|sig|sid|session|[a-z0-9_-]{0,30}token|expires|x-amz-[a-z0-9-]{1,40}|key|auth)=/gi;
 const SIGURL_VALUE = /[^&\s"'#<>]+/y;
 const sigUrlTail = (line: string, from: number) => {
   SIGURL_VALUE.lastIndex = from;
   const v = SIGURL_VALUE.exec(line);
   return v === null ? null : { length: v[0].length, keep: true };
 };
-const sigUrlRule: LineRule = { id: 'CHK-SIGURL', test: (line) => scanSplit(line, SIGURL_NAME, sigUrlTail) };
+const sigUrlRule: LineRule = {
+  id: 'CHK-SIGURL',
+  test: (line) => scanSplit(line, SIGURL_NAME, sigUrlTail),
+};
 
 const DOC_V4 = [/^192\.0\.2\./, /^198\.51\.100\./, /^203\.0\.113\./];
 const IPV4 = /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)/g;
@@ -230,7 +246,11 @@ const IPV6 = /(?<![\w:])(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}(?![\w:])/g;
 const ipRule: LineRule = {
   id: 'CHK-IP',
   test: (line) => [
-    ...scan(line, IPV4, (m) => m[0].split('.').every((o) => Number(o) <= 255) && !DOC_V4.some((re) => re.test(m[0]))),
+    ...scan(
+      line,
+      IPV4,
+      (m) => m[0].split('.').every((o) => Number(o) <= 255) && !DOC_V4.some((re) => re.test(m[0])),
+    ),
     ...scan(line, IPV6, (m) => {
       const groups = m[0].split(':');
       const plausible = m[0].includes('::') || groups.length === 8;
@@ -245,7 +265,8 @@ const hostOf = (authority: string) => (authority.split('@').pop() ?? '').split('
 const hostRule: LineRule = {
   id: 'CHK-HOST',
   test: (line, options) => {
-    const notAllowed = (m: RegExpExecArray) => !isReservedHost(hostOf(m[1] ?? ''), options.allowedHosts);
+    const notAllowed = (m: RegExpExecArray) =>
+      !isReservedHost(hostOf(m[1] ?? ''), options.allowedHosts);
     return [...scan(line, ABS_URL, notAllowed), ...scan(line, REL_URL, notAllowed)];
   },
 };
@@ -289,7 +310,10 @@ export function scanTags(text: string): TagInfo[] {
       ATTR_VALUE.lastIndex = a.index + a[0].length;
       const v = ATTR_VALUE.exec(body);
       if (v !== null) ATTR_NAME.lastIndex = ATTR_VALUE.lastIndex;
-      attrs.push({ name: a[0].toLowerCase(), value: v === null ? '' : (v[1] ?? v[2] ?? v[3] ?? '') });
+      attrs.push({
+        name: a[0].toLowerCase(),
+        value: v === null ? '' : (v[1] ?? v[2] ?? v[3] ?? ''),
+      });
     }
     tags.push({ name: (m[1] ?? '').toLowerCase(), attrs, offset: m.index, length: m[0].length });
   }
@@ -300,7 +324,11 @@ export function scanTags(text: string): TagInfo[] {
 const isButtonInput = (tag: TagInfo) => {
   const label = tag.attrs.find((a) => a.name === 'value')?.value ?? '';
   const short = label.length <= 40 && !/\d|@/.test(label);
-  return short && tag.name === 'input' && /^(?:submit|button|reset)$/i.test(tag.attrs.find((a) => a.name === 'type')?.value ?? '');
+  return (
+    short &&
+    tag.name === 'input' &&
+    /^(?:submit|button|reset)$/i.test(tag.attrs.find((a) => a.name === 'type')?.value ?? '')
+  );
 };
 
 /** CHK-ELEMENT on a whole document: offsets and lengths of the forbidden elements and attributes. */
@@ -330,8 +358,25 @@ export function runRule(rule: LineRule, line: string): Hit[] {
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
-  amp: '&', commat: '@', colon: ':', period: '.', sol: '/', lt: '<', gt: '>', quot: '"', apos: "'", num: '#',
-  equals: '=', quest: '?', lowbar: '_', hyphen: '-', plus: '+', lpar: '(', rpar: ')', comma: ',', semi: ';',
+  amp: '&',
+  commat: '@',
+  colon: ':',
+  period: '.',
+  sol: '/',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  num: '#',
+  equals: '=',
+  quest: '?',
+  lowbar: '_',
+  hyphen: '-',
+  plus: '+',
+  lpar: '(',
+  rpar: ')',
+  comma: ',',
+  semi: ';',
 };
 const ENTITY = /&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([a-zA-Z]{2,8}));/g;
 

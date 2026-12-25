@@ -50,7 +50,11 @@ export function visibleText(doc: Document): string {
   const walker = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const parent = n.parentElement;
-    if (parent && !NON_VISIBLE.has(parent.tagName) && !parent.closest('script, style, noscript, template')) {
+    if (
+      parent &&
+      !NON_VISIBLE.has(parent.tagName) &&
+      !parent.closest('script, style, noscript, template')
+    ) {
       parts.push((n as Text).data);
     }
   }

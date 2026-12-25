@@ -5,18 +5,29 @@
 :root {
   --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --radius-sm: 10px;   /* champs */
-  --radius-md: 12px;   /* boutons */
-  --radius-lg: 16px;   /* cartes du popup */
-  --radius-xl: 20px;   /* cartes des réglages */
+  --radius-sm: 10px; /* champs */
+  --radius-md: 12px; /* boutons */
+  --radius-lg: 16px; /* cartes du popup */
+  --radius-xl: 20px; /* cartes des réglages */
   --radius-pill: 999px;
   --control-height: 44px;
-  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
-  --text-xs: 12px; --text-sm: 12.5px; --text-md: 14px; --text-lg: 16px; --text-xl: 20px; --text-2xl: 24px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --text-xs: 12px;
+  --text-sm: 12.5px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
 }
 
 :root,
-[data-theme="dark"] {
+[data-theme='dark'] {
   color-scheme: dark;
   --color-bg: #0e1210;
   --color-surface: #161b18;
@@ -48,7 +59,7 @@
   --color-focus: #54cc9a;
 }
 
-[data-theme="light"] {
+[data-theme='light'] {
   color-scheme: light;
   --color-bg: #f3f6f3;
   --color-surface: #ffffff;
@@ -73,7 +84,7 @@
   --logo-wall-right: #434f4a;
   --logo-badge: #0c7a55;
   --logo-badge-plus: #ffffff;
-  --color-hover: rgba(80, 100, 90, 0.10);
+  --color-hover: rgba(80, 100, 90, 0.1);
   --color-switch-off: #7f8c85;
   --color-switch-knob-on: #ffffff;
   --color-switch-knob: #ffffff;
@@ -106,7 +117,7 @@
     --logo-wall-right: #434f4a;
     --logo-badge: #0c7a55;
     --logo-badge-plus: #ffffff;
-    --color-hover: rgba(80, 100, 90, 0.10);
+    --color-hover: rgba(80, 100, 90, 0.1);
     --color-switch-off: #7f8c85;
     --color-switch-knob-on: #ffffff;
     --color-switch-knob: #ffffff;

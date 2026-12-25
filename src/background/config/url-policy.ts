@@ -13,7 +13,8 @@ const PRIVATE_SUFFIXES = ['.lan', '.local', '.home.arpa', '.internal', '.localho
 
 function privateIPv4(host: string): boolean {
   const parts = host.split('.');
-  if (parts.length !== 4 || !parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255)) return false;
+  if (parts.length !== 4 || !parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255))
+    return false;
   const [a, b] = parts.map(Number) as [number, number];
   return (
     a === 10 || // 10.0.0.0/8

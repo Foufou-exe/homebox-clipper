@@ -23,9 +23,25 @@ const versions = readVersion();
 
 <template>
   <div class="project-links" :class="variant">
-    <a class="project-link" :href="PROJECT_LINKS.support" target="_blank" rel="noopener noreferrer" :aria-label="t('links.supportAria')">{{ t('links.support') }}</a>
-    <a class="project-link" :href="PROJECT_LINKS.github" target="_blank" rel="noopener noreferrer" :aria-label="t('links.githubAria')">{{ t('links.github') }}</a>
-    <span v-for="version in versions" :key="version" class="project-version">{{ t('links.version', [version]) }}</span>
+    <a
+      class="project-link"
+      :href="PROJECT_LINKS.support"
+      target="_blank"
+      rel="noopener noreferrer"
+      :aria-label="t('links.supportAria')"
+      >{{ t('links.support') }}</a
+    >
+    <a
+      class="project-link"
+      :href="PROJECT_LINKS.github"
+      target="_blank"
+      rel="noopener noreferrer"
+      :aria-label="t('links.githubAria')"
+      >{{ t('links.github') }}</a
+    >
+    <span v-for="version in versions" :key="version" class="project-version">{{
+      t('links.version', [version])
+    }}</span>
   </div>
 </template>
 

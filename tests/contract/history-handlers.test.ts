@@ -157,7 +157,9 @@ describe('history/* handlers (contracts/runtime-messages.md)', () => {
 describe('history/list: interrupted and resumable entries (012, US2)', () => {
   beforeEach(() => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     activeImports.clear();
     registerHistoryHandlers();
     registerImportHandlers();
@@ -179,7 +181,12 @@ describe('history/list: interrupted and resumable entries (012, US2)', () => {
       entityId: 'e1',
       status: 'partial',
       error: 'ATTACHMENT_FAILED',
-      steps: { create: 'done', update: 'done', attachments: { 'detected-0': 'failed' }, photo: 'unavailable' },
+      steps: {
+        create: 'done',
+        update: 'done',
+        attachments: { 'detected-0': 'failed' },
+        photo: 'unavailable',
+      },
     });
     await historyStore.start(key, partial, URL);
     await historyStore.update(key, partial);
@@ -187,7 +194,16 @@ describe('history/list: interrupted and resumable entries (012, US2)', () => {
     const failed = pending('b', { status: 'failed', error: 'CREATE_FAILED' });
     await historyStore.start(key, failed, URL);
     await historyStore.update(key, failed);
-    const complete = pending('c', { entityId: 'e3', status: 'success', steps: { create: 'done', update: 'done', attachments: { 'detected-0': 'done' }, photo: 'unavailable' } });
+    const complete = pending('c', {
+      entityId: 'e3',
+      status: 'success',
+      steps: {
+        create: 'done',
+        update: 'done',
+        attachments: { 'detected-0': 'done' },
+        photo: 'unavailable',
+      },
+    });
     await historyStore.start(key, complete, URL);
     await historyStore.update(key, complete);
     await pendingStore.save(complete);
@@ -206,7 +222,9 @@ describe('history/list: interrupted and resumable entries (012, US2)', () => {
 describe('history/*: controlling the data (012, US3, Q-U12, SC-004)', () => {
   beforeEach(() => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     registerHistoryHandlers();
   });
   afterEach(() => vi.restoreAllMocks());
@@ -215,7 +233,10 @@ describe('history/*: controlling the data (012, US3, Q-U12, SC-004)', () => {
     const key = await configured();
     await historyStore.start(key, pending('a'), URL);
     await configStore.lock();
-    expect(await call({ type: 'history/set-enabled', enabled: false })).toEqual({ ok: true, value: undefined });
+    expect(await call({ type: 'history/set-enabled', enabled: false })).toEqual({
+      ok: true,
+      value: undefined,
+    });
     expect(await historyKeys()).toEqual([]);
     await historyStore.start(key, pending('b'), URL);
     await historyStore.update(key, pending('a', { status: 'success', entityId: 'e' }));
@@ -261,18 +282,27 @@ describe('history/*: controlling the data (012, US3, Q-U12, SC-004)', () => {
 describe('history/list: instance of each entry (016, T015)', () => {
   beforeEach(() => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     registerHistoryHandlers();
   });
 
   it('instanceId: string | null per entry, from the envelope (inst)', async () => {
     const key = await configured();
     const id = (await configStore.getView()).defaultInstanceId!;
-    await historyStore.forKey(key, id).start(pending('a', { status: 'success', entityId: 'e1' }), URL);
+    await historyStore
+      .forKey(key, id)
+      .start(pending('a', { status: 'success', entityId: 'e1' }), URL);
     await historyStore.forKey(key).start(pending('b', { status: 'success', entityId: 'e2' }), URL);
     const view = await list();
     expect(view.state).toBe('ready');
-    const byId = Object.fromEntries((view.entries as Array<{ id: string; instanceId: string | null }>).map((e) => [e.id, e.instanceId]));
+    const byId = Object.fromEntries(
+      (view.entries as Array<{ id: string; instanceId: string | null }>).map((e) => [
+        e.id,
+        e.instanceId,
+      ]),
+    );
     expect(byId).toEqual({ a: id, b: null });
   });
 });

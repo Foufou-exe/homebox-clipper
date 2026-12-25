@@ -27,7 +27,7 @@ describe('key-vault', () => {
     expect(await decryptApiKey(blob, WRONG_PASS, URL)).toBeNull();
   });
 
-  it("modified URL (hijacking attempt) → null", async () => {
+  it('modified URL (hijacking attempt) → null', async () => {
     const blob = await encryptApiKey(KEY, PASS, URL, FAST);
     expect(await decryptApiKey(blob, PASS, 'https://attaquant.example.com')).toBeNull();
   });

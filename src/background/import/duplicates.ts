@@ -70,8 +70,14 @@ export interface FieldFilter {
 }
 
 /** True when the entity has a text field named `fieldName` whose value is exactly `number`. */
-export const confirmsOrderNumber = (entity: EntityOut, fieldName: string, number: string): boolean =>
-  (entity.fields ?? []).some((f) => f.type === 'text' && f.name.trim() === fieldName && f.textValue === number);
+export const confirmsOrderNumber = (
+  entity: EntityOut,
+  fieldName: string,
+  number: string,
+): boolean =>
+  (entity.fields ?? []).some(
+    (f) => f.type === 'text' && f.name.trim() === fieldName && f.textValue === number,
+  );
 
 /**
  * Confirms by reading the candidates found only by the filter: the server may ignore `fields` and return an unfiltered
@@ -111,7 +117,9 @@ async function certainMatches(
   if (!filter || !fieldResult?.ok) return { matches, incomplete: false };
   const known = new Set(matches.map((m) => m.id));
   const target = normalize(name);
-  const candidates = fieldResult.value.filter((e) => !known.has(e.id) && normalize(e.name) === target);
+  const candidates = fieldResult.value.filter(
+    (e) => !known.has(e.id) && normalize(e.name) === target,
+  );
   const { confirmed, incomplete } = await confirmByRead(filter, number, candidates);
   return { matches: [...matches, ...confirmed.map((e) => toMatch(client, e))], incomplete };
 }
@@ -138,7 +146,8 @@ export async function checkDuplicates(
     ...queryWords(name).map((w) => client.searchEntities(w, SIMILAR_PAGE_SIZE)),
   ]);
   const results = [textResult, fieldResult, ...wordResults].filter((r) => r !== undefined);
-  if (results.length === 0) return ok({ matches: [], similar: [], moreSimilar: false, incomplete: false });
+  if (results.length === 0)
+    return ok({ matches: [], similar: [], moreSimilar: false, incomplete: false });
   if (results.every((r) => !r.ok)) {
     const lost = results.some((r) => !r.ok && r.error === 'COLLECTION_UNAVAILABLE');
     return fail(lost ? 'COLLECTION_UNAVAILABLE' : 'DUPLICATE_CHECK_FAILED');

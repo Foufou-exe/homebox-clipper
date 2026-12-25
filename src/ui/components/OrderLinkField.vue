@@ -24,7 +24,9 @@ const helpId = `${props.idPrefix}-orderlink-help`;
         :aria-describedby="helpId"
         @change="emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
       />
-      <label class="hb-switch__text hb-switch__label" :for="boxId">{{ t('orderLink.fieldLabel') }}</label>
+      <label class="hb-switch__text hb-switch__label" :for="boxId">{{
+        t('orderLink.fieldLabel')
+      }}</label>
     </div>
     <p :id="helpId" class="muted help hb-switch__desc">{{ t('orderLink.fieldHelp', [url]) }}</p>
   </div>

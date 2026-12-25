@@ -69,15 +69,20 @@ describe('MERCHANTS.md and MERCHANTS.fr.md: status of the Amazon stores', () => 
       expect(rowsOf(text, /^## L[eé]gend/).some((row) => row.includes(STATUS.testing))).toBe(true);
     });
 
-    it.each(AMAZON_STORES.map((s) => [s.id, s] as const))('%s: Supported row and country row carry the status of the table', (_id, s) => {
-      const domain = `\`${new URL(s.origin).hostname}\``;
-      const supported = rowsOf(text, /Supported/).filter((row) => row.includes(domain));
-      expect(supported).toHaveLength(1);
-      expect(supported[0]).toContain(STATUS[s.status]);
-      const all = text.split('\n').filter((line) => line.startsWith('|') && line.includes(domain));
-      // Supported row + country row, all with the same status.
-      expect(all.length).toBeGreaterThanOrEqual(2);
-      for (const row of all) expect(row).toContain(STATUS[s.status]);
-    });
+    it.each(AMAZON_STORES.map((s) => [s.id, s] as const))(
+      '%s: Supported row and country row carry the status of the table',
+      (_id, s) => {
+        const domain = `\`${new URL(s.origin).hostname}\``;
+        const supported = rowsOf(text, /Supported/).filter((row) => row.includes(domain));
+        expect(supported).toHaveLength(1);
+        expect(supported[0]).toContain(STATUS[s.status]);
+        const all = text
+          .split('\n')
+          .filter((line) => line.startsWith('|') && line.includes(domain));
+        // Supported row + country row, all with the same status.
+        expect(all.length).toBeGreaterThanOrEqual(2);
+        for (const row of all) expect(row).toContain(STATUS[s.status]);
+      },
+    );
   });
 });

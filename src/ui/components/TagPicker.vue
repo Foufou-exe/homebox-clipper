@@ -48,7 +48,11 @@ const query = ref('');
 const active = ref(-1);
 const error = ref<'empty' | 'tooLong' | 'tooMany' | null>(null);
 
-const ERROR_KEYS = { empty: 'tags.errors.empty', tooLong: 'tags.errors.tooLong', tooMany: 'tags.errors.tooMany' } as const;
+const ERROR_KEYS = {
+  empty: 'tags.errors.empty',
+  tooLong: 'tags.errors.tooLong',
+  tooMany: 'tags.errors.tooMany',
+} as const;
 const BADGES = {
   new: { label: 'tags.badge.new', help: 'tags.badge.newHelp' },
   unverified: { label: 'tags.badge.unverified', help: 'tags.badge.unverifiedHelp' },
@@ -61,13 +65,16 @@ function statusOf(line: TagLine): Exclude<TagStatus, 'existing'> | null {
   const choice = line.id ? { name: line.name, id: line.id } : { name: line.name };
   return findExisting(choice, props.options) ? null : 'new';
 }
-const describedBy = (line: TagLine, i: number) => (statusOf(line) ? `${badgeId(i)} ${badgeHelpId(i)}` : undefined);
+const describedBy = (line: TagLine, i: number) =>
+  statusOf(line) ? `${badgeId(i)} ${badgeHelpId(i)}` : undefined;
 
 type Item = { kind: 'existing'; option: TagOption } | { kind: 'create'; name: string };
 const items = computed<Item[]>(() => {
   const words = fold(query.value).split(/\s+/).filter(Boolean);
   if (words.length === 0) {
-    return browsing.value ? props.options.slice(0, MAX_OPTIONS).map((option) => ({ kind: 'existing', option })) : [];
+    return browsing.value
+      ? props.options.slice(0, MAX_OPTIONS).map((option) => ({ kind: 'existing', option }))
+      : [];
   }
   const existing: Item[] = props.options
     .filter((o) => words.every((w) => fold(o.name).includes(w)))
@@ -79,7 +86,9 @@ const items = computed<Item[]>(() => {
 });
 const visible = computed(() => open.value && items.value.length > 0);
 const activeId = computed(() =>
-  visible.value && active.value >= 0 && active.value < items.value.length ? optionId(active.value) : undefined,
+  visible.value && active.value >= 0 && active.value < items.value.length
+    ? optionId(active.value)
+    : undefined,
 );
 
 const copy = (l: TagLine): TagLine => ({ ...l });
@@ -107,7 +116,9 @@ function add(rawName: string, id: string | null): boolean {
     error.value = null;
     emit(
       'update:lines',
-      props.lines.map((l, i) => (i === index ? { ...l, checked: true, ...(id && !l.id ? { id, name } : {}) } : copy(l))),
+      props.lines.map((l, i) =>
+        i === index ? { ...l, checked: true, ...(id && !l.id ? { id, name } : {}) } : copy(l),
+      ),
     );
     return true;
   }
@@ -121,14 +132,18 @@ function add(rawName: string, id: string | null): boolean {
     return false;
   }
   error.value = null;
-  emit('update:lines', [...props.lines.map(copy), { key, name, id, origin: 'user', checked: true }]);
+  emit('update:lines', [
+    ...props.lines.map(copy),
+    { key, name, id, origin: 'user', checked: true },
+  ]);
   return true;
 }
 
 function choose(index: number) {
   const item = items.value[index];
   if (!item) return;
-  const added = item.kind === 'existing' ? add(item.option.name, item.option.id) : add(item.name, null);
+  const added =
+    item.kind === 'existing' ? add(item.option.name, item.option.id) : add(item.name, null);
   if (added) query.value = '';
   close();
 }
@@ -196,8 +211,12 @@ watch(active, async (index) => {
           />
           <label :for="boxId(i)">{{ line.name }}</label>
           <template v-if="statusOf(line)">
-            <span :id="badgeId(i)" class="badge" :class="`badge-${statusOf(line)}`">{{ t(BADGES[statusOf(line)!].label) }}</span>
-            <span :id="badgeHelpId(i)" class="visually-hidden">{{ t(BADGES[statusOf(line)!].help) }}</span>
+            <span :id="badgeId(i)" class="badge" :class="`badge-${statusOf(line)}`">{{
+              t(BADGES[statusOf(line)!].label)
+            }}</span>
+            <span :id="badgeHelpId(i)" class="visually-hidden">{{
+              t(BADGES[statusOf(line)!].help)
+            }}</span>
           </template>
         </li>
       </ul>
@@ -226,7 +245,13 @@ watch(active, async (index) => {
           @keydown="onKeydown"
         />
         <!-- ARIA combobox pattern (W3C APG): the mousedown on each option is the pointer equivalent only. -->
-        <ul v-show="visible" :id="listId" class="list" role="listbox" :aria-label="t('tags.add.label')">
+        <ul
+          v-show="visible"
+          :id="listId"
+          class="list"
+          role="listbox"
+          :aria-label="t('tags.add.label')"
+        >
           <li
             v-for="(item, i) in items"
             :id="optionId(i)"
@@ -243,7 +268,9 @@ watch(active, async (index) => {
           </li>
         </ul>
         <p v-if="full" :id="limitId" class="limit">{{ t('tags.errors.tooMany') }}</p>
-        <p v-if="error && !(full && error === 'tooMany')" class="error" role="alert">{{ t(ERROR_KEYS[error]) }}</p>
+        <p v-if="error && !(full && error === 'tooMany')" class="error" role="alert">
+          {{ t(ERROR_KEYS[error]) }}
+        </p>
       </div>
     </fieldset>
   </details>

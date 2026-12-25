@@ -90,7 +90,9 @@ describe('add-merchant skill: structure (part 1)', () => {
     for (const file of filesOf(SKILL_DIR)) {
       const text = readFileSync(file, 'utf8');
       expect(text, file).not.toMatch(/thibaut|foufou|\/home\/|\.pepper\b.*=|api[_-]?key\s*[:=]/i);
-      for (const rule of LINE_RULES.filter((r) => ['CHK-EMAIL', 'CHK-IP', 'CHK-CARD', 'CHK-IBAN', 'CHK-SIGURL'].includes(r.id))) {
+      for (const rule of LINE_RULES.filter((r) =>
+        ['CHK-EMAIL', 'CHK-IP', 'CHK-CARD', 'CHK-IBAN', 'CHK-SIGURL'].includes(r.id),
+      )) {
         for (const line of text.split('\n')) {
           expect(rule.test(line, { allowedHosts: [] }), `${file} ${rule.id}`).toEqual([]);
         }
@@ -113,8 +115,17 @@ describe('add-merchant skill: structure (part 1)', () => {
   it('keeps a configuration template that follows the contract keys', () => {
     const keys = Object.keys(JSON.parse(read('templates/anonymize.config.json.tmpl')));
     expect(keys).toEqual([
-      'merchant', 'lang', 'root', 'removeSelectors', 'keepLabels', 'orderNumber', 'kinds', 'links',
-      'imageHosts', 'dataAttributes', 'expectLabels',
+      'merchant',
+      'lang',
+      'root',
+      'removeSelectors',
+      'keepLabels',
+      'orderNumber',
+      'kinds',
+      'links',
+      'imageHosts',
+      'dataAttributes',
+      'expectLabels',
     ]);
   });
 });

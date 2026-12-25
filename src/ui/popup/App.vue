@@ -3,7 +3,13 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { browser } from '@/platform';
 import type { ErrorCode } from '@/shared/errors';
 import { isMessage, send } from '@/shared/messages';
-import type { ConfigView, ImportDraft, InstanceView, ManualFile, PendingImport } from '@/shared/types';
+import type {
+  ConfigView,
+  ImportDraft,
+  InstanceView,
+  ManualFile,
+  PendingImport,
+} from '@/shared/types';
 import AppHeader from '@/ui/components/AppHeader.vue';
 import ProjectLinks from '@/ui/components/ProjectLinks.vue';
 import ErrorBanner from '@/ui/components/ErrorBanner.vue';
@@ -143,7 +149,15 @@ async function onSubmit({
       error.value = 'NOT_CONFIGURED';
       return;
     }
-    const res = await send({ type: 'import/start', instanceId, tabId: tabId.value, drafts, manualFiles, orderLocationId, ...(entityTypesRead ? { entityTypesRead } : {}) });
+    const res = await send({
+      type: 'import/start',
+      instanceId,
+      tabId: tabId.value,
+      drafts,
+      manualFiles,
+      orderLocationId,
+      ...(entityTypesRead ? { entityTypesRead } : {}),
+    });
     if (res.ok) res.value.forEach(upsert);
     else error.value = res.error;
   } finally {
@@ -223,9 +237,15 @@ function openOptions() {
       />
       <div v-show="!showHistory">
         <!-- Outside the v-if chain below: the notice must never hide the summary. -->
-        <p v-if="view.needsPassphrase && !view.locked && screen !== 'setup'" class="notice hb-banner" role="alert">
+        <p
+          v-if="view.needsPassphrase && !view.locked && screen !== 'setup'"
+          class="notice hb-banner"
+          role="alert"
+        >
           {{ t('popup.unprotectedPrefix') }}
-          <button class="link" type="button" @click="openOptions">{{ t('popup.unprotectedLink') }}</button>.
+          <!-- prettier-ignore -->
+          <button class="link" type="button" @click="openOptions">
+            {{ t('popup.unprotectedLink') }}</button>.
         </p>
 
         <p v-if="screen === 'loading'" class="muted" role="status">{{ t('popup.loading') }}</p>
@@ -235,19 +255,30 @@ function openOptions() {
             {{ t('popup.setupPassphrase') }}
           </p>
           <p v-else>{{ t('popup.setupConfigure') }}</p>
-          <button class="primary" type="button" @click="openOptions">{{ t('popup.configureButton') }}</button>
+          <button class="primary" type="button" @click="openOptions">
+            {{ t('popup.configureButton') }}
+          </button>
         </section>
 
         <UnlockView v-else-if="screen === 'locked'" :config="view" @unlocked="onUnlocked" />
 
-        <OrderFlow v-else-if="screen === 'summary' && tabId !== null" :tab-id="tabId" :config="view" @submit="onSubmit" />
+        <OrderFlow
+          v-else-if="screen === 'summary' && tabId !== null"
+          :tab-id="tabId"
+          :config="view"
+          @submit="onSubmit"
+        />
 
         <template v-else-if="screen === 'result'">
           <InstanceBadge v-if="resultInstance" :instance="resultInstance" />
           <ErrorBanner v-if="duplicateCheckFailed" code="DUPLICATE_CHECK_FAILED" tone="warning" />
           <ErrorBanner v-if="error" :code="error">
-            <button v-if="error === 'UNAUTHORIZED'" type="button" @click="openOptions">{{ t('popup.checkConfiguration') }}</button>
-            <button v-if="error === 'LOCKED'" type="button" @click="screen = 'locked'">{{ t('unlock.submit') }}</button>
+            <button v-if="error === 'UNAUTHORIZED'" type="button" @click="openOptions">
+              {{ t('popup.checkConfiguration') }}
+            </button>
+            <button v-if="error === 'LOCKED'" type="button" @click="screen = 'locked'">
+              {{ t('unlock.submit') }}
+            </button>
           </ErrorBanner>
           <ResultView
             :pendings="pendings"

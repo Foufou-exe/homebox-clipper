@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /** Documentation of the custom-field duplicate filter (spec 020, FR-015). Fixed values only, never a git reference. */
-const read = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8').replace(/\s+/g, ' ');
+const read = (path: string) =>
+  readFileSync(resolve(__dirname, '../..', path), 'utf8').replace(/\s+/g, ' ');
 
 describe('field filter docs (020)', () => {
   it('Usage.md, Duplicates section, mentions the order number custom field', () => {

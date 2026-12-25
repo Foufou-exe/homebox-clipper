@@ -167,15 +167,26 @@ describe('order link setting (spec 025)', () => {
   });
 
   it.each([
-    ['refused then saved', [fail('INSTANCE_NOT_FOUND'), ok({ settings: { enabled: false } })], true],
-    ['saved then refused', [ok({ settings: { enabled: true } }), fail('INSTANCE_NOT_FOUND')], false],
-  ])('S12: two quick changes, %s: only the last result is shown', async (_label, replies, saved) => {
-    serve({ 'order-link/set': () => replies.shift() });
-    const w = await mountField();
-    void box(w).setValue(true);
-    void box(w).setValue(false);
-    await flushPromises();
-    expect(w.get('output').text()).toBe(saved ? fr['orderLink.saved'] : '');
-    expect(w.text().includes(fr['error.INSTANCE_NOT_FOUND']!)).toBe(!saved);
-  });
+    [
+      'refused then saved',
+      [fail('INSTANCE_NOT_FOUND'), ok({ settings: { enabled: false } })],
+      true,
+    ],
+    [
+      'saved then refused',
+      [ok({ settings: { enabled: true } }), fail('INSTANCE_NOT_FOUND')],
+      false,
+    ],
+  ])(
+    'S12: two quick changes, %s: only the last result is shown',
+    async (_label, replies, saved) => {
+      serve({ 'order-link/set': () => replies.shift() });
+      const w = await mountField();
+      void box(w).setValue(true);
+      void box(w).setValue(false);
+      await flushPromises();
+      expect(w.get('output').text()).toBe(saved ? fr['orderLink.saved'] : '');
+      expect(w.text().includes(fr['error.INSTANCE_NOT_FOUND']!)).toBe(!saved);
+    },
+  );
 });

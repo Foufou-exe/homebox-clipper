@@ -38,7 +38,8 @@ beforeEach(() => {
   vi.mocked(send).mockReset();
   vi.mocked(send).mockImplementation(((msg: MessageOf<MessageType>) => {
     if (msg.type === 'config/get' || msg.type === 'session/open') return Promise.resolve(config);
-    if (msg.type === 'session/get-policy') return Promise.resolve({ v: 1, policy: 'browser-close' });
+    if (msg.type === 'session/get-policy')
+      return Promise.resolve({ v: 1, policy: 'browser-close' });
     if (msg.type === 'history/list')
       return Promise.resolve(ok({ state: 'locked', enabled: true, entries: [] }));
     return Promise.resolve(ok(undefined));
@@ -79,7 +80,10 @@ describe('side navigation (#190)', () => {
 
   it('focusing a link with Tab does not make it current', async () => {
     const w = await options();
-    await w.findAll('nav a').find((a) => a.text() === fr['tags.settings.title'])!.trigger('focus');
+    await w
+      .findAll('nav a')
+      .find((a) => a.text() === fr['tags.settings.title'])!
+      .trigger('focus');
     expect(current(w)).toEqual([fr['options.title']]);
   });
 });

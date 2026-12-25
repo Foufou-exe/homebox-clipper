@@ -29,11 +29,18 @@ describe('flattenTree (FR-011, R1)', () => {
       node('g0', 'Garage'),
     ];
     const result = flattenTree(tree);
-    expect(result.filter((l) => l.name === 'Étagère').map((l) => l.id).sort()).toEqual(['e1', 'e2']);
-    expect(result.filter((l) => l.name === 'Garage').map((l) => l.path.join('/')).sort()).toEqual([
-      'Garage',
-      'Maison/Garage',
-    ]);
+    expect(
+      result
+        .filter((l) => l.name === 'Étagère')
+        .map((l) => l.id)
+        .sort(),
+    ).toEqual(['e1', 'e2']);
+    expect(
+      result
+        .filter((l) => l.name === 'Garage')
+        .map((l) => l.path.join('/'))
+        .sort(),
+    ).toEqual(['Garage', 'Maison/Garage']);
   });
 
   it('tolerates a missing children (leaf) like an empty children', () => {

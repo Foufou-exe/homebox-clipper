@@ -32,7 +32,9 @@ export function createDeclaredExtractor(shop: DeclaredMerchant): MerchantExtract
     const paid = firstField(row, selectors.productPrice, price);
     const photo = firstField(row, selectors.productImage ?? [], photoUrl);
     const part = <T>(read: (p: { amount: number; currency: string }) => T): Field<T> =>
-      paid.value ? { value: read(paid.value), selector: paid.selector } : { value: null, reason: paid.reason };
+      paid.value
+        ? { value: read(paid.value), selector: paid.selector }
+        : { value: null, reason: paid.reason };
     return {
       key: `item-${index}`,
       name: firstField(row, selectors.productName, (el) => text(el).slice(0, NAME_MAX) || null),
@@ -53,7 +55,11 @@ export function createDeclaredExtractor(shop: DeclaredMerchant): MerchantExtract
         const url = new URL(href, pageUrl);
         url.hash = '';
         // « # » alone opens a menu: it is the page itself, not a document.
-        if (url.origin === shop.origin && url.pathname + url.search !== pageUrl.pathname + pageUrl.search) urls.add(url.href);
+        if (
+          url.origin === shop.origin &&
+          url.pathname + url.search !== pageUrl.pathname + pageUrl.search
+        )
+          urls.add(url.href);
       }
     }
     return [...urls].map((url, i) => ({
@@ -66,12 +72,18 @@ export function createDeclaredExtractor(shop: DeclaredMerchant): MerchantExtract
   }
 
   function purchaseOf(order: ParentNode, pageUrl: URL): DetectedPurchase {
-    const orderNumber = firstField(order, selectors.orderNumber, (el) => orderNumberPattern.exec(text(el))?.[1] ?? null);
+    const orderNumber = firstField(
+      order,
+      selectors.orderNumber,
+      (el) => orderNumberPattern.exec(text(el))?.[1] ?? null,
+    );
     return {
       source: shop.id,
       pageUrl: pageUrl.origin + pageUrl.pathname,
       orderNumber,
-      orderDate: firstField(order, selectors.orderDate, (el) => parseOrderDate(text(el), language, numericOrder)),
+      orderDate: firstField(order, selectors.orderDate, (el) =>
+        parseOrderDate(text(el), language, numericOrder),
+      ),
       // The format has no seller: never assumed.
       seller: NOT_FOUND,
       total: firstField(order, selectors.total, price),
@@ -81,7 +93,8 @@ export function createDeclaredExtractor(shop: DeclaredMerchant): MerchantExtract
   }
 
   const ordersOf = (doc: Document) => Array.from(doc.querySelectorAll(selectors.order));
-  const extract = (doc: Document, pageUrl: URL) => purchaseOf(ordersOf(doc)[0] ?? doc.createDocumentFragment(), pageUrl);
+  const extract = (doc: Document, pageUrl: URL) =>
+    purchaseOf(ordersOf(doc)[0] ?? doc.createDocumentFragment(), pageUrl);
 
   return {
     id: shop.id,
@@ -90,7 +103,8 @@ export function createDeclaredExtractor(shop: DeclaredMerchant): MerchantExtract
     imageHosts,
     // The other pages of the shop stay with the generic extractor.
     matchesUrl: (url) =>
-      url.origin === shop.origin && shop.orderPaths.some((path) => url.pathname === path || url.pathname.startsWith(`${path}/`)),
+      url.origin === shop.origin &&
+      shop.orderPaths.some((path) => url.pathname === path || url.pathname.startsWith(`${path}/`)),
     isOrderPage: (doc) => doc.querySelector(selectors.order) !== null,
     extract,
     extractOrders: (doc, pageUrl) => ordersOf(doc).map((order) => purchaseOf(order, pageUrl)),

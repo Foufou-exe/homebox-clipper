@@ -31,6 +31,7 @@ defineProps<{ subtitle?: string }>();
         />
       </svg>
       <span>
+        <!-- prettier-ignore -->
         <span class="hb-logo__word name"><b>{{ t('header.brand') }}</b> <span class="clipper">{{ t('header.clipper') }}</span></span>
         <span v-if="subtitle" class="subtitle">{{ subtitle }}</span>
       </span>

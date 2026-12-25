@@ -12,7 +12,10 @@ export interface LockSettings {
   policy: LockPolicy;
 }
 
-export const DEFAULT_LOCK_SETTINGS: Readonly<LockSettings> = Object.freeze({ v: 1, policy: 'browser-close' });
+export const DEFAULT_LOCK_SETTINGS: Readonly<LockSettings> = Object.freeze({
+  v: 1,
+  policy: 'browser-close',
+});
 
 /** Display order (FR-001). */
 export const LOCK_POLICIES: readonly LockPolicy[] = Object.freeze([

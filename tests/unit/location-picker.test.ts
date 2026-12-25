@@ -10,7 +10,13 @@ const OPTIONS: LocationOption[] = [
   { id: 'e1', name: 'Étagère', path: ['Maison', 'Garage', 'Étagère'] },
 ];
 
-const mountPicker = (props: Partial<{ modelValue: LocationChoice | null; options: LocationOption[]; disabled: boolean }> = {}) =>
+const mountPicker = (
+  props: Partial<{
+    modelValue: LocationChoice | null;
+    options: LocationOption[];
+    disabled: boolean;
+  }> = {},
+) =>
   mount(LocationPicker, {
     props: { modelValue: null, options: OPTIONS, label: 'Emplacement des produits', ...props },
   });
@@ -238,4 +244,3 @@ describe('LocationPicker: prefilled field, opening, normalization (US2 review)',
     expect(optionTexts(w)).toEqual(['Œuvres']);
   });
 });
-

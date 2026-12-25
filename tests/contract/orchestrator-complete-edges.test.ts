@@ -1,6 +1,13 @@
 import { fail, ok } from '@/shared/errors';
 import type { OrderFieldValue } from '@/shared/types';
-import { ITEM_ID, NUMBER, completeDraft, completionSetup, existing, firstOf } from './completion-harness';
+import {
+  ITEM_ID,
+  NUMBER,
+  completeDraft,
+  completionSetup,
+  existing,
+  firstOf,
+} from './completion-harness';
 
 /**
  * Completion of an existing item (spec 021), edge cases of the run: a photo that cannot be fetched, and a resume that
@@ -14,7 +21,9 @@ const TAGS = [
 const GET = `GET /entities/${ITEM_ID}`;
 const PUT = `PUT /entities/${ITEM_ID}`;
 const ATTACH = `POST /entities/${ITEM_ID}/attachments`;
-const orderFields: OrderFieldValue[] = [{ role: 'orderNumber', name: 'Order number', value: NUMBER }];
+const orderFields: OrderFieldValue[] = [
+  { role: 'orderNumber', name: 'Order number', value: NUMBER },
+];
 
 describe('completion: photo that cannot be fetched', () => {
   it('the photo step fails with its own error, no photo is sent, the rest of the completion goes on', async () => {
@@ -23,7 +32,9 @@ describe('completion: photo that cannot be fetched', () => {
       tags: TAGS,
       photo: fail('PHOTO_UNAVAILABLE'),
     });
-    const p = firstOf(await orchestrator.startImport(5, [completeDraft(['photo', 'purchasePrice'])], []));
+    const p = firstOf(
+      await orchestrator.startImport(5, [completeDraft(['photo', 'purchasePrice'])], []),
+    );
     expect(calls).toEqual([GET, PUT]);
     expect(calls).not.toContain(ATTACH);
     expect(uploads).toHaveLength(0);
@@ -43,7 +54,11 @@ describe('completion: resume with only the order fields left', () => {
       get: [null, ok(existing())],
     });
     const first = firstOf(
-      await orchestrator.startImport(5, [completeDraft(['purchasePrice', 'field:orderNumber'], { orderFields })], []),
+      await orchestrator.startImport(
+        5,
+        [completeDraft(['purchasePrice', 'field:orderNumber'], { orderFields })],
+        [],
+      ),
     );
     expect(first.steps.update).toBe('done');
     expect(first.steps.orderFields).toBe('failed');

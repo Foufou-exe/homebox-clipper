@@ -28,9 +28,14 @@ const requiredId = 'order-location-required';
 </script>
 
 <template>
-  <details class="hb-section location-section" :open="!!requiredMessage || invalid || state !== 'ready'">
+  <details
+    class="hb-section location-section"
+    :open="!!requiredMessage || invalid || state !== 'ready'"
+  >
     <summary class="hb-section__summary">
-      <span class="hb-section__label">{{ multi ? t('location.orderLabel') : t('location.singleLabel') }}</span>
+      <span class="hb-section__label">{{
+        multi ? t('location.orderLabel') : t('location.singleLabel')
+      }}</span>
       <Icon name="chev" class="hb-section__chev" />
     </summary>
     <div class="hb-section__content">
@@ -46,12 +51,17 @@ const requiredId = 'order-location-required';
           class="order-location"
           :options="options"
           :label="multi ? t('location.orderLabel') : t('location.singleLabel')"
-          :described-by="[multi ? helpId : '', requiredMessage ? requiredId : ''].filter(Boolean).join(' ') || undefined"
+          :described-by="
+            [multi ? helpId : '', requiredMessage ? requiredId : ''].filter(Boolean).join(' ') ||
+            undefined
+          "
           :invalid="!!requiredMessage || invalid"
         />
         <p v-if="multi" :id="helpId" class="muted help">{{ t('location.orderHelp') }}</p>
       </template>
-      <p v-if="requiredMessage" :id="requiredId" class="required" role="alert">{{ requiredMessage }}</p>
+      <p v-if="requiredMessage" :id="requiredId" class="required" role="alert">
+        {{ requiredMessage }}
+      </p>
     </div>
   </details>
 </template>

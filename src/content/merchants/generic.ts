@@ -43,7 +43,10 @@ const SHORT_NUMBER = new RegExp(
  * What makes the « N° » that follows something else than an order. On the same line only (see `pageText`): a link
  * « Suivre mon colis » says nothing of the order number below it.
  */
-const NOT_AN_ORDER = new RegExp(String.raw`(?<!\p{L})(?:${SHORT_ORDER_LABELS.notAnOrder.join('|')})[.:]? ?$`, 'iu');
+const NOT_AN_ORDER = new RegExp(
+  String.raw`(?<!\p{L})(?:${SHORT_ORDER_LABELS.notAnOrder.join('|')})[.:]? ?$`,
+  'iu',
+);
 const SHORT_DATE = new RegExp(String.raw`^\s?[-–|,·]?\s?${SHORT_ORDER_LABELS.date}\s(?=\d)`, 'i');
 
 /** Labels written before the order date, per language: the date is read with the month names of that language. */
@@ -71,12 +74,16 @@ const TOTAL_LABELS: Readonly<Record<PageLanguage, string>> = {
 /** Read only on a page with one order number and no amount at a full label (issue #227). */
 const SHORT_TOTAL_LABELS = { fr: SHORT_ORDER_LABELS.total } as const;
 const CUR = '(?:€|\\$|£|EUR|USD|GBP)';
-const TOTAL_TAIL = new RegExp(`^(?:\\s*\\([^)]{0,30}\\)|\\s+ttc\\b)?\\s*:?\\s*((?:${CUR}\\s*)?\\d(?:[\\d.,\\s]*\\d)?\\s*(?:${CUR})?)`, 'i');
+const TOTAL_TAIL = new RegExp(
+  `^(?:\\s*\\([^)]{0,30}\\)|\\s+ttc\\b)?\\s*:?\\s*((?:${CUR}\\s*)?\\d(?:[\\d.,\\s]*\\d)?\\s*(?:${CUR})?)`,
+  'i',
+);
 
 /** Next sibling a reader sees: comments and blanks are skipped, a `<br>` is not. */
 function nextVisible(node: Node): Node | null {
   let next = node.nextSibling;
-  while (next && (next.nodeType === 8 || (next.nodeType === 3 && !cleanText(next.nodeValue ?? '')))) next = next.nextSibling;
+  while (next && (next.nodeType === 8 || (next.nodeType === 3 && !cleanText(next.nodeValue ?? ''))))
+    next = next.nextSibling;
   return next;
 }
 
@@ -131,22 +138,30 @@ interface ShortNumber {
 /** Date written right after a short number: « Le 12/03/2026 ». */
 function shortDateOf(after: string): string | null {
   const label = SHORT_DATE.exec(after)?.[0];
-  return label === undefined ? null : parseOrderDate(after.slice(label.length, label.length + 40), 'fr', 'DMY');
+  return label === undefined
+    ? null
+    : parseOrderDate(after.slice(label.length, label.length + 40), 'fr', 'DMY');
 }
 
 /** Numbers next to the short label, in page order, without those that name something else than an order. */
 function shortNumbersOf(text: string, doc: Document): ShortNumber[] {
   const titles = new Set(
-    Array.from(doc.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"]'), (el) => cleanText(el.textContent ?? '')),
+    Array.from(doc.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"]'), (el) =>
+      cleanText(el.textContent ?? ''),
+    ),
   );
   const all = [...text.matchAll(SHORT_NUMBER)];
   return all.flatMap((m, i) => {
     const id = m[1] ?? '';
-    if (!/\d/.test(id) || NOT_AN_ORDER.test(text.slice(Math.max(0, m.index - 20), m.index))) return [];
+    if (!/\d/.test(id) || NOT_AN_ORDER.test(text.slice(Math.max(0, m.index - 20), m.index)))
+      return [];
     const end = m.index + m[0].length;
     const after = text.slice(end, Math.min(all[i + 1]?.index ?? Infinity, end + 120));
     const date = shortDateOf(after);
-    const isOrder = date !== null || titles.has(cleanText(m[0])) || amountsOf(after, SHORT_TOTAL_LABELS).length > 0;
+    const isOrder =
+      date !== null ||
+      titles.has(cleanText(m[0])) ||
+      amountsOf(after, SHORT_TOTAL_LABELS).length > 0;
     return [{ id, date, isOrder }];
   });
 }
@@ -184,10 +199,13 @@ function orderDateOf(text: string, doc: Document): string | null {
 function totalOf(text: string, short: boolean): { amount: number; currency: string } | null {
   const seen = amountsOf(text, TOTAL_LABELS);
   const amounts = seen.length === 0 && short ? amountsOf(text, SHORT_TOTAL_LABELS) : seen;
-  return amounts.length === 1 ? amounts[0] ?? null : null;
+  return amounts.length === 1 ? (amounts[0] ?? null) : null;
 }
 
-function amountsOf(text: string, byLanguage: Partial<Record<PageLanguage, string>>): { amount: number; currency: string }[] {
+function amountsOf(
+  text: string,
+  byLanguage: Partial<Record<PageLanguage, string>>,
+): { amount: number; currency: string }[] {
   const seen = new Map<string, { amount: number; currency: string }>();
   for (const [lang, labels] of Object.entries(byLanguage) as [PageLanguage, string][]) {
     for (const m of text.matchAll(new RegExp(`(?<![\\p{L}-])(?:${labels})(?!\\p{L})`, 'giu'))) {
@@ -247,33 +265,54 @@ function documentsOf(doc: Document, pageUrl: URL, orderNumber: string | null): D
 const found = (value: string | null, selector: string): Field<string> =>
   value === null ? NOT_FOUND : { value, selector };
 
-type Read = Pick<DetectedPurchase, 'orderNumber' | 'orderDate' | 'documents'> & { total: NonNullable<DetectedPurchase['total']> };
+type Read = Pick<DetectedPurchase, 'orderNumber' | 'orderDate' | 'documents'> & {
+  total: NonNullable<DetectedPurchase['total']>;
+};
 
 /**
  * Both label formats count together. Without a full label, several short numbers are also orders when a single one
  * is known to be, or when the page links several invoices.
  */
-function hasSeveralOrders(full: string[], shorts: ShortNumber[], doc: Document, pageUrl: URL): boolean {
+function hasSeveralOrders(
+  full: string[],
+  shorts: ShortNumber[],
+  doc: Document,
+  pageUrl: URL,
+): boolean {
   const orders = shorts.filter((s) => s.isOrder).map((s) => s.id);
   if (distinct([...full, ...orders]) > 1) return true;
   if (full.length > 0 || distinct(shorts.map((s) => s.id)) < 2) return false;
-  return orders.length > 0 || documentsOf(doc, pageUrl, null).filter((d) => d.kind === 'invoice').length > 1;
+  return (
+    orders.length > 0 ||
+    documentsOf(doc, pageUrl, null).filter((d) => d.kind === 'invoice').length > 1
+  );
 }
 
 /** Several orders on the page (issue #227): nothing is read, an invoice could belong to any of them. */
 function read(doc: Document, pageUrl: URL): Read {
   const text = pageText(doc);
   const numbers = orderNumbersOf(text);
-  const nothing: Read = { orderNumber: NOT_FOUND, orderDate: NOT_FOUND, total: NOT_FOUND, documents: [] };
+  const nothing: Read = {
+    orderNumber: NOT_FOUND,
+    orderDate: NOT_FOUND,
+    total: NOT_FOUND,
+    documents: [],
+  };
   const shorts = shortNumbersOf(text, doc);
   if (hasSeveralOrders(numbers, shorts, doc, pageUrl)) return nothing;
   const short = numbers.length === 0 ? shortOrderOf(shorts) : null;
   const total = totalOf(text, numbers.length === 1 || short !== null);
   // A short label needs a second clue of an order: an amount or an invoice.
-  const confirmed = short && (total || documentsOf(doc, pageUrl, null).some((d) => d.kind === 'invoice')) ? short : null;
+  const confirmed =
+    short && (total || documentsOf(doc, pageUrl, null).some((d) => d.kind === 'invoice'))
+      ? short
+      : null;
   const orderNumber = numbers[0] ?? confirmed?.number ?? null;
   return {
-    orderNumber: found(orderNumber, confirmed ? 'text:short-order-label' : 'text:order-number-label'),
+    orderNumber: found(
+      orderNumber,
+      confirmed ? 'text:short-order-label' : 'text:order-number-label',
+    ),
     orderDate: found(orderDateOf(text, doc) ?? confirmed?.date ?? null, 'text:order-date-label'),
     total: total ? { value: total, selector: 'text:total-label' } : NOT_FOUND,
     documents: documentsOf(doc, pageUrl, orderNumber),

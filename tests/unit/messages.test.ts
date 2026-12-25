@@ -60,13 +60,21 @@ describe('router: forged kind refused before any HomeBox call (007, Q-U3)', () =
   it('import/start with an unknown kind → BAD_MESSAGE and the handler is never reached', async () => {
     fakeBrowser.reset();
     const BASE = 'chrome-extension://abcdefghijklmnop/';
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => BASE + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => BASE + p.replace(/^\//, ''),
+    );
     const handler = vi.fn(async () => ({ ok: true as const, value: [] }));
     register('import/start', handler);
     const sender = { id: fakeBrowser.runtime.id, url: `${BASE}popup.html` };
-    expect(await dispatch(start([doc({ kind: 'foo' })]), sender)).toEqual({ ok: false, error: 'BAD_MESSAGE' });
+    expect(await dispatch(start([doc({ kind: 'foo' })]), sender)).toEqual({
+      ok: false,
+      error: 'BAD_MESSAGE',
+    });
     expect(handler).not.toHaveBeenCalled();
-    expect(await dispatch(start([doc({ kind: 'manual' })]), sender)).toEqual({ ok: true, value: [] });
+    expect(await dispatch(start([doc({ kind: 'manual' })]), sender)).toEqual({
+      ok: true,
+      value: [],
+    });
   });
 });
 
@@ -129,13 +137,23 @@ describe('messages: warranty validation on import/start (011, Q-U11)', () => {
 
   it('a draft from before the feature (no warranty) is still accepted', () => {
     // ADAPTED (016): with the target instance.
-    expect(isMessage({ type: 'import/start', instanceId: 'inst-a', tabId: 1, manualFiles: [], drafts: [draft()] })).toBe(true);
+    expect(
+      isMessage({
+        type: 'import/start',
+        instanceId: 'inst-a',
+        tabId: 1,
+        manualFiles: [],
+        drafts: [draft()],
+      }),
+    ).toBe(true);
   });
 
   it('router: an invalid warranty → BAD_MESSAGE and no HomeBox call', async () => {
     fakeBrowser.reset();
     const BASE = 'chrome-extension://abcdefghijklmnop/';
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => BASE + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => BASE + p.replace(/^\//, ''),
+    );
     const createEntity = vi.fn();
     const updateEntity = vi.fn();
     const handler = vi.fn(async () => {
@@ -164,25 +182,34 @@ describe('messages: session/* and update/* (013, M-2, M-3)', () => {
     expect(isMessage({ type: 'session/set-policy', policy })).toBe(true);
   });
 
-  it.each(['never', 'idle-30m', 42, undefined, null, ''])('session/set-policy refuses policy = %j (M-2)', (policy) => {
-    expect(isMessage({ type: 'session/set-policy', policy })).toBe(false);
-  });
+  it.each(['never', 'idle-30m', 42, undefined, null, ''])(
+    'session/set-policy refuses policy = %j (M-2)',
+    (policy) => {
+      expect(isMessage({ type: 'session/set-policy', policy })).toBe(false);
+    },
+  );
 
   it('session/set-policy without policy is refused', () => {
     expect(isMessage({ type: 'session/set-policy' })).toBe(false);
   });
 
-  it.each(['1.0.0/../x', '', '1.2.3.4.5', 'v0.4.0', 42, undefined])('update/dismiss refuses version = %j (M-3)', (version) => {
-    expect(isMessage({ type: 'update/dismiss', version })).toBe(false);
-  });
+  it.each(['1.0.0/../x', '', '1.2.3.4.5', 'v0.4.0', 42, undefined])(
+    'update/dismiss refuses version = %j (M-3)',
+    (version) => {
+      expect(isMessage({ type: 'update/dismiss', version })).toBe(false);
+    },
+  );
 
   it('update/dismiss accepts a version', () => {
     expect(isMessage({ type: 'update/dismiss', version: '0.4.0' })).toBe(true);
   });
 
-  it.each(['session/open', 'session/get-policy', 'update/state', 'update/apply'])('%s is accepted without parameter', (type) => {
-    expect(isMessage({ type })).toBe(true);
-  });
+  it.each(['session/open', 'session/get-policy', 'update/state', 'update/apply'])(
+    '%s is accepted without parameter',
+    (type) => {
+      expect(isMessage({ type })).toBe(true);
+    },
+  );
 
   it('the six types exist; the new response types declare no secret, address or activity timestamp (M-4)', () => {
     const source = readFileSync(resolve(__dirname, '../../src/shared/messages.ts'), 'utf8');
@@ -199,11 +226,15 @@ describe('messages: session/* and update/* (013, M-2, M-3)', () => {
     }
     const types = readFileSync(resolve(__dirname, '../../src/shared/types.ts'), 'utf8');
     const policy = readFileSync(resolve(__dirname, '../../src/shared/lock-policy.ts'), 'utf8');
-    const block = (text: string, start: string) => text.slice(text.indexOf(start), text.indexOf('}', text.indexOf(start)) + 1);
+    const block = (text: string, start: string) =>
+      text.slice(text.indexOf(start), text.indexOf('}', text.indexOf(start)) + 1);
     const declared = [
       block(types, 'interface UpdateStateView'),
       block(policy, 'interface LockSettings'),
-      source.slice(source.indexOf('type UpdateApplyResult'), source.indexOf(';', source.indexOf('type UpdateApplyResult'))),
+      source.slice(
+        source.indexOf('type UpdateApplyResult'),
+        source.indexOf(';', source.indexOf('type UpdateApplyResult')),
+      ),
     ];
     for (const decl of declared) {
       expect(decl.length).toBeGreaterThan(10);
@@ -213,7 +244,10 @@ describe('messages: session/* and update/* (013, M-2, M-3)', () => {
 });
 
 describe('messages: tag/list and drafts[].tags on import/start (014, Q-U6)', () => {
-  const withTags = (tags: unknown) => ({ ...start([invoice]), drafts: [{ ...draft(), documents: [invoice], tags }] });
+  const withTags = (tags: unknown) => ({
+    ...start([invoice]),
+    drafts: [{ ...draft(), documents: [invoice], tags }],
+  });
   const withoutTags = () => start([invoice]);
 
   // ADAPTED (016): the only parameter is the target instance.
@@ -227,7 +261,9 @@ describe('messages: tag/list and drafts[].tags on import/start (014, Q-U6)', () 
     expect(isMessage(withTags([]))).toBe(true);
     expect(isMessage(withTags([{ name: 'Amazon' }]))).toBe(true);
     expect(isMessage(withTags([{ name: 'Amazon', id: 't1' }]))).toBe(true);
-    expect(isMessage(withTags([{ name: 'Amazon', id: 't1' }, { name: 'Informatique' }]))).toBe(true);
+    expect(isMessage(withTags([{ name: 'Amazon', id: 't1' }, { name: 'Informatique' }]))).toBe(
+      true,
+    );
   });
 
   it.each([
@@ -248,20 +284,28 @@ describe('messages: tag/list and drafts[].tags on import/start (014, Q-U6)', () 
   });
 
   it('50 tags are accepted', () => {
-    expect(isMessage(withTags(Array.from({ length: 50 }, (_, i) => ({ name: `Tag ${i}` }))))).toBe(true);
+    expect(isMessage(withTags(Array.from({ length: 50 }, (_, i) => ({ name: `Tag ${i}` }))))).toBe(
+      true,
+    );
   });
 });
 
 describe('messages: duplicate/check validator unchanged (015, Q-U5)', () => {
   // ADAPTED (016): duplicate/check names its target instance (shape only).
-  const check = (over: Record<string, unknown>) => ({ type: 'duplicate/check', instanceId: 'inst-a', ...over });
+  const check = (over: Record<string, unknown>) => ({
+    type: 'duplicate/check',
+    instanceId: 'inst-a',
+    ...over,
+  });
 
   it('accepts an empty order number (product without an order number, FR-003)', () => {
     expect(isMessage(check({ orderNumber: '', name: 'Câble USB-C 2 m noir' }))).toBe(true);
   });
 
   it('accepts a non-empty order number', () => {
-    expect(isMessage(check({ orderNumber: '999-0000000-0000001', name: 'Câble USB-C 2 m noir' }))).toBe(true);
+    expect(
+      isMessage(check({ orderNumber: '999-0000000-0000001', name: 'Câble USB-C 2 m noir' })),
+    ).toBe(true);
   });
 
   it.each([
@@ -280,7 +324,11 @@ describe('messages: instanceId is required on the messages that contact HomeBox 
   const valid = {
     'location/list': { type: 'location/list' },
     'tag/list': { type: 'tag/list' },
-    'duplicate/check': { type: 'duplicate/check', orderNumber: '999-0000000-0000001', name: 'Câble USB-C 2 m noir' },
+    'duplicate/check': {
+      type: 'duplicate/check',
+      orderNumber: '999-0000000-0000001',
+      name: 'Câble USB-C 2 m noir',
+    },
     'import/start': { type: 'import/start', tabId: 1, manualFiles: [], drafts: [] },
   } as const;
 
@@ -292,26 +340,43 @@ describe('messages: instanceId is required on the messages that contact HomeBox 
     expect(isMessage({ ...base, instanceId: 'migrated' })).toBe(true);
   });
 
-  it.each(Object.keys(valid))('%s: refused without instanceId, empty, 65 characters, a number, null', (type) => {
-    const base = valid[type as keyof typeof valid];
-    expect(isMessage(base)).toBe(false);
-    for (const instanceId of ['', 'x'.repeat(65), 42, null, {}]) expect(isMessage({ ...base, instanceId })).toBe(false);
-  });
+  it.each(Object.keys(valid))(
+    '%s: refused without instanceId, empty, 65 characters, a number, null',
+    (type) => {
+      const base = valid[type as keyof typeof valid];
+      expect(isMessage(base)).toBe(false);
+      for (const instanceId of ['', 'x'.repeat(65), 42, null, {}])
+        expect(isMessage({ ...base, instanceId })).toBe(false);
+    },
+  );
 
   it('import/retry is unchanged: no target in the message (FR-018)', () => {
     expect(isMessage({ type: 'import/retry', pendingId: 'p1' })).toBe(true);
-    expect(isMessage({ type: 'import/retry', pendingId: 'p1', manualFiles: [], location: null })).toBe(true);
+    expect(
+      isMessage({ type: 'import/retry', pendingId: 'p1', manualFiles: [], location: null }),
+    ).toBe(true);
   });
 
   it('router: location/list without instanceId → BAD_MESSAGE, the handler is never reached', async () => {
     fakeBrowser.reset();
     const BASE = 'chrome-extension://abcdefghijklmnop/';
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => BASE + p.replace(/^\//, ''));
-    const handler = vi.fn(async () => ({ ok: true as const, value: { locations: [], lastUsedId: null } }));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => BASE + p.replace(/^\//, ''),
+    );
+    const handler = vi.fn(async () => ({
+      ok: true as const,
+      value: { locations: [], lastUsedId: null },
+    }));
     register('location/list', handler);
     const sender = { id: fakeBrowser.runtime.id, url: `${BASE}popup.html` };
-    expect(await dispatch({ type: 'location/list' }, sender)).toEqual({ ok: false, error: 'BAD_MESSAGE' });
-    expect(await dispatch({ type: 'location/list', instanceId: '' }, sender)).toEqual({ ok: false, error: 'BAD_MESSAGE' });
+    expect(await dispatch({ type: 'location/list' }, sender)).toEqual({
+      ok: false,
+      error: 'BAD_MESSAGE',
+    });
+    expect(await dispatch({ type: 'location/list', instanceId: '' }, sender)).toEqual({
+      ok: false,
+      error: 'BAD_MESSAGE',
+    });
     expect(handler).not.toHaveBeenCalled();
   });
 });
@@ -337,7 +402,11 @@ describe('messages: instance/* and session/change-passphrase (016, Q-U6, T051)',
     'instance/rename': { type: 'instance/rename', instanceId: 'inst-b', name: 'Atelier' },
     'instance/test': { type: 'instance/test', instanceId: 'inst-b' },
     'instance/delete': { type: 'instance/delete', instanceId: 'inst-b' },
-    'session/change-passphrase': { type: 'session/change-passphrase', current: PASSPHRASE_VALUE, next: NEXT_PASS },
+    'session/change-passphrase': {
+      type: 'session/change-passphrase',
+      current: PASSPHRASE_VALUE,
+      next: NEXT_PASS,
+    },
   } as const;
   type Type = keyof typeof valid;
   const types = Object.keys(valid) as Type[];
@@ -362,14 +431,25 @@ describe('messages: instance/* and session/change-passphrase (016, Q-U6, T051)',
     }
   });
 
-  it.each(types.filter((t) => 'instanceId' in valid[t]))('%s: refused with an empty or too long instanceId', (type) => {
-    for (const instanceId of ['', 'x'.repeat(65), null]) expect(isMessage({ ...valid[type], instanceId })).toBe(false);
-  });
+  it.each(types.filter((t) => 'instanceId' in valid[t]))(
+    '%s: refused with an empty or too long instanceId',
+    (type) => {
+      for (const instanceId of ['', 'x'.repeat(65), null])
+        expect(isMessage({ ...valid[type], instanceId })).toBe(false);
+    },
+  );
 });
 
 describe('messages: config/save and config/test are withdrawn (016, US4, T079)', () => {
   it('neither is a valid message type any more (replaced by instance/update and instance/test)', () => {
-    expect(isMessage({ type: 'config/save', baseUrl: 'https://homebox.example.com', apiKey: 'hb_xxxxxxxx', passphrase: PASSPHRASE_VALUE })).toBe(false);
+    expect(
+      isMessage({
+        type: 'config/save',
+        baseUrl: 'https://homebox.example.com',
+        apiKey: 'hb_xxxxxxxx',
+        passphrase: PASSPHRASE_VALUE,
+      }),
+    ).toBe(false);
     expect(isMessage({ type: 'config/test' })).toBe(false);
   });
 
@@ -390,7 +470,16 @@ describe('messages: template/* and drafts[].template on import/start (018, Q-U2,
     insured: true,
     manufacturer: 'Éditions Exemple',
     modelNumber: '',
-    fields: [{ type: 'text', kind: 'text', name: 'Auteur', textValue: 'Jane Doe', numberValue: 0, booleanValue: false }],
+    fields: [
+      {
+        type: 'text',
+        kind: 'text',
+        name: 'Auteur',
+        textValue: 'Jane Doe',
+        numberValue: 0,
+        booleanValue: false,
+      },
+    ],
     ...over,
   });
   const fieldOf = (over: Record<string, unknown>) => ({
@@ -419,21 +508,34 @@ describe('messages: template/* and drafts[].template on import/start (018, Q-U2,
   });
 
   it('template/get: templateId string of 1 to 64 characters', () => {
-    expect(isMessage({ type: 'template/get', instanceId: 'inst-a', templateId: 'tpl-1' })).toBe(true);
-    expect(isMessage({ type: 'template/get', instanceId: 'inst-a', templateId: 'x'.repeat(64) })).toBe(true);
+    expect(isMessage({ type: 'template/get', instanceId: 'inst-a', templateId: 'tpl-1' })).toBe(
+      true,
+    );
+    expect(
+      isMessage({ type: 'template/get', instanceId: 'inst-a', templateId: 'x'.repeat(64) }),
+    ).toBe(true);
     expect(isMessage({ type: 'template/get', instanceId: 'inst-a', templateId: '' })).toBe(false);
-    expect(isMessage({ type: 'template/get', instanceId: 'inst-a', templateId: 'x'.repeat(65) })).toBe(false);
+    expect(
+      isMessage({ type: 'template/get', instanceId: 'inst-a', templateId: 'x'.repeat(65) }),
+    ).toBe(false);
     expect(isMessage({ type: 'template/get', templateId: 'tpl-1' })).toBe(false);
   });
 
   it('template/check: 1 to 50 distinct refs with a 64-hex fingerprint', () => {
-    const refs = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `tpl-${i}`, fingerprint: FP }));
-    const check = (r: unknown) => isMessage({ type: 'template/check', instanceId: 'inst-a', refs: r });
+    const refs = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `tpl-${i}`, fingerprint: FP }));
+    const check = (r: unknown) =>
+      isMessage({ type: 'template/check', instanceId: 'inst-a', refs: r });
     expect(check(refs(1))).toBe(true);
     expect(check(refs(50))).toBe(true);
     expect(check(refs(0))).toBe(false);
     expect(check(refs(51))).toBe(false);
-    expect(check([{ id: 'tpl-1', fingerprint: FP }, { id: 'tpl-1', fingerprint: FP }])).toBe(false);
+    expect(
+      check([
+        { id: 'tpl-1', fingerprint: FP },
+        { id: 'tpl-1', fingerprint: FP },
+      ]),
+    ).toBe(false);
     expect(check([{ id: 'tpl-1', fingerprint: 'a'.repeat(63) }])).toBe(false);
     expect(check([{ id: 'tpl-1', fingerprint: 'g'.repeat(64) }])).toBe(false);
     expect(check([{ id: '', fingerprint: FP }])).toBe(false);
@@ -442,7 +544,8 @@ describe('messages: template/* and drafts[].template on import/start (018, Q-U2,
   });
 
   it('template/set-default: templateId string of 1 to 64 characters or null', () => {
-    const set = (templateId: unknown) => isMessage({ type: 'template/set-default', instanceId: 'inst-a', templateId });
+    const set = (templateId: unknown) =>
+      isMessage({ type: 'template/set-default', instanceId: 'inst-a', templateId });
     expect(set('tpl-1')).toBe(true);
     expect(set(null)).toBe(true);
     expect(set('')).toBe(false);
@@ -468,19 +571,63 @@ describe('messages: template/* and drafts[].template on import/start (018, Q-U2,
     ['101 fields', { fields: Array.from({ length: 101 }, () => fieldOf({})) }],
     ['unknown kind', { fields: [fieldOf({ kind: 'color' })] }],
     ['textValue of 501 characters', { fields: [fieldOf({ textValue: 'x'.repeat(501) })] }],
-    ['textValue of 251 accented characters (502 bytes)', { fields: [fieldOf({ textValue: 'é'.repeat(251) })] }],
-    ['field name of 128 accented characters (256 bytes)', { fields: [fieldOf({ name: 'é'.repeat(128) })] }],
-    ['non-integer numberValue', { fields: [fieldOf({ kind: 'number', type: 'number', textValue: '1.5', numberValue: 1.5 })] }],
-    ['unsafe numberValue', { fields: [fieldOf({ kind: 'number', type: 'number', textValue: String(2 ** 53), numberValue: 2 ** 53 })] }],
+    [
+      'textValue of 251 accented characters (502 bytes)',
+      { fields: [fieldOf({ textValue: 'é'.repeat(251) })] },
+    ],
+    [
+      'field name of 128 accented characters (256 bytes)',
+      { fields: [fieldOf({ name: 'é'.repeat(128) })] },
+    ],
+    [
+      'non-integer numberValue',
+      { fields: [fieldOf({ kind: 'number', type: 'number', textValue: '1.5', numberValue: 1.5 })] },
+    ],
+    [
+      'unsafe numberValue',
+      {
+        fields: [
+          fieldOf({
+            kind: 'number',
+            type: 'number',
+            textValue: String(2 ** 53),
+            numberValue: 2 ** 53,
+          }),
+        ],
+      },
+    ],
     ['empty type', { fields: [fieldOf({ type: '' })] }],
     ['type of 33 characters', { fields: [fieldOf({ type: 'x'.repeat(33), kind: 'unknown' })] }],
     ['empty field name', { fields: [fieldOf({ name: '' })] }],
     ['non-boolean booleanValue', { fields: [fieldOf({ booleanValue: 'true' })] }],
-    ['number 5 / 6', { fields: [fieldOf({ kind: 'number', type: 'number', textValue: '5', numberValue: 6 })] }],
-    ['number empty / 3', { fields: [fieldOf({ kind: 'number', type: 'number', textValue: '', numberValue: 3 })] }],
-    ['boolean true / false', { fields: [fieldOf({ kind: 'boolean', type: 'boolean', textValue: 'true', booleanValue: false })] }],
-    ['boolean oui', { fields: [fieldOf({ kind: 'boolean', type: 'boolean', textValue: 'oui', booleanValue: true })] }],
-    ['time 2026-02-30', { fields: [fieldOf({ kind: 'time', type: 'time', textValue: '2026-02-30' })] }],
+    [
+      'number 5 / 6',
+      { fields: [fieldOf({ kind: 'number', type: 'number', textValue: '5', numberValue: 6 })] },
+    ],
+    [
+      'number empty / 3',
+      { fields: [fieldOf({ kind: 'number', type: 'number', textValue: '', numberValue: 3 })] },
+    ],
+    [
+      'boolean true / false',
+      {
+        fields: [
+          fieldOf({ kind: 'boolean', type: 'boolean', textValue: 'true', booleanValue: false }),
+        ],
+      },
+    ],
+    [
+      'boolean oui',
+      {
+        fields: [
+          fieldOf({ kind: 'boolean', type: 'boolean', textValue: 'oui', booleanValue: true }),
+        ],
+      },
+    ],
+    [
+      'time 2026-02-30',
+      { fields: [fieldOf({ kind: 'time', type: 'time', textValue: '2026-02-30' })] },
+    ],
   ])('import/start: template with %s → refused', (_label, over) => {
     expect(isMessage(withTemplate(choice(over)))).toBe(false);
   });
@@ -490,12 +637,24 @@ describe('messages: template/* and drafts[].template on import/start (018, Q-U2,
     ['number 320', { kind: 'number', type: 'number', textValue: '320', numberValue: 320 }],
     ['number -4', { kind: 'number', type: 'number', textValue: '-4', numberValue: -4 }],
     ['boolean true', { kind: 'boolean', type: 'boolean', textValue: 'true', booleanValue: true }],
-    ['boolean false', { kind: 'boolean', type: 'boolean', textValue: 'false', booleanValue: false }],
+    [
+      'boolean false',
+      { kind: 'boolean', type: 'boolean', textValue: 'false', booleanValue: false },
+    ],
     ['time 2026-11-01', { kind: 'time', type: 'time', textValue: '2026-11-01' }],
     ['time empty', { kind: 'time', type: 'time', textValue: '' }],
-    ['text of 250 accented characters (500 bytes)', { kind: 'text', type: 'text', textValue: 'é'.repeat(250) }],
-    ['text name of 127 accented characters (254 bytes)', { kind: 'text', type: 'text', name: 'é'.repeat(127), textValue: 'x' }],
-    ['unknown', { kind: 'unknown', type: 'color', textValue: 'rouge', numberValue: 3, booleanValue: true }],
+    [
+      'text of 250 accented characters (500 bytes)',
+      { kind: 'text', type: 'text', textValue: 'é'.repeat(250) },
+    ],
+    [
+      'text name of 127 accented characters (254 bytes)',
+      { kind: 'text', type: 'text', name: 'é'.repeat(127), textValue: 'x' },
+    ],
+    [
+      'unknown',
+      { kind: 'unknown', type: 'color', textValue: 'rouge', numberValue: 3, booleanValue: true },
+    ],
   ])('import/start: field %s → accepted', (_label, over) => {
     expect(isMessage(withTemplate(choice({ fields: [fieldOf(over)] })))).toBe(true);
   });
@@ -504,8 +663,24 @@ describe('messages: template/* and drafts[].template on import/start (018, Q-U2,
     expect(isMessage(withTemplate(choice(), { location: null }))).toBe(false);
     const noLocation = { ...draft(), template: choice() } as Record<string, unknown>;
     delete noLocation.location;
-    expect(isMessage({ type: 'import/start', instanceId: 'inst-a', tabId: 1, manualFiles: [], drafts: [noLocation] })).toBe(false);
-    expect(isMessage({ type: 'import/start', instanceId: 'inst-a', tabId: 1, manualFiles: [], drafts: [{ ...draft(), location: null }] })).toBe(true);
+    expect(
+      isMessage({
+        type: 'import/start',
+        instanceId: 'inst-a',
+        tabId: 1,
+        manualFiles: [],
+        drafts: [noLocation],
+      }),
+    ).toBe(false);
+    expect(
+      isMessage({
+        type: 'import/start',
+        instanceId: 'inst-a',
+        tabId: 1,
+        manualFiles: [],
+        drafts: [{ ...draft(), location: null }],
+      }),
+    ).toBe(true);
   });
 
   it('import/start: template null is refused (the key is absent without template)', () => {
@@ -513,14 +688,27 @@ describe('messages: template/* and drafts[].template on import/start (018, Q-U2,
   });
 
   it('import/start: tags accept noCreate true only', () => {
-    const tags = (t: unknown) => ({ type: 'import/start', instanceId: 'inst-a', tabId: 1, manualFiles: [], drafts: [{ ...draft(), tags: t }] });
+    const tags = (t: unknown) => ({
+      type: 'import/start',
+      instanceId: 'inst-a',
+      tabId: 1,
+      manualFiles: [],
+      drafts: [{ ...draft(), tags: t }],
+    });
     expect(isMessage(tags([{ name: 'Livres', id: 'tag-1', noCreate: true }]))).toBe(true);
     expect(isMessage(tags([{ name: 'Livres', id: 'tag-1', noCreate: false }]))).toBe(false);
     expect(isMessage(tags([{ name: 'Livres', id: 'tag-1', noCreate: 'yes' }]))).toBe(false);
   });
 
   it('import/start: a warranty of origin template is accepted', () => {
-    const warranty = { origin: 'template', expires: null, lifetime: true, details: 'Garantie éditeur', durationMonths: null, edited: false };
+    const warranty = {
+      origin: 'template',
+      expires: null,
+      lifetime: true,
+      details: 'Garantie éditeur',
+      durationMonths: null,
+      edited: false,
+    };
     expect(isMessage(withTemplate(choice(), { location: LOC, warranty }))).toBe(true);
   });
 });
@@ -552,7 +740,8 @@ describe('messages: order-fields/* and drafts[].orderFields on import/start (019
   });
 
   it('order-fields/set requires a valid instanceId and valid settings', () => {
-    const set = (settings: unknown, instanceId: unknown = 'inst-a') => isMessage({ type: 'order-fields/set', instanceId, settings });
+    const set = (settings: unknown, instanceId: unknown = 'inst-a') =>
+      isMessage({ type: 'order-fields/set', instanceId, settings });
     expect(set({ enabled: true, names: NAMES })).toBe(true);
     expect(set({ enabled: true, names: NAMES }, '')).toBe(false);
     expect(set({ enabled: true, names: { ...NAMES, merchant: 'a=b' } })).toBe(false);
@@ -563,7 +752,15 @@ describe('messages: order-fields/* and drafts[].orderFields on import/start (019
   });
 
   it('import/start without the key: validated exactly as before', () => {
-    expect(isMessage({ type: 'import/start', instanceId: 'inst-a', tabId: 1, manualFiles: [], drafts: [draft()] })).toBe(true);
+    expect(
+      isMessage({
+        type: 'import/start',
+        instanceId: 'inst-a',
+        tabId: 1,
+        manualFiles: [],
+        drafts: [draft()],
+      }),
+    ).toBe(true);
   });
 
   it('import/start: a valid draft with 3 fields → accepted; 1 field → accepted', () => {
@@ -604,13 +801,18 @@ describe('messages: order-fields/* and drafts[].orderFields on import/start (019
     expect(isMessage(withField(1, { value }))).toBe(false);
   });
 
-  it.each(['ftp://x.example', 'javascript:alert(1)'])('import/start: orderUrl %s → refused', (value) => {
-    expect(isMessage(withField(2, { value }))).toBe(false);
-  });
+  it.each(['ftp://x.example', 'javascript:alert(1)'])(
+    'import/start: orderUrl %s → refused',
+    (value) => {
+      expect(isMessage(withField(2, { value }))).toBe(false);
+    },
+  );
 
   it('import/start: the order number value must be exactly d.orderNumber (FR-010, SC-006)', () => {
     expect(isMessage(startWithFields(fields(), { orderNumber: null }))).toBe(false);
-    expect(isMessage(startWithFields(fields(), { orderNumber: '111-1111111-1111111' }))).toBe(false);
+    expect(isMessage(startWithFields(fields(), { orderNumber: '111-1111111-1111111' }))).toBe(
+      false,
+    );
     expect(isMessage(startWithFields(fields(), { orderNumber: NUMBER }))).toBe(true);
   });
 
@@ -622,11 +824,17 @@ describe('messages: order-fields/* and drafts[].orderFields on import/start (019
       insured: true,
       manufacturer: '',
       modelNumber: '',
-      fields: [{ type: 'text', kind: 'text', name, textValue: '', numberValue: 0, booleanValue: false }],
+      fields: [
+        { type: 'text', kind: 'text', name, textValue: '', numberValue: 0, booleanValue: false },
+      ],
     });
     const LOC = { id: 'loc-1', path: ['Maison'] };
-    expect(isMessage(startWithFields(fields(), { location: LOC, template: template('Order number ') }))).toBe(false);
-    expect(isMessage(startWithFields(fields(), { location: LOC, template: template('Auteur') }))).toBe(true);
+    expect(
+      isMessage(startWithFields(fields(), { location: LOC, template: template('Order number ') })),
+    ).toBe(false);
+    expect(
+      isMessage(startWithFields(fields(), { location: LOC, template: template('Auteur') })),
+    ).toBe(true);
   });
 
   it("'order-fields/names' is a validated message type", () => {

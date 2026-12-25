@@ -42,11 +42,9 @@ const ERROR_KEYS = {
   duplicate: 'orderFields.errors.duplicate',
   forbiddenChar: 'orderFields.errors.forbiddenChar',
 } as const;
-const byRole = <T,>(value: T): Record<OrderFieldRole, T> => ({
-  orderNumber: value,
-  merchant: value,
-  orderUrl: value,
-});
+function byRole<T>(value: T): Record<OrderFieldRole, T> {
+  return { orderNumber: value, merchant: value, orderUrl: value };
+}
 
 const enabled = ref(false);
 /** Names in the inputs; those read (empty at first use, with an example as placeholder) until the user changes them. */

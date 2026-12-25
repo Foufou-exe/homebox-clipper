@@ -8,7 +8,9 @@ const AMAZON_ENTRIES = MERCHANT_CATALOG.filter((e) => e.id.startsWith('amazon.')
 
 describe('MERCHANT_CATALOG (reduced view of AMAZON_STORES)', () => {
   it('same order, id, displayName, origin, status and defaultCurrency as the table', () => {
-    expect(AMAZON_ENTRIES.map((e) => [e.id, e.displayName, e.origin, e.status, e.defaultCurrency])).toEqual(
+    expect(
+      AMAZON_ENTRIES.map((e) => [e.id, e.displayName, e.origin, e.status, e.defaultCurrency]),
+    ).toEqual(
       AMAZON_STORES.map((s) => [s.id, s.displayName, s.origin, s.status, s.defaultCurrency]),
     );
   });
@@ -59,23 +61,29 @@ describe('storeForPageUrl: exact origin, never a suffix', () => {
 });
 
 describe('catalog.ts and stores.ts: pure data (source test)', () => {
-  it.each(['src/content/merchants/catalog.ts', 'src/content/merchants/amazon/stores.ts', 'src/content/merchants/declared/index.ts'])(
-    '%s: no DOM, network, storage or log access',
-    (file) => {
-      const source = readFileSync(resolve(__dirname, '../..', file), 'utf8');
-      expect(source).not.toMatch(
-        /\b(document|window|fetch|localStorage|chrome|browser|console)\b\s*[.(]/,
-      );
-      expect(source).not.toMatch(/from ['"]@\/platform/);
-      expect(source).not.toMatch(
-        /from ['"](?!\.{1,2}\/amazon\/stores'|\.\/declared'|\.\/[a-z-]+\.json'|\.\.\/catalog'|@\/shared\/merchant-ids')/,
-      );
-    },
-  );
+  it.each([
+    'src/content/merchants/catalog.ts',
+    'src/content/merchants/amazon/stores.ts',
+    'src/content/merchants/declared/index.ts',
+  ])('%s: no DOM, network, storage or log access', (file) => {
+    const source = readFileSync(resolve(__dirname, '../..', file), 'utf8');
+    expect(source).not.toMatch(
+      /\b(document|window|fetch|localStorage|chrome|browser|console)\b\s*[.(]/,
+    );
+    expect(source).not.toMatch(/from ['"]@\/platform/);
+    expect(source).not.toMatch(
+      /from ['"](?!\.{1,2}\/amazon\/stores'|\.\/declared'|\.\/[a-z-]+\.json'|\.\.\/catalog'|@\/shared\/merchant-ids')/,
+    );
+  });
 
   it('stores.ts imports nothing but the shared identifier type', () => {
-    const source = readFileSync(resolve(__dirname, '../../src/content/merchants/amazon/stores.ts'), 'utf8');
-    expect(source.match(/^import\s.*$/gm)).toEqual(["import type { AmazonStoreId } from '@/shared/merchant-ids';"]);
+    const source = readFileSync(
+      resolve(__dirname, '../../src/content/merchants/amazon/stores.ts'),
+      'utf8',
+    );
+    expect(source.match(/^import\s.*$/gm)).toEqual([
+      "import type { AmazonStoreId } from '@/shared/merchant-ids';",
+    ]);
   });
 
   it('src/shared does not depend on the merchant modules (M8)', () => {
@@ -86,7 +94,16 @@ describe('catalog.ts and stores.ts: pure data (source test)', () => {
 });
 
 describe('tagName: store brand proposed as a tag (014, Q-U9, E1)', () => {
-  const AMAZON_X8 = ['Amazon', 'Amazon', 'Amazon', 'Amazon', 'Amazon', 'Amazon', 'Amazon', 'Amazon'];
+  const AMAZON_X8 = [
+    'Amazon',
+    'Amazon',
+    'Amazon',
+    'Amazon',
+    'Amazon',
+    'Amazon',
+    'Amazon',
+    'Amazon',
+  ];
 
   it('the eight catalog entries carry the brand « Amazon »', () => {
     expect(AMAZON_ENTRIES.map((e) => e.tagName)).toEqual(AMAZON_X8);

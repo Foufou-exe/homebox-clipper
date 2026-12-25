@@ -2,7 +2,11 @@
 import { ref, useId } from 'vue';
 import type { ErrorCode } from '@/shared/errors';
 import type { DocumentRef } from '@/shared/types';
-import { DOCUMENT_KIND_KEYS, DOCUMENT_KIND_OPTIONS, canReplaceDetected } from '@/ui/document-kind-keys';
+import {
+  DOCUMENT_KIND_KEYS,
+  DOCUMENT_KIND_OPTIONS,
+  canReplaceDetected,
+} from '@/ui/document-kind-keys';
 import { t } from '@/ui/i18n';
 import { readPdf, type PickedDocument } from '@/ui/read-pdf';
 import ErrorBanner from './ErrorBanner.vue';
@@ -29,9 +33,17 @@ async function onChange(event: Event) {
   }
   const docId = props.fixedDocId ?? `manual-${Date.now()}-${counter++}`;
   emit('add', {
-    doc: { id: docId, origin: 'manual', kind: kind.value, label: file.name, size: file.size, pdfValid: true },
+    doc: {
+      id: docId,
+      origin: 'manual',
+      kind: kind.value,
+      label: file.name,
+      size: file.size,
+      pdfValid: true,
+    },
     file: { docId, filename: file.name, base64: result.base64 },
-    replaceDetected: props.allowReplace === true && canReplaceDetected(kind.value) && replaceDetected.value,
+    replaceDetected:
+      props.allowReplace === true && canReplaceDetected(kind.value) && replaceDetected.value,
   });
 }
 </script>
@@ -46,7 +58,9 @@ async function onChange(event: Event) {
       <template v-if="!fixedDocId">
         <label :for="`${id}-kind`" class="kind-label">{{ t('documents.kindShort') }}</label>
         <select :id="`${id}-kind`" v-model="kind" class="hb-input" :aria-describedby="`${id}-hint`">
-          <option v-for="k in DOCUMENT_KIND_OPTIONS" :key="k" :value="k">{{ t(DOCUMENT_KIND_KEYS[k].label) }}</option>
+          <option v-for="k in DOCUMENT_KIND_OPTIONS" :key="k" :value="k">
+            {{ t(DOCUMENT_KIND_KEYS[k].label) }}
+          </option>
         </select>
       </template>
       <label class="file hb-btn hb-btn--secondary">

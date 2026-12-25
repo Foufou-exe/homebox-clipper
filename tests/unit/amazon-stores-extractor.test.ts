@@ -15,7 +15,9 @@ const docAt = (html: string, url: string) => {
 
 describe('one extractor per store (registry)', () => {
   it('MERCHANTS = one extractor per store, in the order of the table', () => {
-    expect(MERCHANTS.map((m) => m.id).filter((id) => id.startsWith('amazon.'))).toEqual(AMAZON_STORES.map((s) => s.id));
+    expect(MERCHANTS.map((m) => m.id).filter((id) => id.startsWith('amazon.'))).toEqual(
+      AMAZON_STORES.map((s) => s.id),
+    );
   });
 
   it.each(AMAZON_STORES.map((s) => [s.id, s] as const))(

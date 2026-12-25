@@ -24,9 +24,13 @@ export async function extractWithLookups(
   fetchSameOrigin: typeof fetch,
 ): Promise<DetectedPurchase> {
   const purchase = merchant.extract(doc, pageUrl);
-  const documents = merchant.resolveDocuments(doc, pageUrl, fetchSameOrigin).catch(() => purchase.documents);
+  const documents = merchant
+    .resolveDocuments(doc, pageUrl, fetchSameOrigin)
+    .catch(() => purchase.documents);
   const products = merchant.resolveProductIdentifiers
-    ? merchant.resolveProductIdentifiers(purchase.products, fetchSameOrigin).catch(() => purchase.products)
+    ? merchant
+        .resolveProductIdentifiers(purchase.products, fetchSameOrigin)
+        .catch(() => purchase.products)
     : Promise.resolve(purchase.products);
   const [docs, prods] = await Promise.all([documents, products]);
   return { ...purchase, documents: docs, products: prods };

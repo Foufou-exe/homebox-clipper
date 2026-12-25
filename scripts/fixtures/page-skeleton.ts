@@ -9,7 +9,16 @@
 import { readFileSync } from 'node:fs';
 import { parseCapture } from './lib/dom';
 
-const SKIPPED = new Set(['script', 'style', 'noscript', 'template', 'head', 'title', 'meta', 'link']);
+const SKIPPED = new Set([
+  'script',
+  'style',
+  'noscript',
+  'template',
+  'head',
+  'title',
+  'meta',
+  'link',
+]);
 const SAFE_TOKEN = /^[A-Za-z][A-Za-z0-9_-]{0,60}$/;
 const SAFE_DATA = /^[a-z][A-Za-z0-9_-]{0,40}$/;
 const MAX_SHAPE = 40;
@@ -36,12 +45,16 @@ export function linkTemplate(href: string): string {
   const value = href.trim();
   if (value === '' || value.startsWith('#')) return '#';
   const scheme = /^([a-z][a-z0-9+.-]{0,15}):/i.exec(value)?.[1]?.toLowerCase();
-  if (scheme === 'mailto' || scheme === 'tel' || scheme === 'javascript' || scheme === 'data') return `${scheme}:`;
+  if (scheme === 'mailto' || scheme === 'tel' || scheme === 'javascript' || scheme === 'data')
+    return `${scheme}:`;
   const absolute = /^(?:[a-z][a-z0-9+.-]{0,15}:)?\/\//i.test(value);
   const rest = absolute ? value.replace(/^(?:[a-z][a-z0-9+.-]{0,15}:)?\/\/[^/?#]*/i, '') : value;
   const [pathAndQuery = ''] = rest.split('#');
   const [path = '', query = ''] = pathAndQuery.split('?');
-  const segments = path.split('/').filter((s, i) => i === 0 || s !== '').map((s) => (s === '' || keptSegment(s) ? s : '{id}'));
+  const segments = path
+    .split('/')
+    .filter((s, i) => i === 0 || s !== '')
+    .map((s) => (s === '' || keptSegment(s) ? s : '{id}'));
   const names = query
     .split('&')
     .map((p) => p.split('=')[0] ?? '')
@@ -68,7 +81,10 @@ function attributesPart(el: Element): string {
 
 function describe(el: Element): string {
   const tag = el.tagName.toLowerCase();
-  const classes = (el.getAttribute('class') ?? '').split(/\s+/).filter(Boolean).map((c) => (safeToken(c) ? c : '?'));
+  const classes = (el.getAttribute('class') ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((c) => (safeToken(c) ? c : '?'));
   const id = el.getAttribute('id');
   const idToken = id && !safeToken(id) ? '?' : id;
   let out = tag + classes.map((c) => `.${c}`).join('') + (id ? `#${idToken}` : '');
@@ -139,14 +155,18 @@ export function skeletonOf(html: string, options: SkeletonOptions = {}): Skeleto
 }
 
 function main(argv: string[]): number {
-  const input = argv.find((a, i) => !a.startsWith('--') && !['--root', '--max-depth'].includes(argv[i - 1] ?? ''));
+  const input = argv.find(
+    (a, i) => !a.startsWith('--') && !['--root', '--max-depth'].includes(argv[i - 1] ?? ''),
+  );
   const opt = (name: string) => {
     const i = argv.indexOf(name);
     return i === -1 ? undefined : argv[i + 1];
   };
   const depth = opt('--max-depth');
   if (!input || (depth !== undefined && !/^\d{1,3}$/.test(depth))) {
-    console.error('Usage: bun scripts/fixtures/page-skeleton.ts <capture.html> [--root <css>] [--max-depth <n>]');
+    console.error(
+      'Usage: bun scripts/fixtures/page-skeleton.ts <capture.html> [--root <css>] [--max-depth <n>]',
+    );
     return 2;
   }
   let html: string;
@@ -156,7 +176,10 @@ function main(argv: string[]): number {
     console.error('cannot read the capture');
     return 2;
   }
-  const result = skeletonOf(html, { root: opt('--root'), maxDepth: depth === undefined ? undefined : Number(depth) });
+  const result = skeletonOf(html, {
+    root: opt('--root'),
+    maxDepth: depth === undefined ? undefined : Number(depth),
+  });
   process.stdout.write(result.text);
   console.error(`elements=${result.elements} texts=${result.texts}`);
   return 0;

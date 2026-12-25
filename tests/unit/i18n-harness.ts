@@ -26,7 +26,9 @@ export function makeGetMessage(catalog: Record<string, string>) {
     const raw = catalog[key];
     if (raw === undefined) throw new Error(`Key missing from the catalog: ${key}`);
     const subs = substitutions === undefined ? [] : [substitutions].flat();
-    return raw.replace(/\$(\$|[1-9])/g, (_, g: string) => (g === '$' ? '$' : (subs[Number(g) - 1] ?? '')));
+    return raw.replace(/\$(\$|[1-9])/g, (_, g: string) =>
+      g === '$' ? '$' : (subs[Number(g) - 1] ?? ''),
+    );
   };
 }
 
@@ -63,4 +65,3 @@ export const IDENTICAL_OK = [
   'tags.settings.tag', // same word in both languages (014)
   'summary.instanceOption', // same format in both languages (016)
 ];
-

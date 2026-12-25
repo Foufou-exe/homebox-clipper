@@ -12,7 +12,8 @@ import type { TagOption, TemplateDetail, TemplateFieldKind, TemplateOption } fro
 export const MAX_TEMPLATE_FIELDS = 100;
 
 const KINDS: ReadonlySet<string> = new Set(['text', 'number', 'boolean', 'time']);
-const kindOf = (type: string): TemplateFieldKind => (KINDS.has(type) ? (type as TemplateFieldKind) : 'unknown');
+const kindOf = (type: string): TemplateFieldKind =>
+  KINDS.has(type) ? (type as TemplateFieldKind) : 'unknown';
 const str = (x: unknown): string => (typeof x === 'string' ? x : '');
 
 async function sha256Hex(text: string): Promise<string> {
@@ -58,7 +59,14 @@ function fingerprintOf(out: TemplateOut, tags: TagOption[]): Promise<string> {
     out.defaultWarrantyDetails ?? null,
     out.defaultLocation?.id ?? null,
     tags.map((t) => t.id).sort(byCodeUnit),
-    fields.map((f) => [f.id ?? null, f.type, f.name, f.textValue ?? '', f.numberValue ?? 0, f.booleanValue ?? false]),
+    fields.map((f) => [
+      f.id ?? null,
+      f.type,
+      f.name,
+      f.textValue ?? '',
+      f.numberValue ?? 0,
+      f.booleanValue ?? false,
+    ]),
   ];
   return sha256Hex(JSON.stringify(canonical));
 }
@@ -99,5 +107,10 @@ const compare = byCodeUnit;
 export function normalizeTemplateList(list: readonly TemplateSummary[]): TemplateOption[] {
   return list
     .map((t) => ({ id: t.id, name: t.name, description: t.description ?? '' }))
-    .sort((a, b) => compare(fold(a.name), fold(b.name)) || compare(fold(a.description), fold(b.description)) || compare(a.id, b.id));
+    .sort(
+      (a, b) =>
+        compare(fold(a.name), fold(b.name)) ||
+        compare(fold(a.description), fold(b.description)) ||
+        compare(a.id, b.id),
+    );
 }

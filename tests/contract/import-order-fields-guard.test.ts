@@ -9,7 +9,8 @@ import { draft } from './orchestrator-harness';
 
 /** Review T098: defense in depth, `orderFields` refused when the option is off for the target instance. */
 const EXT = 'chrome-extension://abcdefghijklmnop/';
-const call = (msg: unknown) => dispatch(msg, { id: fakeBrowser.runtime.id, url: `${EXT}popup.html` });
+const call = (msg: unknown) =>
+  dispatch(msg, { id: fakeBrowser.runtime.id, url: `${EXT}popup.html` });
 const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const ORDER = [{ role: 'orderNumber' as const, name: 'Order number', value: '123-456' }];
@@ -20,14 +21,22 @@ const start = (orderFields?: typeof ORDER) =>
     instanceId: 'inst-a',
     tabId: 5,
     manualFiles: [],
-    drafts: [draft({ name: 'A', documents: [], ...(orderFields ? { orderNumber: '123-456', orderFields } : {}) })],
+    drafts: [
+      draft({
+        name: 'A',
+        documents: [],
+        ...(orderFields ? { orderNumber: '123-456', orderFields } : {}),
+      }),
+    ],
   });
 
 describe('import/start: orderFields vs the instance setting', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
   beforeEach(() => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     vi.spyOn(configStore, 'getCredentials').mockResolvedValue(
       ok({ id: 'inst-a', baseUrl: 'https://homebox.example.com', apiKey: 'hb_xxxxxxxx' }),
     );

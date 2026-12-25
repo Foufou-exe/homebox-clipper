@@ -6,7 +6,9 @@ const VERSION = /^\d+(\.\d+){0,3}$/;
 const MAX_PART = 65_535;
 
 export function isVersion(x: unknown): x is string {
-  return typeof x === 'string' && VERSION.test(x) && x.split('.').every((p) => Number(p) <= MAX_PART);
+  return (
+    typeof x === 'string' && VERSION.test(x) && x.split('.').every((p) => Number(p) <= MAX_PART)
+  );
 }
 
 /** Numeric comparison part by part, missing parts = 0 (`1.2` = `1.2.0`); `null` if either is not a version. */

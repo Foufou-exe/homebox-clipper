@@ -27,10 +27,17 @@ export interface MerchantExtractor {
    */
   extractOrders?(doc: Document, pageUrl: URL): DetectedPurchase[];
   /** Resolves the real PDF URLs (e.g. the "Facture" menu). Same origin only. */
-  resolveDocuments(doc: Document, pageUrl: URL, fetchSameOrigin: typeof fetch): Promise<DocumentRef[]>;
+  resolveDocuments(
+    doc: Document,
+    pageUrl: URL,
+    fetchSameOrigin: typeof fetch,
+  ): Promise<DocumentRef[]>;
   /**
    * Spec 027, optional: reads the product page of each product (same origin only, no cookie) and returns the products
    * with `manufacturer` and `modelNumber`. Never throws; absent for a merchant that reads no product page.
    */
-  resolveProductIdentifiers?(products: readonly DetectedProduct[], fetchSameOrigin: typeof fetch): Promise<DetectedProduct[]>;
+  resolveProductIdentifiers?(
+    products: readonly DetectedProduct[],
+    fetchSameOrigin: typeof fetch,
+  ): Promise<DetectedProduct[]>;
 }

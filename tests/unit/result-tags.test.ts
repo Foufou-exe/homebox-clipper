@@ -27,7 +27,16 @@ const view = (p: PendingImport) =>
   mount(ResultView, {
     props: {
       pendings: [p],
-      instances: [{ id: 'inst-a', name: 'homebox.example.com', baseUrl: 'https://homebox.example.com', maskedKey: 'hb_••••a1b2', lastCheck: null, keyState: 'ready' }],
+      instances: [
+        {
+          id: 'inst-a',
+          name: 'homebox.example.com',
+          baseUrl: 'https://homebox.example.com',
+          maskedKey: 'hb_••••a1b2',
+          lastCheck: null,
+          keyState: 'ready',
+        },
+      ],
       running: false,
     },
   });
@@ -48,13 +57,16 @@ describe('ResultView: tags not added (FR-012)', () => {
     expect(w.text()).not.toContain('Tags non ajoutés');
   });
 
-  it.each(['TAG_FAILED', 'TAGS_UNAVAILABLE'] as const)('%s: translated message in fr then en, « Réessayer » offered', (code) => {
-    const w = view(pending({ error: code }));
-    expect(w.text()).toContain(fr[`error.${code}`]);
-    expect(w.findAll('button').some((b) => b.text() === fr['recovery.retry'])).toBe(true);
-    setTestLanguage('en');
-    const e = view(pending({ error: code }));
-    expect(e.text()).toContain(en[`error.${code}`]);
-    expect(e.text()).toContain('Tags not added: Informatique');
-  });
+  it.each(['TAG_FAILED', 'TAGS_UNAVAILABLE'] as const)(
+    '%s: translated message in fr then en, « Réessayer » offered',
+    (code) => {
+      const w = view(pending({ error: code }));
+      expect(w.text()).toContain(fr[`error.${code}`]);
+      expect(w.findAll('button').some((b) => b.text() === fr['recovery.retry'])).toBe(true);
+      setTestLanguage('en');
+      const e = view(pending({ error: code }));
+      expect(e.text()).toContain(en[`error.${code}`]);
+      expect(e.text()).toContain('Tags not added: Informatique');
+    },
+  );
 });

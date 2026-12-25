@@ -32,7 +32,10 @@ const LIST: CollectionList = {
 };
 const button = (w: VueWrapper, text: string) => w.findAll('button').find((b) => b.text() === text);
 async function mountOpen() {
-  const w = mount(CollectionField, { props: { instance: inst(), locked: false }, attachTo: document.body });
+  const w = mount(CollectionField, {
+    props: { instance: inst(), locked: false },
+    attachTo: document.body,
+  });
   await button(w, fr['collections.change']!)!.trigger('click');
   await flushPromises();
   return w;
@@ -83,7 +86,9 @@ describe('CollectionField: failures', () => {
   it('the displayed collection follows the setting of the view when the parent refreshes it', async () => {
     const w = mount(CollectionField, { props: { instance: inst(), locked: false } });
     expect(w.get('.current strong').text()).toBe(fr['collections.defaultOfKey']);
-    await w.setProps({ instance: inst({ collection: { chosen: ATELIER, seen: { ...ATELIER, several: true } } }) });
+    await w.setProps({
+      instance: inst({ collection: { chosen: ATELIER, seen: { ...ATELIER, several: true } } }),
+    });
     expect(w.get('.current strong').text()).toBe('Atelier');
     await w.setProps({ instance: inst({ collection: undefined }) });
     expect(w.get('.current strong').text()).toBe(fr['collections.defaultOfKey']);

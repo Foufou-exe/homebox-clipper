@@ -461,7 +461,9 @@ describe('options: managing the instances (016, US4, T081)', () => {
   const card = (w: VueWrapper, name: string) =>
     w.findAll('section[role="group"]').find((c) => c.get('h2').text() === name)!;
   const inCard = (w: VueWrapper, name: string, text: string) =>
-    card(w, name).findAll('button').find((b) => b.text() === text);
+    card(w, name)
+      .findAll('button')
+      .find((b) => b.text() === text);
 
   it('(a) « Renommer »: inline field + « Enregistrer le nom », instance/rename without passphrase', async () => {
     let current = view([inst(), B]);
@@ -480,7 +482,9 @@ describe('options: managing the instances (016, US4, T081)', () => {
     await field.setValue('Garage');
     await inCard(w, 'Atelier', fr['instances.saveName']!)!.trigger('click');
     await flushPromises();
-    expect(sent('instance/rename')).toEqual([{ type: 'instance/rename', instanceId: 'inst-b', name: 'Garage' }]);
+    expect(sent('instance/rename')).toEqual([
+      { type: 'instance/rename', instanceId: 'inst-b', name: 'Garage' },
+    ]);
     expect(JSON.stringify(sent('instance/rename'))).not.toMatch(/passphrase/);
     expect(card(w, 'Garage')).toBeDefined();
   });
@@ -513,7 +517,9 @@ describe('options: managing the instances (016, US4, T081)', () => {
     const w = await options();
     await inCard(w, 'Atelier', fr['instances.edit']!)!.trigger('click');
     const form = card(w, 'Atelier').get('form.instance-edit-form');
-    expect((form.get('input[name="baseUrl"]').element as HTMLInputElement).value).toBe('https://inventaire.example.org');
+    expect((form.get('input[name="baseUrl"]').element as HTMLInputElement).value).toBe(
+      'https://inventaire.example.org',
+    );
     expect(form.get('input[name="apiKey"]').attributes('placeholder')).toBe('hb_••••bbbb');
     expect(form.find('input[name="confirmation"]').exists()).toBe(false);
     await form.get('input[name="passphrase"]').setValue(PASSPHRASE);
@@ -523,7 +529,14 @@ describe('options: managing the instances (016, US4, T081)', () => {
     // Same origin: no permission request.
     expect(order.filter((o) => o.startsWith('requestOrigin'))).toEqual([]);
     expect(sent('instance/update')).toEqual([
-      { type: 'instance/update', instanceId: 'inst-b', baseUrl: 'https://inventaire.example.org', apiKey: '', passphrase: PASSPHRASE, newPassphrase: false },
+      {
+        type: 'instance/update',
+        instanceId: 'inst-b',
+        baseUrl: 'https://inventaire.example.org',
+        apiKey: '',
+        passphrase: PASSPHRASE,
+        newPassphrase: false,
+      },
     ]);
 
     await inCard(w, 'Atelier', fr['instances.edit']!)!.trigger('click');
@@ -534,9 +547,15 @@ describe('options: managing the instances (016, US4, T081)', () => {
     order = [];
     await again.trigger('submit');
     await flushPromises();
-    expect(order.slice(0, 2)).toEqual(['requestOrigin:https://autre.example.net', 'send:instance/update']);
+    expect(order.slice(0, 2)).toEqual([
+      'requestOrigin:https://autre.example.net',
+      'send:instance/update',
+    ]);
     // With several instances, a new key keeps the current passphrase.
-    expect(sent('instance/update')[1]).toMatchObject({ apiKey: 'hb_dddddddd', newPassphrase: false });
+    expect(sent('instance/update')[1]).toMatchObject({
+      apiKey: 'hb_dddddddd',
+      newPassphrase: false,
+    });
   });
 
   it('(c) the address of another instance: named, no permission asked, nothing sent', async () => {
@@ -616,14 +635,17 @@ describe('options: managing the instances (016, US4, T081)', () => {
     vi.unstubAllGlobals();
   });
 
-  it.each(['unreadable', 'missing'] as const)('(f) keyState %s: « Clé à ressaisir » in a status region of the card', async (keyState) => {
-    serve(() => view([inst(), { ...B, keyState }]));
-    const w = await options();
-    const status = card(w, 'Atelier').get('.key-state');
-    expect(status.attributes('role')).toBe('status');
-    expect(status.text()).toBe(fr['instances.keyUnreadable']);
-    expect(card(w, 'Maison').find('.key-state').exists()).toBe(false);
-  });
+  it.each(['unreadable', 'missing'] as const)(
+    '(f) keyState %s: « Clé à ressaisir » in a status region of the card',
+    async (keyState) => {
+      serve(() => view([inst(), { ...B, keyState }]));
+      const w = await options();
+      const status = card(w, 'Atelier').get('.key-state');
+      expect(status.attributes('role')).toBe('status');
+      expect(status.text()).toBe(fr['instances.keyUnreadable']);
+      expect(card(w, 'Maison').find('.key-state').exists()).toBe(false);
+    },
+  );
 
   it('(g) PERMISSION_DENIED from a test: « Redemander l’accès » asks for the origin of this instance in the click', async () => {
     serve(() => view([inst(), B]), { 'instance/test': fail('PERMISSION_DENIED') });
@@ -648,19 +670,34 @@ describe('options: managing the instances (016, US4, T081)', () => {
     const w = await options();
     expect((w.get('#instanceName').element as HTMLInputElement).value).toBe('Maison');
     await w.get('#passphrase').setValue(PASSPHRASE);
-    await w.findAll('form').find((f) => f.find('#baseUrl').exists())!.trigger('submit');
+    await w
+      .findAll('form')
+      .find((f) => f.find('#baseUrl').exists())!
+      .trigger('submit');
     await flushPromises();
     expect(sent('instance/update')).toEqual([
-      { type: 'instance/update', instanceId: 'inst-a', baseUrl: 'https://homebox.example.com', apiKey: '', passphrase: PASSPHRASE, newPassphrase: false },
+      {
+        type: 'instance/update',
+        instanceId: 'inst-a',
+        baseUrl: 'https://homebox.example.com',
+        apiKey: '',
+        passphrase: PASSPHRASE,
+        newPassphrase: false,
+      },
     ]);
     expect(w.text()).toContain(fr['options.savedAndConnected']);
 
     // A name alone: no passphrase required, instance/rename only.
     await w.get('#instanceName').setValue('Chalet');
     expect(w.get('#passphrase').attributes('required')).toBeUndefined();
-    await w.findAll('form').find((f) => f.find('#baseUrl').exists())!.trigger('submit');
+    await w
+      .findAll('form')
+      .find((f) => f.find('#baseUrl').exists())!
+      .trigger('submit');
     await flushPromises();
-    expect(sent('instance/rename')).toEqual([{ type: 'instance/rename', instanceId: 'inst-a', name: 'Chalet' }]);
+    expect(sent('instance/rename')).toEqual([
+      { type: 'instance/rename', instanceId: 'inst-a', name: 'Chalet' },
+    ]);
     expect(sent('instance/update')).toHaveLength(1);
   });
 
@@ -671,9 +708,15 @@ describe('options: managing the instances (016, US4, T081)', () => {
     expect(w.text()).toContain(fr['options.passphraseNew']);
     await w.get('#passphrase').setValue(PASSPHRASE);
     await w.get('#confirmation').setValue(PASSPHRASE);
-    await w.findAll('form').find((f) => f.find('#baseUrl').exists())!.trigger('submit');
+    await w
+      .findAll('form')
+      .find((f) => f.find('#baseUrl').exists())!
+      .trigger('submit');
     await flushPromises();
-    expect(sent('instance/update')[0]).toMatchObject({ apiKey: 'hb_dddddddd', newPassphrase: true });
+    expect(sent('instance/update')[0]).toMatchObject({
+      apiKey: 'hb_dddddddd',
+      newPassphrase: true,
+    });
   });
 
   it('(b) a single instance: the test button of the session sends instance/test for it', async () => {
@@ -692,14 +735,21 @@ describe('options: changing the passphrase (016, US5, T089)', () => {
     await flushPromises();
     return w.get('form.passphrase-form');
   };
-  const fillPass = async (form: ReturnType<VueWrapper['get']>, current: string, next: string, confirm: string) => {
+  const fillPass = async (
+    form: ReturnType<VueWrapper['get']>,
+    current: string,
+    next: string,
+    confirm: string,
+  ) => {
     await form.get('input[name="current"]').setValue(current);
     await form.get('input[name="next"]').setValue(next);
     await form.get('input[name="confirm"]').setValue(confirm);
   };
 
   it('three fields, session/change-passphrase, « Phrase de passe changée… » in a status region', async () => {
-    serve(() => view([inst(), B]), { 'session/change-passphrase': ok({ view: view([inst(), B]), reenter: [] }) });
+    serve(() => view([inst(), B]), {
+      'session/change-passphrase': ok({ view: view([inst(), B]), reenter: [] }),
+    });
     const w = await options();
     const form = await open(w);
     expect(form.text()).toContain(fr['passphrase.current']);
@@ -745,7 +795,9 @@ describe('options: changing the passphrase (016, US5, T089)', () => {
     await fillPass(form, PASSPHRASE, NEXT_PASS, NEXT_PASS);
     await form.trigger('submit');
     await flushPromises();
-    expect(w.get('.passphrase-status').text()).toBe(tr('instances.reenterAfterChange', ['Atelier']));
+    expect(w.get('.passphrase-status').text()).toBe(
+      tr('instances.reenterAfterChange', ['Atelier']),
+    );
   });
 
   it('not offered for a legacy key without passphrase', async () => {
@@ -761,7 +813,13 @@ describe('options: changing the passphrase (016, US5, T089)', () => {
  */
 describe('InstanceForm: every path of submit and submitEdit', () => {
   const newKey = () => `hb_${randomUUID().replaceAll('-', '')}`;
-  type Values = { name?: string; baseUrl?: string; apiKey?: string; passphrase?: string; confirmation?: string };
+  type Values = {
+    name?: string;
+    baseUrl?: string;
+    apiKey?: string;
+    passphrase?: string;
+    confirmation?: string;
+  };
   async function form(
     props: { view: ConfigView; mode?: 'add' | 'edit'; instance?: InstanceView | null },
     values: Values,
@@ -774,13 +832,17 @@ describe('InstanceForm: every path of submit and submitEdit', () => {
       return Promise.resolve(r ?? ok(props.view));
     }) as never);
     const w = mount(InstanceForm, { props });
-    for (const [field, value] of Object.entries(values)) await w.get(`input[name="${field}"]`).setValue(value);
+    for (const [field, value] of Object.entries(values))
+      await w.get(`input[name="${field}"]`).setValue(value);
     await w.get('form').trigger('submit');
     await flushPromises();
     const banner = w.findComponent(ErrorBanner);
-    const input = (field: string) => (w.find(`input[name="${field}"]`).element as HTMLInputElement | undefined)?.value;
+    const input = (field: string) =>
+      (w.find(`input[name="${field}"]`).element as HTMLInputElement | undefined)?.value;
     return {
-      error: banner.exists() ? { code: banner.props('code'), instance: banner.props('instance') } : null,
+      error: banner.exists()
+        ? { code: banner.props('code'), instance: banner.props('instance') }
+        : null,
       existing: w.findAll('p.error').map((p) => p.text()),
       mismatch: w.findAll('p.error').some((p) => p.text() === fr['options.mismatch']),
       success: w.find('p.success').exists(),
@@ -797,7 +859,12 @@ describe('InstanceForm: every path of submit and submitEdit', () => {
     const add = (values: Values, over: Partial<ConfigView> = {}, replies = {}) =>
       form(
         { view: { ...two, ...over } },
-        { baseUrl: 'https://trois.example.net', apiKey: newKey(), passphrase: PASSPHRASE, ...values },
+        {
+          baseUrl: 'https://trois.example.net',
+          apiKey: newKey(),
+          passphrase: PASSPHRASE,
+          ...values,
+        },
         replies,
       );
 
@@ -812,9 +879,19 @@ describe('InstanceForm: every path of submit and submitEdit', () => {
         [{ name: long, apiKey: '' }, {}, 'INSTANCE_NAME_INVALID', long],
         [{ name: 'maison', apiKey: '' }, {}, 'INSTANCE_NAME_TAKEN', 'maison'],
         [{ apiKey: '', passphrase: SHORT_PASS }, {}, 'UNAUTHORIZED', 'trois.example.net'],
-        [{ apiKey: `${newKey()} x`, passphrase: SHORT_PASS }, {}, 'UNAUTHORIZED', 'trois.example.net'],
+        [
+          { apiKey: `${newKey()} x`, passphrase: SHORT_PASS },
+          {},
+          'UNAUTHORIZED',
+          'trois.example.net',
+        ],
         [{ passphrase: SHORT_PASS }, {}, 'WEAK_PASSPHRASE', 'trois.example.net'],
-        [{ passphrase: SHORT_PASS }, { configured: false, instances: [] }, 'WEAK_PASSPHRASE', undefined],
+        [
+          { passphrase: SHORT_PASS },
+          { configured: false, instances: [] },
+          'WEAK_PASSPHRASE',
+          undefined,
+        ],
       ];
       for (const [values, over, code, prefix] of cases) {
         order = [];
@@ -866,7 +943,11 @@ describe('InstanceForm: every path of submit and submitEdit', () => {
 
     it('a refusal of the service worker keeps the input; a send that throws → BAD_MESSAGE', async () => {
       const apiKey = newKey();
-      let r = await add({ apiKey, name: 'Bureau' }, {}, { 'instance/add': fail('WRONG_PASSPHRASE') });
+      let r = await add(
+        { apiKey, name: 'Bureau' },
+        {},
+        { 'instance/add': fail('WRONG_PASSPHRASE') },
+      );
       expect(order).toEqual(['requestOrigin:https://trois.example.net', 'send:instance/add']);
       expect(r.error).toEqual({ code: 'WRONG_PASSPHRASE', instance: 'Bureau' });
       expect([r.apiKey, r.passphrase, r.name]).toEqual([apiKey, PASSPHRASE, 'Bureau']);
@@ -894,8 +975,17 @@ describe('InstanceForm: every path of submit and submitEdit', () => {
   describe('submitEdit', () => {
     const edit = (
       values: Values,
-      { instance = B, current = two, replies = {} }: { instance?: InstanceView; current?: ConfigView; replies?: object } = {},
-    ) => form({ view: current, mode: 'edit', instance }, { passphrase: PASSPHRASE, ...values }, replies);
+      {
+        instance = B,
+        current = two,
+        replies = {},
+      }: { instance?: InstanceView; current?: ConfigView; replies?: object } = {},
+    ) =>
+      form(
+        { view: current, mode: 'edit', instance },
+        { passphrase: PASSPHRASE, ...values },
+        replies,
+      );
 
     it('local refusals, in order, prefixed with the instance name (none with a single instance); nothing asked, nothing sent', async () => {
       const bad = `${newKey()} x`;
@@ -920,7 +1010,10 @@ describe('InstanceForm: every path of submit and submitEdit', () => {
       let r = await edit({ baseUrl: 'https://homebox.example.com', name: '' });
       expect(r.existing).toEqual([tr('instances.existing', ['Maison'])]);
       expect(r.error).toBeNull();
-      r = await edit({ apiKey: newKey(), confirmation: NEXT_PASS }, { instance: inst(), current: view([inst()]) });
+      r = await edit(
+        { apiKey: newKey(), confirmation: NEXT_PASS },
+        { instance: inst(), current: view([inst()]) },
+      );
       expect(r.mismatch).toBe(true);
       expect(order).toEqual([]);
     });
@@ -928,12 +1021,22 @@ describe('InstanceForm: every path of submit and submitEdit', () => {
     it('a name alone: instance/rename only, done with the new name; refused → its error; throwing → BAD_MESSAGE', async () => {
       let r = await edit({ name: 'Garage', passphrase: '' });
       expect(order).toEqual(['send:instance/rename']);
-      expect(sent('instance/rename').at(-1)).toEqual({ type: 'instance/rename', instanceId: 'inst-b', name: 'Garage' });
+      expect(sent('instance/rename').at(-1)).toEqual({
+        type: 'instance/rename',
+        instanceId: 'inst-b',
+        name: 'Garage',
+      });
       expect(r.done).toEqual([[{ name: 'Garage', error: null }]]);
-      r = await edit({ name: 'Garage', passphrase: '' }, { replies: { 'instance/rename': fail('INSTANCE_NAME_TAKEN') } });
+      r = await edit(
+        { name: 'Garage', passphrase: '' },
+        { replies: { 'instance/rename': fail('INSTANCE_NAME_TAKEN') } },
+      );
       expect(r.error).toEqual({ code: 'INSTANCE_NAME_TAKEN', instance: 'Atelier' });
       expect(r.done).toEqual([]);
-      r = await edit({ name: 'Garage', passphrase: '' }, { replies: { 'instance/rename': new Error('closed') } });
+      r = await edit(
+        { name: 'Garage', passphrase: '' },
+        { replies: { 'instance/rename': new Error('closed') } },
+      );
       expect(r.error).toEqual({ code: 'BAD_MESSAGE', instance: 'Atelier' });
     });
 
@@ -958,7 +1061,10 @@ describe('InstanceForm: every path of submit and submitEdit', () => {
     it('a refusal that keeps the input (UNAUTHORIZED included): error shown, nothing cleared, no rename, no done', async () => {
       const apiKey = newKey();
       order = [];
-      const r = await edit({ apiKey, name: 'Garage' }, { replies: { 'instance/update': fail('UNAUTHORIZED') } });
+      const r = await edit(
+        { apiKey, name: 'Garage' },
+        { replies: { 'instance/update': fail('UNAUTHORIZED') } },
+      );
       expect(order).toEqual(['send:instance/update']);
       expect(r.error).toEqual({ code: 'UNAUTHORIZED', instance: 'Atelier' });
       expect([r.apiKey, r.passphrase]).toEqual([apiKey, PASSPHRASE]);
@@ -967,8 +1073,16 @@ describe('InstanceForm: every path of submit and submitEdit', () => {
 
     it('update ok then rename: requestOrigin → update → rename; success, done with the new name, input cleared', async () => {
       order = [];
-      const r = await edit({ baseUrl: 'https://autre.example.net', apiKey: newKey(), name: 'Garage' });
-      expect(order).toEqual(['requestOrigin:https://autre.example.net', 'send:instance/update', 'send:instance/rename']);
+      const r = await edit({
+        baseUrl: 'https://autre.example.net',
+        apiKey: newKey(),
+        name: 'Garage',
+      });
+      expect(order).toEqual([
+        'requestOrigin:https://autre.example.net',
+        'send:instance/update',
+        'send:instance/rename',
+      ]);
       expect(r.success).toBe(true);
       expect(r.error).toBeNull();
       expect([r.apiKey, r.passphrase]).toEqual(['', '']);

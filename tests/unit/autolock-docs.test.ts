@@ -15,8 +15,34 @@ const fromMain = (path: string): string | null => {
   }
 };
 
-const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const FR_MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const EN_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const FR_MONTHS = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+];
 function effectiveDate(text: string, months: string[], label: RegExp): number {
   const m = text.match(label);
   expect(m, 'effective date').not.toBeNull();
@@ -28,25 +54,39 @@ describe('automatic lock and updates documentation (013, FR-021)', () => {
   it('PRIVACY.md: the five lock choices, why no "never", key forgotten at browser close, no network request for updates', () => {
     const doc = prose('PRIVACY.md');
     expect(doc).toMatch(/automatic lock/i);
-    for (const choice of ['when the browser closes', '15 minutes', '1 hour', '4 hours', 'every time the extension is opened']) {
+    for (const choice of [
+      'when the browser closes',
+      '15 minutes',
+      '1 hour',
+      '4 hours',
+      'every time the extension is opened',
+    ]) {
       expect(doc.toLowerCase(), choice).toContain(choice.toLowerCase());
     }
     expect(doc).toMatch(/no “never” option|no "never" option/i);
     expect(doc).toMatch(/forgotten when the browser closes/i);
     expect(doc).toMatch(/no network request/i);
-    for (const key of ['lockSettings', 'updateNotice', 'updateReady', 'homeboxActivity']) expect(doc, key).toContain(key);
+    for (const key of ['lockSettings', 'updateNotice', 'updateReady', 'homeboxActivity'])
+      expect(doc, key).toContain(key);
   });
 
   it('PRIVACY.fr.md: the same elements in French', () => {
     const doc = prose('PRIVACY.fr.md');
     expect(doc).toMatch(/verrouillage automatique/i);
-    for (const choice of ['à la fermeture du navigateur', '15 minutes', '1 heure', '4 heures', 'à chaque ouverture de l’extension']) {
+    for (const choice of [
+      'à la fermeture du navigateur',
+      '15 minutes',
+      '1 heure',
+      '4 heures',
+      'à chaque ouverture de l’extension',
+    ]) {
       expect(doc.toLowerCase(), choice).toContain(choice.toLowerCase());
     }
     expect(doc).toMatch(/« jamais »/);
     expect(doc).toMatch(/oubliée à la fermeture du navigateur/i);
     expect(doc).toMatch(/aucun appel réseau/i);
-    for (const key of ['lockSettings', 'updateNotice', 'updateReady', 'homeboxActivity']) expect(doc, key).toContain(key);
+    for (const key of ['lockSettings', 'updateNotice', 'updateReady', 'homeboxActivity'])
+      expect(doc, key).toContain(key);
   });
 
   it('PRIVACY.md and PRIVACY.fr.md: effective date not earlier than the 013 release (18 November 2026), and the same in both', () => {
@@ -62,12 +102,18 @@ describe('automatic lock and updates documentation (013, FR-021)', () => {
 
   it('store listing: the storage justification mentions the lock setting and no network call for updates (EN and FR)', () => {
     const doc = read('docs/store/listing.md');
-    const storage = doc.slice(doc.indexOf('**storage**'), doc.indexOf('**', doc.indexOf('**storage**') + 12));
+    const storage = doc.slice(
+      doc.indexOf('**storage**'),
+      doc.indexOf('**', doc.indexOf('**storage**') + 12),
+    );
     expect(storage).toMatch(/lock setting/i);
     expect(storage).toMatch(/réglage de verrouillage/i);
     expect(storage).toMatch(/no network (request|call)/i);
     expect(storage).toMatch(/aucun appel réseau/i);
-    const en = doc.slice(doc.indexOf('PRIVACY AND SECURITY'), doc.indexOf('CONFIDENTIALITÉ ET SÉCURITÉ'));
+    const en = doc.slice(
+      doc.indexOf('PRIVACY AND SECURITY'),
+      doc.indexOf('CONFIDENTIALITÉ ET SÉCURITÉ'),
+    );
     const fr = doc.slice(doc.indexOf('CONFIDENTIALITÉ ET SÉCURITÉ'));
     expect(en).toMatch(/lock/i);
     expect(en).toMatch(/never/i);
@@ -84,17 +130,37 @@ describe('automatic lock and updates documentation (013, FR-021)', () => {
         .slice(text.indexOf('### Data usage'))
         .split('\n')
         .filter((l) => /^\| [A-Z]/.test(l))
-        .map((l) => l.split('|').slice(1, 3).map((c) => c.trim()).join(' = ')),
+        .map((l) =>
+          l
+            .split('|')
+            .slice(1, 3)
+            .map((c) => c.trim())
+            .join(' = '),
+        ),
       ...text.split('\n').filter((l) => /^\s*[-*] \[[ xX]\]/.test(l)),
     ];
     expect(boxes(now)).toEqual(boxes(before));
-    const permissions = (text: string) => [...text.matchAll(/^\*\*([a-zA-Z_]+)\*\*\s*$/gm)].map((m) => m[1]);
+    const permissions = (text: string) =>
+      [...text.matchAll(/^\*\*([a-zA-Z_]+)\*\*\s*$/gm)].map((m) => m[1]);
     expect(permissions(now)).toEqual(permissions(before));
   });
 
   it('no remaining "once per browser session" claim in the documentation and the catalogs', () => {
-    for (const path of ['PRIVACY.md', 'PRIVACY.fr.md', 'README.md', 'README.fr.md', 'docs/site/src/content/docs/troubleshooting-and-faq.md', 'docs/site/src/content/docs/configuration.md', 'docs/site/src/content/docs/usage.md', 'src/locales/en.yml', 'src/locales/fr.yml']) { // ADAPTED (028): path moved to the documentation site
-      expect(prose(path), path).not.toMatch(/once per (browser )?session|per browser session|une fois par session/i);
+    for (const path of [
+      'PRIVACY.md',
+      'PRIVACY.fr.md',
+      'README.md',
+      'README.fr.md',
+      'docs/site/src/content/docs/troubleshooting-and-faq.md',
+      'docs/site/src/content/docs/configuration.md',
+      'docs/site/src/content/docs/usage.md',
+      'src/locales/en.yml',
+      'src/locales/fr.yml',
+    ]) {
+      // ADAPTED (028): path moved to the documentation site
+      expect(prose(path), path).not.toMatch(
+        /once per (browser )?session|per browser session|une fois par session/i,
+      );
     }
   });
 });

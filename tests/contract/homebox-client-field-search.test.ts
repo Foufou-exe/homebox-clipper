@@ -7,7 +7,8 @@ vi.mock('@/shared/logger', () => ({ log: vi.fn(), logError: vi.fn() }));
 const BASE = 'https://homebox.example.com';
 const KEY = 'hb_xxxxxxxx';
 const NUMBER = '999-0000000-0000001';
-const make = (m: ReturnType<typeof mockFetch>) => createHomeBoxClient({ baseUrl: BASE, apiKey: KEY, fetchImpl: m.fetch });
+const make = (m: ReturnType<typeof mockFetch>) =>
+  createHomeBoxClient({ baseUrl: BASE, apiKey: KEY, fetchImpl: m.fetch });
 
 describe('client HomeBox: searchEntitiesByField (spec 020)', () => {
   beforeEach(() => vi.mocked(log).mockClear());
@@ -33,10 +34,16 @@ describe('client HomeBox: searchEntitiesByField (spec 020)', () => {
     expect(new URL(m.calls[0]!.url).searchParams.get('fields')).toBe('N° commande é=a,b&c+d=e');
   });
 
-  it.each([{}, { items: null }, { items: 'x' }, { items: { a: 1 } }])('F3: items %j gives an empty list', async (body) => {
-    const m = mockFetch(json(200, body));
-    expect(await make(m).searchEntitiesByField('Order number', NUMBER)).toEqual({ ok: true, value: [] });
-  });
+  it.each([{}, { items: null }, { items: 'x' }, { items: { a: 1 } }])(
+    'F3: items %j gives an empty list',
+    async (body) => {
+      const m = mockFetch(json(200, body));
+      expect(await make(m).searchEntitiesByField('Order number', NUMBER)).toEqual({
+        ok: true,
+        value: [],
+      });
+    },
+  );
 
   it.each([
     ['401', json(401, {})],

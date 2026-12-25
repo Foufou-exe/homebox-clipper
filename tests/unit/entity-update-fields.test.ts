@@ -4,9 +4,23 @@ import type { EntityOut } from '@/background/homebox/types';
 
 /** Issue #109: the full PUT must carry the custom fields of the object, or HomeBox erases them. Fictitious values. */
 const FIELDS = [
-  { id: 'f1', name: 'Color', type: 'text', textValue: 'black', numberValue: 0, booleanValue: false },
+  {
+    id: 'f1',
+    name: 'Color',
+    type: 'text',
+    textValue: 'black',
+    numberValue: 0,
+    booleanValue: false,
+  },
   { id: 'f2', name: 'Ports', type: 'number', textValue: '', numberValue: 4, booleanValue: false },
-  { id: 'f3', name: 'Wireless', type: 'boolean', textValue: '', numberValue: 0, booleanValue: true },
+  {
+    id: 'f3',
+    name: 'Wireless',
+    type: 'boolean',
+    textValue: '',
+    numberValue: 0,
+    booleanValue: true,
+  },
   { id: 'f4', name: 'Checked', type: 'time', textValue: '', numberValue: 0, booleanValue: false },
 ];
 

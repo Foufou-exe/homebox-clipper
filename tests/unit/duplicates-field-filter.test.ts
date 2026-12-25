@@ -1,4 +1,8 @@
-import { checkDuplicates, MAX_CONFIRM_READS, type FieldFilter } from '@/background/import/duplicates';
+import {
+  checkDuplicates,
+  MAX_CONFIRM_READS,
+  type FieldFilter,
+} from '@/background/import/duplicates';
 import type { EntityOut, EntitySummary } from '@/background/homebox/types';
 import { fail, ok, type Result } from '@/shared/errors';
 
@@ -8,7 +12,8 @@ const NAME = 'Clavier sans fil Exemple Pro';
 const FIELD = 'Order number';
 
 const summary = (id: string, name = NAME): EntitySummary => ({ id, name }) as EntitySummary;
-const entity = (id: string, fields: EntityOut['fields'], name = NAME): EntityOut => ({ id, name, fields }) as EntityOut;
+const entity = (id: string, fields: EntityOut['fields'], name = NAME): EntityOut =>
+  ({ id, name, fields }) as EntityOut;
 const textField = (name: string, textValue: string) => ({ name, type: 'text', textValue });
 
 function setup(opts: {
@@ -65,7 +70,9 @@ describe('checkDuplicates with a field filter (spec 020)', () => {
       field: ok([summary('e1')]),
       entities: { e1: ok(entity('e1', [textField(FIELD, 'autre'), textField(FIELD, NUMBER)])) },
     });
-    expect(okValue(await checkDuplicates(s.client, NUMBER, NAME, s.filter)).matches).toHaveLength(1);
+    expect(okValue(await checkDuplicates(s.client, NUMBER, NAME, s.filter)).matches).toHaveLength(
+      1,
+    );
   });
 
   it('D13: configured field name is used by the filter and the confirmation', async () => {
@@ -92,7 +99,10 @@ describe('checkDuplicates with a field filter (spec 020)', () => {
 
 describe('checkDuplicates: behaviour unchanged without option or number (US2)', () => {
   it('D1: no filter: no filter call, no read, same result as with 3 arguments', async () => {
-    const s = setup({ text: ok([summary('e1')]), words: ok([summary('e2', 'Clavier sans fil Exemple')]) });
+    const s = setup({
+      text: ok([summary('e1')]),
+      words: ok([summary('e2', 'Clavier sans fil Exemple')]),
+    });
     const a = await checkDuplicates(s.client, NUMBER, NAME);
     expect(s.searchEntitiesByField).not.toHaveBeenCalled();
     expect(s.getEntity).not.toHaveBeenCalled();
@@ -137,12 +147,15 @@ describe('checkDuplicates: never silently ignores a failure (US3)', () => {
     ['value case differs', [textField(FIELD, NUMBER.toUpperCase() + 'x')]],
   ];
 
-  it.each(noMatch)('D6: unfiltered list, read without matching field (%s): no match', async (_l, fields) => {
-    const s = setup({ field: ok([summary('e1')]), entities: { e1: ok(entity('e1', fields)) } });
-    const v = okValue(await checkDuplicates(s.client, NUMBER, NAME, s.filter));
-    expect(v.matches).toEqual([]);
-    expect(v.incomplete).toBe(false);
-  });
+  it.each(noMatch)(
+    'D6: unfiltered list, read without matching field (%s): no match',
+    async (_l, fields) => {
+      const s = setup({ field: ok([summary('e1')]), entities: { e1: ok(entity('e1', fields)) } });
+      const v = okValue(await checkDuplicates(s.client, NUMBER, NAME, s.filter));
+      expect(v.matches).toEqual([]);
+      expect(v.incomplete).toBe(false);
+    },
+  );
 
   it('D7: filter fails, text ok: text matches kept, incomplete', async () => {
     const s = setup({ text: ok([summary('e1')]), field: fail('DUPLICATE_CHECK_FAILED') });
@@ -180,7 +193,9 @@ describe('checkDuplicates: never silently ignores a failure (US3)', () => {
 
   it('D11: 7 candidates: exactly 5 reads, incomplete, only confirmed among the 5', async () => {
     const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
-    const entities = Object.fromEntries(ids.map((id) => [id, ok(entity(id, [textField(FIELD, NUMBER)]))]));
+    const entities = Object.fromEntries(
+      ids.map((id) => [id, ok(entity(id, [textField(FIELD, NUMBER)]))]),
+    );
     const s = setup({ field: ok(ids.map((id) => summary(id))), entities });
     const v = okValue(await checkDuplicates(s.client, NUMBER, NAME, s.filter));
     expect(MAX_CONFIRM_READS).toBe(5);

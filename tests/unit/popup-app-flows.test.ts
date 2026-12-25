@@ -18,7 +18,16 @@ const fr = loadCatalog('fr');
 const PAGE = 'https://www.amazon.fr/your-orders/order-details?orderID=999-0000000-0000001';
 const view = (over: Partial<ConfigView> = {}): ConfigView => ({
   configured: true,
-  instances: [{ id: 'inst-a', name: 'Maison', baseUrl: 'https://homebox.example.com', maskedKey: 'hb_••••a1b2', lastCheck: null, keyState: 'ready' }],
+  instances: [
+    {
+      id: 'inst-a',
+      name: 'Maison',
+      baseUrl: 'https://homebox.example.com',
+      maskedKey: 'hb_••••a1b2',
+      lastCheck: null,
+      keyState: 'ready',
+    },
+  ],
   defaultInstanceId: 'inst-a',
   locked: false,
   needsPassphrase: false,
@@ -46,10 +55,15 @@ function serve(replies: Partial<Record<MessageType, unknown | Reply>>) {
     return Promise.resolve(typeof r === 'function' ? (r as Reply)(msg) : r);
   }) as never);
 }
-const sent = (type: MessageType) => vi.mocked(send).mock.calls.map(([m]) => m).filter((m) => m.type === type);
+const sent = (type: MessageType) =>
+  vi
+    .mocked(send)
+    .mock.calls.map(([m]) => m)
+    .filter((m) => m.type === type);
 const useTab = (tab: { id?: number; url?: string } | undefined) =>
   vi.spyOn(fakeBrowser.tabs, 'query').mockResolvedValue((tab ? [tab] : []) as never);
-const progress = (p: PendingImport) => fakeBrowser.runtime.onMessage.trigger({ type: 'import/progress', pending: p }, {}, () => {});
+const progress = (p: PendingImport) =>
+  fakeBrowser.runtime.onMessage.trigger({ type: 'import/progress', pending: p }, {}, () => {});
 const SUBMIT = (over: Record<string, unknown> = {}) => ({
   instanceId: 'inst-a',
   drafts: [draft({ documents: [] })] as ImportDraft[],
@@ -139,13 +153,18 @@ describe('popup App: progress, lock and submit', () => {
     progress(pending({ id: 'p2', draft: draft({ name: 'Second produit', documents: [] }) }));
     await flushPromises();
     expect(w.text()).toContain('Second produit');
-    progress(pending({ id: 'p3', tabId: 99, draft: draft({ name: 'Autre onglet', documents: [] }) }));
+    progress(
+      pending({ id: 'p3', tabId: 99, draft: draft({ name: 'Autre onglet', documents: [] }) }),
+    );
     await flushPromises();
     expect(w.text()).not.toContain('Autre onglet');
   });
 
   it('the lock button locks, forgets the imports on screen and shows the unlock screen', async () => {
-    const w = await openSummary({ 'import/pending': [pending()], 'session/lock': view({ locked: true }) });
+    const w = await openSummary({
+      'import/pending': [pending()],
+      'session/lock': view({ locked: true }),
+    });
     await w.get(`button[aria-label="${fr['popup.lockAria']}"]`).trigger('click');
     await flushPromises();
     expect(sent('session/lock')).toHaveLength(1);
@@ -154,7 +173,10 @@ describe('popup App: progress, lock and submit', () => {
   });
 
   it('unlocking from the unlock screen routes again to the summary', async () => {
-    const w = await openSummary({ 'session/lock': view({ locked: true }), 'session/unlock': ok(view()) });
+    const w = await openSummary({
+      'session/lock': view({ locked: true }),
+      'session/unlock': ok(view()),
+    });
     await w.get(`button[aria-label="${fr['popup.lockAria']}"]`).trigger('click');
     await flushPromises();
     await w.get('input[type="password"]').setValue('x'.repeat(8));
@@ -171,11 +193,17 @@ describe('popup App: progress, lock and submit', () => {
   });
 
   it('submit: import/start with the target, the tab and the drafts; the results are listed', async () => {
-    const w = await openSummary({ 'import/start': ok([pending({ id: 'new', status: 'success', error: null, entityId: 'e1' })]) });
+    const w = await openSummary({
+      'import/start': ok([pending({ id: 'new', status: 'success', error: null, entityId: 'e1' })]),
+    });
     await submit(w, SUBMIT({ entityTypesRead: true }));
-    expect(sent('import/start')).toEqual([expect.objectContaining({ instanceId: 'inst-a', tabId: 7, entityTypesRead: true })]);
+    expect(sent('import/start')).toEqual([
+      expect.objectContaining({ instanceId: 'inst-a', tabId: 7, entityTypesRead: true }),
+    ]);
     expect(w.findComponent(SummaryView).exists()).toBe(false);
-    expect(w.findAll('a').some((a) => a.attributes('href') === 'https://homebox.example.com/item/e1')).toBe(true);
+    expect(
+      w.findAll('a').some((a) => a.attributes('href') === 'https://homebox.example.com/item/e1'),
+    ).toBe(true);
   });
 
   it('submit without a target instance: NOT_CONFIGURED, nothing sent', async () => {
@@ -189,7 +217,10 @@ describe('popup App: progress, lock and submit', () => {
     const w = await openSummary({ 'import/start': fail('LOCKED') });
     await submit(w);
     expect(w.text()).toContain(fr['error.LOCKED']);
-    await w.findAll('button').find((b) => b.text() === fr['unlock.submit'])!.trigger('click');
+    await w
+      .findAll('button')
+      .find((b) => b.text() === fr['unlock.submit'])!
+      .trigger('click');
     expect(w.find('input[type="password"]').exists()).toBe(true);
   });
 
@@ -197,12 +228,17 @@ describe('popup App: progress, lock and submit', () => {
     const open = vi.spyOn(fakeBrowser.runtime, 'openOptionsPage').mockResolvedValue(undefined);
     const w = await openSummary({ 'import/start': fail('UNAUTHORIZED') });
     await submit(w);
-    await w.findAll('button').find((b) => b.text() === fr['popup.checkConfiguration'])!.trigger('click');
+    await w
+      .findAll('button')
+      .find((b) => b.text() === fr['popup.checkConfiguration'])!
+      .trigger('click');
     expect(open).toHaveBeenCalledTimes(1);
   });
 
   it('a duplicate check that failed is announced on the result screen', async () => {
-    const w = await openSummary({ 'import/start': ok([pending({ id: 'new', status: 'success', error: null })]) });
+    const w = await openSummary({
+      'import/start': ok([pending({ id: 'new', status: 'success', error: null })]),
+    });
     await submit(w, SUBMIT({ duplicateCheckFailed: true }));
     expect(w.text()).toContain(fr['error.DUPLICATE_CHECK_FAILED']);
   });

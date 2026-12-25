@@ -18,8 +18,14 @@ describe('store listing (docs/store/listing.md)', () => {
   });
 
   it('privacy and security: tags created only after confirmation, no new recipient (EN and FR)', () => {
-    const enPrivacy = doc.slice(doc.indexOf('PRIVACY AND SECURITY'), doc.indexOf('SUPPORTED STORES'));
-    const frPrivacy = doc.slice(doc.indexOf('CONFIDENTIALITÉ ET SÉCURITÉ'), doc.indexOf('MARCHANDS PRIS EN CHARGE'));
+    const enPrivacy = doc.slice(
+      doc.indexOf('PRIVACY AND SECURITY'),
+      doc.indexOf('SUPPORTED STORES'),
+    );
+    const frPrivacy = doc.slice(
+      doc.indexOf('CONFIDENTIALITÉ ET SÉCURITÉ'),
+      doc.indexOf('MARCHANDS PRIS EN CHARGE'),
+    );
     expect(enPrivacy).toMatch(/tags[^\n]*after your confirmation/i);
     expect(enPrivacy).toMatch(/no new recipient/i);
     expect(frPrivacy).toMatch(/tags[^\n]*après votre confirmation/i);
@@ -35,7 +41,9 @@ describe('store listing (docs/store/listing.md)', () => {
   it('the permission list stays exactly storage, activeTab, scripting and the optional host access (fixed values)', () => {
     const permissions = [...doc.matchAll(/^\*\*([a-zA-Z_]+)\*\*\s*$/gm)].map((m) => m[1]);
     expect(permissions).toEqual(['storage', 'activeTab', 'scripting']);
-    expect(doc).toContain('The manifest declares `storage`, `activeTab`, `scripting` and the optional host permissions');
+    expect(doc).toContain(
+      'The manifest declares `storage`, `activeTab`, `scripting` and the optional host permissions',
+    );
     expect(doc).toContain('`https://*/*` and `http://*/*`. There is no static `host_permissions`');
   });
 });

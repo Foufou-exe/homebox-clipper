@@ -233,7 +233,11 @@ describe('constants (Q-U1 j)', () => {
 describe('proposeTags: at most MAX_TAGS_PER_PRODUCT (review 014, point 2)', () => {
   it('order kept: merchant first, then the rules in order, cut at 50', () => {
     const rules = Array.from({ length: 60 }, (_, i) => rule('ssd', `Tag ${i}`, `r${i}`));
-    const out = proposeTags({ merchantTagName: 'Amazon', productName: 'Disque SSD', settings: settings({ rules }) });
+    const out = proposeTags({
+      merchantTagName: 'Amazon',
+      productName: 'Disque SSD',
+      settings: settings({ rules }),
+    });
     expect(out).toHaveLength(50);
     expect(out[0]).toEqual({ name: 'Amazon', origin: 'merchant' });
     expect(out[49]).toEqual({ name: 'Tag 48', origin: 'rule' });

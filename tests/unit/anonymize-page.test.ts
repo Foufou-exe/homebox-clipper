@@ -1,8 +1,16 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { anonymizePage, MissingContentError, runAnonymize } from '../../scripts/fixtures/anonymize-page';
-import { ConfigError, parseConfig, parseConfigText } from '../../scripts/fixtures/lib/anonymize-config';
+import {
+  anonymizePage,
+  MissingContentError,
+  runAnonymize,
+} from '../../scripts/fixtures/anonymize-page';
+import {
+  ConfigError,
+  parseConfig,
+  parseConfigText,
+} from '../../scripts/fixtures/lib/anonymize-config';
 import { parseCapture } from '../../scripts/fixtures/lib/dom';
 import { skeletonOf } from '../../scripts/fixtures/page-skeleton';
 import { runCheck } from '../../scripts/fixtures/check-fixture';
@@ -30,7 +38,10 @@ const CONFIG = {
   ],
   links: [
     { pattern: '^/p/[^/?#]+', fictional: '/p/produit-fictif-{n:3}' },
-    { pattern: '^/documents/[^?#]+\\.pdf', fictional: '/documents/download/00000000-0000-0000-0000-{n:12}/invoice.pdf' },
+    {
+      pattern: '^/documents/[^?#]+\\.pdf',
+      fictional: '/documents/download/00000000-0000-0000-0000-{n:12}/invoice.pdf',
+    },
   ],
   imageHosts: ['img.shop.test'],
   dataAttributes: ['data-component'],
@@ -135,7 +146,21 @@ describe('anonymizePage', () => {
   });
 
   it('leaves no marker and no real value, and passes the checker', () => {
-    for (const marker of [NAME, 'Marqueur', 'ZZ1', MAIL, PHONE, REAL_ORDER, 'rue', 'Paris', '4242', '1234', 'sig=', 'tracker', 'other.test']) {
+    for (const marker of [
+      NAME,
+      'Marqueur',
+      'ZZ1',
+      MAIL,
+      PHONE,
+      REAL_ORDER,
+      'rue',
+      'Paris',
+      '4242',
+      '1234',
+      'sig=',
+      'tracker',
+      'other.test',
+    ]) {
       expect(result.html).not.toContain(marker);
     }
     expect(result.leaks).toBe(0);
@@ -145,17 +170,25 @@ describe('anonymizePage', () => {
   it('reuses the same fictional value for the same product and link', () => {
     const page = `<div id="orderDetails"><p>Facture</p><a class="title" href="/p/a1">Alpha</a><a class="title" href="/p/a1">Alpha</a><a class="title" href="/p/b2">Beta</a></div>`;
     const r = anonymizePage(page, parseConfig(CONFIG));
-    expect(r.html).toContain('>Produit fictif 1</a><a class="title" href="/p/produit-fictif-001">Produit fictif 1</a><a class="title" href="/p/produit-fictif-002">Produit fictif 2</a>');
+    expect(r.html).toContain(
+      '>Produit fictif 1</a><a class="title" href="/p/produit-fictif-001">Produit fictif 1</a><a class="title" href="/p/produit-fictif-002">Produit fictif 2</a>',
+    );
   });
 
   it('throws when an expected label or the root is missing', () => {
-    expect(() => anonymizePage('<div id="orderDetails">x</div>', parseConfig(CONFIG))).toThrow(MissingContentError);
+    expect(() => anonymizePage('<div id="orderDetails">x</div>', parseConfig(CONFIG))).toThrow(
+      MissingContentError,
+    );
     expect(() => anonymizePage('<p>Facture</p>', parseConfig(CONFIG))).toThrow(MissingContentError);
   });
 
   it('counts a leak when a value of the capture survives in the fixture', () => {
-    const cfg = parseConfig({ ...CONFIG, links: [{ pattern: '^/p/z', fictional: '/p/leakvalue' }] });
-    const page = '<div id="orderDetails"><p>Facture</p><p class="x">/p/leakvalue</p><a href="/p/z">z</a></div>';
+    const cfg = parseConfig({
+      ...CONFIG,
+      links: [{ pattern: '^/p/z', fictional: '/p/leakvalue' }],
+    });
+    const page =
+      '<div id="orderDetails"><p>Facture</p><p class="x">/p/leakvalue</p><a href="/p/z">z</a></div>';
     expect(anonymizePage(page, cfg).leaks).toBeGreaterThan(0);
   });
 });
@@ -171,7 +204,9 @@ describe('anonymizePage: a page listing several orders', () => {
 
   it('gives each order its own number, and keeps the text around it only when it is a declared label', () => {
     const { html, leaks, checkFindings } = anonymizePage(list, config, 7);
-    expect(html).toContain('<li>N° 999-0000000-0000007</li><li>N° 999-0000000-0000008</li><li>999-0000000-0000007</li>');
+    expect(html).toContain(
+      '<li>N° 999-0000000-0000007</li><li>N° 999-0000000-0000008</li><li>999-0000000-0000007</li>',
+    );
     expect(html).not.toContain(first);
     expect({ leaks, checkFindings }).toEqual({ leaks: 0, checkFindings: 0 });
   });
@@ -200,7 +235,8 @@ describe('anonymizePage: shadow DOM and visible text', () => {
   });
 
   it('does not count a label found only in a script as present', () => {
-    const page = '<html><body><div id="orderDetails"><p>x</p></div><script>var s="Facture"</script></body></html>';
+    const page =
+      '<html><body><div id="orderDetails"><p>x</p></div><script>var s="Facture"</script></body></html>';
     expect(() => anonymizePage(page, parseConfig(CONFIG))).toThrow(MissingContentError);
   });
 });
@@ -220,21 +256,36 @@ describe('anonymize-page: command line', () => {
   it('writes the fixture, prints counters only, and the checker accepts it', () => {
     const r = run('--out', 'out/fixture.html', '--order-index', '3');
     expect(r.code).toBe(0);
-    expect(r.stdout[0]).toMatch(/^textsReplaced=\d+ attributesDropped=\d+ elementsRemoved=\d+ leaks=0 checkFindings=0$/);
+    expect(r.stdout[0]).toMatch(
+      /^textsReplaced=\d+ attributesDropped=\d+ elementsRemoved=\d+ leaks=0 checkFindings=0$/,
+    );
     const out = [...r.stdout, ...r.stderr].join('\n');
     expect(out).not.toMatch(/Marqueur|ZZ1|zz1|305-/);
     expect(readFileSync(join(dir, 'out/fixture.html'), 'utf8')).toContain('999-0000000-0000003');
     expect(runCheck(['--allow-host', 'img.shop.test', 'out'], dir).code).toBe(0);
   });
 
-  it.each([['out/raw/fixture.html'], ['out/.hbc-capture-x/fixture.html']])('refuses --out %s', (out) => {
-    const r = run('--out', out);
-    expect(r.code).toBe(2);
-    expect(existsSync(join(dir, out))).toBe(false);
-  });
+  it.each([['out/raw/fixture.html'], ['out/.hbc-capture-x/fixture.html']])(
+    'refuses --out %s',
+    (out) => {
+      const r = run('--out', out);
+      expect(r.code).toBe(2);
+      expect(existsSync(join(dir, out))).toBe(false);
+    },
+  );
 
   it('refuses an --in under tests/fixtures outside raw/', () => {
-    const r = runAnonymize(['--config', 'anonymize.config.json', '--in', join(ROOT, 'tests/fixtures/amazon-fr/not-an-order.html'), '--out', 'o.html'], dir);
+    const r = runAnonymize(
+      [
+        '--config',
+        'anonymize.config.json',
+        '--in',
+        join(ROOT, 'tests/fixtures/amazon-fr/not-an-order.html'),
+        '--out',
+        'o.html',
+      ],
+      dir,
+    );
     expect(r.code).toBe(2);
     expect(existsSync(join(dir, 'o.html'))).toBe(false);
   });
@@ -242,18 +293,32 @@ describe('anonymize-page: command line', () => {
   it('exits 2 on usage, invalid configuration and missing expected content', () => {
     expect(runAnonymize([], dir).code).toBe(2);
     writeFileSync(join(dir, 'bad.json'), JSON.stringify({ ...CONFIG, bogus: true }));
-    expect(runAnonymize(['--config', 'bad.json', '--in', 'cap/order.html', '--out', 'o.html'], dir).code).toBe(2);
+    expect(
+      runAnonymize(['--config', 'bad.json', '--in', 'cap/order.html', '--out', 'o.html'], dir).code,
+    ).toBe(2);
     writeFileSync(join(dir, 'cap/empty.html'), '<div id="orderDetails">x</div>');
-    const r = runAnonymize(['--config', 'anonymize.config.json', '--in', 'cap/empty.html', '--out', 'o.html'], dir);
+    const r = runAnonymize(
+      ['--config', 'anonymize.config.json', '--in', 'cap/empty.html', '--out', 'o.html'],
+      dir,
+    );
     expect(r.code).toBe(2);
     expect(r.stderr.join()).toContain('expected content missing');
     expect(existsSync(join(dir, 'o.html'))).toBe(false);
   });
 
   it('exits 1 and writes nothing on a leak', () => {
-    writeFileSync(join(dir, 'cap/l2.html'), '<div id="orderDetails"><p>Facture</p><p>/p/leakvalue</p><a href="/p/z">z</a></div>');
-    writeFileSync(join(dir, 'l2.config.json'), JSON.stringify({ ...CONFIG, links: [{ pattern: '^/p/z', fictional: '/p/leakvalue' }] }));
-    const r2 = runAnonymize(['--config', 'l2.config.json', '--in', 'cap/l2.html', '--out', 'o2.html'], dir);
+    writeFileSync(
+      join(dir, 'cap/l2.html'),
+      '<div id="orderDetails"><p>Facture</p><p>/p/leakvalue</p><a href="/p/z">z</a></div>',
+    );
+    writeFileSync(
+      join(dir, 'l2.config.json'),
+      JSON.stringify({ ...CONFIG, links: [{ pattern: '^/p/z', fictional: '/p/leakvalue' }] }),
+    );
+    const r2 = runAnonymize(
+      ['--config', 'l2.config.json', '--in', 'cap/l2.html', '--out', 'o2.html'],
+      dir,
+    );
     expect(r2.code).toBe(1);
     expect(r2.stdout[0]).toMatch(/leaks=[1-9]/);
     expect(existsSync(join(dir, 'o2.html'))).toBe(false);
@@ -262,9 +327,15 @@ describe('anonymize-page: command line', () => {
   it('exits 1 and writes nothing when the checker finds something', () => {
     // A kept label that looks like an e-mail: labels are kept as is, the checker must still refuse.
     const leak = ['jane', 'gmail.com'].join('@');
-    writeFileSync(join(dir, 'cap/leak.html'), `<div id="orderDetails"><p>Facture</p><p>${leak}</p></div>`);
+    writeFileSync(
+      join(dir, 'cap/leak.html'),
+      `<div id="orderDetails"><p>Facture</p><p>${leak}</p></div>`,
+    );
     writeFileSync(join(dir, 'leak.config.json'), JSON.stringify({ ...CONFIG, keepLabels: [leak] }));
-    const r = runAnonymize(['--config', 'leak.config.json', '--in', 'cap/leak.html', '--out', 'o.html'], dir);
+    const r = runAnonymize(
+      ['--config', 'leak.config.json', '--in', 'cap/leak.html', '--out', 'o.html'],
+      dir,
+    );
     expect(r.code).toBe(1);
     expect(existsSync(join(dir, 'o.html'))).toBe(false);
     expect([...r.stdout, ...r.stderr].join('\n')).not.toContain('jane');

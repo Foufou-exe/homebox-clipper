@@ -4,7 +4,8 @@ import { lastLocation } from '@/background/location/last-location';
 // ADAPTED (016): the table is indexed by instance id (it was indexed by origin).
 const A = 'inst-a';
 const B = 'inst-b';
-const raw = async () => (await fakeBrowser.storage.local.get('lastLocationByInstance')).lastLocationByInstance;
+const raw = async () =>
+  (await fakeBrowser.storage.local.get('lastLocationByInstance')).lastLocationByInstance;
 
 describe('last-location memory (R10, FR-020, FR-021)', () => {
   beforeEach(() => fakeBrowser.reset());
@@ -18,7 +19,9 @@ describe('last-location memory (R10, FR-020, FR-021)', () => {
     await lastLocation.set(A, 'loc-1');
     expect(await raw()).toEqual({ [A]: 'loc-1' });
     // No other key, no name, no purchase data.
-    expect(Object.keys(await fakeBrowser.storage.local.get(null))).toEqual(['lastLocationByInstance']);
+    expect(Object.keys(await fakeBrowser.storage.local.get(null))).toEqual([
+      'lastLocationByInstance',
+    ]);
   });
 
   it('another origin has its own entry (US3-3)', async () => {
@@ -70,7 +73,9 @@ describe('last-location memory indexed by instance id (016, FR-019, T012)', () =
   });
 
   it('an origin key of the former format is never read as an instance', async () => {
-    await fakeBrowser.storage.local.set({ lastLocationByInstance: { 'https://homebox.example.com': 'loc-1' } });
+    await fakeBrowser.storage.local.set({
+      lastLocationByInstance: { 'https://homebox.example.com': 'loc-1' },
+    });
     expect(await lastLocation.get('inst-a')).toBeNull();
   });
 });

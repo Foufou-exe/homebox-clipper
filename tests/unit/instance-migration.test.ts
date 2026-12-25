@@ -381,7 +381,9 @@ describe('instance migration (016, US1, Q-U1)', () => {
 
   it('migrate(before): a failing before step still runs the migration, never throws', async () => {
     await seedLegacy();
-    expect(await instanceStore.migrate(() => Promise.reject(new Error('legacy step failed')))).toBe('migrated');
+    expect(await instanceStore.migrate(() => Promise.reject(new Error('legacy step failed')))).toBe(
+      'migrated',
+    );
   });
 
   /** Characterization of `runMigration` (Sonar S3776 refactor): the remaining paths and the order of the writes. */
@@ -414,7 +416,9 @@ describe('instance migration (016, US1, Q-U1)', () => {
         const store = await buildStore({ instances: [A] });
         await seedStore(store);
         await fakeBrowser.storage.local.set({ homeboxConfig: leftover });
-        const removeOrigin = vi.spyOn(fakeBrowser.permissions, 'remove').mockResolvedValue(undefined);
+        const removeOrigin = vi
+          .spyOn(fakeBrowser.permissions, 'remove')
+          .mockResolvedValue(undefined);
         expect(await instanceStore.migrate()).toBe('resumed');
         expect(await local()).toEqual({ homeboxInstances: store });
         expect(removeOrigin).not.toHaveBeenCalled();
@@ -437,11 +441,17 @@ describe('instance migration (016, US1, Q-U1)', () => {
         log.push(`remove:${([] as string[]).concat(keys).join(',')}`);
         return origRemove(keys);
       });
-      const removeOrigin = vi.spyOn(fakeBrowser.permissions, 'remove').mockImplementation((async () => {
-        log.push('permissions.remove');
-      }) as never);
+      const removeOrigin = vi
+        .spyOn(fakeBrowser.permissions, 'remove')
+        .mockImplementation((async () => {
+          log.push('permissions.remove');
+        }) as never);
       expect(await instanceStore.migrate()).toBe('migrated');
-      expect(log).toEqual(['set:homeboxInstances', 'set:lastLocationByInstance', 'remove:homeboxConfig']);
+      expect(log).toEqual([
+        'set:homeboxInstances',
+        'set:lastLocationByInstance',
+        'remove:homeboxConfig',
+      ]);
       // The origin is still used by the migrated instance: never released.
       expect(removeOrigin).not.toHaveBeenCalled();
     });

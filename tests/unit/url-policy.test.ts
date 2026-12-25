@@ -44,17 +44,19 @@ describe('normalizeBaseUrl', () => {
     expect(r.ok && r.value.baseUrl).toBe(expected);
   });
 
-  it("returns the origin for the permission request", () => {
+  it('returns the origin for the permission request', () => {
     const r = normalizeBaseUrl('https://example.com/homebox');
     expect(r.ok && r.value.origin).toBe('https://example.com');
   });
 
-  it.each(['', 'pas une url', 'ftp://homebox.example.com', 'https://user:pass@homebox.example.com'])(
-    'refuse %s → INVALID_URL',
-    (input) => {
-      expect(normalizeBaseUrl(input)).toEqual({ ok: false, error: 'INVALID_URL' });
-    },
-  );
+  it.each([
+    '',
+    'pas une url',
+    'ftp://homebox.example.com',
+    'https://user:pass@homebox.example.com',
+  ])('refuse %s → INVALID_URL', (input) => {
+    expect(normalizeBaseUrl(input)).toEqual({ ok: false, error: 'INVALID_URL' });
+  });
 
   it('accepts HTTPS without a warning', () => {
     const r = normalizeBaseUrl('https://homebox.example.com');

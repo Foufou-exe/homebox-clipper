@@ -75,7 +75,8 @@ export function registerTemplateHandlers(): void {
     const out = await createHomeBoxClient(creds.value).getTemplate(templateId);
     if (!out.ok) return fail(out.error);
     const name = typeof out.value.name === 'string' ? out.value.name : '';
-    if (name.length < 1 || name.length > 255 || out.value.id !== templateId) return fail('TEMPLATES_UNAVAILABLE');
+    if (name.length < 1 || name.length > 255 || out.value.id !== templateId)
+      return fail('TEMPLATES_UNAVAILABLE');
     const ref = { id: templateId, name };
     await defaultTemplate.set(creds.value.id, ref);
     return ok({ defaultTemplate: ref });

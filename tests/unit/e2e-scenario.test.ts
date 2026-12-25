@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { parseRoutes, RouteError } from '../../e2e/lib/routes';
-import { frontMatter, parseMeta, scenarioProblems, sectionsOf, SECTIONS } from '../../e2e/lib/scenario';
+import {
+  frontMatter,
+  parseMeta,
+  scenarioProblems,
+  sectionsOf,
+  SECTIONS,
+} from '../../e2e/lib/scenario';
 
 function scenario(front: string, routes = 'Aucune.', restore = 'Aucune.'): string {
   const bodies: Record<string, string> = { Routes: routes, 'Remise en état': restore };
@@ -38,7 +44,8 @@ describe('e2e/lib/scenario', () => {
   });
 
   it('découpe les sections de niveau 2 en ignorant les blocs de code', () => {
-    const md = '---\nid: S01\n---\n## Objectif\n\nA\n\n```bash\n## pas une section\n```\n## Routes\n\nAucune.\n';
+    const md =
+      '---\nid: S01\n---\n## Objectif\n\nA\n\n```bash\n## pas une section\n```\n## Routes\n\nAucune.\n';
     const sections = sectionsOf(md);
     expect([...sections.keys()]).toEqual(['Objectif', 'Routes']);
     expect(sections.get('Objectif')).toContain('## pas une section');
@@ -46,11 +53,17 @@ describe('e2e/lib/scenario', () => {
 
   it('valide un scénario conforme et signale les écarts', () => {
     expect(scenarioProblems('S02-import.md', scenario(FRONT))).toEqual([]);
-    expect(scenarioProblems('S03-import.md', scenario(FRONT))).toContain('file name must start with "S02-"');
-    expect(scenarioProblems('S02-x.md', scenario(FRONT, 'Aucune.', 'Relancer le conteneur.'))).toContain(
+    expect(scenarioProblems('S03-import.md', scenario(FRONT))).toContain(
+      'file name must start with "S02-"',
+    );
+    expect(
+      scenarioProblems('S02-x.md', scenario(FRONT, 'Aucune.', 'Relancer le conteneur.')),
+    ).toContain(
       'restores_environment must be true exactly when « Remise en état » is not « Aucune. »',
     );
-    expect(scenarioProblems('S02-x.md', scenario(FRONT, 'Clé hb_abcdefghijkl1234')).join()).toMatch(/API key/);
+    expect(scenarioProblems('S02-x.md', scenario(FRONT, 'Clé hb_abcdefghijkl1234')).join()).toMatch(
+      /API key/,
+    );
     const missing = scenario(FRONT).replace('## Objectif', '## But');
     expect(scenarioProblems('S02-x.md', missing).join()).toMatch(/sections must be exactly/);
   });
@@ -58,7 +71,7 @@ describe('e2e/lib/scenario', () => {
 
 describe('e2e/lib/routes', () => {
   const table = [
-    '| Motif d\'URL | Fichier |',
+    "| Motif d'URL | Fichier |",
     '|---|---|',
     '| `https://www.amazon.fr/gp/your-account/order-details*` | `tests/fixtures/amazon-fr/real-order-single.html` |',
     '| `https://www.amazon.fr/documents/download/*` | `e2e/fixtures/invoice-fictitious.pdf` |',
@@ -70,7 +83,10 @@ describe('e2e/lib/routes', () => {
         pattern: 'https://www.amazon.fr/gp/your-account/order-details*',
         file: 'tests/fixtures/amazon-fr/real-order-single.html',
       },
-      { pattern: 'https://www.amazon.fr/documents/download/*', file: 'e2e/fixtures/invoice-fictitious.pdf' },
+      {
+        pattern: 'https://www.amazon.fr/documents/download/*',
+        file: 'e2e/fixtures/invoice-fictitious.pdf',
+      },
     ]);
     expect(parseRoutes(scenario(FRONT))).toEqual([]);
   });
@@ -85,8 +101,8 @@ describe('e2e/lib/routes', () => {
     ['https://www.amazon.fr/*', '/etc/passwd.html'],
     ['https://www.amazon.fr/*', 'tests/fixtures/config/valid/package.json'],
   ])('refuse la route %s → %s', (pattern, file) => {
-    expect(() => parseRoutes(scenario(FRONT, `| Motif | Fichier |\n|---|---|\n| ${pattern} | ${file} |`))).toThrow(
-      RouteError,
-    );
+    expect(() =>
+      parseRoutes(scenario(FRONT, `| Motif | Fichier |\n|---|---|\n| ${pattern} | ${file} |`)),
+    ).toThrow(RouteError);
   });
 });

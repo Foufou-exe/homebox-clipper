@@ -13,7 +13,14 @@ vi.mock('@/shared/messages', async (importOriginal) => ({
   send: vi.fn(),
 }));
 const fr = loadCatalog('fr');
-const inst = { id: 'inst-a', name: 'Maison', baseUrl: 'https://homebox.example.com', maskedKey: 'hb_••••xxxx', lastCheck: null, keyState: 'ready' as const };
+const inst = {
+  id: 'inst-a',
+  name: 'Maison',
+  baseUrl: 'https://homebox.example.com',
+  maskedKey: 'hb_••••xxxx',
+  lastCheck: null,
+  keyState: 'ready' as const,
+};
 const pending = (over: Partial<PendingImport> = {}): PendingImport => ({
   id: 'p1',
   instanceId: 'inst-a',
@@ -52,7 +59,9 @@ describe('RecoveryView with ENTITY_TYPE_NOT_FOUND', () => {
   });
 
   it('another error keeps the retry button', async () => {
-    const w = mount(RecoveryView, { props: { pending: pending({ error: 'CREATE_FAILED' }), instance: inst } });
+    const w = mount(RecoveryView, {
+      props: { pending: pending({ error: 'CREATE_FAILED' }), instance: inst },
+    });
     await flushPromises();
     expect(w.find('button.primary').exists()).toBe(true);
   });
