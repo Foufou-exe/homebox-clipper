@@ -4,7 +4,11 @@
  */
 
 /** Invoices keep their historical names byte for byte; delivery notes get their own prefix and identifier. */
-const LABEL_PREFIX = { invoice: 'facture', delivery_note: 'bon-de-livraison', order_document: 'document' } as const;
+const LABEL_PREFIX = {
+  invoice: 'facture',
+  delivery_note: 'bon-de-livraison',
+  order_document: 'document',
+} as const;
 
 /** `index` 0 has no suffix; index `i` gets `-<i+1>`. */
 export function documentLabel(
@@ -37,7 +41,8 @@ export function isDeliveryNoteText(text: string): boolean {
 }
 
 /** Whole words only: « facturation » or « Rechnungsadresse » are not invoice links. */
-const INVOICE_TERMS = /\b(?:factures?|invoices?|rechnung(?:en)?|facturas?|fattur[ae]|factuur|facturen)\b/i;
+const INVOICE_TERMS =
+  /\b(?:factures?|invoices?|rechnung(?:en)?|facturas?|fattur[ae]|factuur|facturen)\b/i;
 /** A link containing one of these is not an invoice: return label, credit note, printable summary, address (FR-006). */
 export const NOT_AN_INVOICE =
   /retour|return|\brma\b|[ée]tiquette|label|avoir|credit|cr[ée]dito|gutschrift|creditnota|rectificativ|r[ée]capitulatif|summary|imprimable|printable|adresse|address|direcci[oó]n|indirizzo|adres\b/i;

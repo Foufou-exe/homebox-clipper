@@ -20,7 +20,8 @@ export async function injectExtractor(tabId: number): Promise<boolean> {
 function withWarnings(purchase: DetectedPurchase): DetectedOrder {
   const warnings: ErrorCode[] = [];
   // Generic detection: the notice of the popup already says to enter the product (issue #184).
-  if (purchase.source !== 'generic' && !purchase.products.some((p) => p.name.value !== null)) warnings.push('PRODUCT_NOT_FOUND');
+  if (purchase.source !== 'generic' && !purchase.products.some((p) => p.name.value !== null))
+    warnings.push('PRODUCT_NOT_FOUND');
   // Only an invoice settles the question: a delivery note alone is not an invoice (spec 007, R2.5).
   if (!purchase.documents.some((d) => d.kind === 'invoice')) warnings.push('INVOICE_MISSING');
   return { purchase, warnings };
@@ -48,7 +49,9 @@ export async function detect(tabId: number): Promise<Result<DetectResult>> {
   }
   if (!res?.ok) return res ?? fail('NOT_AN_ORDER_PAGE');
 
-  return ok(Array.isArray(res.value) ? { orders: res.value.map(withWarnings) } : withWarnings(res.value));
+  return ok(
+    Array.isArray(res.value) ? { orders: res.value.map(withWarnings) } : withWarnings(res.value),
+  );
 }
 
 export function registerDetectHandlers(): void {

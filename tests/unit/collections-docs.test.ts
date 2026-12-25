@@ -33,10 +33,15 @@ describe('target collection documentation (024)', () => {
       'COLLECTIONS_UNAVAILABLE',
     ])
       expect(arch).toContain(s);
-    const row = readFileSync(resolve(__dirname, '../../docs/site/src/content/docs/security-and-privacy.md'), 'utf8') // ADAPTED (028): path moved to the documentation site
+    const row = readFileSync(
+      resolve(__dirname, '../../docs/site/src/content/docs/security-and-privacy.md'),
+      'utf8',
+    ) // ADAPTED (028): path moved to the documentation site
       .split('\n')
       .find((l) => l.startsWith('|') && l.includes('collectionByInstance'));
     expect(row).toMatch(/erased with the instance/i);
-    expect(prose('docs/site/src/content/docs/troubleshooting-and-faq.md')).toContain('COLLECTION_UNAVAILABLE'); // ADAPTED (028): path moved to the documentation site
+    expect(prose('docs/site/src/content/docs/troubleshooting-and-faq.md')).toContain(
+      'COLLECTION_UNAVAILABLE',
+    ); // ADAPTED (028): path moved to the documentation site
   });
 });

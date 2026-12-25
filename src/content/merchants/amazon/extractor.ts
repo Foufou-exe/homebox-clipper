@@ -18,7 +18,10 @@ import type { AmazonStore, PageLanguage } from './stores';
 
 const NAME_MAX = 255;
 
-const missing = <T>(reason: 'not_found' | 'unparsable' = 'not_found'): Field<T> => ({ value: null, reason });
+const missing = <T>(reason: 'not_found' | 'unparsable' = 'not_found'): Field<T> => ({
+  value: null,
+  reason,
+});
 
 /**
  * Tries each selector in order; the first element whose `read` returns a value wins.
@@ -91,7 +94,8 @@ function imageScope(row: Element, rows: Element[]): Element {
   for (const selector of SELECTORS.productRowContainer) {
     try {
       const container = row.closest(selector);
-      if (container && !rows.some((other) => other !== row && container.contains(other))) return container;
+      if (container && !rows.some((other) => other !== row && container.contains(other)))
+        return container;
     } catch {
       // next selector
     }
@@ -111,19 +115,29 @@ function photoField(scope: Element, ctx: PageContext): Field<string> {
   return found.value === null ? missing('not_found') : found;
 }
 
-function extractProduct(row: Element, index: number, rows: Element[], ctx: PageContext): DetectedProduct {
+function extractProduct(
+  row: Element,
+  index: number,
+  rows: Element[],
+  ctx: PageContext,
+): DetectedProduct {
   const price = firstField(row, SELECTORS.productPrice, (el) => parsePrice(text(el), ctx.lang));
   const asin = firstField(row, SELECTORS.productAsin, asinFrom);
   const scope = imageScope(row, rows);
   const readQuantity = (el: Element) => parseQuantity(text(el));
   // Quantity > 1: badge in the image column, outside the row; otherwise fall back to the image area.
   let quantity = firstField(row, SELECTORS.productQuantity, readQuantity);
-  if (quantity.value === null && scope !== row) quantity = firstField(scope, SELECTORS.productQuantity, readQuantity);
+  if (quantity.value === null && scope !== row)
+    quantity = firstField(scope, SELECTORS.productQuantity, readQuantity);
   return {
     key: asin.value ?? `item-${index}`,
     name: firstField(row, SELECTORS.productName, (el) => nonEmpty(cleanText(text(el), NAME_MAX))),
-    unitPrice: price.value ? { value: price.value.amount, selector: price.selector } : missing(price.reason),
-    currency: price.value ? { value: price.value.currency, selector: price.selector } : missing(price.reason),
+    unitPrice: price.value
+      ? { value: price.value.amount, selector: price.selector }
+      : missing(price.reason),
+    currency: price.value
+      ? { value: price.value.currency, selector: price.selector }
+      : missing(price.reason),
     quantity: quantity.value ? quantity : { value: 1, selector: 'default' },
     imageUrl: photoField(scope, ctx),
     seller: sellerOfRow(row, ctx),
@@ -141,7 +155,12 @@ function sameOriginUrl(href: string | null, pageUrl: URL, origin: string): strin
   }
 }
 
-function collectLinks(root: ParentNode, selectors: readonly string[], pageUrl: URL, origin: string): string[] {
+function collectLinks(
+  root: ParentNode,
+  selectors: readonly string[],
+  pageUrl: URL,
+  origin: string,
+): string[] {
   const urls = new Set<string>();
   for (const selector of selectors) {
     try {
@@ -190,7 +209,12 @@ function popoverUrls(doc: Document, pageUrl: URL, origin: string): Set<string> {
 }
 
 /** PDF links of one "Facture" menu; an unavailable menu gives none (the direct links are kept). */
-async function popoverPdfLinks(url: string, pageUrl: URL, origin: string, fetchSameOrigin: typeof fetch): Promise<string[]> {
+async function popoverPdfLinks(
+  url: string,
+  pageUrl: URL,
+  origin: string,
+  fetchSameOrigin: typeof fetch,
+): Promise<string[]> {
   try {
     const res = await fetchSameOrigin(url, { credentials: 'include' });
     if (!res.ok) return [];
@@ -224,7 +248,8 @@ function pageContext(doc: Document, store: AmazonStore, rows: Element[]): PageCo
   let bestScore = 0;
   for (const lang of store.pageLanguages) {
     const ctx = { store, lang };
-    const score = Number(orderDateOf(doc, ctx).value !== null) + Number(sellerOf(rows, ctx).value !== null);
+    const score =
+      Number(orderDateOf(doc, ctx).value !== null) + Number(sellerOf(rows, ctx).value !== null);
     if (score > bestScore) {
       best = ctx;
       bestScore = score;
@@ -237,13 +262,16 @@ function orderDateOf(doc: Document, ctx: PageContext): Field<string> {
   const { lang, store } = ctx;
   // Page language not recognized for this store: no date is guessed (FR-004).
   if (lang === 'unknown') return firstField<string>(doc, SELECTORS.orderDate, () => null);
-  return firstField(doc, SELECTORS.orderDate, (el) => parseOrderDate(text(el), lang, store.numericDateOrder));
+  return firstField(doc, SELECTORS.orderDate, (el) =>
+    parseOrderDate(text(el), lang, store.numericDateOrder),
+  );
 }
 
 /** Extractor of one Amazon store (contracts/amazon-stores.md): same code, parameterized by the table. */
 export function createAmazonExtractor(store: AmazonStore): MerchantExtractor {
   const { origin } = store;
-  const orderNumberOf = (doc: Document) => firstField(doc, SELECTORS.orderNumber, (el) => parseOrderNumber(text(el)));
+  const orderNumberOf = (doc: Document) =>
+    firstField(doc, SELECTORS.orderNumber, (el) => parseOrderNumber(text(el)));
 
   return {
     id: store.id,
@@ -274,7 +302,10 @@ export function createAmazonExtractor(store: AmazonStore): MerchantExtractor {
         orderDate: orderDateOf(doc, ctx),
         seller: sellerOf(rows, ctx),
         products: rows.map((row, i) => extractProduct(row, i, rows, ctx)),
-        documents: toDocuments(collectLinks(doc, SELECTORS.invoiceLink, pageUrl, origin), orderNumber.value),
+        documents: toDocuments(
+          collectLinks(doc, SELECTORS.invoiceLink, pageUrl, origin),
+          orderNumber.value,
+        ),
       };
     },
 
@@ -283,7 +314,8 @@ export function createAmazonExtractor(store: AmazonStore): MerchantExtractor {
       const urls = collectLinks(doc, SELECTORS.invoiceLink, pageUrl, origin);
       // One menu at a time, in the order of the triggers: the order of the documents is stable.
       for (const url of popoverUrls(doc, pageUrl, origin)) {
-        for (const link of await popoverPdfLinks(url, pageUrl, origin, fetchSameOrigin)) { // NOSONAR: sequential on purpose (one menu at a time, stable document order)
+        const links = await popoverPdfLinks(url, pageUrl, origin, fetchSameOrigin); // NOSONAR: sequential on purpose (one menu at a time, stable document order)
+        for (const link of links) {
           if (!urls.includes(link)) urls.push(link);
         }
       }
@@ -296,4 +328,3 @@ export function createAmazonExtractor(store: AmazonStore): MerchantExtractor {
     },
   };
 }
-

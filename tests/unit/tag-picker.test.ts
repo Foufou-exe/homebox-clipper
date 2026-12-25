@@ -206,7 +206,6 @@ describe('TagPicker: validation (E5)', () => {
     expect(w.emitted('update:lines')).toBeUndefined();
   });
 
-
   it('the error disappears when typing again', async () => {
     const w = mountPicker([]);
     await press(w, 'Enter');

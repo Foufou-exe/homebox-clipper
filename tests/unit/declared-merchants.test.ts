@@ -13,7 +13,10 @@ const ROOT = resolve(__dirname, '../..');
 const text = (v: unknown) => typeof v === 'string' && v.trim() !== '';
 const matching = (pattern: RegExp) => (v: unknown) => typeof v === 'string' && pattern.test(v);
 const texts = (v: unknown) => Array.isArray(v) && v.length > 0 && v.every(text);
-const oneOf = (...allowed: string[]) => (v: unknown) => allowed.includes(v as string);
+const oneOf =
+  (...allowed: string[]) =>
+  (v: unknown) =>
+    allowed.includes(v as string);
 const optional = (check: (v: unknown) => boolean) => (v: unknown) => v === undefined || check(v);
 const selector = (v: unknown) => {
   try {
@@ -34,7 +37,9 @@ const FIELDS: Record<string, (v: unknown) => boolean> = {
   country: matching(/^[A-Z]{2}$/),
   ownSellers: (v) => v === 'any' || texts(v),
   tagName: text,
-  seenIn: (v) => matching(/^tests\/fixtures\/[a-z0-9-]+\/real-[a-z0-9-]+\.html$/)(v) && existsSync(resolve(ROOT, v as string)),
+  seenIn: (v) =>
+    matching(/^tests\/fixtures\/[a-z0-9-]+\/real-[a-z0-9-]+\.html$/)(v) &&
+    existsSync(resolve(ROOT, v as string)),
   seenAt: matching(/^https:\/\/[^?#]+$/),
   orderPaths: (v) => texts(v) && (v as string[]).every(matching(/^\/.*[^/]$/)),
   language: oneOf('fr', 'en', 'de', 'es', 'it', 'nl'),
@@ -63,11 +68,16 @@ function problems(value: object, checks: typeof FIELDS): string[] {
     ...Object.keys(checks).filter((key) => !checks[key]!(read[key])),
   ];
 }
-const problemsOf = (shop: DeclaredMerchant) => [...problems(shop, FIELDS), ...problems(shop.selectors, SELECTORS)];
+const problemsOf = (shop: DeclaredMerchant) => [
+  ...problems(shop, FIELDS),
+  ...problems(shop.selectors, SELECTORS),
+];
 
 describe('files of src/content/merchants/declared', () => {
   it('are all in the list of index.ts, with an identifier of their own', () => {
-    const files = readdirSync(resolve(ROOT, 'src/content/merchants/declared')).filter((f) => f.endsWith('.json'));
+    const files = readdirSync(resolve(ROOT, 'src/content/merchants/declared')).filter((f) =>
+      f.endsWith('.json'),
+    );
     expect(DECLARED_MERCHANTS).toHaveLength(files.length);
     const ids = [...AMAZON_STORES, ...DECLARED_MERCHANTS].map((m) => m.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -86,19 +96,42 @@ describe('files of src/content/merchants/declared', () => {
     });
 
     it('reads the number, date, total, product name and price of the page it names', () => {
-      const { doc, url } = loadFixture(basename(shop.seenIn), shop.seenAt, basename(dirname(shop.seenIn)));
+      const { doc, url } = loadFixture(
+        basename(shop.seenIn),
+        shop.seenAt,
+        basename(dirname(shop.seenIn)),
+      );
       const extractor = merchantFor(url)!;
       expect([extractor.id, extractor.isOrderPage(doc, url)]).toEqual([shop.id, true]);
       const { orderNumber, orderDate, total, products } = extractor.extract(doc, url);
-      expect([orderNumber, orderDate, total, products[0]?.name, products[0]?.unitPrice].map((f) => f?.value ?? null)).not.toContain(null);
+      expect(
+        [orderNumber, orderDate, total, products[0]?.name, products[0]?.unitPrice].map(
+          (f) => f?.value ?? null,
+        ),
+      ).not.toContain(null);
     });
   });
 
   it('a typing mistake is reported by the name of the field', () => {
     const [shop] = DECLARED_MERCHANTS;
     const { orderDate, ...rest } = shop!.selectors;
-    const wrong = { ...shop!, langage: 'fr', status: 'ok', country: ['US'], imageQuery: ' ', selectors: { ...rest, orderdate: orderDate, product: 'div[' } };
-    expect(problemsOf(wrong as unknown as DeclaredMerchant)).toEqual(['langage', 'status', 'country', 'imageQuery', 'orderdate', 'orderDate', 'product']);
+    const wrong = {
+      ...shop!,
+      langage: 'fr',
+      status: 'ok',
+      country: ['US'],
+      imageQuery: ' ',
+      selectors: { ...rest, orderdate: orderDate, product: 'div[' },
+    };
+    expect(problemsOf(wrong as unknown as DeclaredMerchant)).toEqual([
+      'langage',
+      'status',
+      'country',
+      'imageQuery',
+      'orderdate',
+      'orderDate',
+      'product',
+    ]);
   });
 });
 
@@ -137,22 +170,43 @@ describe('fields without a real page', () => {
 
   it('gives each order its own invoices, same origin only, without duplicates', async () => {
     const doc = page(
-      order(1, '<a class="invoice" href="/invoice/1.pdf">Invoice</a><a class="invoice" href="#">Menu</a>') +
-        order(2, '<a class="invoice" href="/invoice/2">Invoice</a><a href="https://evil.example/2.pdf">PDF</a><a class="invoice" href="http://[">x</a>'),
+      order(
+        1,
+        '<a class="invoice" href="/invoice/1.pdf">Invoice</a><a class="invoice" href="#">Menu</a>',
+      ) +
+        order(
+          2,
+          '<a class="invoice" href="/invoice/2">Invoice</a><a href="https://evil.example/2.pdf">PDF</a><a class="invoice" href="http://[">x</a>',
+        ),
     );
     const found = (await extractPage(shop, doc, url, fetch)) as DetectedPurchase[];
-    expect(found.map(urls)).toEqual([['https://www.shop.example/invoice/1.pdf'], ['https://www.shop.example/invoice/2']]);
-    expect(found[1]!.documents[0]).toMatchObject({ kind: 'invoice', label: 'facture-shop.example-AB-00002.pdf' });
+    expect(found.map(urls)).toEqual([
+      ['https://www.shop.example/invoice/1.pdf'],
+      ['https://www.shop.example/invoice/2'],
+    ]);
+    expect(found[1]!.documents[0]).toMatchObject({
+      kind: 'invoice',
+      label: 'facture-shop.example-AB-00002.pdf',
+    });
   });
 
   it('keeps the invoice of a page with a single order', async () => {
-    const found = (await extractPage(shop, page(order(1, '<a class="invoice" href="/invoice/1">Invoice</a>')), url, fetch)) as DetectedPurchase;
+    const found = (await extractPage(
+      shop,
+      page(order(1, '<a class="invoice" href="/invoice/1">Invoice</a>')),
+      url,
+      fetch,
+    )) as DetectedPurchase;
     expect(urls(found)).toEqual(['https://www.shop.example/invoice/1']);
   });
 
   it('reads the date and amounts in the format of the shop, and keeps the photo address without imageQuery', () => {
     const found = shop.extract(page(order(1, '')), url);
-    expect([found.orderNumber.value, found.orderDate.value, found.total?.value?.amount]).toEqual(['AB-00001', '2024-03-15', 1299.99]);
+    expect([found.orderNumber.value, found.orderDate.value, found.total?.value?.amount]).toEqual([
+      'AB-00001',
+      '2024-03-15',
+      1299.99,
+    ]);
     expect(found.products[0]?.imageUrl.value).toBe('https://img.shop.example/1.jpg?w=80');
   });
 });

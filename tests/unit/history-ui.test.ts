@@ -2,7 +2,13 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { fail, ok } from '@/shared/errors';
 import { send } from '@/shared/messages';
-import type { ConfigView, HistoryEntryView, HistoryListView, InstanceView, PendingImport } from '@/shared/types';
+import type {
+  ConfigView,
+  HistoryEntryView,
+  HistoryListView,
+  InstanceView,
+  PendingImport,
+} from '@/shared/types';
 import HistoryList from '@/ui/components/HistoryList.vue';
 import HistoryCard from '@/ui/options/HistoryCard.vue';
 import OptionsApp from '@/ui/options/App.vue';
@@ -40,7 +46,14 @@ const historyEntry = (over: Partial<HistoryEntryView> = {}): HistoryEntryView =>
 // ADAPTED (016, T071): the history components receive the configured instances (InstanceView) instead of one
 // address; a single instance at BASE gives the same links as before.
 const INSTANCES: InstanceView[] = [
-  { id: 'inst-a', name: 'homebox.example.com', baseUrl: BASE, maskedKey: 'hb_••••a1b2', lastCheck: null, keyState: 'ready' },
+  {
+    id: 'inst-a',
+    name: 'homebox.example.com',
+    baseUrl: BASE,
+    maskedKey: 'hb_••••a1b2',
+    lastCheck: null,
+    keyState: 'ready',
+  },
 ];
 
 const ready = (entries: HistoryEntryView[], enabled = true): HistoryListView => ({
@@ -281,7 +294,10 @@ describe('popup: history view (Q-U23, SC-002)', () => {
       if (msg.type === 'location/list')
         return Promise.resolve(ok({ locations: [], lastUsedId: null })) as never;
       // ADAPTED (018): template/list answers an instance without templates (no picker, no banner).
-      if (msg.type === 'template/list') return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' })) as never;
+      if (msg.type === 'template/list')
+        return Promise.resolve(
+          ok({ templates: [], defaultTemplate: null, defaultState: 'none' }),
+        ) as never;
       if (msg.type === 'history/list') return Promise.resolve(ok(ready([historyEntry()]))) as never;
       return Promise.resolve(ok(undefined)) as never;
     });
@@ -430,34 +446,62 @@ describe('HistoryList: incomplete imports (012, US2, Q-U21)', () => {
   });
 
   it('partial with a missing invoice: badge and "Manquant : facture non envoyée", link kept (US2-1)', async () => {
-    const wrapper = await list(ready([historyEntry({ status: 'partial', missing: ['invoice'], reason: 'ATTACHMENT_FAILED' })]));
+    const wrapper = await list(
+      ready([
+        historyEntry({ status: 'partial', missing: ['invoice'], reason: 'ATTACHMENT_FAILED' }),
+      ]),
+    );
     expect(wrapper.find('.badge').text()).toBe('Partiel');
     expect(wrapper.find('.missing').text()).toBe('Manquant : facture non envoyée');
-    expect(wrapper.text()).toContain('Raison : L\'objet a été créé mais l\'envoi d\'un document a échoué.');
+    expect(wrapper.text()).toContain(
+      "Raison : L'objet a été créé mais l'envoi d'un document a échoué.",
+    );
     expect(wrapper.find('a').exists()).toBe(true);
   });
 
   it('several missing items, joined by the separator', async () => {
-    const wrapper = await list(ready([historyEntry({ status: 'partial', missing: ['details', 'invoice', 'documents', 'photo'], reason: 'UPDATE_FAILED' })]));
+    const wrapper = await list(
+      ready([
+        historyEntry({
+          status: 'partial',
+          missing: ['details', 'invoice', 'documents', 'photo'],
+          reason: 'UPDATE_FAILED',
+        }),
+      ]),
+    );
     expect(wrapper.find('.missing').text()).toBe(
       'Manquant : détails d’achat non enregistrés, facture non envoyée, documents non envoyés, photo non envoyée',
     );
   });
 
   it('failed: "Échoué" with the translated reason and no HomeBox link (US2-2)', async () => {
-    const wrapper = await list(ready([historyEntry({ status: 'failed', entityId: null, reason: 'CREATE_FAILED' })]));
+    const wrapper = await list(
+      ready([historyEntry({ status: 'failed', entityId: null, reason: 'CREATE_FAILED' })]),
+    );
     expect(wrapper.find('.badge').text()).toBe('Échoué');
-    expect(wrapper.find('.reason').text()).toBe("Raison : La création de l'objet dans HomeBox a échoué.");
+    expect(wrapper.find('.reason').text()).toBe(
+      "Raison : La création de l'objet dans HomeBox a échoué.",
+    );
     expect(wrapper.find('a').exists()).toBe(false);
     expect(wrapper.find('.missing').exists()).toBe(false);
   });
 
   it('interrupted: recovery.interrupted; resumable: history.resumable', async () => {
     const wrapper = await list(
-      ready([historyEntry({ status: 'partial', missing: ['invoice'], reason: null, interrupted: true, resumable: true })]),
+      ready([
+        historyEntry({
+          status: 'partial',
+          missing: ['invoice'],
+          reason: null,
+          interrupted: true,
+          resumable: true,
+        }),
+      ]),
     );
     expect(wrapper.text()).toContain("L'import a été interrompu avant la fin.");
-    expect(wrapper.find('.resumable').text()).toBe('Peut être repris : ouvrez la page de la commande, puis l’extension.');
+    expect(wrapper.find('.resumable').text()).toBe(
+      'Peut être repris : ouvrez la page de la commande, puis l’extension.',
+    );
     expect(wrapper.find('.reason').exists()).toBe(false);
   });
 
@@ -493,7 +537,13 @@ describe('HistoryList: delete and clear all (012, US3, Q-U22)', () => {
   const clearAll = (w: VueWrapper) => w.find('button.clear-all');
 
   it('Delete: history/delete, the row disappears, announced, focus on the next Delete button; no confirmation', async () => {
-    const w = await inSection(ready([historyEntry({ id: 'a', name: 'A', orderNumber: null }), historyEntry({ id: 'b', name: 'B', orderNumber: null }), historyEntry({ id: 'c', name: 'C', orderNumber: null })]));
+    const w = await inSection(
+      ready([
+        historyEntry({ id: 'a', name: 'A', orderNumber: null }),
+        historyEntry({ id: 'b', name: 'B', orderNumber: null }),
+        historyEntry({ id: 'c', name: 'C', orderNumber: null }),
+      ]),
+    );
     const buttons = deleteButtons(w);
     expect(buttons.map((b) => b.text())).toEqual(['Supprimer', 'Supprimer', 'Supprimer']);
     expect(buttons[0]!.attributes('aria-label')).toBe('Supprimer A de l’historique');
@@ -564,7 +614,10 @@ describe('HistoryList: delete and clear all (012, US3, Q-U22)', () => {
     await flushPromises();
     const focusables = w
       .findAll('button, a[href]')
-      .map((e) => ['back', 'clear-all', 'delete'].find((c) => e.classes().includes(c)) ?? e.element.tagName);
+      .map(
+        (e) =>
+          ['back', 'clear-all', 'delete'].find((c) => e.classes().includes(c)) ?? e.element.tagName,
+      );
     expect(focusables).toEqual(['back', 'clear-all', 'A', 'delete']);
     w.unmount();
   });
@@ -604,7 +657,9 @@ describe('options: turning the history off, reset warning (012, US3, Q-U22)', ()
     expect((box(w).element as HTMLInputElement).checked).toBe(true);
     expect(send).not.toHaveBeenCalledWith({ type: 'history/set-enabled', enabled: false });
     const group = w.find('[role="group"]');
-    expect(group.text()).toContain('Désactiver l’historique et effacer tout ce qui a été enregistré ?');
+    expect(group.text()).toContain(
+      'Désactiver l’historique et effacer tout ce qui a été enregistré ?',
+    );
     expect(document.activeElement).toBe(group.find('button.keep').element);
     expect(group.find('button.keep').text()).toBe('Le garder activé');
     await group.find('button.keep').trigger('click');
@@ -644,10 +699,23 @@ describe('options: turning the history off, reset warning (012, US3, Q-U22)', ()
       return Promise.resolve(ok(undefined)) as never;
     });
   };
-  const notice = (w: VueWrapper) => w.findAll('[role="alert"]').find((e) => e.text().includes('nouvelle phrase de passe efface'));
+  const notice = (w: VueWrapper) =>
+    w.findAll('[role="alert"]').find((e) => e.text().includes('nouvelle phrase de passe efface'));
 
   // ADAPTED (016, T100): the view lists its instance (no top-level compatibility fields baseUrl, lastCheck).
-  const one = { instances: [{ id: 'inst-a', name: 'homebox.example.com', baseUrl: BASE, maskedKey: 'hb_••••xxxx', lastCheck: null, keyState: 'ready' as const }], defaultInstanceId: 'inst-a' };
+  const one = {
+    instances: [
+      {
+        id: 'inst-a',
+        name: 'homebox.example.com',
+        baseUrl: BASE,
+        maskedKey: 'hb_••••xxxx',
+        lastCheck: null,
+        keyState: 'ready' as const,
+      },
+    ],
+    defaultInstanceId: 'inst-a',
+  };
 
   it('reset warning: only when configured, locked and a new API key is typed', async () => {
     optionsWith({ configured: true, ...one, locked: true, needsPassphrase: false });
@@ -659,7 +727,9 @@ describe('options: turning the history off, reset warning (012, US3, Q-U22)', ()
       'L’extension est verrouillée : définir maintenant une nouvelle phrase de passe efface l’historique chiffré des imports, qui ne pourrait plus être lu. Déverrouillez d’abord pour le conserver.',
     );
     const submit = locked.find('button[type="submit"]').element;
-    expect(notice(locked)!.element.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      notice(locked)!.element.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     optionsWith({ configured: true, ...one, locked: false, needsPassphrase: false });
     const unlocked = mount(OptionsApp);
@@ -674,9 +744,14 @@ describe('options: turning the history off, reset warning (012, US3, Q-U22)', ()
     const w = mount(OptionsApp);
     await flushPromises();
     const before = vi.mocked(send).mock.calls.filter(([m]) => m.type === 'history/list').length;
-    await w.findAll('button').find((b) => b.text() === 'Supprimer la configuration')!.trigger('click');
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Supprimer la configuration')!
+      .trigger('click');
     await flushPromises();
-    expect(vi.mocked(send).mock.calls.filter(([m]) => m.type === 'history/list').length).toBe(before + 1);
+    expect(vi.mocked(send).mock.calls.filter(([m]) => m.type === 'history/list').length).toBe(
+      before + 1,
+    );
   });
 });
 
@@ -689,21 +764,39 @@ describe('HistoryList: documents missing by kind (007, Q-U17)', () => {
     [['manual'], 'Manquant : manuel non envoyé'],
     [['warranty'], 'Manquant : garantie non envoyée'],
     [['deliveryNote'], 'Manquant : bon de livraison non envoyé'],
-    [['manual', 'warranty', 'deliveryNote'], 'Manquant : manuel non envoyé, garantie non envoyée, bon de livraison non envoyé'],
+    [
+      ['manual', 'warranty', 'deliveryNote'],
+      'Manquant : manuel non envoyé, garantie non envoyée, bon de livraison non envoyé',
+    ],
   ] as const)('partial with missing %j → "%s"', async (missing, text) => {
-    const wrapper = await list(ready([historyEntry({ status: 'partial', missing: [...missing], reason: 'ATTACHMENT_FAILED' })]));
+    const wrapper = await list(
+      ready([
+        historyEntry({ status: 'partial', missing: [...missing], reason: 'ATTACHMENT_FAILED' }),
+      ]),
+    );
     expect(wrapper.find('.missing').text()).toBe(text);
   });
 
   it('in English: "Missing: manual not sent"', async () => {
     setTestLanguage('en');
-    const wrapper = await list(ready([historyEntry({ status: 'partial', missing: ['manual'], reason: 'ATTACHMENT_FAILED' })]));
+    const wrapper = await list(
+      ready([
+        historyEntry({ status: 'partial', missing: ['manual'], reason: 'ATTACHMENT_FAILED' }),
+      ]),
+    );
     expect(wrapper.find('.missing').text()).toBe('Missing: manual not sent');
   });
 });
 
 describe('history and result with several instances (016, US3, FR-017, FR-026, T071)', () => {
-  const A: InstanceView = { id: 'inst-a', name: 'Maison', baseUrl: BASE, maskedKey: 'hb_••••xxxx', lastCheck: null, keyState: 'ready' };
+  const A: InstanceView = {
+    id: 'inst-a',
+    name: 'Maison',
+    baseUrl: BASE,
+    maskedKey: 'hb_••••xxxx',
+    lastCheck: null,
+    keyState: 'ready',
+  };
   const B: InstanceView = {
     id: 'inst-b',
     name: 'Atelier',
@@ -718,27 +811,38 @@ describe('history and result with several instances (016, US3, FR-017, FR-026, T
 
   it('a link uses the CURRENT address of the instance of the entry (moved since the import)', async () => {
     const moved = { ...B, baseUrl: 'https://autre.example.net' };
-    const w = await list(ready([historyEntry({ instanceId: 'inst-b', instance: 'https://inventaire.example.org' })]), {
-      instances: [A, moved],
-    });
+    const w = await list(
+      ready([historyEntry({ instanceId: 'inst-b', instance: 'https://inventaire.example.org' })]),
+      {
+        instances: [A, moved],
+      },
+    );
     expect(w.find('a').attributes('href')).toBe('https://autre.example.net/item/entity-1');
   });
 
   it('with two instances each entry names its instance (history.instanceName)', async () => {
-    const w = await list(ready([historyEntry({ instanceId: 'inst-b', instance: B.baseUrl })]), { instances: [A, B] });
+    const w = await list(ready([historyEntry({ instanceId: 'inst-b', instance: B.baseUrl })]), {
+      instances: [A, B],
+    });
     expect(w.text()).toContain('Instance : Atelier');
     const single = await list(ready([historyEntry({ instanceId: 'inst-a' })]), { instances: [A] });
     expect(single.text()).not.toContain('Instance :');
   });
 
   it('an entry of an instance that is gone: history.otherInstance with the recorded address, no link', async () => {
-    const w = await list(ready([historyEntry({ instanceId: 'deleted', instance: 'https://ancienne.example.net' })]), { instances: [A, B] });
+    const w = await list(
+      ready([historyEntry({ instanceId: 'deleted', instance: 'https://ancienne.example.net' })]),
+      { instances: [A, B] },
+    );
     expect(w.find('a').exists()).toBe(false);
     expect(w.text()).toContain('https://ancienne.example.net');
   });
 
   it('an entry without instance whose address matches no instance: otherInstance, no link', async () => {
-    const w = await list(ready([historyEntry({ instanceId: null, instance: 'https://ancienne.example.net' })]), { instances: [A, B] });
+    const w = await list(
+      ready([historyEntry({ instanceId: null, instance: 'https://ancienne.example.net' })]),
+      { instances: [A, B] },
+    );
     expect(w.find('a').exists()).toBe(false);
     expect(w.text()).toContain('https://ancienne.example.net');
   });
@@ -769,10 +873,14 @@ describe('history and result with several instances (016, US3, FR-017, FR-026, T
       photoAttempted: false,
       instanceId: 'inst-b',
     } as unknown as PendingImport;
-    const w = mount(ResultView, { props: { pendings: [pendingB], instances: [A, B], running: false } });
+    const w = mount(ResultView, {
+      props: { pendings: [pendingB], instances: [A, B], running: false },
+    });
     expect(w.find('a').attributes('href')).toBe('https://inventaire.example.org/item/e9');
     expect(w.text()).toContain('Importé dans Atelier');
-    const one = mount(ResultView, { props: { pendings: [{ ...pendingB, instanceId: 'inst-a' }], instances: [A], running: false } });
+    const one = mount(ResultView, {
+      props: { pendings: [{ ...pendingB, instanceId: 'inst-a' }], instances: [A], running: false },
+    });
     expect(one.text()).not.toContain('Importé dans');
     expect(one.find('a').attributes('href')).toBe(`${BASE}/item/e9`);
   });

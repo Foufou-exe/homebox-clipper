@@ -2,11 +2,14 @@ import { createHomeBoxClient } from '@/background/homebox/client';
 import { html, json, mockFetch } from './fetch-mock';
 
 const BASE = 'https://homebox.example.com';
-const client = (f: typeof fetch) => createHomeBoxClient({ baseUrl: BASE, apiKey: 'hb_x', fetchImpl: f });
+const client = (f: typeof fetch) =>
+  createHomeBoxClient({ baseUrl: BASE, apiKey: 'hb_x', fetchImpl: f });
 
 describe('client HomeBox — configuration', () => {
   it('getStatus 200 with health → version', async () => {
-    const m = mockFetch(json(200, { health: true, title: 'Homebox', build: { version: 'v0.27.0' } }));
+    const m = mockFetch(
+      json(200, { health: true, title: 'Homebox', build: { version: 'v0.27.0' } }),
+    );
     expect(await client(m.fetch).getStatus()).toEqual({
       ok: true,
       value: { version: '0.27.0', title: 'Homebox' },

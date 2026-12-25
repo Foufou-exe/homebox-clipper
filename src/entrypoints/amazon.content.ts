@@ -23,13 +23,15 @@ export default defineContentScript({
     flag.__homeboxClipper = true;
 
     browser.runtime.onMessage.addListener((raw: unknown, sender, sendResponse) => {
-      if (sender.id !== browser.runtime.id || sender.tab !== undefined || !isMessage(raw)) return false;
+      if (sender.id !== browser.runtime.id || sender.tab !== undefined || !isMessage(raw))
+        return false;
 
       // The store is always the one of the tab (exact origin), never a value read from the message.
       const pageUrl = new URL(location.href);
       // No merchant module: the generic extractor (issue #184), still bound to the exact origin of the tab.
       const merchant =
-        MERCHANTS.find((m) => m.matchesUrl(pageUrl)) ?? (GENERIC_EXTRACTOR.matchesUrl(pageUrl) ? GENERIC_EXTRACTOR : undefined);
+        MERCHANTS.find((m) => m.matchesUrl(pageUrl)) ??
+        (GENERIC_EXTRACTOR.matchesUrl(pageUrl) ? GENERIC_EXTRACTOR : undefined);
 
       if (raw.type === 'amazon/extract') {
         if (!merchant?.isOrderPage(document, pageUrl)) {
@@ -37,7 +39,9 @@ export default defineContentScript({
           return false;
         }
         // Spec 027: the invoice menus and the product pages are read in parallel; a failure of one never affects the other.
-        void extractPage(merchant, document, pageUrl, fetch.bind(window)).then((found) => sendResponse(ok(found)));
+        void extractPage(merchant, document, pageUrl, fetch.bind(window)).then((found) =>
+          sendResponse(ok(found)),
+        );
         return true;
       }
 

@@ -6,7 +6,8 @@ import WarrantyField from '@/ui/components/WarrantyField.vue';
 import { loadCatalog, setTestLanguage } from './i18n-harness';
 
 const fr = loadCatalog('fr');
-const sub = (key: string, ...args: string[]) => fr[key]!.replace(/\$([1-9])/g, (_, n: string) => args[Number(n) - 1] ?? '');
+const sub = (key: string, ...args: string[]) =>
+  fr[key]!.replace(/\$([1-9])/g, (_, n: string) => args[Number(n) - 1] ?? '');
 
 const legal = (over: Partial<WarrantyDraft> = {}): WarrantyDraft => ({
   origin: 'legal',
@@ -70,7 +71,9 @@ describe('WarrantyField: a proposed warranty (011, Q-U16, FR-001, principle IV)'
       ['textarea', fr['warranty.details']],
     ] as const) {
       const input = w.get(selector);
-      const lab = w.findAll('label').find((l) => l.attributes('for') === input.attributes('id') || l.find(selector).exists());
+      const lab = w
+        .findAll('label')
+        .find((l) => l.attributes('for') === input.attributes('id') || l.find(selector).exists());
       expect(lab?.text(), selector).toContain(label);
     }
     const help = w.get('.help');
@@ -85,7 +88,9 @@ describe('WarrantyField: a proposed warranty (011, Q-U16, FR-001, principle IV)'
     const w = mountField();
     expect((dateInput(w).element as HTMLInputElement).value).toBe('2028-11-03');
     expect((lifeBox(w).element as HTMLInputElement).checked).toBe(false);
-    expect((details(w).element as HTMLTextAreaElement).value).toBe('Garantie légale de conformité (2 ans)');
+    expect((details(w).element as HTMLTextAreaElement).value).toBe(
+      'Garantie légale de conformité (2 ans)',
+    );
   });
 
   it('the date has no maximum (a warranty expires in the future); the details are limited to 1000', () => {
@@ -95,8 +100,12 @@ describe('WarrantyField: a proposed warranty (011, Q-U16, FR-001, principle IV)'
   });
 
   it('origin "user" and "page" are displayed', () => {
-    expect(mountField({ modelValue: legal({ origin: 'user' }) }).text()).toContain(fr['warranty.origin.user']);
-    expect(mountField({ modelValue: legal({ origin: 'page' }) }).text()).toContain(fr['warranty.origin.page']);
+    expect(mountField({ modelValue: legal({ origin: 'user' }) }).text()).toContain(
+      fr['warranty.origin.user'],
+    );
+    expect(mountField({ modelValue: legal({ origin: 'page' }) }).text()).toContain(
+      fr['warranty.origin.page'],
+    );
   });
 
   it('English interface: texts come from the English catalog', () => {
@@ -110,20 +119,27 @@ describe('WarrantyField: a proposed warranty (011, Q-U16, FR-001, principle IV)'
 });
 
 describe('WarrantyField: empty section (011, FR-003, SC-003, clarifications 1 and 2)', () => {
-  it.each(['seller', 'country', 'disabled'] as const)('reason %s: text, link to the button, add button present', (reason) => {
-    const w = mountField({ modelValue: null, reason });
-    expect(w.text()).toContain(fr['warranty.none']);
-    const reasonEl = w.get('.reason');
-    expect(reasonEl.text()).toBe(fr[`warranty.reason.${reason}`]);
-    const add = buttonWith(w, fr['warranty.add']!)!;
-    expect(add).toBeTruthy();
-    expect(add.attributes('aria-describedby')).toBe(reasonEl.attributes('id'));
-    expect(w.find('input[type="date"]').exists()).toBe(false);
-  });
+  it.each(['seller', 'country', 'disabled'] as const)(
+    'reason %s: text, link to the button, add button present',
+    (reason) => {
+      const w = mountField({ modelValue: null, reason });
+      expect(w.text()).toContain(fr['warranty.none']);
+      const reasonEl = w.get('.reason');
+      expect(reasonEl.text()).toBe(fr[`warranty.reason.${reason}`]);
+      const add = buttonWith(w, fr['warranty.add']!)!;
+      expect(add).toBeTruthy();
+      expect(add.attributes('aria-describedby')).toBe(reasonEl.attributes('id'));
+      expect(w.find('input[type="date"]').exists()).toBe(false);
+    },
+  );
 
   it('the exact reason texts of the contract', () => {
-    expect(fr['warranty.reason.seller']).toBe('Aucune garantie légale proposée : le vendeur n’est pas la boutique elle-même (place de marché).');
-    expect(fr['warranty.reason.disabled']).toBe('Aucune garantie par défaut : elle est désactivée dans la configuration.');
+    expect(fr['warranty.reason.seller']).toBe(
+      'Aucune garantie légale proposée : le vendeur n’est pas la boutique elle-même (place de marché).',
+    );
+    expect(fr['warranty.reason.disabled']).toBe(
+      'Aucune garantie par défaut : elle est désactivée dans la configuration.',
+    );
   });
 
   it('no reason at all (manual entry without reason): still the add button', () => {
@@ -265,20 +281,40 @@ describe('WarrantyField: one or several products (011, R7)', () => {
 
   it('several products: accessible names contain the product name', () => {
     const w = mountField({ multi: true, productName: 'Clavier Exemple' });
-    expect(dateInput(w).attributes('aria-label')).toBe(sub('warranty.expiresFor', 'Clavier Exemple'));
-    expect(lifeBox(w).attributes('aria-label')).toBe(sub('warranty.lifetimeFor', 'Clavier Exemple'));
+    expect(dateInput(w).attributes('aria-label')).toBe(
+      sub('warranty.expiresFor', 'Clavier Exemple'),
+    );
+    expect(lifeBox(w).attributes('aria-label')).toBe(
+      sub('warranty.lifetimeFor', 'Clavier Exemple'),
+    );
     expect(details(w).attributes('aria-label')).toBe(sub('warranty.detailsFor', 'Clavier Exemple'));
-    expect(w.get('button').attributes('aria-label')).toBe(sub('warranty.removeFor', 'Clavier Exemple'));
+    expect(w.get('button').attributes('aria-label')).toBe(
+      sub('warranty.removeFor', 'Clavier Exemple'),
+    );
   });
 
   it('several products, empty section: the add button names the product', () => {
-    const w = mountField({ multi: true, productName: 'Clavier Exemple', modelValue: null, reason: 'seller' });
-    expect(w.get('button').attributes('aria-label')).toBe(sub('warranty.addFor', 'Clavier Exemple'));
+    const w = mountField({
+      multi: true,
+      productName: 'Clavier Exemple',
+      modelValue: null,
+      reason: 'seller',
+    });
+    expect(w.get('button').attributes('aria-label')).toBe(
+      sub('warranty.addFor', 'Clavier Exemple'),
+    );
   });
 
   it('two instances in the same screen never share an identifier', () => {
-    const props = { modelValue: legal(), reason: null, purchaseDate: '2026-11-03', manualMonths: 24 };
-    const Host = defineComponent({ render: () => h('div', [h(WarrantyField, props), h(WarrantyField, props)]) });
+    const props = {
+      modelValue: legal(),
+      reason: null,
+      purchaseDate: '2026-11-03',
+      manualMonths: 24,
+    };
+    const Host = defineComponent({
+      render: () => h('div', [h(WarrantyField, props), h(WarrantyField, props)]),
+    });
     const w = mount(Host, { attachTo: document.body });
     const ids = w.findAll('[id]').map((e) => e.attributes('id'));
     expect(ids.length).toBeGreaterThan(4);
@@ -294,14 +330,22 @@ describe('WarrantyField: keyboard and rendering (011, principle IV)', () => {
   });
 
   it('page data is displayed as text, never as HTML', () => {
-    const w = mountField({ modelValue: legal({ origin: 'page', details: '<b>Garantie</b> 3 ans' }) });
+    const w = mountField({
+      modelValue: legal({ origin: 'page', details: '<b>Garantie</b> 3 ans' }),
+    });
     expect((details(w).element as HTMLTextAreaElement).value).toBe('<b>Garantie</b> 3 ans');
     expect(w.find('b').exists()).toBe(false);
   });
 
   it('a lifetime warranty proposed by the page: box checked, date disabled', () => {
     const w = mountField({
-      modelValue: legal({ origin: 'page', lifetime: true, expires: null, details: 'Garantie à vie', durationMonths: null }),
+      modelValue: legal({
+        origin: 'page',
+        lifetime: true,
+        expires: null,
+        details: 'Garantie à vie',
+        durationMonths: null,
+      }),
     });
     expect((lifeBox(w).element as HTMLInputElement).checked).toBe(true);
     expect(dateInput(w).attributes('disabled')).toBeDefined();
@@ -316,7 +360,10 @@ describe('WarrantyField: lifetime and default details (011, review)', () => {
     await lifeBox(w).setValue(true);
     expect(model(w)).toMatchObject({ lifetime: true, details: neutral });
     await lifeBox(w).setValue(false);
-    expect(model(w)).toMatchObject({ lifetime: false, details: 'Garantie légale de conformité (2 ans)' });
+    expect(model(w)).toMatchObject({
+      lifetime: false,
+      details: 'Garantie légale de conformité (2 ans)',
+    });
   });
 
   it('details typed by the user are kept', async () => {
@@ -349,13 +396,19 @@ describe('WarrantyField: "expired" uses the local date (011, review)', () => {
   it('at 23:30 local on 15 November 2026 a warranty expiring on the 15th is not expired, one on the 14th is', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 10, 15, 23, 30));
-    expect(mountField({ modelValue: legal({ expires: '2026-11-15' }) }).text()).not.toContain(fr['warranty.expired']);
-    expect(mountField({ modelValue: legal({ expires: '2026-11-14' }) }).text()).toContain(fr['warranty.expired']);
+    expect(mountField({ modelValue: legal({ expires: '2026-11-15' }) }).text()).not.toContain(
+      fr['warranty.expired'],
+    );
+    expect(mountField({ modelValue: legal({ expires: '2026-11-14' }) }).text()).toContain(
+      fr['warranty.expired'],
+    );
   });
 
   it('at 00:30 local on 16 November the 15th is expired', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 10, 16, 0, 30));
-    expect(mountField({ modelValue: legal({ expires: '2026-11-15' }) }).text()).toContain(fr['warranty.expired']);
+    expect(mountField({ modelValue: legal({ expires: '2026-11-15' }) }).text()).toContain(
+      fr['warranty.expired'],
+    );
   });
 });

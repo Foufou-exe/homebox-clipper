@@ -67,7 +67,9 @@ async function mountCards() {
 const card = (w: VueWrapper, name: string) =>
   w.findAll('section[role="group"]').find((c) => c.get('h2').text() === name)!;
 const inCard = (w: VueWrapper, name: string, text: string) =>
-  card(w, name).findAll('button').find((b) => b.text() === text)!;
+  card(w, name)
+    .findAll('button')
+    .find((b) => b.text() === text)!;
 const cardError = (w: VueWrapper, name: string) => card(w, name).get('[role="alert"]').text();
 const DENIED = tr('common.instanceError', ['Atelier', fr['error.PERMISSION_DENIED']!]);
 const BAD = tr('common.instanceError', ['Atelier', fr['error.BAD_MESSAGE']!]);
@@ -115,7 +117,10 @@ describe('InstancesCard: failures and toggles', () => {
   });
 
   it('delete: a transport failure is shown on the card, nothing is announced nor emitted', async () => {
-    vi.stubGlobal('confirm', vi.fn(() => true));
+    vi.stubGlobal(
+      'confirm',
+      vi.fn(() => true),
+    );
     serve({ 'instance/delete': thrown });
     const w = await mountCards();
     await inCard(w, 'Atelier', fr['instances.delete']!).trigger('click');
@@ -125,12 +130,17 @@ describe('InstancesCard: failures and toggles', () => {
   });
 
   it('delete: a refusal from the service worker is shown on the card', async () => {
-    vi.stubGlobal('confirm', vi.fn(() => true));
+    vi.stubGlobal(
+      'confirm',
+      vi.fn(() => true),
+    );
     serve({ 'instance/delete': () => fail('INSTANCE_BUSY') });
     const w = await mountCards();
     await inCard(w, 'Atelier', fr['instances.delete']!).trigger('click');
     await flushPromises();
-    expect(cardError(w, 'Atelier')).toBe(tr('common.instanceError', ['Atelier', fr['error.INSTANCE_BUSY']!]));
+    expect(cardError(w, 'Atelier')).toBe(
+      tr('common.instanceError', ['Atelier', fr['error.INSTANCE_BUSY']!]),
+    );
     expect(w.emitted('changed')).toBeUndefined();
   });
 
@@ -174,10 +184,16 @@ describe('InstancesCard: failures and toggles', () => {
   it('a collection saved from a card tells the page to reload the view', async () => {
     const w = await mountCards();
     const field = card(w, 'Atelier');
-    await field.findAll('button').find((b) => b.text() === fr['collections.change'])!.trigger('click');
+    await field
+      .findAll('button')
+      .find((b) => b.text() === fr['collections.change'])!
+      .trigger('click');
     await flushPromises();
     await field.get('select').setValue(ATELIER.id);
-    await field.findAll('button').find((b) => b.text() === fr['collections.save'])!.trigger('click');
+    await field
+      .findAll('button')
+      .find((b) => b.text() === fr['collections.save'])!
+      .trigger('click');
     await flushPromises();
     expect(w.emitted('changed')).toHaveLength(1);
   });

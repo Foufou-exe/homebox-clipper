@@ -175,10 +175,14 @@ describe('US1: the selector', () => {
   it('the submit tells whether the types were read', async () => {
     const shown = await mountSummary([ROMAN]);
     await confirm(shown);
-    expect((shown.emitted('submit')?.[0] as [{ entityTypesRead: boolean }])[0].entityTypesRead).toBe(true);
+    expect(
+      (shown.emitted('submit')?.[0] as [{ entityTypesRead: boolean }])[0].entityTypesRead,
+    ).toBe(true);
     const hidden = await mountSummary([ROMAN], { types: fail('ENTITY_TYPES_UNAVAILABLE') });
     await confirm(hidden);
-    expect((hidden.emitted('submit')?.[0] as [{ entityTypesRead: boolean }])[0].entityTypesRead).toBe(false);
+    expect(
+      (hidden.emitted('submit')?.[0] as [{ entityTypesRead: boolean }])[0].entityTypesRead,
+    ).toBe(false);
   });
 
   it('left untouched: no entityTypeId in any draft', async () => {

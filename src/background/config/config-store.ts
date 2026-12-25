@@ -1,6 +1,12 @@
 import { browser, hasOrigin, removeOrigin } from '@/platform';
 import { fail, ok, type ErrorCode, type Result } from '@/shared/errors';
-import type { ConfigView, InstancesStore, InstanceView, LastCheck, StoredInstance } from '@/shared/types';
+import type {
+  ConfigView,
+  InstancesStore,
+  InstanceView,
+  LastCheck,
+  StoredInstance,
+} from '@/shared/types';
 import { base64ToBytes, bytesToBase64 } from '@/shared/pdf';
 import { DEFAULT_ITERATIONS, MIN_PASSPHRASE_LENGTH, sealHistoryKey } from './key-vault';
 import {
@@ -44,7 +50,13 @@ const KEY = LEGACY_KEY;
 /** Decrypted API keys: storage.session only (in memory, cleared when the browser closes). */
 const SESSION_KEY = 'homeboxUnlocked';
 export const PENDING_PREFIX = 'pendingImport:';
-export { LAST_LOCATION_KEY, DEFAULT_TEMPLATE_KEY, ORDER_FIELDS_KEY, ENTITY_TYPE_KEY, ORDER_LINK_KEY, COLLECTION_KEY } from './instance-store';
+export {
+  LAST_LOCATION_KEY,
+  DEFAULT_TEMPLATE_KEY,
+  ORDER_FIELDS_KEY,
+  ENTITY_TYPE_KEY,
+  ORDER_LINK_KEY,
+} from './instance-store';
 /** Encrypted import history (spec 012): one `importHistory:<id>` key per entry, in storage.local. */
 export const HISTORY_PREFIX = 'importHistory:';
 /** History setting `{ v: 1, enabled }`, in clear (not purchase data); kept when the configuration is deleted. */
@@ -100,7 +112,8 @@ interface UnlockedSession {
   historyKey?: string;
 }
 
-const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+const isRecord = (x: unknown): x is Record<string, unknown> =>
+  typeof x === 'object' && x !== null && !Array.isArray(x);
 
 /**
  * Tolerant read of the stored session: v2 as is; v1 `{ apiKey, historyKey? }` (written by `migrateLegacy` or a
@@ -110,7 +123,9 @@ function toSessionV2(raw: unknown, store: InstancesStore | null): UnlockedSessio
   if (!isRecord(raw)) return null;
   const historyKey = typeof raw.historyKey === 'string' ? { historyKey: raw.historyKey } : {};
   if (raw.v === 2 && isRecord(raw.keys)) {
-    const keys = Object.fromEntries(Object.entries(raw.keys).filter(([, v]) => typeof v === 'string')) as Record<string, string>;
+    const keys = Object.fromEntries(
+      Object.entries(raw.keys).filter(([, v]) => typeof v === 'string'),
+    ) as Record<string, string>;
     return { v: 2, keys, ...historyKey };
   }
   const only = store?.instances.length === 1 ? store.instances[0] : undefined;
@@ -195,8 +210,13 @@ async function readSession(evenIfDue = false): Promise<UnlockedSession | null> {
   return toSessionV2(raw, await instanceStore.read());
 }
 
-async function writeSession(keys: Record<string, string>, historyKey: Uint8Array | null): Promise<void> {
-  const value: UnlockedSession = historyKey ? { v: 2, keys, historyKey: bytesToBase64(historyKey) } : { v: 2, keys };
+async function writeSession(
+  keys: Record<string, string>,
+  historyKey: Uint8Array | null,
+): Promise<void> {
+  const value: UnlockedSession = historyKey
+    ? { v: 2, keys, historyKey: bytesToBase64(historyKey) }
+    : { v: 2, keys };
   // Unlocking is an activity: key and timestamp are written together (invariant 1 of data-model.md).
   await browser.storage.session.set({ [SESSION_KEY]: value, [ACTIVITY_KEY]: { at: Date.now() } });
   // A new unlock cancels a lock that was due during an import.
@@ -217,12 +237,17 @@ function sessionHistoryKey(session: UnlockedSession | null): Uint8Array | null {
  * History key to seal at `save` (R5.5): the one of the session (unlocked), otherwise the stored one reopened with
  * the passphrase provided (kept key, current passphrase). `null`: no key can be recovered.
  */
-async function recoverHistoryKey(previous: InstancesStore | null, passphrase: string): Promise<Uint8Array | null> {
+async function recoverHistoryKey(
+  previous: InstancesStore | null,
+  passphrase: string,
+): Promise<Uint8Array | null> {
   const fromSession = sessionHistoryKey(await readSession());
   if (fromSession) return fromSession;
   if (!previous?.vault?.historyKey) return null;
   const opened = await openVault(previous, passphrase);
-  return opened?.history && opened.history !== 'unreadable' && !opened.created?.historyKey ? opened.history.key : null;
+  return opened?.history && opened.history !== 'unreadable' && !opened.created?.historyKey
+    ? opened.history.key
+    : null;
 }
 
 /** keyState of data-model §3 (computed, never stored). */
@@ -271,7 +296,11 @@ export type AddProbe = (baseUrl: string, apiKey: string) => Promise<Result<LastC
  * Run once the passphrase is verified and before anything is written (`instance/update`): checks the permission of a
  * new origin and tests the connection, with the previous address of the instance to compare origins.
  */
-export type UpdateProbe = (baseUrl: string, apiKey: string, previousBaseUrl: string) => Promise<Result<LastCheck | null>>;
+export type UpdateProbe = (
+  baseUrl: string,
+  apiKey: string,
+  previousBaseUrl: string,
+) => Promise<Result<LastCheck | null>>;
 
 /** Input of `updateInstance` (`instance/update`): the address is already normalized by the handler. */
 export interface InstanceChange {
@@ -299,7 +328,9 @@ function eraseHistoryEntries(): Promise<void> {
 }
 
 /** Spec 024: the setting when there is one; `collectionInvalid` for an unreadable entry; nothing otherwise. */
-function collectionView(entry: CollectionEntry | undefined): Pick<InstanceView, 'collection' | 'collectionInvalid'> {
+function collectionView(
+  entry: CollectionEntry | undefined,
+): Pick<InstanceView, 'collection' | 'collectionInvalid'> {
   if (entry?.kind === 'ok') return { collection: entry.setting };
   return entry?.kind === 'invalid' ? { collectionInvalid: true } : {};
 }
@@ -323,14 +354,21 @@ interface AddTarget {
 function checkNewInstance(input: NewInstance, instances: StoredInstance[]): Result<string> {
   if (instances.length >= MAX_INSTANCES) return fail('INSTANCE_LIMIT');
   if (instances.some((i) => sameAddress(i.baseUrl, input.baseUrl))) return fail('INSTANCE_EXISTS');
-  const name = validateName(input.name, instances.map((i) => i.name), input.baseUrl);
+  const name = validateName(
+    input.name,
+    instances.map((i) => i.name),
+    input.baseUrl,
+  );
   if (!name.ok) return fail(name.error);
   if (input.passphrase.length < MIN_PASSPHRASE_LENGTH) return fail('WEAK_PASSPHRASE');
   return ok(name.value);
 }
 
 /** Current passphrase, checked by opening the vault (one derivation). */
-async function openAddTarget(store: InstancesStore | null, passphrase: string): Promise<Result<AddTarget>> {
+async function openAddTarget(
+  store: InstancesStore | null,
+  passphrase: string,
+): Promise<Result<AddTarget>> {
   if (!store) return fail('NOT_CONFIGURED');
   if (!store.vault) return fail('WRONG_PASSPHRASE');
   const opened = await openVault(store, passphrase);
@@ -346,7 +384,10 @@ async function openAddTarget(store: InstancesStore | null, passphrase: string): 
 }
 
 /** Legacy keys (spec 005) still in memory, by instance id; `null` as soon as one is missing. */
-function legacyKeys(store: InstancesStore | null, session: UnlockedSession | null): Record<string, string> | null {
+function legacyKeys(
+  store: InstancesStore | null,
+  session: UnlockedSession | null,
+): Record<string, string> | null {
   const keys: Record<string, string> = {};
   for (const instance of store?.instances ?? []) {
     const legacy = session?.keys[instance.id];
@@ -373,7 +414,11 @@ async function createAddTarget(
   const key = await deriveVaultKey(passphrase, fresh);
   const recovered = sessionHistoryKey(session);
   const historyKey = recovered ?? newHistoryKey();
-  const vault = { ...fresh, check: await sealCheck(key), historyKey: await sealHistoryKey(historyKey, key) };
+  const vault = {
+    ...fresh,
+    check: await sealCheck(key),
+    historyKey: await sealHistoryKey(historyKey, key),
+  };
   const existing: StoredInstance[] = [];
   for (const instance of store?.instances ?? []) {
     const legacy = keys[instance.id] ?? '';
@@ -383,9 +428,16 @@ async function createAddTarget(
 }
 
 /** A single set of the whole vault (atomic); refused if the vault changed meanwhile (concurrent reconfiguration). */
-function replaceIfUnchanged(expectedSalt: string | null, expectedCount: number, next: InstancesStore): Promise<void> {
+function replaceIfUnchanged(
+  expectedSalt: string | null,
+  expectedCount: number,
+  next: InstancesStore,
+): Promise<void> {
   return instanceStore.update((current) => {
-    if ((current?.vault?.salt ?? null) !== expectedSalt || (current?.instances.length ?? 0) !== expectedCount) {
+    if (
+      (current?.vault?.salt ?? null) !== expectedSalt ||
+      (current?.instances.length ?? 0) !== expectedCount
+    ) {
       throw new Error('configuration changed');
     }
     return next;
@@ -393,8 +445,14 @@ function replaceIfUnchanged(expectedSalt: string | null, expectedCount: number, 
 }
 
 /** `updateInstance` refusals once the instance is found, in this order: address taken, key, passphrase length. */
-function changeRefusal(store: InstancesStore, instanceId: string, typed: string, input: InstanceChange): ErrorCode | null {
-  if (store.instances.some((i) => i.id !== instanceId && sameAddress(i.baseUrl, input.baseUrl))) return 'INSTANCE_EXISTS';
+function changeRefusal(
+  store: InstancesStore,
+  instanceId: string,
+  typed: string,
+  input: InstanceChange,
+): ErrorCode | null {
+  if (store.instances.some((i) => i.id !== instanceId && sameAddress(i.baseUrl, input.baseUrl)))
+    return 'INSTANCE_EXISTS';
   if (typed !== '' && !isValidApiKey(typed)) return 'UNAUTHORIZED';
   if (input.passphrase.length < MIN_PASSPHRASE_LENGTH) return 'WEAK_PASSPHRASE';
   return null;
@@ -439,7 +497,17 @@ async function replaceSingleVault(
  */
 function withInstanceChanged(
   now: InstancesStore | null,
-  { salt, instanceId, baseUrl, created }: { salt: string; instanceId: string; baseUrl: string; created: NonNullable<OpenedVault['created']> },
+  {
+    salt,
+    instanceId,
+    baseUrl,
+    created,
+  }: {
+    salt: string;
+    instanceId: string;
+    baseUrl: string;
+    created: NonNullable<OpenedVault['created']>;
+  },
   fields: Pick<StoredInstance, 'key' | 'maskedKey' | 'lastCheck'>,
 ): InstancesStore {
   if (now?.vault?.salt !== salt) throw new Error('configuration changed');
@@ -450,7 +518,10 @@ function withInstanceChanged(
   }
   const others = now.instances.filter((i) => i.id !== instanceId).map((i) => i.name);
   // A name chosen by the user is kept; a default name follows the address (as `save`).
-  const name = target.name === defaultName(target.baseUrl, others) ? defaultName(baseUrl, others) : target.name;
+  const name =
+    target.name === defaultName(target.baseUrl, others)
+      ? defaultName(baseUrl, others)
+      : target.name;
   const changed: StoredInstance = { ...target, name, baseUrl, ...fields };
   return {
     ...now,
@@ -593,7 +664,10 @@ export const configStore = {
     const instance: StoredInstance = {
       id: before?.id ?? crypto.randomUUID(),
       // A name chosen by the user is kept; a default name follows the address.
-      name: before && before.name !== defaultName(before.baseUrl, []) ? before.name : defaultName(baseUrl, []),
+      name:
+        before && before.name !== defaultName(before.baseUrl, [])
+          ? before.name
+          : defaultName(baseUrl, []),
       baseUrl,
       key: await sealApiKeyWith(key, apiKey, baseUrl),
       maskedKey: maskKey(apiKey),
@@ -668,7 +742,8 @@ export const configStore = {
     const store = await instanceStore.read();
     if (!store) return fail('NOT_CONFIGURED');
     const only = store.instances.length === 1 ? store.instances[0] : undefined;
-    const instance = instanceId === undefined ? only : store.instances.find((i) => i.id === instanceId);
+    const instance =
+      instanceId === undefined ? only : store.instances.find((i) => i.id === instanceId);
     if (!instance) return fail('INSTANCE_NOT_FOUND');
     if (!store.vault) {
       const apiKey = (await readSession())?.keys[instance.id];
@@ -698,7 +773,12 @@ export const configStore = {
       }
       result = ok(undefined);
       if (name.value === target.name) return null;
-      return { ...store, instances: store.instances.map((i) => (i.id === instanceId ? { ...i, name: name.value } : i)) };
+      return {
+        ...store,
+        instances: store.instances.map((i) =>
+          i.id === instanceId ? { ...i, name: name.value } : i,
+        ),
+      };
     });
     return result;
   },
@@ -724,7 +804,8 @@ export const configStore = {
     if (!current) return fail('INSTANCE_NOT_FOUND');
     const refusal = changeRefusal(store, instanceId, typed, input);
     if (refusal) return fail(refusal);
-    if (input.newPassphrase) return replaceSingleVault(store, current, typed, input, { probe, iterations });
+    if (input.newPassphrase)
+      return replaceSingleVault(store, current, typed, input, { probe, iterations });
     return updateInVault(store, current, typed, input, probe);
   },
 
@@ -749,7 +830,9 @@ export const configStore = {
       // Re-read just before writing: a lock in between (button, expiry) must not bring the other keys back.
       const current = await readSession(true);
       if (current && typeof current.keys[instanceId] === 'string') {
-        const keys = Object.fromEntries(Object.entries(current.keys).filter(([id]) => id !== instanceId));
+        const keys = Object.fromEntries(
+          Object.entries(current.keys).filter(([id]) => id !== instanceId),
+        );
         await browser.storage.session.set({ [SESSION_KEY]: { ...current, keys } });
       }
     }
@@ -782,7 +865,8 @@ export const configStore = {
     const opened = await openVault(store, current);
     if (!opened) return fail('WRONG_PASSPHRASE');
     // A history key unreadable on the disk but still open in the session is kept (its entries stay readable).
-    const inSession = opened.history === 'unreadable' ? sessionHistoryKey(await readSession()) : null;
+    const inSession =
+      opened.history === 'unreadable' ? sessionHistoryKey(await readSession()) : null;
     const { store: rekeyed, reenter } = await rekeyVault(
       store,
       inSession ? { ...opened, history: { key: inSession } } : opened,
@@ -794,7 +878,10 @@ export const configStore = {
     await instanceStore.update((now) => {
       // Written only onto the vault that was opened, with the same instances (a concurrent change wins).
       if (now?.vault?.salt !== salt) throw new Error('configuration changed');
-      if (now.instances.length !== sealedById.size || now.instances.some((i) => !sealedById.has(i.id))) {
+      if (
+        now.instances.length !== sealedById.size ||
+        now.instances.some((i) => !sealedById.has(i.id))
+      ) {
         throw new Error('configuration changed');
       }
       const base = store.instances;
@@ -897,14 +984,22 @@ export const configStore = {
     const { apiKey, ...rest } = config;
     await browser.storage.session.set({ [SESSION_KEY]: { apiKey } });
     await browser.storage.local.set({
-      [KEY]: { ...rest, encryptedKey: null, maskedKey: maskKey(apiKey), lastCheck: config.lastCheck ?? null },
+      [KEY]: {
+        ...rest,
+        encryptedKey: null,
+        maskedKey: maskKey(apiKey),
+        lastCheck: config.lastCheck ?? null,
+      },
     });
   },
 
   async setLastCheck(instanceId: string, lastCheck: LastCheck): Promise<void> {
     await instanceStore.update((store) => {
       if (!store?.instances.some((i) => i.id === instanceId)) return null;
-      return { ...store, instances: store.instances.map((i) => (i.id === instanceId ? { ...i, lastCheck } : i)) };
+      return {
+        ...store,
+        instances: store.instances.map((i) => (i.id === instanceId ? { ...i, lastCheck } : i)),
+      };
     });
   },
 
@@ -913,7 +1008,11 @@ export const configStore = {
     // a key open in memory.
     const session = await browser.storage.session.get(null);
     const keys = Object.keys(session).filter(
-      (k) => k.startsWith(PENDING_PREFIX) || k === SESSION_KEY || k === ACTIVITY_KEY || k === LOCK_DUE_KEY,
+      (k) =>
+        k.startsWith(PENDING_PREFIX) ||
+        k === SESSION_KEY ||
+        k === ACTIVITY_KEY ||
+        k === LOCK_DUE_KEY,
     );
     if (keys.length) await browser.storage.session.remove(keys);
     const store = await instanceStore.read();
@@ -923,7 +1022,9 @@ export const configStore = {
     await eraseHistoryEntries();
     // A permission already absent is not an error: one failure never stops the others.
     await Promise.allSettled(
-      [...new Set((store?.instances ?? []).map((i) => originOf(i.baseUrl)))].map((origin) => removeOrigin(origin)),
+      [...new Set((store?.instances ?? []).map((i) => originOf(i.baseUrl)))].map((origin) =>
+        removeOrigin(origin),
+      ),
     );
   },
 };

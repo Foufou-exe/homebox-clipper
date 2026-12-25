@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cleanLabel, combineWarranties, parseWarrantyText } from '@/content/merchants/warranty-text';
+import {
+  cleanLabel,
+  combineWarranties,
+  parseWarrantyText,
+} from '@/content/merchants/warranty-text';
 import type { PageWarranty } from '@/shared/types';
 
 describe('parseWarrantyText: recognized formats (011, Q-U7, FR-004, FR-011)', () => {
@@ -21,14 +25,16 @@ describe('parseWarrantyText: recognized formats (011, Q-U7, FR-004, FR-011)', ()
     expect(w?.label.length).toBeGreaterThan(0);
   });
 
-  it.each(['garantie à vie', 'garantie illimitée', 'lifetime warranty', 'Garantie À Vie 10 ans exclus'])(
-    'lifetime: %s',
-    (text) => {
-      const w = parseWarrantyText(text);
-      expect(w).toMatchObject({ months: null, lifetime: true });
-      expect(w?.label.length).toBeGreaterThan(0);
-    },
-  );
+  it.each([
+    'garantie à vie',
+    'garantie illimitée',
+    'lifetime warranty',
+    'Garantie À Vie 10 ans exclus',
+  ])('lifetime: %s', (text) => {
+    const w = parseWarrantyText(text);
+    expect(w).toMatchObject({ months: null, lifetime: true });
+    expect(w?.label.length).toBeGreaterThan(0);
+  });
 });
 
 describe('parseWarrantyText: bounds and refusals (011, spec edge cases)', () => {
@@ -39,9 +45,12 @@ describe('parseWarrantyText: bounds and refusals (011, spec edge cases)', () => 
     expect(parseWarrantyText('garantie 15 ans')).toBeNull();
   });
 
-  it.each(['garantie 0 an', 'garantie -3 ans', 'garantie 1,5 an', 'garantie 0 mois'])('%s → null', (text) => {
-    expect(parseWarrantyText(text)).toBeNull();
-  });
+  it.each(['garantie 0 an', 'garantie -3 ans', 'garantie 1,5 an', 'garantie 0 mois'])(
+    '%s → null',
+    (text) => {
+      expect(parseWarrantyText(text)).toBeNull();
+    },
+  );
 
   it.each([
     'satisfait ou remboursé',
@@ -113,8 +122,13 @@ describe('cleanLabel (011, R12)', () => {
 
 describe('warranty-text.ts: pure module (011)', () => {
   it('no DOM, network, browser API or console', () => {
-    const source = readFileSync(resolve(__dirname, '../../src/content/merchants/warranty-text.ts'), 'utf8');
-    expect(source).not.toMatch(/\b(document|window|fetch|localStorage|chrome|browser|console)\b\s*[.(]/);
+    const source = readFileSync(
+      resolve(__dirname, '../../src/content/merchants/warranty-text.ts'),
+      'utf8',
+    );
+    expect(source).not.toMatch(
+      /\b(document|window|fetch|localStorage|chrome|browser|console)\b\s*[.(]/,
+    );
     expect(source).not.toMatch(/from ['"]@\/platform/);
   });
 });

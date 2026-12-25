@@ -5,13 +5,19 @@ import { formatDate, t } from '@/ui/i18n';
 import { formatAmount } from './completion';
 
 /** Choice of the order to import on a page that lists several (issue #227). One order at a time. */
-const props = defineProps<{ orders: readonly DetectedOrder[]; /** Order to focus when coming back to the list. */ focused: number }>();
+const props = defineProps<{
+  orders: readonly DetectedOrder[];
+  /** Order to focus when coming back to the list. */ focused: number;
+}>();
 const emit = defineEmits<{ pick: [index: number] }>();
 
-const names = ({ purchase }: DetectedOrder) => purchase.products.flatMap((p) => (p.name.value === null ? [] : [p.name.value]));
+const names = ({ purchase }: DetectedOrder) =>
+  purchase.products.flatMap((p) => (p.name.value === null ? [] : [p.name.value]));
 
 function title({ purchase }: DetectedOrder): string {
-  return purchase.orderNumber.value === null ? t('orders.noNumber') : t('orders.number', [purchase.orderNumber.value]);
+  return purchase.orderNumber.value === null
+    ? t('orders.noNumber')
+    : t('orders.number', [purchase.orderNumber.value]);
 }
 
 function facts({ purchase }: DetectedOrder): string {
@@ -19,7 +25,9 @@ function facts({ purchase }: DetectedOrder): string {
   return [
     purchase.orderDate.value === null ? '' : formatDate(purchase.orderDate.value),
     total ? formatAmount(total.amount, total.currency) : '',
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 function products(order: DetectedOrder): string {
@@ -29,7 +37,9 @@ function products(order: DetectedOrder): string {
 }
 
 const unreadable = (order: DetectedOrder) =>
-  order.purchase.orderNumber.value === null && order.purchase.orderDate.value === null && names(order).length === 0;
+  order.purchase.orderNumber.value === null &&
+  order.purchase.orderDate.value === null &&
+  names(order).length === 0;
 
 const buttons = useTemplateRef<HTMLButtonElement[]>('buttons');
 onMounted(() => buttons.value?.[props.focused]?.focus());

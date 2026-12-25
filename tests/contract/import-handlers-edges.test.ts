@@ -10,7 +10,8 @@ import { draft } from './orchestrator-harness';
 import { A, B, buildStore, seedStore } from '../unit/instances-fixture';
 
 const EXT = 'chrome-extension://abcdefghijklmnop/';
-const call = (msg: unknown) => dispatch(msg, { id: fakeBrowser.runtime.id, url: `${EXT}popup.html` });
+const call = (msg: unknown) =>
+  dispatch(msg, { id: fakeBrowser.runtime.id, url: `${EXT}popup.html` });
 const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const CREDS = ok({ id: 'inst-a', baseUrl: 'https://homebox.example.com', apiKey: 'hb_xxxxxxxx' });
@@ -42,7 +43,9 @@ const TEMPLATE = {
 describe('import handlers: refusals and edge cases', () => {
   beforeEach(() => {
     fakeBrowser.reset();
-    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((p: string) => EXT + p.replace(/^\//, ''));
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation(
+      (p: string) => EXT + p.replace(/^\//, ''),
+    );
     activeImports.clear();
     registerImportHandlers();
   });
@@ -53,7 +56,13 @@ describe('import handlers: refusals and edge cases', () => {
 
   it('import/start: credentials refused → the error is returned as is, nothing stays active', async () => {
     vi.spyOn(configStore, 'getCredentials').mockResolvedValue(fail('NOT_CONFIGURED'));
-    const res = await call({ type: 'import/start', instanceId: 'inst-a', tabId: 5, manualFiles: [], drafts: [draft()] });
+    const res = await call({
+      type: 'import/start',
+      instanceId: 'inst-a',
+      tabId: 5,
+      manualFiles: [],
+      drafts: [draft()],
+    });
     expect(res).toEqual({ ok: false, error: 'NOT_CONFIGURED' });
     expect(activeImports.size).toBe(0);
   });
@@ -76,24 +85,37 @@ describe('import handlers: refusals and edge cases', () => {
   it.each([
     ['the tab script cannot be injected', false],
     ['the tab no longer answers (reloaded or closed)', true],
-  ])('import/start: detected document, %s → DOWNLOAD_REFUSED, the item is kept as partial', async (_l, injected) => {
-    vi.spyOn(configStore, 'getCredentials').mockResolvedValue(CREDS);
-    vi.spyOn(fakeBrowser.scripting, 'executeScript').mockImplementation(async () => {
-      if (!injected) throw new Error('no access');
-      return [];
-    });
-    vi.spyOn(fakeBrowser.tabs, 'sendMessage').mockRejectedValue(new Error('gone'));
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => reply(201, { id: 'e1', name: 'x' })),
-    );
-    const res = (await call({ type: 'import/start', instanceId: 'inst-a', tabId: 5, manualFiles: [], drafts: [draft()] })) as {
-      ok: boolean;
-      value: PendingImport[];
-    };
-    expect(res.ok).toBe(true);
-    expect(res.value[0]).toMatchObject({ status: 'partial', error: 'DOWNLOAD_REFUSED', instanceId: 'inst-a' });
-  });
+  ])(
+    'import/start: detected document, %s → DOWNLOAD_REFUSED, the item is kept as partial',
+    async (_l, injected) => {
+      vi.spyOn(configStore, 'getCredentials').mockResolvedValue(CREDS);
+      vi.spyOn(fakeBrowser.scripting, 'executeScript').mockImplementation(async () => {
+        if (!injected) throw new Error('no access');
+        return [];
+      });
+      vi.spyOn(fakeBrowser.tabs, 'sendMessage').mockRejectedValue(new Error('gone'));
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => reply(201, { id: 'e1', name: 'x' })),
+      );
+      const res = (await call({
+        type: 'import/start',
+        instanceId: 'inst-a',
+        tabId: 5,
+        manualFiles: [],
+        drafts: [draft()],
+      })) as {
+        ok: boolean;
+        value: PendingImport[];
+      };
+      expect(res.ok).toBe(true);
+      expect(res.value[0]).toMatchObject({
+        status: 'partial',
+        error: 'DOWNLOAD_REFUSED',
+        instanceId: 'inst-a',
+      });
+    },
+  );
 
   it('import/retry: a second call on an identifier active but unknown to the store → BAD_MESSAGE', async () => {
     activeImports.add('ghost');
@@ -104,10 +126,14 @@ describe('import handlers: refusals and edge cases', () => {
   });
 
   it('import/retry: a template item without location is refused before any request', async () => {
-    await pendingStore.save(pendingOf({ instanceId: 'inst-a', draft: draft({ documents: [], template: TEMPLATE }) }));
+    await pendingStore.save(
+      pendingOf({ instanceId: 'inst-a', draft: draft({ documents: [], template: TEMPLATE }) }),
+    );
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [], location: null })).toEqual({
+    expect(
+      await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [], location: null }),
+    ).toEqual({
       ok: false,
       error: 'BAD_MESSAGE',
     });
@@ -135,14 +161,23 @@ describe('import handlers: refusals and edge cases', () => {
   it('import/retry: credentials of the target refused → error returned, the import is not declared active', async () => {
     await pendingStore.save(pendingOf({ instanceId: 'inst-a' }));
     vi.spyOn(configStore, 'getCredentials').mockResolvedValue(fail('LOCKED'));
-    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toEqual({ ok: false, error: 'LOCKED' });
+    expect(await call({ type: 'import/retry', pendingId: 'r1', manualFiles: [] })).toEqual({
+      ok: false,
+      error: 'LOCKED',
+    });
     expect(activeImports.has('r1')).toBe(false);
   });
 
   it('import/abandon: an unknown identifier is accepted without error, a known one is purged', async () => {
-    expect(await call({ type: 'import/abandon', pendingId: 'nope' })).toEqual({ ok: true, value: undefined });
+    expect(await call({ type: 'import/abandon', pendingId: 'nope' })).toEqual({
+      ok: true,
+      value: undefined,
+    });
     await pendingStore.save(pendingOf());
-    expect(await call({ type: 'import/abandon', pendingId: 'r1' })).toEqual({ ok: true, value: undefined });
+    expect(await call({ type: 'import/abandon', pendingId: 'r1' })).toEqual({
+      ok: true,
+      value: undefined,
+    });
     expect(await pendingStore.get('r1')).toBeNull();
   });
 

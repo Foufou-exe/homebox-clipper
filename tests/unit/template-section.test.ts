@@ -6,7 +6,11 @@ import { loadCatalog } from './i18n-harness';
 
 /** Values of a template under a product (spec 018, Q-U4, contracts/ui.md §1.4). Fictitious values only. */
 const fr = loadCatalog('fr');
-const view = (kind: TemplateFieldView['kind'], name: string, over: Partial<TemplateFieldView> = {}): TemplateFieldView => ({
+const view = (
+  kind: TemplateFieldView['kind'],
+  name: string,
+  over: Partial<TemplateFieldView> = {},
+): TemplateFieldView => ({
   type: kind === 'unknown' ? 'color' : kind,
   kind,
   name,
@@ -42,11 +46,21 @@ const template = (fields = FIELDS): LineTemplate => ({
   id: 'tpl-1',
   state: 'ready',
   detail: detail(fields),
-  values: { manufacturer: 'Éditions Exemple', modelNumber: 'ED-1', insured: true, fields: fields.map(fieldInputFor) },
+  values: {
+    manufacturer: 'Éditions Exemple',
+    modelNumber: 'ED-1',
+    insured: true,
+    fields: fields.map(fieldInputFor),
+  },
   applied: { description: null, quantity: null, warranty: false, tagKeys: [], location: false },
 });
-const mountSection = (t = template()) => mount(TemplateSection, { props: { modelValue: t, productName: 'Roman exemple' }, attachTo: document.body });
-const last = (w: ReturnType<typeof mountSection>) => (w.emitted('update:modelValue')!.at(-1)![0] as LineTemplate);
+const mountSection = (t = template()) =>
+  mount(TemplateSection, {
+    props: { modelValue: t, productName: 'Roman exemple' },
+    attachTo: document.body,
+  });
+const last = (w: ReturnType<typeof mountSection>) =>
+  w.emitted('update:modelValue')!.at(-1)![0] as LineTemplate;
 const inputFor = (w: ReturnType<typeof mountSection>, label: string, n = 0) => {
   const l = w.findAll('label').filter((x) => x.text() === label)[n]!;
   return w.get(`#${CSS.escape(l.attributes('for')!)}`);
@@ -59,8 +73,12 @@ afterEach(() => {
 describe('TemplateSection', () => {
   it('fieldset with its legend; manufacturer, model number (maxlength 255) and insured', () => {
     const w = mountSection();
-    expect(w.get('fieldset legend').text()).toBe(fr['templates.sectionLegend']!.replace('$1', 'Livre typé'));
-    expect((inputFor(w, fr['templates.manufacturer']!).element as HTMLInputElement).value).toBe('Éditions Exemple');
+    expect(w.get('fieldset legend').text()).toBe(
+      fr['templates.sectionLegend']!.replace('$1', 'Livre typé'),
+    );
+    expect((inputFor(w, fr['templates.manufacturer']!).element as HTMLInputElement).value).toBe(
+      'Éditions Exemple',
+    );
     expect(inputFor(w, fr['templates.manufacturer']!).attributes('maxlength')).toBe('255');
     expect(inputFor(w, fr['templates.modelNumber']!).attributes('maxlength')).toBe('255');
     expect((inputFor(w, fr['templates.insured']!).element as HTMLInputElement).checked).toBe(true);
@@ -70,7 +88,9 @@ describe('TemplateSection', () => {
     const w = mountSection();
     const labels = w.findAll('.fields label').map((l) => l.text());
     expect(labels).toEqual(['Auteur', 'Pages', 'Lu', 'Lu le', 'Couleur', 'Auteur']);
-    expect(inputFor(w, 'Auteur', 0).attributes('id')).not.toBe(inputFor(w, 'Auteur', 1).attributes('id'));
+    expect(inputFor(w, 'Auteur', 0).attributes('id')).not.toBe(
+      inputFor(w, 'Auteur', 1).attributes('id'),
+    );
   });
 
   it('input types: text (maxlength 500), number as text with inputmode numeric, boolean checkbox, date, unknown read-only', () => {
@@ -85,18 +105,21 @@ describe('TemplateSection', () => {
     expect(w.text()).toContain(fr['templates.readOnlyType']);
   });
 
-  it.each(['3,5', 'abc', '12345678901234567890'])('number « %s » → notInteger error, alert linked by aria-describedby', async (value) => {
-    const w = mountSection();
-    await inputFor(w, 'Pages').setValue(value);
-    const t = last(w);
-    await w.setProps({ modelValue: t });
-    const input = inputFor(w, 'Pages');
-    expect(t.values.fields[1]!.error).toBe('notInteger');
-    expect(input.attributes('aria-invalid')).toBe('true');
-    const err = w.get(`#${CSS.escape(input.attributes('aria-describedby')!)}`);
-    expect(err.attributes('role')).toBe('alert');
-    expect(err.text()).toBe(fr['templates.errors.notInteger']);
-  });
+  it.each(['3,5', 'abc', '12345678901234567890'])(
+    'number « %s » → notInteger error, alert linked by aria-describedby',
+    async (value) => {
+      const w = mountSection();
+      await inputFor(w, 'Pages').setValue(value);
+      const t = last(w);
+      await w.setProps({ modelValue: t });
+      const input = inputFor(w, 'Pages');
+      expect(t.values.fields[1]!.error).toBe('notInteger');
+      expect(input.attributes('aria-invalid')).toBe('true');
+      const err = w.get(`#${CSS.escape(input.attributes('aria-describedby')!)}`);
+      expect(err.attributes('role')).toBe('alert');
+      expect(err.text()).toBe(fr['templates.errors.notInteger']);
+    },
+  );
 
   it('number: empty and « -12 » accepted', async () => {
     const w = mountSection();
@@ -137,7 +160,11 @@ describe('TemplateSection', () => {
   it('no custom field: no list of fields; manufacturer, model number and insured still shown (US2-7)', () => {
     const w = mountSection(template([]));
     expect(w.find('.fields').exists()).toBe(false);
-    expect(w.findAll('label').map((l) => l.text())).toEqual([fr['templates.manufacturer'], fr['templates.modelNumber'], fr['templates.insured']]);
+    expect(w.findAll('label').map((l) => l.text())).toEqual([
+      fr['templates.manufacturer'],
+      fr['templates.modelNumber'],
+      fr['templates.insured'],
+    ]);
   });
 });
 
@@ -147,12 +174,18 @@ describe('TemplateSection: fields merged with an order field (019, US4, T065)', 
   it('without mergedNames: unchanged rendering (an input per field)', () => {
     const w = mountSection(template(MERGED));
     expect(w.findAll('label').map((l) => l.text())).toContain('Order number');
-    expect(w.text()).not.toContain(fr['orderFields.mergedInTemplate']!.replace('$1', 'Order number'));
+    expect(w.text()).not.toContain(
+      fr['orderFields.mergedInTemplate']!.replace('$1', 'Order number'),
+    );
   });
 
   it('a merged field shows « « X » : voir Champs de commande » instead of its input', () => {
     const w = mount(TemplateSection, {
-      props: { modelValue: template(MERGED), productName: 'Roman exemple', mergedNames: ['Order number'] },
+      props: {
+        modelValue: template(MERGED),
+        productName: 'Roman exemple',
+        mergedNames: ['Order number'],
+      },
       attachTo: document.body,
     });
     expect(w.findAll('label').map((l) => l.text())).not.toContain('Order number');

@@ -2,34 +2,57 @@ import { createHomeBoxClient, entityOutToUpdate, itemUrl } from '@/background/ho
 import { html, json, mockFetch, networkError } from './fetch-mock';
 
 const BASE = 'https://homebox.example.com';
-const client = (f: typeof fetch) => createHomeBoxClient({ baseUrl: BASE, apiKey: 'hb_x', fetchImpl: f });
+const client = (f: typeof fetch) =>
+  createHomeBoxClient({ baseUrl: BASE, apiKey: 'hb_x', fetchImpl: f });
 
 describe('client HomeBox — import', () => {
   it('createEntity 201 → EntityOut with id', async () => {
     const m = mockFetch(json(201, { id: 'e1', name: 'Clavier' }));
-    const r = await client(m.fetch).createEntity({ name: 'Clavier', description: 'd', quantity: 1 });
+    const r = await client(m.fetch).createEntity({
+      name: 'Clavier',
+      description: 'd',
+      quantity: 1,
+    });
     expect(r).toEqual({ ok: true, value: { id: 'e1', name: 'Clavier' } });
     expect(m.calls[0]?.method).toBe('POST');
     expect(m.calls[0]?.url).toBe(`${BASE}/api/v1/entities`);
-    expect(JSON.parse(String(m.calls[0]?.body))).toEqual({ name: 'Clavier', description: 'd', quantity: 1 });
+    expect(JSON.parse(String(m.calls[0]?.body))).toEqual({
+      name: 'Clavier',
+      description: 'd',
+      quantity: 1,
+    });
     expect(m.calls[0]?.headers.get('Content-Type')).toBe('application/json');
   });
 
   it('createEntity 500 → CREATE_FAILED', async () => {
     const m = mockFetch(json(500, { error: 'boom' }));
-    expect(await client(m.fetch).createEntity({ name: 'x' })).toMatchObject({ ok: false, error: 'CREATE_FAILED' });
+    expect(await client(m.fetch).createEntity({ name: 'x' })).toMatchObject({
+      ok: false,
+      error: 'CREATE_FAILED',
+    });
   });
 
   it('createEntity 201 without id → CREATE_FAILED', async () => {
     const m = mockFetch(json(201, {}));
-    expect(await client(m.fetch).createEntity({ name: 'x' })).toMatchObject({ ok: false, error: 'CREATE_FAILED' });
+    expect(await client(m.fetch).createEntity({ name: 'x' })).toMatchObject({
+      ok: false,
+      error: 'CREATE_FAILED',
+    });
   });
 
   it('createEntity 201 without id or unreadable JSON → CREATE_FAILED with the 2xx status (uncertain creation)', async () => {
     const noId = mockFetch(json(201, {}));
-    expect(await client(noId.fetch).createEntity({ name: 'x' })).toMatchObject({ ok: false, error: 'CREATE_FAILED', httpStatus: 201 });
+    expect(await client(noId.fetch).createEntity({ name: 'x' })).toMatchObject({
+      ok: false,
+      error: 'CREATE_FAILED',
+      httpStatus: 201,
+    });
     const bad = mockFetch(() => new Response('pas du json', { status: 200 }));
-    expect(await client(bad.fetch).createEntity({ name: 'x' })).toMatchObject({ ok: false, error: 'CREATE_FAILED', httpStatus: 200 });
+    expect(await client(bad.fetch).createEntity({ name: 'x' })).toMatchObject({
+      ok: false,
+      error: 'CREATE_FAILED',
+      httpStatus: 200,
+    });
   });
 
   it('updateEntity sends a PUT to /entities/{id}', async () => {
@@ -50,7 +73,12 @@ describe('client HomeBox — import', () => {
   it('addAttachment sends a multipart with file, name and type=receipt', async () => {
     const m = mockFetch(json(201, { id: 'e1' }));
     const bytes = new TextEncoder().encode('%PDF-1.7');
-    const r = await client(m.fetch).addAttachment('e1', { bytes, filename: 'facture.pdf', type: 'receipt', mimeType: 'application/pdf' });
+    const r = await client(m.fetch).addAttachment('e1', {
+      bytes,
+      filename: 'facture.pdf',
+      type: 'receipt',
+      mimeType: 'application/pdf',
+    });
     expect(r.ok).toBe(true);
     expect(m.calls[0]?.url).toBe(`${BASE}/api/v1/entities/e1/attachments`);
     const form = m.calls[0]?.body as FormData;
@@ -89,7 +117,12 @@ describe('client HomeBox — import', () => {
   it('addAttachment does not send primary when it is false or absent', async () => {
     const m = mockFetch(json(201, {}), json(201, {}));
     const c = client(m.fetch);
-    const base = { bytes: new Uint8Array([1]), filename: 'f.pdf', type: 'attachment' as const, mimeType: 'application/pdf' };
+    const base = {
+      bytes: new Uint8Array([1]),
+      filename: 'f.pdf',
+      type: 'attachment' as const,
+      mimeType: 'application/pdf',
+    };
     await c.addAttachment('e1', { ...base, primary: false });
     await c.addAttachment('e1', base);
     for (const call of m.calls) {
@@ -152,7 +185,13 @@ describe('client HomeBox — import', () => {
 
   it("entityOutToUpdate keeps the entity's own locationId and parentId", () => {
     const update = entityOutToUpdate(
-      { id: 'e1', name: 'Clavier', locationId: 'loc-propre', location: { id: 'loc-propre' }, parent: { id: 'p1' } },
+      {
+        id: 'e1',
+        name: 'Clavier',
+        locationId: 'loc-propre',
+        location: { id: 'loc-propre' },
+        parent: { id: 'p1' },
+      },
       {},
     );
     expect(update).toMatchObject({ locationId: 'loc-propre', parentId: 'p1' });
@@ -165,7 +204,9 @@ describe('client HomeBox — import', () => {
 
 describe('client HomeBox — recherche (US5)', () => {
   it('searchEntities encodes q and limits pageSize to 20', async () => {
-    const m = mockFetch(json(200, { items: [{ id: 'a', name: 'x' }], page: 1, pageSize: 20, total: 1 }));
+    const m = mockFetch(
+      json(200, { items: [{ id: 'a', name: 'x' }], page: 1, pageSize: 20, total: 1 }),
+    );
     const r = await client(m.fetch).searchEntities('"999-0000000-0000001"');
     expect(r).toEqual({ ok: true, value: [{ id: 'a', name: 'x' }] });
     const url = new URL(m.calls[0]!.url);
@@ -176,7 +217,10 @@ describe('client HomeBox — recherche (US5)', () => {
 
   it('searchEntities 500 → DUPLICATE_CHECK_FAILED', async () => {
     const m = mockFetch(json(500, {}));
-    expect(await client(m.fetch).searchEntities('x')).toMatchObject({ ok: false, error: 'DUPLICATE_CHECK_FAILED' });
+    expect(await client(m.fetch).searchEntities('x')).toMatchObject({
+      ok: false,
+      error: 'DUPLICATE_CHECK_FAILED',
+    });
   });
 });
 
@@ -185,8 +229,11 @@ describe('client HomeBox — recherche de ressemblances (015, Q-C1)', () => {
   const hb = (f: typeof fetch) => createHomeBoxClient({ baseUrl: BASE, apiKey: key, fetchImpl: f });
 
   it('searchEntities(word, 50) → GET /api/v1/entities?q=<word>&pageSize=50, Bearer key, credentials omitted', async () => {
-    const spy = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () =>
-      new Response(JSON.stringify({ items: [{ id: 'a', name: 'Cable usb c noir 2m' }] }), { status: 200 }),
+    const spy = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
+      async () =>
+        new Response(JSON.stringify({ items: [{ id: 'a', name: 'Cable usb c noir 2m' }] }), {
+          status: 200,
+        }),
     );
     const r = await hb(spy as unknown as typeof fetch).searchEntities('noir', 50);
     expect(r).toEqual({ ok: true, value: [{ id: 'a', name: 'Cable usb c noir 2m' }] });
@@ -208,10 +255,9 @@ describe('client HomeBox — recherche de ressemblances (015, Q-C1)', () => {
       vi.spyOn(console, k).mockImplementation(() => undefined),
     );
     try {
-      await hb(mockFetch(json(200, { items: [{ id: 'a', name: 'Perceuse visseuse Bosch 18V' }] })).fetch).searchEntities(
-        'perceuse',
-        50,
-      );
+      await hb(
+        mockFetch(json(200, { items: [{ id: 'a', name: 'Perceuse visseuse Bosch 18V' }] })).fetch,
+      ).searchEntities('perceuse', 50);
       await hb(mockFetch(networkError()).fetch).searchEntities('perceuse', 50);
       const output = JSON.stringify(spies.flatMap((s) => s.mock.calls));
       for (const value of ['perceuse', 'Perceuse', key, BASE, 'homebox.example.com', 'pageSize']) {
@@ -241,27 +287,42 @@ describe('client HomeBox — emplacements (US2)', () => {
 
   it('listLocations: network error → HOMEBOX_UNREACHABLE', async () => {
     const m = mockFetch(networkError());
-    expect(await client(m.fetch).listLocations()).toMatchObject({ ok: false, error: 'HOMEBOX_UNREACHABLE' });
+    expect(await client(m.fetch).listLocations()).toMatchObject({
+      ok: false,
+      error: 'HOMEBOX_UNREACHABLE',
+    });
   });
 
   it.each([401, 403])('listLocations : %i → UNAUTHORIZED', async (status) => {
     const m = mockFetch(json(status, {}));
-    expect(await client(m.fetch).listLocations()).toMatchObject({ ok: false, error: 'UNAUTHORIZED' });
+    expect(await client(m.fetch).listLocations()).toMatchObject({
+      ok: false,
+      error: 'UNAUTHORIZED',
+    });
   });
 
   it('listLocations: other status → LOCATIONS_UNAVAILABLE', async () => {
     const m = mockFetch(json(500, {}));
-    expect(await client(m.fetch).listLocations()).toMatchObject({ ok: false, error: 'LOCATIONS_UNAVAILABLE' });
+    expect(await client(m.fetch).listLocations()).toMatchObject({
+      ok: false,
+      error: 'LOCATIONS_UNAVAILABLE',
+    });
   });
 
   it('listLocations : JSON illisible → LOCATIONS_UNAVAILABLE', async () => {
     const m = mockFetch(html(200, '<html>pas du json</html>'));
-    expect(await client(m.fetch).listLocations()).toMatchObject({ ok: false, error: 'LOCATIONS_UNAVAILABLE' });
+    expect(await client(m.fetch).listLocations()).toMatchObject({
+      ok: false,
+      error: 'LOCATIONS_UNAVAILABLE',
+    });
   });
 
   it('listLocations: non-array response → LOCATIONS_UNAVAILABLE', async () => {
     const m = mockFetch(json(200, { items: [] }));
-    expect(await client(m.fetch).listLocations()).toMatchObject({ ok: false, error: 'LOCATIONS_UNAVAILABLE' });
+    expect(await client(m.fetch).listLocations()).toMatchObject({
+      ok: false,
+      error: 'LOCATIONS_UNAVAILABLE',
+    });
   });
 
   it('listLocations: no location name logged (success, failure, abnormal response)', async () => {
@@ -294,15 +355,23 @@ describe('client HomeBox — emplacements (US2)', () => {
 });
 
 describe('addAttachment: manual and warranty types (007, Q-U4)', () => {
-  it.each(['manual', 'warranty'] as const)('type=%s goes in the multipart, application/pdf, no primary', async (type) => {
-    const m = mockFetch(json(201, { id: 'e1' }));
-    const bytes = new TextEncoder().encode('%PDF-1.4 x');
-    const r = await client(m.fetch).addAttachment('e1', { bytes, filename: 'guide.pdf', type, mimeType: 'application/pdf' });
-    expect(r.ok).toBe(true);
-    const form = m.calls[0]?.body as FormData;
-    expect(form.get('type')).toBe(type);
-    expect(form.get('name')).toBe('guide.pdf');
-    expect((form.get('file') as File).type).toBe('application/pdf');
-    expect(form.has('primary')).toBe(false);
-  });
+  it.each(['manual', 'warranty'] as const)(
+    'type=%s goes in the multipart, application/pdf, no primary',
+    async (type) => {
+      const m = mockFetch(json(201, { id: 'e1' }));
+      const bytes = new TextEncoder().encode('%PDF-1.4 x');
+      const r = await client(m.fetch).addAttachment('e1', {
+        bytes,
+        filename: 'guide.pdf',
+        type,
+        mimeType: 'application/pdf',
+      });
+      expect(r.ok).toBe(true);
+      const form = m.calls[0]?.body as FormData;
+      expect(form.get('type')).toBe(type);
+      expect(form.get('name')).toBe('guide.pdf');
+      expect((form.get('file') as File).type).toBe('application/pdf');
+      expect(form.has('primary')).toBe(false);
+    },
+  );
 });

@@ -25,7 +25,12 @@ function isStateView(x: unknown): x is UpdateStateView {
   if (typeof x !== 'object' || x === null) return false;
   const v = x as Record<string, unknown>;
   const optionalVersion = (y: unknown) => y === null || isVersion(y);
-  return isVersion(v.installed) && optionalVersion(v.notice) && optionalVersion(v.ready) && typeof v.blocked === 'boolean';
+  return (
+    isVersion(v.installed) &&
+    optionalVersion(v.notice) &&
+    optionalVersion(v.ready) &&
+    typeof v.blocked === 'boolean'
+  );
 }
 
 onMounted(async () => {
@@ -44,8 +49,17 @@ onMounted(async () => {
 function nextFocusable(): HTMLElement | null {
   const start = root.value;
   if (!start) return null;
-  const all = [...document.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select, textarea, [tabindex]')];
-  return all.find((el) => !start.contains(el) && start.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) ?? null;
+  const all = [
+    ...document.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input, select, textarea, [tabindex]',
+    ),
+  ];
+  return (
+    all.find(
+      (el) =>
+        !start.contains(el) && start.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ) ?? null
+  );
 }
 
 async function dismiss() {
@@ -82,11 +96,23 @@ async function apply() {
     <div v-if="notice" class="update-banner hb-banner hb-banner--info" role="status">
       <p class="text">
         {{ t('update.notice', [notice]) }}
-        <a v-if="notesUrl" class="notes" :href="notesUrl" target="_blank" rel="noopener noreferrer" :aria-label="t('update.notesAria', [notice])">{{
-          t('update.notesLink')
-        }}</a>
+        <a
+          v-if="notesUrl"
+          class="notes"
+          :href="notesUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          :aria-label="t('update.notesAria', [notice])"
+          >{{ t('update.notesLink') }}</a
+        >
       </p>
-      <button class="close" type="button" :aria-label="t('update.dismissAria')" :title="t('update.dismissAria')" @click="dismiss">
+      <button
+        class="close"
+        type="button"
+        :aria-label="t('update.dismissAria')"
+        :title="t('update.dismissAria')"
+        @click="dismiss"
+      >
         <Icon name="close" :size="16" />
       </button>
     </div>

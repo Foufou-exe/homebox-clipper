@@ -31,7 +31,16 @@ const POLICY_KEYS = {
 const view = (over: Partial<ConfigView> = {}): ConfigView => ({
   configured: true,
   // ADAPTED (016): the view lists the instances and names the default one (the target of the messages).
-  instances: [{ id: 'inst-a', name: 'homebox.example.com', baseUrl: 'https://homebox.example.com', maskedKey: 'hb_••••a1b2', lastCheck: null, keyState: 'ready' }],
+  instances: [
+    {
+      id: 'inst-a',
+      name: 'homebox.example.com',
+      baseUrl: 'https://homebox.example.com',
+      maskedKey: 'hb_••••a1b2',
+      lastCheck: null,
+      keyState: 'ready',
+    },
+  ],
   defaultInstanceId: 'inst-a',
   // ADAPTED (016, T100): no top-level compatibility fields (baseUrl, maskedKey, lastCheck) any more.
   locked: false,
@@ -258,7 +267,14 @@ describe('session/open and presence port (013, Q-U10)', () => {
 });
 
 describe('UnlockView with several instances (016, US5, T089)', () => {
-  const B = { id: 'inst-b', name: 'Atelier', baseUrl: 'https://inventaire.example.org', maskedKey: 'hb_••••bbbb', lastCheck: null, keyState: 'locked' as const };
+  const B = {
+    id: 'inst-b',
+    name: 'Atelier',
+    baseUrl: 'https://inventaire.example.org',
+    maskedKey: 'hb_••••bbbb',
+    lastCheck: null,
+    keyState: 'locked' as const,
+  };
   const A = { ...view().instances![0]!, keyState: 'locked' as const };
 
   it('one instance: unchanged (the badge of the instance, no « all instances » text)', () => {
@@ -276,7 +292,13 @@ describe('UnlockView with several instances (016, US5, T089)', () => {
   });
 
   it('one unlock makes every instance ready: the view of session/unlock is emitted as is', async () => {
-    const unlocked = view({ locked: false, instances: [{ ...A, keyState: 'ready' }, { ...B, keyState: 'ready' }] });
+    const unlocked = view({
+      locked: false,
+      instances: [
+        { ...A, keyState: 'ready' },
+        { ...B, keyState: 'ready' },
+      ],
+    });
     serve({ 'session/unlock': ok(unlocked) });
     const w = mount(UnlockView, { props: { config: view({ locked: true, instances: [A, B] }) } });
     await w.get('input[type="password"]').setValue(PASSPHRASE_VALUE);

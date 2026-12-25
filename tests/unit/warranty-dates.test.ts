@@ -3,9 +3,12 @@ import { resolve } from 'node:path';
 import { addMonths, isValidIsoDate } from '@/shared/warranty';
 
 describe('isValidIsoDate (011, Q-U1)', () => {
-  it.each(['2026-11-03', '2028-02-29', '1900-01-01', '2200-12-31', '2026-12-31'])('%s is valid', (v) => {
-    expect(isValidIsoDate(v)).toBe(true);
-  });
+  it.each(['2026-11-03', '2028-02-29', '1900-01-01', '2200-12-31', '2026-12-31'])(
+    '%s is valid',
+    (v) => {
+      expect(isValidIsoDate(v)).toBe(true);
+    },
+  );
 
   it.each([
     '2026-02-30',
@@ -47,9 +50,12 @@ describe('addMonths: calendar arithmetic without time zone (011, Q-U2, FR-005, S
     expect(addMonths(date, months)).toBe(expected);
   });
 
-  it.each([null, '', '2026-02-30', '03/11/2026', '2026-13-01'])('absent or invalid date %j: nothing is invented', (d) => {
-    expect(addMonths(d, 24)).toBeNull();
-  });
+  it.each([null, '', '2026-02-30', '03/11/2026', '2026-13-01'])(
+    'absent or invalid date %j: nothing is invented',
+    (d) => {
+      expect(addMonths(d, 24)).toBeNull();
+    },
+  );
 
   it.each([0, -1, 1.5, NaN, Infinity, '24'])('invalid duration %j: null, no exception', (m) => {
     expect(() => addMonths('2026-11-03', m as number)).not.toThrow();
@@ -71,6 +77,8 @@ describe('src/shared/warranty.ts: source constraints (011, FR-011)', () => {
       expect(line).toMatch(/^import type /);
       expect(line).not.toMatch(/@\/ui\/|@\/content\//);
     }
-    expect(source).not.toMatch(/\b(document|window|fetch|localStorage|chrome|browser|console)\b\s*[.(]/);
+    expect(source).not.toMatch(
+      /\b(document|window|fetch|localStorage|chrome|browser|console)\b\s*[.(]/,
+    );
   });
 });

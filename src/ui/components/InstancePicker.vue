@@ -13,14 +13,24 @@ import InstanceBadge from './InstanceBadge.vue';
  */
 const props = defineProps<{ instances: InstanceView[]; submitting: boolean; announce: string }>();
 const target = defineModel<string>({ required: true });
-const selected = computed(() => props.instances.find((i) => i.id === target.value) ?? props.instances[0] ?? null);
+const selected = computed(
+  () => props.instances.find((i) => i.id === target.value) ?? props.instances[0] ?? null,
+);
 </script>
 
 <template>
   <div class="instance-picker hb-field">
     <label class="hb-field__label" for="instance-target">{{ t('summary.instanceTarget') }}</label>
-    <select id="instance-target" v-model="target" class="hb-input" :disabled="submitting" aria-describedby="instance-target-badge">
-      <option v-for="i in instances" :key="i.id" :value="i.id">{{ t('summary.instanceOption', [i.name, hostOf(i.baseUrl)]) }}</option>
+    <select
+      id="instance-target"
+      v-model="target"
+      class="hb-input"
+      :disabled="submitting"
+      aria-describedby="instance-target-badge"
+    >
+      <option v-for="i in instances" :key="i.id" :value="i.id">
+        {{ t('summary.instanceOption', [i.name, hostOf(i.baseUrl)]) }}
+      </option>
     </select>
     <InstanceBadge v-if="selected" id="instance-target-badge" :instance="selected" />
     <p class="sr-only" aria-live="polite">{{ announce }}</p>

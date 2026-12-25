@@ -37,14 +37,24 @@ const selectedText = computed(() => (props.modelValue ? pathText(props.modelValu
 const inputValue = computed(() => (editing.value ? query.value : selectedText.value));
 
 // Search on the full path: every typed word must appear in it ("garage" finds everything beneath it).
-const entries = computed(() => props.options.map((o) => ({ option: o, text: pathText(o.path), haystack: fold(o.path.join(' ')) })));
+const entries = computed(() =>
+  props.options.map((o) => ({
+    option: o,
+    text: pathText(o.path),
+    haystack: fold(o.path.join(' ')),
+  })),
+);
 const filtered = computed(() => {
   const words = fold(query.value).split(/\s+/).filter(Boolean);
   return entries.value.filter((e) => words.every((w) => e.haystack.includes(w)));
 });
 /** True if the list is actually displayed (open and non-empty). */
 const visible = computed(() => open.value && filtered.value.length > 0);
-const activeId = computed(() => (open.value && active.value >= 0 && active.value < filtered.value.length ? optionId(active.value) : undefined));
+const activeId = computed(() =>
+  open.value && active.value >= 0 && active.value < filtered.value.length
+    ? optionId(active.value)
+    : undefined,
+);
 
 function openList() {
   if (props.disabled) return;
@@ -64,7 +74,10 @@ function onFocus(event: FocusEvent) {
 function onInput(event: Event) {
   const value = (event.target as HTMLInputElement).value;
   // First character outside editing: the field still shows the current choice. Only the typed text is kept.
-  const typed = !editing.value && selectedText.value && value.includes(selectedText.value) ? value.replace(selectedText.value, '') : value;
+  const typed =
+    !editing.value && selectedText.value && value.includes(selectedText.value)
+      ? value.replace(selectedText.value, '')
+      : value;
   editing.value = true;
   query.value = typed;
   active.value = filtered.value.length ? 0 : -1;
@@ -136,7 +149,13 @@ watch(active, async (index) => {
         @blur="close"
         @keydown="onKeydown"
       />
-      <button v-if="modelValue" type="button" class="remove hb-btn hb-btn--secondary" :disabled="disabled" @click="emit('update:modelValue', null)">
+      <button
+        v-if="modelValue"
+        type="button"
+        class="remove hb-btn hb-btn--secondary"
+        :disabled="disabled"
+        @click="emit('update:modelValue', null)"
+      >
         {{ t('location.remove') }}
       </button>
     </div>
@@ -160,7 +179,9 @@ watch(active, async (index) => {
         {{ entry.text }}
       </li>
     </ul>
-    <p v-if="open && filtered.length === 0" class="no-match" role="status">{{ t('location.noMatch') }}</p>
+    <p v-if="open && filtered.length === 0" class="no-match" role="status">
+      {{ t('location.noMatch') }}
+    </p>
   </div>
 </template>
 

@@ -39,32 +39,36 @@ describe('Amazon reads no warranty from the page (011, Q-U9, SC-003, principle V
     for (const p of all) expect(p.path).not.toMatch(/[\\/]raw[\\/]/);
   });
 
-  it.each(all.filter((p) => !p.file.includes('popover')).map((p) => [`${p.dir}/${p.file}`, p] as const))(
-    '%s: no product has a pageWarranty property',
-    (_name, p) => {
-      const store = AMAZON_STORES.find((s) => s.id === STORE_OF_DIR[p.dir])!;
-      const url = `${store.origin}/your-orders/order-details?orderID=999-0000000-0000001`;
-      const window = new Window({ url });
-      window.document.write(readFileSync(p.path, 'utf8'));
-      const purchase = createAmazonExtractor(store).extract(window.document as unknown as Document, new URL(url));
-      for (const product of purchase.products) {
-        expect(Object.hasOwn(product, 'pageWarranty')).toBe(false);
-        expect(Object.keys(product).sort()).toEqual([
-          'currency',
-          'imageUrl',
-          'key',
-          'name',
-          'quantity',
-          'seller',
-          'unitPrice',
-        ]);
-      }
-    },
-  );
+  it.each(
+    all.filter((p) => !p.file.includes('popover')).map((p) => [`${p.dir}/${p.file}`, p] as const),
+  )('%s: no product has a pageWarranty property', (_name, p) => {
+    const store = AMAZON_STORES.find((s) => s.id === STORE_OF_DIR[p.dir])!;
+    const url = `${store.origin}/your-orders/order-details?orderID=999-0000000-0000001`;
+    const window = new Window({ url });
+    window.document.write(readFileSync(p.path, 'utf8'));
+    const purchase = createAmazonExtractor(store).extract(
+      window.document as unknown as Document,
+      new URL(url),
+    );
+    for (const product of purchase.products) {
+      expect(Object.hasOwn(product, 'pageWarranty')).toBe(false);
+      expect(Object.keys(product).sort()).toEqual([
+        'currency',
+        'imageUrl',
+        'key',
+        'name',
+        'quantity',
+        'seller',
+        'unitPrice',
+      ]);
+    }
+  });
 
   it('DetectedPurchase keeps exactly its current keys', () => {
     const { doc, url } = loadFixture('order-mixed-sellers.html');
-    const purchase = createAmazonExtractor(AMAZON_STORES.find((s) => s.id === 'amazon.fr')!).extract(doc, url);
+    const purchase = createAmazonExtractor(
+      AMAZON_STORES.find((s) => s.id === 'amazon.fr')!,
+    ).extract(doc, url);
     expect(Object.keys(purchase).sort()).toEqual([
       'documents',
       'orderDate',
@@ -86,7 +90,10 @@ describe('seller read per product row (011, R5)', () => {
 
   it('order-mixed-sellers: two different sellers; the order seller stays that of the first row', () => {
     const p = extract('order-mixed-sellers.html');
-    expect(p.products.map((x) => x.seller?.value)).toEqual(['Amazon EU S.à r.l.', 'Boutique Exemple SARL']);
+    expect(p.products.map((x) => x.seller?.value)).toEqual([
+      'Amazon EU S.à r.l.',
+      'Boutique Exemple SARL',
+    ]);
     expect(p.seller.value).toBe('Amazon EU S.à r.l.');
   });
 
@@ -98,28 +105,52 @@ describe('seller read per product row (011, R5)', () => {
     const url = 'https://www.amazon.fr/your-orders/order-details?orderID=999-0000000-0000003';
     const window = new Window({ url });
     window.document.write(
-      fixtureHtml('order-mixed-sellers.html').replace(/<div data-component="orderedMerchant">.*<\/div>\n/, ''),
+      fixtureHtml('order-mixed-sellers.html').replace(
+        /<div data-component="orderedMerchant">.*<\/div>\n/,
+        '',
+      ),
     );
-    const p = createAmazonExtractor(fr).extract(window.document as unknown as Document, new URL(url));
+    const p = createAmazonExtractor(fr).extract(
+      window.document as unknown as Document,
+      new URL(url),
+    );
     expect(p.products[0]?.seller).toEqual({ value: null, reason: 'not_found' });
     expect(p.products[1]?.seller?.value).toBe('Boutique Exemple SARL');
   });
 
   it('only one product of the mixed order receives the default warranty', () => {
     const p = extract('order-mixed-sellers.html');
-    expect(p.products.map((x) => isStoreSeller(x.seller?.value ?? null, fr.ownSellers))).toEqual([true, false]);
+    expect(p.products.map((x) => isStoreSeller(x.seller?.value ?? null, fr.ownSellers))).toEqual([
+      true,
+      false,
+    ]);
   });
 });
 
 describe('selectors.ts: no warranty selector (011, principle III)', () => {
   it('SELECTORS.seller is unchanged and no key mentions a warranty', () => {
-    expect(SELECTORS.seller).toEqual(['[data-component="orderedMerchant"]', '.a-color-secondary', '.a-size-small']);
+    expect(SELECTORS.seller).toEqual([
+      '[data-component="orderedMerchant"]',
+      '.a-color-secondary',
+      '.a-size-small',
+    ]);
     expect(Object.keys(SELECTORS).filter((k) => /warrant|garantie/i.test(k))).toEqual([]);
   });
 
   it('the selectors source never mentions a warranty term', () => {
-    const source = readFileSync(resolve(__dirname, '../../src/content/merchants/amazon/selectors.ts'), 'utf8');
-    for (const term of ['warranty', 'garantie', 'Garantie', 'Gewährleistung', 'garantía', 'garanzia', 'waarborg']) {
+    const source = readFileSync(
+      resolve(__dirname, '../../src/content/merchants/amazon/selectors.ts'),
+      'utf8',
+    );
+    for (const term of [
+      'warranty',
+      'garantie',
+      'Garantie',
+      'Gewährleistung',
+      'garantía',
+      'garanzia',
+      'waarborg',
+    ]) {
       expect(source).not.toContain(term);
     }
   });

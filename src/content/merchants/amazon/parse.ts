@@ -21,7 +21,8 @@ const CURRENCIES: [RegExp, string][] = [
 ];
 
 /** Thousands separator of a page language: the other one than its decimal separator. */
-const thousandsOf = (lang: PageLanguage): ',' | '.' => (PAGE_LOCALES[lang].decimalSeparator === ',' ? '.' : ',');
+const thousandsOf = (lang: PageLanguage): ',' | '.' =>
+  PAGE_LOCALES[lang].decimalSeparator === ',' ? '.' : ',';
 
 /** « 1.299,99 » / « 1,299.99 »: both separators present, the last one is the decimal separator. */
 function normalizeBothSeparators(raw: string): string {
@@ -35,10 +36,15 @@ function normalizeBothSeparators(raw: string): string {
  * displays two decimals); followed by groups of 3 digits it is a thousands separator only if it is the one
  * of the language (the only ambiguous case); otherwise `null`.
  */
-function normalizeSingleSeparator(raw: string, sep: ',' | '.', lang: PageLanguage | 'unknown'): string | null {
+function normalizeSingleSeparator(
+  raw: string,
+  sep: ',' | '.',
+  lang: PageLanguage | 'unknown',
+): string | null {
   const parts = raw.split(sep);
   if (parts.length === 2 && /^\d{1,2}$/.test(parts[1] ?? '')) return `${parts[0]}.${parts[1]}`;
-  const grouped = /^\d{1,3}$/.test(parts[0] ?? '') && parts.slice(1).every((p) => /^\d{3}$/.test(p));
+  const grouped =
+    /^\d{1,3}$/.test(parts[0] ?? '') && parts.slice(1).every((p) => /^\d{3}$/.test(p));
   if (!grouped || lang === 'unknown' || sep !== thousandsOf(lang)) return null;
   return parts.join('');
 }
@@ -59,7 +65,10 @@ function normalizeNumber(raw: string, lang: PageLanguage | 'unknown'): string | 
  * 3 digits that is not the thousands separator of the language), the answer is `null`: never a value off
  * by a factor of 1000 (SC-003).
  */
-export function parsePrice(input: string, lang: PageLanguage | 'unknown'): { amount: number; currency: string } | null {
+export function parsePrice(
+  input: string,
+  lang: PageLanguage | 'unknown',
+): { amount: number; currency: string } | null {
   const currency = CURRENCIES.find(([re]) => re.test(input.replace(SPACES, ' ')))?.[1];
   const match = /\d[\d.,]*/.exec(input.replace(SPACES, ''));
   if (!currency || !match) return null;
@@ -75,7 +84,12 @@ const stripAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/
 function isoDate(year: number, month: number, day: number): string | null {
   if (month < 1 || month > 12) return null;
   const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  )
+    return null;
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
@@ -91,7 +105,11 @@ const NUMERIC = /(?<![\d./-])(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?![\d./-])/;
  * Textual date first, with the month table of the language only; otherwise a numeric date read in the
  * order of the store, never in the other order (SC-002). The year is required.
  */
-export function parseOrderDate(input: string, lang: PageLanguage, numericOrder: 'DMY' | 'MDY'): string | null {
+export function parseOrderDate(
+  input: string,
+  lang: PageLanguage,
+  numericOrder: 'DMY' | 'MDY',
+): string | null {
   const locale = PAGE_LOCALES[lang];
   const text = stripAccents(input.replace(SPACES, ' ')).toLowerCase();
 
@@ -120,7 +138,10 @@ function sellerPattern(lang: PageLanguage): RegExp {
   let re = SELLER_PATTERNS.get(lang);
   if (!re) {
     // cleanText leaves at most one space between words, so ` ?` is equivalent to `\s*` and cannot backtrack.
-    re = new RegExp(`(?:${PAGE_LOCALES[lang].sellerLabels.map(escapeRegExp).join('|')}) ?:? ?(.+)$`, 'i');
+    re = new RegExp(
+      `(?:${PAGE_LOCALES[lang].sellerLabels.map(escapeRegExp).join('|')}) ?:? ?(.+)$`,
+      'i',
+    );
     SELLER_PATTERNS.set(lang, re);
   }
   return re;
@@ -138,7 +159,10 @@ export function parseSeller(input: string, lang: PageLanguage | 'unknown'): stri
  * the page is in another language (language-dependent fields are then absent), `null` without the attribute
  * (the caller tries the store languages in order).
  */
-export function resolvePageLanguage(doc: Document, store: AmazonStore): PageLanguage | 'unknown' | null {
+export function resolvePageLanguage(
+  doc: Document,
+  store: AmazonStore,
+): PageLanguage | 'unknown' | null {
   const raw = (doc.documentElement?.getAttribute('lang') ?? '').trim();
   if (raw === '') return null;
   const base = raw.split(/[-_]/)[0]?.toLowerCase() ?? '';

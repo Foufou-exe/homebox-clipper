@@ -44,6 +44,10 @@ export function formatDate(iso: string): string {
 export function formatDateTime(iso: string, timeZone?: string): string {
   const date = new Date(iso);
   if (iso === '' || Number.isNaN(date.getTime())) return iso;
-  const options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short', ...(timeZone ? { timeZone } : {}) };
+  const options: Intl.DateTimeFormatOptions = {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    ...(timeZone ? { timeZone } : {}),
+  };
   return new Intl.DateTimeFormat(uiLanguage() === 'fr' ? 'fr-FR' : 'en-GB', options).format(date);
 }

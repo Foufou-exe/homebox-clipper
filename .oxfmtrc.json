@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "printWidth": 100,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "**/*.{md,mdx,json,jsonc,yml,yaml,html,toml}",
+    "docs/",
+    "specs/",
+    ".claude/",
+    ".agents/",
+    ".specify/",
+    ".github/",
+    "graphify-out/",
+    "tests/fixtures/"
+  ]
+}

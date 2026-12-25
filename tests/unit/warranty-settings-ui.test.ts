@@ -20,7 +20,8 @@ async function card() {
 type W = Awaited<ReturnType<typeof card>>;
 const box = (w: W) => w.get('input[type="checkbox"]');
 const years = (w: W) => w.get('input[type="number"]');
-const stored = async () => (await fakeBrowser.storage.local.get('warrantySettings')).warrantySettings;
+const stored = async () =>
+  (await fakeBrowser.storage.local.get('warrantySettings')).warrantySettings;
 
 beforeEach(() => {
   fakeBrowser.reset();
@@ -46,7 +47,9 @@ describe('WarrantyCard: options (011, Q-U18, FR-007, US3)', () => {
 
   it('labels are linked to their inputs', async () => {
     const w = await card();
-    expect(w.get(`label[for="${years(w).attributes('id')}"]`).text()).toBe(fr['warranty.settings.years']);
+    expect(w.get(`label[for="${years(w).attributes('id')}"]`).text()).toBe(
+      fr['warranty.settings.years'],
+    );
     expect(box(w).element.closest('label')?.textContent).toContain(fr['warranty.settings.enable']);
   });
 

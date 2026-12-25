@@ -6,6 +6,7 @@ import type { CollectionRef, CollectionSetting } from './collections';
 import type { ProductIdentifiers } from './identifiers';
 
 /** Value extracted from a page, or an explicit absence (principle III). */
+// prettier-ignore
 export type Field<T> =
   | { value: T; selector: string }
   | { value: null; reason: 'not_found' | 'unparsable' };
@@ -538,7 +539,15 @@ export interface DuplicateCheck {
 export type HistoryStatus = 'running' | 'complete' | 'partial' | 'failed';
 
 /** What is missing from an object created in HomeBox, in this order (research.md R3.1). */
-export type HistoryMissing = 'details' | 'invoice' | 'manual' | 'warranty' | 'deliveryNote' | 'documents' | 'photo';
+// prettier-ignore
+export type HistoryMissing =
+  | 'details'
+  | 'invoice'
+  | 'manual'
+  | 'warranty'
+  | 'deliveryNote'
+  | 'documents'
+  | 'photo';
 
 /**
  * Entry of the local import history (data-model.md). Only exists in clear in the service worker memory and in
@@ -577,7 +586,10 @@ export interface ImportHistoryEntry {
  * Entry exposed to the UI: `resumable` is computed by `history/list`, never stored; `instanceId` comes from the
  * envelope (`inst`, spec 016), `null` for an entry not attached to an instance.
  */
-export type HistoryEntryView = ImportHistoryEntry & { resumable: boolean; instanceId: string | null };
+export type HistoryEntryView = ImportHistoryEntry & {
+  resumable: boolean;
+  instanceId: string | null;
+};
 
 /** Response of `history/list`: never an entry outside `ready` (FR-014). */
 export type HistoryListView =

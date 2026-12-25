@@ -11,5 +11,7 @@ export const PROJECT_LINKS = {
  * version: nothing else can enter the address.
  */
 export function releaseNotesUrl(version: string): string | null {
-  return isVersion(version) ? `https://github.com/Foufou-exe/homebox-clipper/releases/tag/v${version}` : null;
+  return isVersion(version)
+    ? `https://github.com/Foufou-exe/homebox-clipper/releases/tag/v${version}`
+    : null;
 }

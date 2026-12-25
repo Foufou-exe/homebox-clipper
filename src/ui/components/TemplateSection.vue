@@ -30,7 +30,10 @@ const ERROR_TEXT = {
 } as const;
 
 function update(values: Partial<LineTemplate['values']>) {
-  emit('update:modelValue', { ...props.modelValue, values: { ...props.modelValue.values, ...values } });
+  emit('update:modelValue', {
+    ...props.modelValue,
+    values: { ...props.modelValue.values, ...values },
+  });
 }
 function updateField(index: number, change: Partial<FieldInput>) {
   const fields = props.modelValue.values.fields.map((f, i) => {
@@ -54,7 +57,9 @@ const checked = (e: Event) => (e.target as HTMLInputElement).checked;
     <fieldset class="template-section hb-section__content">
       <legend class="hb-sr-only">{{ legend }}</legend>
       <div class="hb-field">
-        <label class="hb-field__label" :for="`${uid}-manufacturer`">{{ t('templates.manufacturer') }}</label>
+        <label class="hb-field__label" :for="`${uid}-manufacturer`">{{
+          t('templates.manufacturer')
+        }}</label>
         <input
           :id="`${uid}-manufacturer`"
           class="hb-input"
@@ -65,7 +70,9 @@ const checked = (e: Event) => (e.target as HTMLInputElement).checked;
         />
       </div>
       <div class="hb-field">
-        <label class="hb-field__label" :for="`${uid}-model`">{{ t('templates.modelNumber') }}</label>
+        <label class="hb-field__label" :for="`${uid}-model`">{{
+          t('templates.modelNumber')
+        }}</label>
         <input
           :id="`${uid}-model`"
           class="hb-input"
@@ -76,17 +83,35 @@ const checked = (e: Event) => (e.target as HTMLInputElement).checked;
         />
       </div>
       <div class="check hb-switch">
-        <input :id="`${uid}-insured`" class="hb-switch__input" type="checkbox" :checked="modelValue.values.insured" @change="update({ insured: checked($event) })" />
-        <label class="hb-switch__text hb-switch__label" :for="`${uid}-insured`">{{ t('templates.insured') }}</label>
+        <input
+          :id="`${uid}-insured`"
+          class="hb-switch__input"
+          type="checkbox"
+          :checked="modelValue.values.insured"
+          @change="update({ insured: checked($event) })"
+        />
+        <label class="hb-switch__text hb-switch__label" :for="`${uid}-insured`">{{
+          t('templates.insured')
+        }}</label>
       </div>
 
       <div v-if="modelValue.values.fields.length" class="fields">
         <div v-for="(f, i) in modelValue.values.fields" :key="i" class="field hb-field">
-          <p v-if="isMerged(f)" class="muted merged">{{ t('orderFields.mergedInTemplate', [f.view.name]) }}</p>
+          <p v-if="isMerged(f)" class="muted merged">
+            {{ t('orderFields.mergedInTemplate', [f.view.name]) }}
+          </p>
           <template v-else-if="f.view.kind === 'boolean'">
             <div class="check hb-switch">
-              <input :id="fieldId(i)" class="hb-switch__input" type="checkbox" :checked="f.checked" @change="updateField(i, { checked: checked($event) })" />
-              <label class="hb-switch__text hb-switch__label" :for="fieldId(i)">{{ f.view.name }}</label>
+              <input
+                :id="fieldId(i)"
+                class="hb-switch__input"
+                type="checkbox"
+                :checked="f.checked"
+                @change="updateField(i, { checked: checked($event) })"
+              />
+              <label class="hb-switch__text hb-switch__label" :for="fieldId(i)">{{
+                f.view.name
+              }}</label>
             </div>
           </template>
           <template v-else>
@@ -134,8 +159,16 @@ const checked = (e: Event) => (e.target as HTMLInputElement).checked;
               :aria-describedby="f.error ? errorId(i) : undefined"
               @input="updateField(i, { raw: text($event) })"
             />
-            <p v-if="f.view.kind === 'unknown'" :id="`${fieldId(i)}-help`" class="muted help hb-field__hint">{{ t('templates.readOnlyType') }}</p>
-            <p v-if="f.error" :id="errorId(i)" class="error hb-field__error" role="alert">{{ ERROR_TEXT[f.error]() }}</p>
+            <p
+              v-if="f.view.kind === 'unknown'"
+              :id="`${fieldId(i)}-help`"
+              class="muted help hb-field__hint"
+            >
+              {{ t('templates.readOnlyType') }}
+            </p>
+            <p v-if="f.error" :id="errorId(i)" class="error hb-field__error" role="alert">
+              {{ ERROR_TEXT[f.error]() }}
+            </p>
           </template>
         </div>
       </div>

@@ -1,0 +1,152 @@
+// Oxlint runs next to ESLint, not instead of it: size, complexity, `any` and the boundaries between
+// folders of src/. ESLint keeps the other rules and the Vue templates, which Oxlint does not read.
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript"],
+  "categories": { "correctness": "off" },
+  "ignorePatterns": [".claude/", ".agents/", ".specify/", "specs/", "docs/", "tests/fixtures/"],
+  "rules": {
+    "max-lines": ["error", { "max": 500, "skipBlankLines": true, "skipComments": true }],
+    "max-lines-per-function": [
+      "error",
+      { "max": 100, "skipBlankLines": true, "skipComments": true }
+    ],
+    "complexity": ["error", { "max": 20 }],
+    "max-depth": ["error", { "max": 4 }],
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      "files": ["tests/**"],
+      "rules": { "max-lines": "off", "max-lines-per-function": "off" }
+    },
+
+    // Who may import whom. Type imports are erased at build time, so they are allowed.
+    {
+      "files": ["src/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/background/**", "**/content/**", "**/ui/**", "**/entrypoints/**"],
+                "allowTypeImports": true,
+                "message": "shared/ is used by every layer: it must not depend on one."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/platform/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/background/**", "**/content/**", "**/ui/**", "**/entrypoints/**"],
+                "allowTypeImports": true,
+                "message": "platform/ only wraps the browser API: it must not depend on a layer."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/content/**", "src/entrypoints/*.content.ts", "src/entrypoints/*.content/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/background/**", "**/ui/**", "**/entrypoints/**"],
+                "allowTypeImports": true,
+                "message": "content/ runs in the merchant page: no storage, no API key, no interface."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/background/**", "src/entrypoints/background.ts", "src/entrypoints/background/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/ui/**", "**/entrypoints/**"],
+                "allowTypeImports": true,
+                "message": "The service worker must not depend on the interface."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // The interface asks the service worker (messages): it never reads the storage or calls HomeBox.
+      // From background/, only these pure helpers and constants may be imported. They are listed by name:
+      // with Oxlint, a `!` exception in one pattern also cancels the other patterns.
+      "files": ["src/ui/**", "src/entrypoints/popup/**", "src/entrypoints/options/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/background/**"],
+                "allowImportNames": [
+                  "MAX_INSTANCES",
+                  "MAX_NAME_LENGTH",
+                  "MIN_PASSPHRASE_LENGTH",
+                  "defaultName",
+                  "groupByOrder",
+                  "itemUrl",
+                  "normalizeBaseUrl",
+                  "orderNoteLine",
+                  "originOf"
+                ],
+                "allowTypeImports": true,
+                "message": "The interface talks to the service worker with messages."
+              }
+            ]
+          }
+        ]
+      }
+    },
+
+    // shortcut: files already over a limit when Oxlint was added. Remove a line when its file is split.
+    {
+      "files": ["src/background/config/config-store.ts", "src/ui/popup/SummaryView.vue"],
+      "rules": { "max-lines": "off" }
+    },
+    {
+      "files": [
+        "src/background/config/handlers.ts",
+        "src/background/history/history-store.ts",
+        "src/background/homebox/client.ts",
+        "src/background/import/handlers.ts",
+        "src/background/import/orchestrator.ts"
+      ],
+      "rules": { "max-lines-per-function": "off" }
+    },
+    {
+      "files": [
+        "e2e/tools/popup.ts",
+        "src/background/config/instance-store.ts",
+        "src/background/history/history-crypto.ts",
+        "src/ui/popup/drafts.ts",
+        "tests/unit/summary-templates.test.ts"
+      ],
+      "rules": { "complexity": "off" }
+    },
+    { "files": ["scripts/check-config.ts"], "rules": { "max-depth": "off" } }
+  ]
+}

@@ -39,7 +39,10 @@ const dateInput = ref<HTMLInputElement | null>(null);
 
 const errors = computed(() => warrantyErrors(model.value));
 const noPurchaseDate = computed(() => !isValidIsoDate(props.purchaseDate));
-const expired = computed(() => !!model.value && !model.value.lifetime && !!model.value.expires && model.value.expires < today);
+const expired = computed(
+  () =>
+    !!model.value && !model.value.lifetime && !!model.value.expires && model.value.expires < today,
+);
 const showReason = computed(() => !model.value && !removed.value && props.reason !== null);
 const name = computed(() => props.productName ?? '');
 
@@ -50,7 +53,11 @@ function toggleLifetime(lifetime: boolean) {
   if (lifetime && !detailsTouched.value && current.origin !== 'user') {
     savedDetails.value = current.details;
     edit({ lifetime, details: t('warranty.lifetimeDetails') });
-  } else if (!lifetime && savedDetails.value !== null && current.details === t('warranty.lifetimeDetails')) {
+  } else if (
+    !lifetime &&
+    savedDetails.value !== null &&
+    current.details === t('warranty.lifetimeDetails')
+  ) {
     const restored = savedDetails.value;
     savedDetails.value = null;
     edit({ lifetime, details: restored });
@@ -79,7 +86,14 @@ function remove() {
 
 function add() {
   model.value = reconcileWarranty(
-    { origin: 'user', expires: null, lifetime: false, details: '', durationMonths: props.manualMonths, edited: false },
+    {
+      origin: 'user',
+      expires: null,
+      lifetime: false,
+      details: '',
+      durationMonths: props.manualMonths,
+      edited: false,
+    },
     props.purchaseDate,
   );
   removed.value = false;
@@ -112,7 +126,13 @@ watch(
 
       <template v-if="model">
         <!-- Spec 018: a warranty filled from a HomeBox template is labelled « Template » (no extra catalog key). -->
-        <p class="origin">{{ model.origin === 'template' ? t('templates.label') : t(`warranty.origin.${model.origin}`) }}</p>
+        <p class="origin">
+          {{
+            model.origin === 'template'
+              ? t('templates.label')
+              : t(`warranty.origin.${model.origin}`)
+          }}
+        </p>
 
         <div class="hb-field">
           <label class="hb-field__label" :for="`${id}-expires`">{{ t('warranty.expires') }}</label>
@@ -127,7 +147,9 @@ watch(
             :aria-describedby="`${id}-help${noPurchaseDate ? ` ${id}-nodate` : ''}`"
             @input="edit({ expires: ($event.target as HTMLInputElement).value || null })"
           />
-          <p v-if="noPurchaseDate && !model.lifetime" :id="`${id}-nodate`" class="help">{{ t('warranty.noPurchaseDate') }}</p>
+          <p v-if="noPurchaseDate && !model.lifetime" :id="`${id}-nodate`" class="help">
+            {{ t('warranty.noPurchaseDate') }}
+          </p>
           <p v-if="expired" class="help" role="note">{{ t('warranty.expired') }}</p>
         </div>
 
@@ -176,7 +198,9 @@ watch(
 
       <template v-else>
         <p class="none">{{ t('warranty.none') }}</p>
-        <p v-if="showReason" :id="`${id}-reason`" class="help reason">{{ t(`warranty.reason.${reason!}`) }}</p>
+        <p v-if="showReason" :id="`${id}-reason`" class="help reason">
+          {{ t(`warranty.reason.${reason!}`) }}
+        </p>
         <button
           ref="addButton"
           type="button"

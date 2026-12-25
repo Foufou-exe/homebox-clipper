@@ -20,7 +20,10 @@ export function registerHistoryHandlers(): void {
       if (!enabled) await historyStore.clear();
       return ok({ state: state === 'ready' ? 'unavailable' : state, enabled, entries: [] as [] });
     }
-    const { enabled, entries } = await historyStore.list(await importHistoryKey(raw), await pendingStore.ids());
+    const { enabled, entries } = await historyStore.list(
+      await importHistoryKey(raw),
+      await pendingStore.ids(),
+    );
     return ok({ state: 'ready' as const, enabled, entries });
   });
 

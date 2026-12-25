@@ -16,7 +16,10 @@ export function registerLocationHandlers(): void {
     const tree = await createHomeBoxClient(creds.value).listLocations();
     if (!tree.ok) return tree;
     const locations = flattenTree(tree.value);
-    const lastUsedId = await lastLocation.resolve(creds.value.id, new Set(locations.map((l) => l.id)));
+    const lastUsedId = await lastLocation.resolve(
+      creds.value.id,
+      new Set(locations.map((l) => l.id)),
+    );
     return ok({ locations, lastUsedId });
   });
 }

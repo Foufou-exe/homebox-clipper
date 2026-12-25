@@ -237,7 +237,9 @@ describe('vault-crypto: openVault', () => {
 
   it('check null is read as absent; an instance without key is neither opened nor unreadable', async () => {
     const store = await buildStore({ instances: [A, B], historyKey: hek() });
-    store.vault = { ...store.vault!, check: null } as unknown as NonNullable<InstancesStore['vault']>;
+    store.vault = { ...store.vault!, check: null } as unknown as NonNullable<
+      InstancesStore['vault']
+    >;
     store.instances[1] = { ...store.instances[1]!, key: null };
     const opened = await openVault(store, PASSPHRASE);
     expect(opened?.keys).toEqual({ 'inst-a': A.apiKey });
@@ -262,12 +264,7 @@ describe('vault-crypto: rekeyVault (pure, nothing written)', () => {
     const opened = (await openVault(store, PASSPHRASE))!;
     const snapshot = JSON.stringify(store);
     const spy = vi.spyOn(crypto.subtle, 'deriveKey');
-    const { store: next, reenter } = await rekeyVault(
-      store,
-      opened,
-      NEXT_PASS,
-      FAST,
-    );
+    const { store: next, reenter } = await rekeyVault(store, opened, NEXT_PASS, FAST);
     expect(spy).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(store)).toBe(snapshot);
     expect(reenter).toEqual([]);
@@ -299,12 +296,7 @@ describe('vault-crypto: rekeyVault (pure, nothing written)', () => {
     const store = await buildStore({ instances: [A, B], historyKey: hek() });
     store.instances[1] = { ...store.instances[1]!, key: tamper(store.instances[1]!.key!) };
     const opened = (await openVault(store, PASSPHRASE))!;
-    const { store: next, reenter } = await rekeyVault(
-      store,
-      opened,
-      NEXT_PASS,
-      FAST,
-    );
+    const { store: next, reenter } = await rekeyVault(store, opened, NEXT_PASS, FAST);
     expect(reenter).toEqual(['inst-b']);
     expect(next.instances[1]!.key).toBeNull();
     expect((await openVault(next, NEXT_PASS))?.keys).toEqual({
@@ -318,13 +310,7 @@ describe('vault-crypto: rekeyVault (pure, nothing written)', () => {
     const opened = (await openVault(store, PASSPHRASE))!;
     const { store: next } = await rekeyVault(store, opened, NEXT_PASS, FAST);
     const raw = JSON.stringify(next);
-    for (const v of [
-      A.apiKey,
-      B.apiKey,
-      PASSPHRASE,
-      NEXT_PASS,
-      bytesToBase64(history),
-    ]) {
+    for (const v of [A.apiKey, B.apiKey, PASSPHRASE, NEXT_PASS, bytesToBase64(history)]) {
       expect(raw).not.toContain(v);
     }
   });
@@ -338,7 +324,17 @@ describe('vault-crypto: adding a key to an existing vault (016, US2, T058)', () 
     const sealed = await sealApiKeyWith(opened!.key, B.apiKey, B.baseUrl);
     const next: InstancesStore = {
       ...store,
-      instances: [...store.instances, { id: B.id, name: B.name, baseUrl: B.baseUrl, key: sealed, maskedKey: 'hb_••••bbbb', lastCheck: null }],
+      instances: [
+        ...store.instances,
+        {
+          id: B.id,
+          name: B.name,
+          baseUrl: B.baseUrl,
+          key: sealed,
+          maskedKey: 'hb_••••bbbb',
+          lastCheck: null,
+        },
+      ],
     };
     const again = await openVault(next, PASSPHRASE);
     expect(again?.keys).toEqual({ [A.id]: A.apiKey, [B.id]: B.apiKey });

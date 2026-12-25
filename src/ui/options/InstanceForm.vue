@@ -384,9 +384,7 @@ async function rename(typed: string, prefix: string | undefined) {
         />
         <p :id="id('passphraseHelp')" class="help hb-field__hint">
           <template v-if="newPassphrase">
-            {{
-              t('options.passphraseHelpNew', [String(MIN_PASSPHRASE_LENGTH)])
-            }}
+            {{ t('options.passphraseHelpNew', [String(MIN_PASSPHRASE_LENGTH)]) }}
           </template>
           <template v-else>{{ t('options.passphraseHelpCurrent') }}</template>
         </p>

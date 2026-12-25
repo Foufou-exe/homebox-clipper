@@ -34,12 +34,13 @@ describe('draftFrom: store of origin', () => {
     expect(draftFrom(purchase('amazon.de'), product()).description).toBe('');
   });
 
-  it.each(MERCHANT_CATALOG.filter((e) => e.id.startsWith('amazon.')).map((e) => [e.id, e.displayName] as const))(
-    '%s: default seller = displayName of the store (%s)',
-    (id, displayName) => {
-      expect(draftFrom(purchase(id, { seller: none }), product()).purchaseFrom).toBe(displayName);
-    },
-  );
+  it.each(
+    MERCHANT_CATALOG.filter((e) => e.id.startsWith('amazon.')).map(
+      (e) => [e.id, e.displayName] as const,
+    ),
+  )('%s: default seller = displayName of the store (%s)', (id, displayName) => {
+    expect(draftFrom(purchase(id, { seller: none }), product()).purchaseFrom).toBe(displayName);
+  });
 
   it('detected seller kept', () => {
     expect(draftFrom(purchase('amazon.it'), product()).purchaseFrom).toBe('Vendeur Fictif');
@@ -124,7 +125,11 @@ describe('draftFrom: warranty (011)', () => {
 
   it('Amazon.es: 36 months', () => {
     const d = draftFrom(purchase('amazon.es', { orderDate: found('2026-11-03') }), byStore());
-    expect(d.warranty).toMatchObject({ expires: '2029-11-03', durationMonths: 36, details: 'Garantie légale de conformité (3 ans)' });
+    expect(d.warranty).toMatchObject({
+      expires: '2029-11-03',
+      durationMonths: 36,
+      details: 'Garantie légale de conformité (3 ans)',
+    });
   });
 
   it.each(['amazon.de', 'amazon.it', 'amazon.com.be'] as const)('%s: 24 months', (id) => {
@@ -132,14 +137,20 @@ describe('draftFrom: warranty (011)', () => {
     expect(d.warranty).toMatchObject({ expires: '2028-11-03', durationMonths: 24 });
   });
 
-  it.each(['amazon.nl', 'amazon.com', 'amazon.co.uk'] as const)('%s: no warranty, reason country', (id) => {
-    expect(draftFrom(purchase(id), byStore()).warranty).toBeNull();
-    expect(proposalFor(purchase(id), byStore())).toEqual({ warranty: null, reason: 'country' });
-  });
+  it.each(['amazon.nl', 'amazon.com', 'amazon.co.uk'] as const)(
+    '%s: no warranty, reason country',
+    (id) => {
+      expect(draftFrom(purchase(id), byStore()).warranty).toBeNull();
+      expect(proposalFor(purchase(id), byStore())).toEqual({ warranty: null, reason: 'country' });
+    },
+  );
 
   it('seller "Boutique Exemple SARL", or no seller read: no warranty, reason seller', () => {
     const p = purchase('amazon.fr');
-    expect(proposalFor(p, product({ seller: found('Boutique Exemple SARL') }))).toEqual({ warranty: null, reason: 'seller' });
+    expect(proposalFor(p, product({ seller: found('Boutique Exemple SARL') }))).toEqual({
+      warranty: null,
+      reason: 'seller',
+    });
     expect(proposalFor(p, product())).toEqual({ warranty: null, reason: 'seller' });
     expect(proposalFor(p, product({ seller: none }))).toEqual({ warranty: null, reason: 'seller' });
     expect(draftFrom(p, product({ seller: found('Boutique Exemple SARL') })).warranty).toBeNull();
@@ -168,24 +179,46 @@ describe('draftFrom: warranty (011)', () => {
     const off = proposalFor(p, byStore(), { settings: { v: 1, enabled: false, years: null } });
     expect(off).toEqual({ warranty: null, reason: 'disabled' });
     const three = draftFrom(p, byStore(), { settings: { v: 1, enabled: true, years: 3 } });
-    expect(three.warranty).toMatchObject({ expires: '2029-11-03', details: 'Garantie par défaut (3 ans)' });
+    expect(three.warranty).toMatchObject({
+      expires: '2029-11-03',
+      details: 'Garantie par défaut (3 ans)',
+    });
   });
 
   it('a page warranty on the product is proposed', () => {
     const p = purchase('amazon.fr', { orderDate: found('2026-11-03') });
-    const withPage = byStore({ pageWarranty: found({ months: 36, lifetime: false, label: 'Garantie 3 ans' }) });
-    expect(draftFrom(p, withPage).warranty).toMatchObject({ origin: 'page', expires: '2029-11-03', details: 'Garantie 3 ans' });
+    const withPage = byStore({
+      pageWarranty: found({ months: 36, lifetime: false, label: 'Garantie 3 ans' }),
+    });
+    expect(draftFrom(p, withPage).warranty).toMatchObject({
+      origin: 'page',
+      expires: '2029-11-03',
+      details: 'Garantie 3 ans',
+    });
   });
 });
 
 describe('draftErrors: warranty (011)', () => {
   const withW = (over: Partial<WarrantyDraft>): ImportDraft => ({
-    ...draftFrom(purchase('amazon.fr', { orderDate: found('2026-11-03') }), product({ seller: found('Amazon') })),
-    warranty: { origin: 'legal', expires: '2028-11-03', lifetime: false, details: 'x', durationMonths: 24, edited: false, ...over },
+    ...draftFrom(
+      purchase('amazon.fr', { orderDate: found('2026-11-03') }),
+      product({ seller: found('Amazon') }),
+    ),
+    warranty: {
+      origin: 'legal',
+      expires: '2028-11-03',
+      lifetime: false,
+      details: 'x',
+      durationMonths: 24,
+      edited: false,
+      ...over,
+    },
   });
 
   it('invalid expiry: dateInvalid', () => {
-    expect(draftErrors(withW({ expires: '2026-02-30' }))).toContain('La date d’expiration de la garantie n’est pas valide.');
+    expect(draftErrors(withW({ expires: '2026-02-30' }))).toContain(
+      'La date d’expiration de la garantie n’est pas valide.',
+    );
   });
 
   it('details over 1000 characters: detailsTooLong', () => {

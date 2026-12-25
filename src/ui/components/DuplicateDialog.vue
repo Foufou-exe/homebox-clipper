@@ -42,11 +42,19 @@ const chosenValue = (key: string): string => {
   return choice.kind === 'complete' ? choice.entityId : 'create';
 };
 function setChoice(key: string, match: DuplicateMatch | null) {
-  emit('choose', key, match ? { kind: 'complete', entityId: match.id, itemName: match.name, url: match.url } : { kind: 'create' });
+  emit(
+    'choose',
+    key,
+    match
+      ? { kind: 'complete', entityId: match.id, itemName: match.name, url: match.url }
+      : { kind: 'create' },
+  );
 }
 /** Identifier of the radio of one item of one group (the same item may be listed under several products). */
-const radioId = (group: number, list: 'm' | 's', index: number) => `${props.idPrefix}-complete-${group}-${list}-${index}`;
-const duplicatesLabel = (groups: DuplicateGroup[]) => primaryLabel(groups.map((g) => choiceIn(props.choices, g.key)));
+const radioId = (group: number, list: 'm' | 's', index: number) =>
+  `${props.idPrefix}-complete-${group}-${list}-${index}`;
+const duplicatesLabel = (groups: DuplicateGroup[]) =>
+  primaryLabel(groups.map((g) => choiceIn(props.choices, g.key)));
 /** Creating a certain duplicate is possible, never the highlighted action. */
 const createsDuplicate = computed(
   () =>
@@ -99,8 +107,16 @@ defineExpose({ focus: () => cancelButton.value?.focus({ preventScroll: true }) }
                 :aria-labelledby="`${radioId(gi, 'm', mi)}-txt ${radioId(gi, 'm', mi)}-link`"
                 @change="setChoice(g.key, m)"
               />
-              <span :id="`${radioId(gi, 'm', mi)}-txt`" class="complete-text">{{ t('completion.completeItem') }}</span>
-              <a :id="`${radioId(gi, 'm', mi)}-link`" :href="m.url" target="_blank" rel="noopener">{{ m.name }}</a>
+              <span :id="`${radioId(gi, 'm', mi)}-txt`" class="complete-text">{{
+                t('completion.completeItem')
+              }}</span>
+              <a
+                :id="`${radioId(gi, 'm', mi)}-link`"
+                :href="m.url"
+                target="_blank"
+                rel="noopener"
+                >{{ m.name }}</a
+              >
             </li>
           </ul>
         </template>
@@ -119,8 +135,16 @@ defineExpose({ focus: () => cancelButton.value?.focus({ preventScroll: true }) }
                 :aria-labelledby="`${radioId(gi, 's', mi)}-txt ${radioId(gi, 's', mi)}-link`"
                 @change="setChoice(g.key, m)"
               />
-              <span :id="`${radioId(gi, 's', mi)}-txt`" class="complete-text">{{ t('completion.completeItem') }}</span>
-              <a :id="`${radioId(gi, 's', mi)}-link`" :href="m.url" target="_blank" rel="noopener">{{ m.name }}</a>
+              <span :id="`${radioId(gi, 's', mi)}-txt`" class="complete-text">{{
+                t('completion.completeItem')
+              }}</span>
+              <a
+                :id="`${radioId(gi, 's', mi)}-link`"
+                :href="m.url"
+                target="_blank"
+                rel="noopener"
+                >{{ m.name }}</a
+              >
             </li>
           </ul>
           <p v-if="g.moreSimilar" class="muted">{{ t('duplicates.moreSimilar') }}</p>
@@ -134,8 +158,22 @@ defineExpose({ focus: () => cancelButton.value?.focus({ preventScroll: true }) }
       </ul>
     </template>
     <div class="actions">
-      <button ref="cancelButton" class="hb-btn hb-btn--secondary" type="button" :disabled="previewing" @click="emit('cancel')">{{ t('summary.cancel') }}</button>
-      <button class="hb-btn" :class="createsDuplicate ? 'hb-btn--secondary' : 'primary'" type="button" :disabled="submitting || previewing" @click="emit('primary')">
+      <button
+        ref="cancelButton"
+        class="hb-btn hb-btn--secondary"
+        type="button"
+        :disabled="previewing"
+        @click="emit('cancel')"
+      >
+        {{ t('summary.cancel') }}
+      </button>
+      <button
+        class="hb-btn"
+        :class="createsDuplicate ? 'hb-btn--secondary' : 'primary'"
+        type="button"
+        :disabled="submitting || previewing"
+        @click="emit('primary')"
+      >
         {{ duplicatesLabel(groups) }}
       </button>
     </div>

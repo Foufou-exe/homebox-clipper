@@ -15,8 +15,11 @@ import {
  * State of the collection setting of one instance (spec 024, contracts/storage.md): `none` (no entry, or an entry read
  * on another address: FR-011), `invalid` (an entry that cannot be read: imports are refused, M3), or the setting.
  */
+// prettier-ignore
 export type CollectionEntry =
-  { kind: 'none' } | { kind: 'invalid' } | { kind: 'ok'; setting: CollectionSetting };
+  | { kind: 'none' }
+  | { kind: 'invalid' }
+  | { kind: 'ok'; setting: CollectionSetting };
 
 const NONE: CollectionEntry = { kind: 'none' };
 const INVALID: CollectionEntry = { kind: 'invalid' };

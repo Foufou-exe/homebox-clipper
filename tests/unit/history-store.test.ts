@@ -447,7 +447,8 @@ describe('history-store (Q-U5, Q-U9 to Q-U12)', () => {
 });
 
 describe('history-store: instance of the envelope (016, R5, Q-U4, T015)', () => {
-  const envOf = async (id: string) => (await local())[`importHistory:${id}`] as Record<string, unknown>;
+  const envOf = async (id: string) =>
+    (await local())[`importHistory:${id}`] as Record<string, unknown>;
 
   it('forKey(key, instanceId): inst written at start and update; the ciphertext opens as before (AAD unchanged)', async () => {
     const { store, key } = await setup();
@@ -457,7 +458,11 @@ describe('history-store: instance of the envelope (016, R5, Q-U4, T015)', () => 
     expect((await envOf('a')).inst).toBe('inst-a');
     await w.update(done('a'));
     expect((await envOf('a')).inst).toBe('inst-a');
-    expect(await open(await envOf('a'), key, 'a')).toMatchObject({ id: 'a', status: 'complete', instance: INSTANCE });
+    expect(await open(await envOf('a'), key, 'a')).toMatchObject({
+      id: 'a',
+      status: 'complete',
+      instance: INSTANCE,
+    });
   });
 
   it('forKey(key) without instance: no inst (unchanged format); update and reconcile keep an existing inst', async () => {
@@ -487,8 +492,12 @@ describe('history-store: instance of the envelope (016, R5, Q-U4, T015)', () => 
     const { store, key } = await setup();
     await fakeBrowser.storage.local.set({
       ...(await plant(key, 'a', '2026-11-12T09:00:00.000Z')),
-      ...(await plant(key, 'b', '2026-11-12T09:00:00.000Z', { instance: 'https://inventaire.example.org' })),
-      ...(await plant(key, 'c', '2026-11-12T09:00:00.000Z', { instance: 'https://autre.example.net' })),
+      ...(await plant(key, 'b', '2026-11-12T09:00:00.000Z', {
+        instance: 'https://inventaire.example.org',
+      })),
+      ...(await plant(key, 'c', '2026-11-12T09:00:00.000Z', {
+        instance: 'https://autre.example.net',
+      })),
     });
     await store.forKey(key, 'inst-x').start(pending('d'), INSTANCE);
     const before = await local();
@@ -498,8 +507,14 @@ describe('history-store: instance of the envelope (016, R5, Q-U4, T015)', () => 
     ];
     await store.attach(key, instances);
     const after = await local();
-    expect(after['importHistory:a']).toEqual({ ...(before['importHistory:a'] as object), inst: 'inst-a' });
-    expect(after['importHistory:b']).toEqual({ ...(before['importHistory:b'] as object), inst: 'inst-b' });
+    expect(after['importHistory:a']).toEqual({
+      ...(before['importHistory:a'] as object),
+      inst: 'inst-a',
+    });
+    expect(after['importHistory:b']).toEqual({
+      ...(before['importHistory:b'] as object),
+      inst: 'inst-b',
+    });
     expect(after['importHistory:c']).toEqual(before['importHistory:c']);
     // An entry already attached is never moved.
     expect(after['importHistory:d']).toEqual(before['importHistory:d']);
@@ -511,7 +526,9 @@ describe('history-store: instance of the envelope (016, R5, Q-U4, T015)', () => 
     const { store, key } = await setup();
     await fakeBrowser.storage.local.set(await plant(key, 'a', '2026-11-12T09:00:00.000Z'));
     const before = await local();
-    await store.attach(await importHistoryKey(generateHistoryKey()), [{ id: 'inst-a', baseUrl: INSTANCE }]);
+    await store.attach(await importHistoryKey(generateHistoryKey()), [
+      { id: 'inst-a', baseUrl: INSTANCE },
+    ]);
     expect(await local()).toEqual(before);
   });
 });
@@ -525,7 +542,9 @@ describe('history-store: removal by instance (016, US4, Q-U4, T080)', () => {
     await store.forKey(key, 'inst-b').start(pending('b'), 'https://inventaire.example.org');
     await fakeBrowser.storage.local.set(await plant(key, 'c', T));
     // Opaque envelope (never opened): removed on its `inst` alone.
-    await fakeBrowser.storage.local.set({ 'importHistory:d': { v: 1, iv: 'AAAA', ct: 'AAAA', inst: 'inst-b' } });
+    await fakeBrowser.storage.local.set({
+      'importHistory:d': { v: 1, iv: 'AAAA', ct: 'AAAA', inst: 'inst-b' },
+    });
     await store.removeInstance('inst-b');
     expect((await historyKeys()).sort()).toEqual(['importHistory:a', 'importHistory:c']);
   });
@@ -543,7 +562,10 @@ describe('history-store: removal by instance (016, US4, Q-U4, T080)', () => {
   it('maintain removes every envelope whose inst designates no instance any more (SC-008), keeps entries without inst', async () => {
     fakeBrowser.reset();
     const key = await importHistoryKey(generateHistoryKey());
-    const store = createHistoryStore({ clock: () => T0, instanceIds: async () => new Set(['inst-a']) });
+    const store = createHistoryStore({
+      clock: () => T0,
+      instanceIds: async () => new Set(['inst-a']),
+    });
     await store.forKey(key, 'inst-a').start(pending('a'), INSTANCE);
     await store.forKey(key, 'inst-gone').start(pending('g'), 'https://inventaire.example.org');
     await fakeBrowser.storage.local.set(await plant(key, 'c', T));

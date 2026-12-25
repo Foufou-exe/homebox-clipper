@@ -17,7 +17,8 @@ describe('import history documentation (FR-013)', () => {
     expect(doc).toMatch(/encrypted with your passphrase/i);
     expect(doc).toMatch(/unreadable while the extension is locked/i);
     expect(doc).toMatch(/cannot be recovered/i);
-    for (const way of ['Delete', 'Clear all', 'turn', 'Delete settings']) expect(doc).toContain(way);
+    for (const way of ['Delete', 'Clear all', 'turn', 'Delete settings'])
+      expect(doc).toContain(way);
   });
 
   it('PRIVACY.fr.md: same elements in French', () => {
@@ -28,7 +29,8 @@ describe('import history documentation (FR-013)', () => {
     expect(doc).toMatch(/chiffré avec votre phrase de passe/i);
     expect(doc).toMatch(/illisible tant que l’extension est verrouillée/i);
     expect(doc).toMatch(/irrécupérable/i);
-    for (const way of ['Supprimer', 'Tout effacer', 'désactiv', 'Supprimer la configuration']) expect(doc).toContain(way);
+    for (const way of ['Supprimer', 'Tout effacer', 'désactiv', 'Supprimer la configuration'])
+      expect(doc).toContain(way);
   });
 
   it('store listing: the storage justification mentions the local history (EN and FR)', () => {
@@ -44,12 +46,21 @@ describe('import history documentation (FR-013)', () => {
         .slice(text.indexOf('### Data usage'))
         .split('\n')
         .filter((l) => /^\| [A-Z]/.test(l))
-        .map((l) => l.split('|').slice(1, 3).map((c) => c.trim()).join(' = ')),
+        .map((l) =>
+          l
+            .split('|')
+            .slice(1, 3)
+            .map((c) => c.trim())
+            .join(' = '),
+        ),
       ...text.split('\n').filter((l) => /^\s*[-*] \[[ xX]\]/.test(l)),
     ];
     let before: string;
     try {
-      before = execFileSync('git', ['show', 'main:docs/store/listing.md'], { cwd: root, encoding: 'utf8' });
+      before = execFileSync('git', ['show', 'main:docs/store/listing.md'], {
+        cwd: root,
+        encoding: 'utf8',
+      });
     } catch {
       return; // no git history available (archive): the check is skipped
     }
@@ -58,7 +69,9 @@ describe('import history documentation (FR-013)', () => {
   });
 
   it('wiki: Security-and-privacy.md and Usage.md have an "Import history" section', () => {
-    expect(read('docs/site/src/content/docs/security-and-privacy.md')).toMatch(/^#{2,3} Import history/m); // ADAPTED (028): path moved to the documentation site
+    expect(read('docs/site/src/content/docs/security-and-privacy.md')).toMatch(
+      /^#{2,3} Import history/m,
+    ); // ADAPTED (028): path moved to the documentation site
     expect(read('docs/site/src/content/docs/usage.md')).toMatch(/^#{2,3} Import history/m); // ADAPTED (028): path moved to the documentation site
   });
 
@@ -72,7 +85,9 @@ describe('import history documentation (FR-013)', () => {
 
   it('pruning is described as it really runs (history opened or import, unlocked), never "at the next unlock"', () => {
     expect(prose('docs/site/src/content/docs/security-and-privacy.md')).not.toMatch(/next unlock/i); // ADAPTED (028): path moved to the documentation site
-    expect(prose('docs/site/src/content/docs/security-and-privacy.md')).toMatch(/when the history is opened and at each new import/); // ADAPTED (028): path moved to the documentation site
+    expect(prose('docs/site/src/content/docs/security-and-privacy.md')).toMatch(
+      /when the history is opened and at each new import/,
+    ); // ADAPTED (028): path moved to the documentation site
     expect(prose('PRIVACY.md')).not.toMatch(/deleted automatically/i);
     expect(prose('PRIVACY.md')).toMatch(/when you open the history or import a purchase/);
     expect(prose('PRIVACY.fr.md')).not.toMatch(/supprimées automatiquement/i);

@@ -16,13 +16,16 @@ export const DELIVERY_SELECTORS = {
 
 const PDF_LINK = /\.pdf(?:[?#]|$)/i;
 const INVOICE_TEXT = /facture|invoice|rechnung/i;
-const OTHER_EXCLUSIONS = /retour|return|rma|[ée]tiquette|label|avoir|credit|gutschrift|r[ée]capitulatif|summary|imprimable|printable/i;
+const OTHER_EXCLUSIONS =
+  /retour|return|rma|[ée]tiquette|label|avoir|credit|gutschrift|r[ée]capitulatif|summary|imprimable|printable/i;
 
 const sameOriginPdf = (href: string | null, pageUrl: URL): string | null => {
   if (!href) return null;
   try {
     const url = new URL(href, pageUrl);
-    return url.origin === pageUrl.origin && PDF_LINK.test(url.pathname + url.search) ? url.href : null;
+    return url.origin === pageUrl.origin && PDF_LINK.test(url.pathname + url.search)
+      ? url.href
+      : null;
   } catch {
     return null;
   }
@@ -40,7 +43,8 @@ function classify(el: Element): 'delivery_note' | 'invoice' | null {
 }
 
 export function collect(doc: Document, pageUrl: URL): DocumentRef[] {
-  const orderNumber = doc.querySelector('[data-order-number]')?.getAttribute('data-order-number') ?? null;
+  const orderNumber =
+    doc.querySelector('[data-order-number]')?.getAttribute('data-order-number') ?? null;
   const urls: Record<'delivery_note' | 'invoice', string[]> = { delivery_note: [], invoice: [] };
   for (const el of Array.from(doc.querySelectorAll(DELIVERY_SELECTORS.anyLink.join(',')))) {
     const kind = classify(el);

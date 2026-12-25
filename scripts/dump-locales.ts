@@ -18,7 +18,9 @@ function flatten(node: unknown, prefix: string, out: Record<string, string>): vo
   if (node === null || node === undefined) {
     out[prefix] = '';
   } else if (Array.isArray(node)) {
-    throw new TypeError(`value of "${prefix}" must be a string, a number or a boolean (found an array)`);
+    throw new TypeError(
+      `value of "${prefix}" must be a string, a number or a boolean (found an array)`,
+    );
   } else if (typeof node === 'object') {
     for (const [k, v] of Object.entries(node)) flatten(v, prefix ? `${prefix}.${k}` : k, out);
   } else {
@@ -27,7 +29,9 @@ function flatten(node: unknown, prefix: string, out: Record<string, string>): vo
 }
 
 const catalogs: Record<string, Record<string, string>> = {};
-for (const file of readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).sort(byCodeUnit)) {
+for (const file of readdirSync(dir)
+  .filter((f) => /\.ya?ml$/.test(f))
+  .sort(byCodeUnit)) {
   const out: Record<string, string> = {};
   flatten(Bun.YAML.parse(readFileSync(join(dir, file), 'utf8')), '', out);
   catalogs[basename(file, extname(file))] = out;

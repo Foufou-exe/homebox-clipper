@@ -35,7 +35,8 @@ function parseIso(value: unknown): { y: number; m: number; d: number } | null {
   const y = Number(match[1]);
   const m = Number(match[2]);
   const d = Number(match[3]);
-  if (y < MIN_YEAR || y > MAX_YEAR || m < 1 || m > 12 || d < 1 || d > daysInMonth(y, m)) return null;
+  if (y < MIN_YEAR || y > MAX_YEAR || m < 1 || m > 12 || d < 1 || d > daysInMonth(y, m))
+    return null;
   return { y, m, d };
 }
 
@@ -52,7 +53,13 @@ const pad = (n: number, width: number): string => String(n).padStart(width, '0')
  */
 export function addMonths(isoDate: string | null, months: number): string | null {
   const parts = parseIso(isoDate);
-  if (!parts || typeof months !== 'number' || !Number.isInteger(months) || months < 1 || months > MAX_MONTHS) {
+  if (
+    !parts ||
+    typeof months !== 'number' ||
+    !Number.isInteger(months) ||
+    months < 1 ||
+    months > MAX_MONTHS
+  ) {
     return null;
   }
   const total = parts.y * 12 + (parts.m - 1) + months;
@@ -101,7 +108,10 @@ export function normalizeSeller(name: string): string {
  * Is the seller the store itself? `'any'`: a merchant without marketplace. Otherwise exact equality after
  * normalization (never "contains"); an unknown or empty seller is not the store.
  */
-export function isStoreSeller(seller: string | null, ownSellers: readonly string[] | 'any'): boolean {
+export function isStoreSeller(
+  seller: string | null,
+  ownSellers: readonly string[] | 'any',
+): boolean {
   if (ownSellers === 'any') return true;
   if (seller === null) return false;
   const normalized = normalizeSeller(seller);
@@ -167,7 +177,8 @@ function defaultDuration(settings: WarrantySettings, legal: number): number {
 export function proposeWarranty(input: WarrantyInput): WarrantyProposal {
   const { purchaseDate, country, sellerIsStore, settings, pageWarranty, texts } = input;
   const legal = legalWarrantyMonths(country);
-  const defaultMonths = settings.enabled && sellerIsStore && legal !== null ? defaultDuration(settings, legal) : null;
+  const defaultMonths =
+    settings.enabled && sellerIsStore && legal !== null ? defaultDuration(settings, legal) : null;
 
   if (pageWarranty?.lifetime) {
     return {
@@ -184,12 +195,20 @@ export function proposeWarranty(input: WarrantyInput): WarrantyProposal {
   }
 
   const pageMonths = pageWarranty?.months ?? null;
-  if (pageWarranty && pageMonths !== null && (defaultMonths === null || pageMonths >= defaultMonths)) {
-    return { warranty: draftOf('page', purchaseDate, pageMonths, pageWarranty.label), reason: null };
+  if (
+    pageWarranty &&
+    pageMonths !== null &&
+    (defaultMonths === null || pageMonths >= defaultMonths)
+  ) {
+    return {
+      warranty: draftOf('page', purchaseDate, pageMonths, pageWarranty.label),
+      reason: null,
+    };
   }
 
   if (defaultMonths !== null) {
-    const detail = defaultMonths === legal ? texts.legal(defaultMonths) : texts.fallback(defaultMonths);
+    const detail =
+      defaultMonths === legal ? texts.legal(defaultMonths) : texts.fallback(defaultMonths);
     const details = pageWarranty ? texts.withPage(detail, pageWarranty.label) : detail;
     return { warranty: draftOf('legal', purchaseDate, defaultMonths, details), reason: null };
   }
@@ -217,7 +236,10 @@ export function reconcileWarranty(w: WarrantyDraft, purchaseDate: string | null)
 
 /** HomeBox empty values: absent, `null`, empty string or the zero date. */
 export const isEmptyHomeBox = (value: unknown): boolean =>
-  value === undefined || value === null || value === '' || (typeof value === 'string' && value.startsWith('0001-01-01'));
+  value === undefined ||
+  value === null ||
+  value === '' ||
+  (typeof value === 'string' && value.startsWith('0001-01-01'));
 
 /**
  * Fields to add to the PUT (contracts/homebox-warranty.md). Never a date together with lifetime, never
@@ -228,7 +250,9 @@ export function warrantyPatch(
   existing: { warrantyExpires?: string; warrantyDetails?: string; lifetimeWarranty?: boolean },
 ): Partial<Pick<EntityUpdate, 'lifetimeWarranty' | 'warrantyExpires' | 'warrantyDetails'>> {
   if (!w) return {};
-  const patch: Partial<Pick<EntityUpdate, 'lifetimeWarranty' | 'warrantyExpires' | 'warrantyDetails'>> = {};
+  const patch: Partial<
+    Pick<EntityUpdate, 'lifetimeWarranty' | 'warrantyExpires' | 'warrantyDetails'>
+  > = {};
   if (w.lifetime) {
     if (existing.lifetimeWarranty !== true) patch.lifetimeWarranty = true;
   } else if (isValidIsoDate(w.expires) && isEmptyHomeBox(existing.warrantyExpires)) {

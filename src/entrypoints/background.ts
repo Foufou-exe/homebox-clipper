@@ -42,7 +42,8 @@ export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
     // Never a notice at installation (FR-012).
     if (reason === 'install') void browser.runtime.openOptionsPage();
-    if (reason === 'update') return updateStore.recordUpdate(previousVersion, installedVersion()).catch(() => undefined);
+    if (reason === 'update')
+      return updateStore.recordUpdate(previousVersion, installedVersion()).catch(() => undefined);
   });
 
   // 013 (R7): the browser signals a downloaded update by itself; no request is made to find out.

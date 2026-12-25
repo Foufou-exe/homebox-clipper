@@ -23,7 +23,10 @@ export function hostOf(baseUrl: string): string {
  * Instance of an import or a history entry: the one of its id; without id (state written by an older version), the
  * only instance when there is exactly one. Never another instance as a fallback.
  */
-export function instanceById(instances: readonly InstanceView[], id: string | null | undefined): InstanceView | null {
+export function instanceById(
+  instances: readonly InstanceView[],
+  id: string | null | undefined,
+): InstanceView | null {
   if (id) return instances.find((i) => i.id === id) ?? null;
   return instances.length === 1 ? (instances[0] ?? null) : null;
 }

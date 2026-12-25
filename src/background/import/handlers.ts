@@ -41,7 +41,11 @@ async function reconcileHistory(p: PendingImport): Promise<void> {
 /** Makes an orphaned `running` import retryable, and persists it. */
 async function recoverOrphan(p: PendingImport): Promise<PendingImport> {
   if (p.status !== 'running' || activeImports.has(p.id)) return p;
-  const recovered: PendingImport = { ...p, status: p.entityId ? 'partial' : 'failed', orphaned: true };
+  const recovered: PendingImport = {
+    ...p,
+    status: p.entityId ? 'partial' : 'failed',
+    orphaned: true,
+  };
   // Only an import whose creation POST has started is uncertain; the following ones in a batch are not.
   if (!p.entityId && p.createAttempted) recovered.createUncertain = true;
   await pendingStore.save(recovered);
@@ -60,7 +64,9 @@ async function recoverOrphan(p: PendingImport): Promise<PendingImport> {
  */
 async function resumeCredentials(instanceId: string): Promise<Result<Credentials>> {
   const creds = await configStore.getCredentials(instanceId);
-  return !creds.ok && creds.error === 'COLLECTION_UNAVAILABLE' ? configStore.getKeyCredentials(instanceId) : creds;
+  return !creds.ok && creds.error === 'COLLECTION_UNAVAILABLE'
+    ? configStore.getKeyCredentials(instanceId)
+    : creds;
 }
 
 /** `collection` set on every state of the import (spec 024, M2), only when the import has one. */
@@ -76,7 +82,9 @@ async function orchestrator(
   started: string[] = [],
   resume?: { collection: CollectionRef | null },
 ): Promise<Result<{ run: Orchestrator; collection: CollectionRef | null }>> {
-  const creds = resume ? await resumeCredentials(instanceId) : await configStore.getCredentials(instanceId);
+  const creds = resume
+    ? await resumeCredentials(instanceId)
+    : await configStore.getCredentials(instanceId);
   if (!creds.ok) return creds;
   const config = creds.value;
   const target = config.id;
@@ -85,10 +93,16 @@ async function orchestrator(
   // History key captured in the closure, like the API key (R10.5): the import keeps writing its entry even if
   // the extension is locked meanwhile. No key (migrated key without passphrase): import without history.
   const rawHistoryKey = await configStore.getHistoryKey();
-  const writer = rawHistoryKey ? historyStore.forKey(await importHistoryKey(rawHistoryKey), target) : null;
+  const writer = rawHistoryKey
+    ? historyStore.forKey(await importHistoryKey(rawHistoryKey), target)
+    : null;
   const run = createOrchestrator({
     // Spec 024 (FR-005): the collection of the import, if any, on every request of it.
-    client: createHomeBoxClient({ baseUrl: config.baseUrl, apiKey: config.apiKey, tenant: collection?.id }),
+    client: createHomeBoxClient({
+      baseUrl: config.baseUrl,
+      apiKey: config.apiKey,
+      tenant: collection?.id,
+    }),
     store: {
       save: (p) => pendingStore.save(withCollection({ ...p, instanceId: target }, collection)),
       get: (id) => pendingStore.get(id),
@@ -110,7 +124,12 @@ async function orchestrator(
     // Last entity type used with this instance (spec 023): identifier only; `null` erases it.
     rememberEntityType: (id) => lastEntityType.set(target, id),
     ...(writer
-      ? { history: { start: (p: PendingImport) => writer.start(p, config.baseUrl), update: (p: PendingImport) => writer.update(p) } }
+      ? {
+          history: {
+            start: (p: PendingImport) => writer.start(p, config.baseUrl),
+            update: (p: PendingImport) => writer.update(p),
+          },
+        }
       : {}),
     notify(pending) {
       const progress = withCollection({ ...pending, instanceId: target }, collection);
@@ -161,31 +180,46 @@ async function lockAfterImport(): Promise<void> {
 }
 
 export function registerImportHandlers(): void {
-  register('import/start', async ({ instanceId, tabId, drafts, manualFiles, orderLocationId, entityTypesRead }) => {
-    // Defense in depth (spec 019): order fields are refused, before any request, if the option is off for the target.
-    if (drafts.some((d) => d.orderFields !== undefined) && !(await orderFieldSettings.get(instanceId)).enabled) {
-      return fail('BAD_MESSAGE');
-    }
-    // Defense in depth (spec 025, FR-005): the order page link is refused, before any request, if the option is off.
-    if (drafts.some((d) => d.orderLink !== undefined) && !(await orderLinkSettings.get(instanceId)).enabled) {
-      return fail('BAD_MESSAGE');
-    }
-    const started: string[] = [];
-    // The target instance cannot be deleted while this import runs (US4-8).
-    const endTarget = beginTarget(instanceId);
-    try {
-      const o = await orchestrator(instanceId, started);
-      if (!o.ok) return o;
-      const res = await o.value.run.startImport(tabId, drafts, manualFiles, orderLocationId ?? null, entityTypesRead === true);
-      if (!res.ok) return res;
-      await rememberInstance(instanceId, res.value);
-      return ok(res.value.map((p) => withCollection({ ...p, instanceId }, o.value.collection)));
-    } finally {
-      for (const id of started) activeImports.delete(id);
-      endTarget();
-      await lockAfterImport();
-    }
-  });
+  register(
+    'import/start',
+    async ({ instanceId, tabId, drafts, manualFiles, orderLocationId, entityTypesRead }) => {
+      // Defense in depth (spec 019): order fields are refused, before any request, if the option is off for the target.
+      if (
+        drafts.some((d) => d.orderFields !== undefined) &&
+        !(await orderFieldSettings.get(instanceId)).enabled
+      ) {
+        return fail('BAD_MESSAGE');
+      }
+      // Defense in depth (spec 025, FR-005): the order page link is refused, before any request, if the option is off.
+      if (
+        drafts.some((d) => d.orderLink !== undefined) &&
+        !(await orderLinkSettings.get(instanceId)).enabled
+      ) {
+        return fail('BAD_MESSAGE');
+      }
+      const started: string[] = [];
+      // The target instance cannot be deleted while this import runs (US4-8).
+      const endTarget = beginTarget(instanceId);
+      try {
+        const o = await orchestrator(instanceId, started);
+        if (!o.ok) return o;
+        const res = await o.value.run.startImport(
+          tabId,
+          drafts,
+          manualFiles,
+          orderLocationId ?? null,
+          entityTypesRead === true,
+        );
+        if (!res.ok) return res;
+        await rememberInstance(instanceId, res.value);
+        return ok(res.value.map((p) => withCollection({ ...p, instanceId }, o.value.collection)));
+      } finally {
+        for (const id of started) activeImports.delete(id);
+        endTarget();
+        await lockAfterImport();
+      }
+    },
+  );
 
   register('import/retry', async ({ pendingId, manualFiles, location }) => {
     // Resume already in progress (double click, two popups): no second run, and this second call does not
@@ -238,7 +272,9 @@ export function registerImportHandlers(): void {
       client,
       orderNumber,
       name,
-      settings.enabled && settings.names.orderNumber ? { name: settings.names.orderNumber, client } : undefined,
+      settings.enabled && settings.names.orderNumber
+        ? { name: settings.names.orderNumber, client }
+        : undefined,
     );
   });
 
@@ -253,7 +289,13 @@ export function registerImportHandlers(): void {
     if (!read.ok) return read.httpStatus === 404 ? fail('ITEM_NOT_FOUND', 404) : read;
     const plan = planCompletion(read.value, draft, orderNoteLine(draft));
     const itemName = typeof read.value.name === 'string' ? read.value.name : '';
-    return ok({ entityId, itemName, quantity: plan.quantity, changes: plan.changes, filled: plan.filled });
+    return ok({
+      entityId,
+      itemName,
+      quantity: plan.quantity,
+      changes: plan.changes,
+      filled: plan.filled,
+    });
   });
 
   register('import/pending', async ({ tabId }) =>

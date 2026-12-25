@@ -55,7 +55,11 @@ async function unlock() {
     </div>
     <ErrorBanner v-if="error" :code="error" />
     <div class="actions">
-      <button class="primary hb-btn hb-btn--lg hb-btn--block" type="submit" :disabled="busy || passphrase === ''">
+      <button
+        class="primary hb-btn hb-btn--lg hb-btn--block"
+        type="submit"
+        :disabled="busy || passphrase === ''"
+      >
         {{ busy ? t('unlock.busy') : t('unlock.submit') }}
       </button>
     </div>

@@ -23,12 +23,16 @@ const absent = <T>(reason: 'not_found' | 'unparsable'): Field<T> => ({ value: nu
 
 function pageWarrantyOf(row: Element): Field<PageWarranty> {
   const base = firstField(row, WARRANTY_SELECTORS.warranty, (el) => parseWarrantyText(text(el)));
-  const extension = firstField(row, WARRANTY_SELECTORS.extension, (el) => parseWarrantyText(text(el)));
+  const extension = firstField(row, WARRANTY_SELECTORS.extension, (el) =>
+    parseWarrantyText(text(el)),
+  );
   if (extension.value !== null) {
     // An extension is only added to a base that was read; alone it is ambiguous and not used.
     if (base.value === null) return absent('unparsable');
     const total = combineWarranties(base.value, extension.value);
-    return total ? { value: total, selector: `${base.selector}+${extension.selector}` } : absent('unparsable');
+    return total
+      ? { value: total, selector: `${base.selector}+${extension.selector}` }
+      : absent('unparsable');
   }
   return base;
 }
@@ -63,7 +67,9 @@ export function warrantyMerchant(): MerchantExtractor {
         orderNumber: { value: '999-0000000-0000001', selector: '[data-order-number]' },
         orderDate: date ? { value: date, selector: '[data-order-date]' } : absent('not_found'),
         seller: absent('not_found'),
-        products: Array.from(doc.querySelectorAll(WARRANTY_SELECTORS.productRow.join(','))).map(productOf),
+        products: Array.from(doc.querySelectorAll(WARRANTY_SELECTORS.productRow.join(','))).map(
+          productOf,
+        ),
         documents: [],
       };
     },

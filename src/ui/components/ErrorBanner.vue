@@ -8,12 +8,23 @@ import { completionErrorMessage } from '@/ui/popup/completion';
  * `instance`: name of the instance concerned (spec 016); the message is then prefixed with it (`common.instanceError`).
  * `completion` (spec 021): the error of an existing item being completed, never "the item was created".
  */
-const props = defineProps<{ code: ErrorCode; tone?: 'error' | 'warning'; instance?: string; completion?: boolean }>();
-const message = computed(() => (props.completion ? completionErrorMessage(props.code) : errorMessage(props.code)));
+const props = defineProps<{
+  code: ErrorCode;
+  tone?: 'error' | 'warning';
+  instance?: string;
+  completion?: boolean;
+}>();
+const message = computed(() =>
+  props.completion ? completionErrorMessage(props.code) : errorMessage(props.code),
+);
 </script>
 
 <template>
-  <div class="banner hb-banner" :class="[tone ?? 'error', `hb-banner--${tone ?? 'error'}`]" role="alert">
+  <div
+    class="banner hb-banner"
+    :class="[tone ?? 'error', `hb-banner--${tone ?? 'error'}`]"
+    role="alert"
+  >
     <p>{{ instance ? t('common.instanceError', [instance, message]) : message }}</p>
     <div v-if="$slots.default" class="actions">
       <slot />

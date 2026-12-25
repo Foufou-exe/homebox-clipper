@@ -85,7 +85,8 @@ const MAX_ENTITY_TYPES = 200;
 function toEntityTypeSummary(x: unknown): EntityTypeSummaryOut | null {
   if (typeof x !== 'object' || x === null) return null;
   const { id, name, isLocation, createdAt } = x as Record<string, unknown>;
-  if (typeof id !== 'string' || typeof name !== 'string' || name.length < 1 || name.length > 255) return null;
+  if (typeof id !== 'string' || typeof name !== 'string' || name.length < 1 || name.length > 255)
+    return null;
   return {
     id,
     name,
@@ -111,7 +112,11 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
   const doFetch = fetchImpl ?? globalThis.fetch.bind(globalThis);
   const apiRoot = `${baseUrl}/api/v1`;
 
-  async function request(method: string, path: string, opts: RequestOptions): Promise<Result<Response>> {
+  async function request(
+    method: string,
+    path: string,
+    opts: RequestOptions,
+  ): Promise<Result<Response>> {
     const url = `${apiRoot}${path}`;
     const headers = new Headers({ Accept: 'application/json' });
     // Principle I: the key is only sent to the configured instance.
@@ -146,7 +151,11 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
       log('homebox request failed', { endpoint: opts.endpoint, code: 'HOMEBOX_UNREACHABLE' });
       return fail('HOMEBOX_UNREACHABLE');
     }
-    log('homebox request', { endpoint: opts.endpoint, status: response.status, ms: Date.now() - started });
+    log('homebox request', {
+      endpoint: opts.endpoint,
+      status: response.status,
+      ms: Date.now() - started,
+    });
 
     // Spec 024 (FR-010): with a key, a 403 on these routes only comes from the collection check; never retried.
     if (response.status === 403 && withTenant) return fail('COLLECTION_UNAVAILABLE', 403);
@@ -221,7 +230,8 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
         json: data,
       });
       const json = await readJson<EntityOut>(res, 'CREATE_FAILED');
-      if (json.ok && typeof json.value?.id !== 'string') return fail('CREATE_FAILED', res.ok ? res.value.status : undefined);
+      if (json.ok && typeof json.value?.id !== 'string')
+        return fail('CREATE_FAILED', res.ok ? res.value.status : undefined);
       return json;
     },
 
@@ -254,7 +264,9 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
       });
       const json = await readJson<unknown>(res, 'LOCATIONS_UNAVAILABLE');
       if (!json.ok) return json;
-      return Array.isArray(json.value) ? ok(json.value as TreeItem[]) : fail('LOCATIONS_UNAVAILABLE');
+      return Array.isArray(json.value)
+        ? ok(json.value as TreeItem[])
+        : fail('LOCATIONS_UNAVAILABLE');
     },
 
     /** GET /tags (spec 014): malformed entries are ignored; a non-array answer is `TAGS_UNAVAILABLE`. No name is logged. */
@@ -328,8 +340,15 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
      * the name and the text value exactly (case-sensitive). The field name and the value are never logged: only the
      * endpoint template is.
      */
-    async searchEntitiesByField(name: string, value: string, pageSize = 20): Promise<Result<EntitySummary[]>> {
-      const params = new URLSearchParams({ fields: `${name}=${value}`, pageSize: String(pageSize) });
+    async searchEntitiesByField(
+      name: string,
+      value: string,
+      pageSize = 20,
+    ): Promise<Result<EntitySummary[]>> {
+      const params = new URLSearchParams({
+        fields: `${name}=${value}`,
+        pageSize: String(pageSize),
+      });
       const res = await request('GET', `/entities?${params.toString()}`, {
         auth: true,
         endpoint: 'GET /entities?fields',
@@ -346,7 +365,11 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
      */
     async listTemplates(): Promise<Result<TemplateSummary[]>> {
       const res = on404(
-        await request('GET', '/templates', { auth: true, endpoint: 'GET /templates', onHttpError: 'TEMPLATES_UNAVAILABLE' }),
+        await request('GET', '/templates', {
+          auth: true,
+          endpoint: 'GET /templates',
+          onHttpError: 'TEMPLATES_UNAVAILABLE',
+        }),
         'TEMPLATES_UNSUPPORTED',
       );
       const json = await readJson<unknown>(res, 'TEMPLATES_UNAVAILABLE');
@@ -370,7 +393,8 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
       const json = await readJson<unknown>(res, 'FIELD_NAMES_UNAVAILABLE');
       if (!json.ok) return json;
       if (json.value === null) return ok([]);
-      if (!Array.isArray(json.value)) return fail('FIELD_NAMES_UNAVAILABLE', res.ok ? res.value.status : undefined);
+      if (!Array.isArray(json.value))
+        return fail('FIELD_NAMES_UNAVAILABLE', res.ok ? res.value.status : undefined);
       return ok(json.value.filter((x): x is string => typeof x === 'string'));
     },
 
@@ -387,7 +411,11 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
       const json = await readJson<TemplateOut>(res, 'TEMPLATES_UNAVAILABLE');
       if (!json.ok) return json;
       const value = json.value as unknown;
-      if (typeof value !== 'object' || value === null || typeof (value as { id?: unknown }).id !== 'string') {
+      if (
+        typeof value !== 'object' ||
+        value === null ||
+        typeof (value as { id?: unknown }).id !== 'string'
+      ) {
         return fail('TEMPLATES_UNAVAILABLE');
       }
       return json;
@@ -413,13 +441,18 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
         json: body,
       });
       const json = await readJson<EntityOut>(res, 'CREATE_FAILED');
-      if (json.ok && typeof json.value?.id !== 'string') return fail('CREATE_FAILED', res.ok ? res.value.status : undefined);
+      if (json.ok && typeof json.value?.id !== 'string')
+        return fail('CREATE_FAILED', res.ok ? res.value.status : undefined);
       return json;
     },
 
     async addAttachment(id: string, file: AttachmentUpload): Promise<Result<void>> {
       const form = new FormData();
-      form.append('file', new Blob([file.bytes as BlobPart], { type: file.mimeType }), file.filename);
+      form.append(
+        'file',
+        new Blob([file.bytes as BlobPart], { type: file.mimeType }),
+        file.filename,
+      );
       form.append('name', file.filename);
       form.append('type', file.type);
       if (file.primary) form.append('primary', 'true');
@@ -439,12 +472,21 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
      * address nor the title nor the identifier is logged (only the endpoint template).
      */
     async addExternalLink(id: string, link: ExternalLink): Promise<Result<void>> {
-      const res = await request('POST', `/entities/${encodeURIComponent(id)}/attachments/external`, {
-        auth: true,
-        endpoint: 'POST /entities/{id}/attachments/external',
-        onHttpError: 'ORDER_LINK_FAILED',
-        json: { source_type: 'link', external_id: link.url, title: link.title, attachment_type: 'attachment' },
-      });
+      const res = await request(
+        'POST',
+        `/entities/${encodeURIComponent(id)}/attachments/external`,
+        {
+          auth: true,
+          endpoint: 'POST /entities/{id}/attachments/external',
+          onHttpError: 'ORDER_LINK_FAILED',
+          json: {
+            source_type: 'link',
+            external_id: link.url,
+            title: link.title,
+            attachment_type: 'attachment',
+          },
+        },
+      );
       return res.ok ? ok(undefined) : res;
     },
   };
@@ -488,7 +530,8 @@ export function entityOutToUpdate(out: EntityOut, patch: Partial<EntityUpdate>):
     entityTypeId: out.entityType?.id,
     tagIds: out.tags?.map((t) => t.id),
     // The PUT replaces the custom fields: send the current ones back, only when there are some.
-    fields: Array.isArray(out.fields) && out.fields.length > 0 ? out.fields.map(copyField) : undefined,
+    fields:
+      Array.isArray(out.fields) && out.fields.length > 0 ? out.fields.map(copyField) : undefined,
   };
   const merged = { ...base, ...patch, id: out.id };
   return Object.fromEntries(

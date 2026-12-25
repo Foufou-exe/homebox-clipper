@@ -18,7 +18,8 @@ export function registerUpdateHandlers(): void {
   // Never an automatic reload, never an update check that would query a server (FR-016): only on the user's click.
   register('update/apply', async () => {
     if (await updateStore.isBusy()) return { applied: false, reason: 'busy' };
-    if ((await updateStore.readyVersion(installedVersion())) === null) return { applied: false, reason: 'none' };
+    if ((await updateStore.readyVersion(installedVersion())) === null)
+      return { applied: false, reason: 'none' };
     // Next turn, so that the answer reaches the page before the reload closes it.
     // Busy checked again at that moment: an import started meanwhile is never cut by the reload.
     setTimeout(() => {

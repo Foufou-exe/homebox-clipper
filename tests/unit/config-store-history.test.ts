@@ -25,7 +25,8 @@ const stored = async () => (await storedStore()).vault as unknown as Record<stri
 /** Rewrites the vault (homeboxInstances) with `vault`. */
 const setVault = async (vault: Record<string, unknown>) =>
   fakeBrowser.storage.local.set({ homeboxInstances: { ...(await storedStore()), vault } });
-const credentials = async () => configStore.getCredentials((await configStore.getView()).defaultInstanceId ?? '');
+const credentials = async () =>
+  configStore.getCredentials((await configStore.getView()).defaultInstanceId ?? '');
 const hekB64 = async () => {
   const k = await configStore.getHistoryKey();
   return k ? bytesToBase64(k) : null;
@@ -130,7 +131,10 @@ describe('config-store: history key (R10.2, Q-U31 to Q-U35)', () => {
       expect(await hekB64()).toBe(before);
       // ADAPTED (016): the unlock attaches the entry to its instance (`inst` outside the ciphertext); the
       // ciphertext itself is not rewritten.
-      expect((await local())['importHistory:a']).toEqual({ ...env, inst: (await configStore.getView()).defaultInstanceId });
+      expect((await local())['importHistory:a']).toEqual({
+        ...env,
+        inst: (await configStore.getView()).defaultInstanceId,
+      });
     });
 
     it('locked, kept key and current passphrase (address change only): key reopened, entries kept', async () => {
@@ -148,7 +152,12 @@ describe('config-store: history key (R10.2, Q-U31 to Q-U35)', () => {
     it('the first successful unlock creates and seals the history key with a single derivation', async () => {
       const encryptedKey = await encryptApiKey(KEY, PASS, URL, 1_000);
       await fakeBrowser.storage.local.set({
-        homeboxConfig: { baseUrl: URL, encryptedKey, maskedKey: `hb_••••${KEY.slice(-4)}` /* ADAPTED (#165) */, lastCheck: null },
+        homeboxConfig: {
+          baseUrl: URL,
+          encryptedKey,
+          maskedKey: `hb_••••${KEY.slice(-4)}` /* ADAPTED (#165) */,
+          lastCheck: null,
+        },
       });
       expect(await configStore.historyState()).toBe('locked');
       const spy = vi.spyOn(crypto.subtle, 'deriveKey');
@@ -158,7 +167,11 @@ describe('config-store: history key (R10.2, Q-U31 to Q-U35)', () => {
       expect(Object.keys(cfg.historyKey as object).sort()).toEqual(['ct', 'iv']);
       // ADAPTED (016): the former encryptedKey is split into the vault (kdf, iterations, salt) and the instance key.
       const { kdf, iterations, salt, iv, ct } = encryptedKey;
-      expect({ kdf: cfg.kdf, iterations: cfg.iterations, salt: cfg.salt }).toEqual({ kdf, iterations, salt });
+      expect({ kdf: cfg.kdf, iterations: cfg.iterations, salt: cfg.salt }).toEqual({
+        kdf,
+        iterations,
+        salt,
+      });
       expect((await storedStore()).instances[0]!.key).toEqual({ iv, ct });
       expect(await configStore.historyState()).toBe('ready');
       expect(await credentials()).toEqual({
@@ -223,7 +236,10 @@ describe('config-store: history key (R10.2, Q-U31 to Q-U35)', () => {
         });
         expect(await configStore.getHistoryKey()).toBeNull();
         // ADAPTED (016): session v2 without history key.
-        expect(Object.keys((await session()).homeboxUnlocked as object).sort()).toEqual(['keys', 'v']);
+        expect(Object.keys((await session()).homeboxUnlocked as object).sort()).toEqual([
+          'keys',
+          'v',
+        ]);
         expect(await configStore.historyState()).toBe('unavailable');
         expect((await configStore.getView()).locked).toBe(false);
       },
@@ -247,7 +263,8 @@ describe('config-store: history key (R10.2, Q-U31 to Q-U35)', () => {
 describe('config-store: erasing the history (012, US3, Q-U33, Q-U34, FR-009)', () => {
   beforeEach(() => fakeBrowser.reset());
   afterEach(() => vi.restoreAllMocks());
-  const historyKeys = async () => Object.keys(await local()).filter((k) => k.startsWith('importHistory:'));
+  const historyKeys = async () =>
+    Object.keys(await local()).filter((k) => k.startsWith('importHistory:'));
 
   it('Q-U33: locked, save with a new passphrase: every entry erased, new history key, recording works again', async () => {
     await save();
@@ -314,16 +331,24 @@ describe('config-store: erasing is serialized with the history queue (012, T074 
   beforeEach(() => fakeBrowser.reset());
   afterEach(() => vi.restoreAllMocks());
 
-  const runningEntry = (id: string): ImportHistoryEntry => ({ ...entry(id), status: 'running', entityId: 'e', missing: [] });
+  const runningEntry = (id: string): ImportHistoryEntry => ({
+    ...entry(id),
+    status: 'running',
+    entityId: 'e',
+    missing: [],
+  });
   async function plantRunning(n: number) {
     const k = await importHistoryKey(generateHistoryKey());
     for (let i = 0; i < n; i++) {
       const id = `id${i}`;
-      await fakeBrowser.storage.local.set({ [`importHistory:${id}`]: await seal(runningEntry(id), k, id) });
+      await fakeBrowser.storage.local.set({
+        [`importHistory:${id}`]: await seal(runningEntry(id), k, id),
+      });
     }
     return k;
   }
-  const historyKeys = async () => Object.keys(await local()).filter((k) => k.startsWith('importHistory:'));
+  const historyKeys = async () =>
+    Object.keys(await local()).filter((k) => k.startsWith('importHistory:'));
 
   it('delete() racing a list() that reconciles orphaned entries: no entry is written back after the erasing', async () => {
     vi.spyOn(fakeBrowser.permissions, 'remove').mockResolvedValue(undefined);

@@ -65,10 +65,16 @@ const CLASS_OK =
   /^(?:(?:a|aok|od)-[a-z0-9_-]+|dynamic-width|invoice-list|item-view-left-col-inner|item-view-qty|order-date-invoice-item|order-details|shipment|yohtmlc-[a-z-]+)$/;
 const ID_OK = /^(?:orderDetails|orderDetailsContainer|shipment-top-row)$/;
 /** Amazon component names: camelCase identifiers with at least one capital, or a known lower-case one. */
-const COMPONENT_OK = /^(?:[a-z]+(?:[A-Z][a-z]*)+|breadcrumb|cancelled|default|quantity|shipments|title)$/;
+const COMPONENT_OK =
+  /^(?:[a-z]+(?:[A-Z][a-z]*)+|breadcrumb|cancelled|default|quantity|shipments|title)$/;
 
-const keptClasses = (value: string) => value.split(/\s+/).filter((t) => CLASS_OK.test(t)).join(' ');
-const isStructural = (token: string) => CLASS_OK.test(token) || ID_OK.test(token) || COMPONENT_OK.test(token);
+const keptClasses = (value: string) =>
+  value
+    .split(/\s+/)
+    .filter((t) => CLASS_OK.test(t))
+    .join(' ');
+const isStructural = (token: string) =>
+  CLASS_OK.test(token) || ID_OK.test(token) || COMPONENT_OK.test(token);
 
 export interface AnonymizeOptions {
   lang: PageLanguage;
@@ -120,7 +126,8 @@ function fictionalHref(href: string, ctx: Ctx): string {
 
 function fictionalSrc(el: Element, ctx: Ctx): string | null {
   if (el.tagName !== 'IMG') return null;
-  if (!(el.getAttribute('src') ?? '').startsWith('https://m.media-amazon.com/images/I/')) return null;
+  if (!(el.getAttribute('src') ?? '').startsWith('https://m.media-amazon.com/images/I/'))
+    return null;
   ctx.images += 1;
   return `https://m.media-amazon.com/images/I/test-${ctx.images}.jpg`;
 }
@@ -138,8 +145,12 @@ function keptAttributes(el: Element, ctx: Ctx): [string, string][] {
   if (href !== null) keep.push(['href', fictionalHref(href, ctx)]);
   const src = fictionalSrc(el, ctx);
   if (src) keep.push(['src', src]);
-  if (/invoice/i.test(el.getAttribute('data-a-popover') ?? '')) { // NOSONAR: Element has no dataset (happy-dom Element, not HTMLElement)
-    keep.push(['data-a-popover', JSON.stringify({ url: `/your-orders/invoice/popover?orderId=${ctx.order}` })]);
+  const popover = el.getAttribute('data-a-popover') ?? ''; // NOSONAR: Element has no dataset (happy-dom Element, not HTMLElement)
+  if (/invoice/i.test(popover)) {
+    keep.push([
+      'data-a-popover',
+      JSON.stringify({ url: `/your-orders/invoice/popover?orderId=${ctx.order}` }),
+    ]);
   }
   return keep;
 }
@@ -157,7 +168,10 @@ const currencyOf = (value: string): 'EUR' | 'GBP' | 'USD' => {
 const isDate = (value: string, lang: PageLanguage) =>
   parseOrderDate(value, lang, 'DMY') !== null || parseOrderDate(value, lang, 'MDY') !== null;
 
-type TextRule = [(value: string, node: Text, ctx: Ctx) => boolean, (value: string, node: Text, ctx: Ctx) => string];
+type TextRule = [
+  (value: string, node: Text, ctx: Ctx) => boolean,
+  (value: string, node: Text, ctx: Ctx) => string,
+];
 
 /** Generated value of a text node, by the first matching rule (order matters). */
 const TEXT_RULES: TextRule[] = [
@@ -166,13 +180,24 @@ const TEXT_RULES: TextRule[] = [
     (v) => PRICE.test(v) && /\d/.test(v),
     (v, _n, ctx) => {
       ctx.prices += 1;
-      return formatFixturePrice(Number(`${ctx.prices}${ctx.prices}.${ctx.prices}${ctx.prices}`), ctx.lang, currencyOf(v));
+      return formatFixturePrice(
+        Number(`${ctx.prices}${ctx.prices}.${ctx.prices}${ctx.prices}`),
+        ctx.lang,
+        currencyOf(v),
+      );
     },
   ],
-  [(v, _n, ctx) => isDate(v, ctx.lang), (_v, _n, ctx) => formatFixtureDate(FICTIONAL_FIXTURE_DATE, ctx.lang, 'DMY')],
   [
-    (v, _n, ctx) => PAGE_LOCALES[ctx.lang].sellerLabels.some((l) => v.toLowerCase().startsWith(l.toLowerCase())),
-    (_v, n, ctx) => (n.parentElement?.closest('a') ? 'Vendeur Fictif' : `${PAGE_LOCALES[ctx.lang].fixtureLabels.soldBy} Vendeur Fictif`),
+    (v, _n, ctx) => isDate(v, ctx.lang),
+    (_v, _n, ctx) => formatFixtureDate(FICTIONAL_FIXTURE_DATE, ctx.lang, 'DMY'),
+  ],
+  [
+    (v, _n, ctx) =>
+      PAGE_LOCALES[ctx.lang].sellerLabels.some((l) => v.toLowerCase().startsWith(l.toLowerCase())),
+    (_v, n, ctx) =>
+      n.parentElement?.closest('a')
+        ? 'Vendeur Fictif'
+        : `${PAGE_LOCALES[ctx.lang].fixtureLabels.soldBy} Vendeur Fictif`,
   ],
   [
     (_v, n) => Boolean(n.parentElement?.closest('[data-component="itemTitle"]')),
@@ -181,7 +206,10 @@ const TEXT_RULES: TextRule[] = [
       return `Produit fictif ${ctx.products}`;
     },
   ],
-  [(_v, n) => Boolean(n.parentElement?.closest('[data-component="orderedMerchant"]')), () => 'Vendeur Fictif'],
+  [
+    (_v, n) => Boolean(n.parentElement?.closest('[data-component="orderedMerchant"]')),
+    () => 'Vendeur Fictif',
+  ],
 ];
 
 function generatedText(node: Text, ctx: Ctx): string | null {
@@ -262,7 +290,11 @@ export function findEmails(text: string): string[] {
     const firstLabel = end > at + 1;
     let labels = 0;
     // Each group is a dot and a non-empty run; the first group that fails ends the address.
-    for (let dotEnd = runEnd(text, end + 1, EMAIL_DOMAIN_CHAR); text.charAt(end) === '.' && dotEnd > end + 1; dotEnd = runEnd(text, end + 1, EMAIL_DOMAIN_CHAR)) {
+    for (
+      let dotEnd = runEnd(text, end + 1, EMAIL_DOMAIN_CHAR);
+      text.charAt(end) === '.' && dotEnd > end + 1;
+      dotEnd = runEnd(text, end + 1, EMAIL_DOMAIN_CHAR)
+    ) {
       end = dotEnd;
       labels++;
     }
@@ -335,13 +367,17 @@ const isFictional = (v: string) =>
 export function leakCheck(fixtureHtml: string, rawHtml: string): string[] {
   const labels = allowedLabels();
   const haystack = fixtureHtml.replace(SPACES, ' ');
-  return sensitiveValues(rawHtml).filter((v) => !isAllowed(v, labels) && !isFictional(v) && haystack.includes(v));
+  return sensitiveValues(rawHtml).filter(
+    (v) => !isAllowed(v, labels) && !isFictional(v) && haystack.includes(v),
+  );
 }
 
 const isPageLanguage = (v: string): v is PageLanguage => Object.hasOwn(PAGE_LOCALES, v);
 
 /** Arguments of the command line, or `null` if one of them is invalid (never a path outside the fixtures). */
-export function parseArgs(argv: string[]): { dir: string; rawName: string; fixtureName: string; lang: PageLanguage } | null {
+export function parseArgs(
+  argv: string[],
+): { dir: string; rawName: string; fixtureName: string; lang: PageLanguage } | null {
   const [dir = '', rawName = '', fixtureName = '', lang = 'fr'] = argv;
   if (!/^amazon-[a-z-]+$/.test(dir)) return null;
   if (rawName === '' || basename(rawName) !== rawName || rawName.startsWith('.')) return null;
@@ -363,7 +399,9 @@ function main(argv: string[]): number {
   const fixture = anonymize(raw, { lang });
   const leaks = leakCheck(fixture, raw);
   if (leaks.length > 0) {
-    console.error(`Leak check: ${leaks.length} value(s) of the raw page found. Fixture NOT written.`);
+    console.error(
+      `Leak check: ${leaks.length} value(s) of the raw page found. Fixture NOT written.`,
+    );
     return 1;
   }
   writeFileSync(resolve(root, fixtureName), fixture);

@@ -4,8 +4,16 @@ import { createOrchestrator } from '@/background/import/orchestrator';
 import { pendingStore } from '@/background/import/pending-store';
 import { ok } from '@/shared/errors';
 import type { DocumentRef } from '@/shared/types';
-import { PDF_B64, draft, draftPhoto, err, fakeClient, photoOk, sessionKeys, setup } from './orchestrator-harness';
-
+import {
+  PDF_B64,
+  draft,
+  draftPhoto,
+  err,
+  fakeClient,
+  photoOk,
+  sessionKeys,
+  setup,
+} from './orchestrator-harness';
 
 function pendingBase(over: Partial<ReturnType<typeof draft>> = {}) {
   return {
@@ -14,7 +22,12 @@ function pendingBase(over: Partial<ReturnType<typeof draft>> = {}) {
     pageUrl: null,
     draft: draft(over),
     entityId: null,
-    steps: { create: 'pending' as const, update: 'pending' as const, attachments: { 'detected-0': 'pending' as const }, photo: 'unavailable' as const },
+    steps: {
+      create: 'pending' as const,
+      update: 'pending' as const,
+      attachments: { 'detected-0': 'pending' as const },
+      photo: 'unavailable' as const,
+    },
     photoError: null,
     photoAttempted: false,
     status: 'failed' as const,
@@ -28,7 +41,12 @@ describe('orchestrator — resume after partial failure (US4)', () => {
     const first = await orchestrator.startImport(5, [draft()], []);
     const p = first.ok ? first.value[0] : undefined;
     expect(p).toMatchObject({ status: 'partial', entityId: 'e1', error: 'ATTACHMENT_FAILED' });
-    expect(p?.steps).toEqual({ create: 'done', update: 'done', attachments: { 'detected-0': 'failed' }, photo: 'unavailable' });
+    expect(p?.steps).toEqual({
+      create: 'done',
+      update: 'done',
+      attachments: { 'detected-0': 'failed' },
+      photo: 'unavailable',
+    });
 
     const retry = await orchestrator.retryImport(p!.id);
     expect(retry.ok && retry.value.status).toBe('success');
@@ -56,7 +74,12 @@ describe('orchestrator — resume after partial failure (US4)', () => {
     const { client, orchestrator } = setup({ create: [err('HOMEBOX_UNREACHABLE')] });
     const first = await orchestrator.startImport(5, [draft()], []);
     const p = first.ok ? first.value[0] : undefined;
-    expect(p).toMatchObject({ status: 'failed', entityId: null, error: 'HOMEBOX_UNREACHABLE', createUncertain: true });
+    expect(p).toMatchObject({
+      status: 'failed',
+      entityId: null,
+      error: 'HOMEBOX_UNREACHABLE',
+      createUncertain: true,
+    });
     // Lost response = uncertain creation: the resume searches for the name (R8), then creates if nothing is found.
     client.searchEntities.mockResolvedValue(ok([]));
     const retry = await orchestrator.retryImport(p!.id);
@@ -75,21 +98,33 @@ describe('orchestrator — resume after partial failure (US4)', () => {
   });
 
   it('a manual file must be reselected to retry (bytes never kept)', async () => {
-    const manual: DocumentRef = { id: 'manual-1', origin: 'manual', kind: 'invoice', label: 'f.pdf' };
+    const manual: DocumentRef = {
+      id: 'manual-1',
+      origin: 'manual',
+      kind: 'invoice',
+      label: 'f.pdf',
+    };
     const { orchestrator, client } = setup({ attach: [err('ATTACHMENT_FAILED')] });
-    const first = await orchestrator.startImport(5, [draft({ documents: [manual] })], [
-      { docId: 'manual-1', filename: 'f.pdf', base64: PDF_B64 },
-    ]);
+    const first = await orchestrator.startImport(
+      5,
+      [draft({ documents: [manual] })],
+      [{ docId: 'manual-1', filename: 'f.pdf', base64: PDF_B64 }],
+    );
     const p = first.ok ? first.value[0] : undefined;
     expect(JSON.stringify(await fakeBrowser.storage.session.get(null))).not.toContain(PDF_B64);
 
-    expect(await orchestrator.retryImport(p!.id)).toEqual({ ok: false, error: 'MANUAL_FILE_REQUIRED' });
-    const retry = await orchestrator.retryImport(p!.id, [{ docId: 'manual-1', filename: 'f.pdf', base64: PDF_B64 }]);
+    expect(await orchestrator.retryImport(p!.id)).toEqual({
+      ok: false,
+      error: 'MANUAL_FILE_REQUIRED',
+    });
+    const retry = await orchestrator.retryImport(p!.id, [
+      { docId: 'manual-1', filename: 'f.pdf', base64: PDF_B64 },
+    ]);
     expect(retry.ok && retry.value.status).toBe('success');
     expect(client.createEntity).toHaveBeenCalledTimes(1);
   });
 
-  it("the state survives a service worker restart (new instance)", async () => {
+  it('the state survives a service worker restart (new instance)', async () => {
     const { orchestrator } = setup({ attach: [err('ATTACHMENT_FAILED')] });
     const first = await orchestrator.startImport(5, [draft()], []);
     const id = first.ok ? first.value[0]!.id : '';
@@ -108,7 +143,10 @@ describe('orchestrator — resume after partial failure (US4)', () => {
     const retry = await restarted.retryImport(id);
     expect(retry.ok && retry.value.status).toBe('success');
     expect(client2.createEntity).not.toHaveBeenCalled();
-    expect(client2.addAttachment).toHaveBeenCalledWith('e1', expect.objectContaining({ type: 'receipt' }));
+    expect(client2.addAttachment).toHaveBeenCalledWith(
+      'e1',
+      expect.objectContaining({ type: 'receipt' }),
+    );
   });
 
   describe('uncertain creation (R8): exact-name search, without depending on the order number', () => {
@@ -118,11 +156,17 @@ describe('orchestrator — resume after partial failure (US4)', () => {
      */
     function homebox(ctx: ReturnType<typeof setup>, opts: { lose?: boolean } = {}) {
       const stored: { id: string; name: string; description?: string }[] = [];
-      ctx.client.createEntity.mockImplementation(async (data?: { name: string; description?: string }) => {
-        const e = { id: `h${stored.length + 1}`, name: data?.name ?? '', description: data?.description };
-        stored.push(e);
-        return opts.lose ? err('HOMEBOX_UNREACHABLE') : ok({ id: e.id, name: e.name });
-      });
+      ctx.client.createEntity.mockImplementation(
+        async (data?: { name: string; description?: string }) => {
+          const e = {
+            id: `h${stored.length + 1}`,
+            name: data?.name ?? '',
+            description: data?.description,
+          };
+          stored.push(e);
+          return opts.lose ? err('HOMEBOX_UNREACHABLE') : ok({ id: e.id, name: e.name });
+        },
+      );
       ctx.client.searchEntities.mockImplementation(async (q: string) => {
         const needle = q.replace(/"/g, '').toLowerCase();
         return ok(
@@ -139,7 +183,12 @@ describe('orchestrator — resume after partial failure (US4)', () => {
       const stored = homebox(ctx, { lose: true });
       const first = await ctx.orchestrator.startImport(5, [draft()], []);
       const p = first.ok ? first.value[0]! : undefined;
-      expect(p).toMatchObject({ status: 'failed', error: 'HOMEBOX_UNREACHABLE', entityId: null, createUncertain: true });
+      expect(p).toMatchObject({
+        status: 'failed',
+        error: 'HOMEBOX_UNREACHABLE',
+        entityId: null,
+        createUncertain: true,
+      });
       expect(stored).toHaveLength(1);
 
       const r = await ctx.orchestrator.retryImport(p!.id);
@@ -151,7 +200,11 @@ describe('orchestrator — resume after partial failure (US4)', () => {
     it('orphan whose POST has started (createAttempted) → same search, same refusal', async () => {
       const ctx = setup();
       const stored = homebox(ctx);
-      stored.push({ id: 'h0', name: 'Clavier sans fil Exemple Pro', description: 'Acheté sur Amazon.fr le 22/10/2026' });
+      stored.push({
+        id: 'h0',
+        name: 'Clavier sans fil Exemple Pro',
+        description: 'Acheté sur Amazon.fr le 22/10/2026',
+      });
       await pendingStore.save({ ...pendingBase(), orphaned: true, createAttempted: true });
       const r = await ctx.orchestrator.retryImport('o1');
       expect(r).toEqual({ ok: false, error: 'DUPLICATE_SUSPECTED' });
@@ -195,14 +248,20 @@ describe('orchestrator — resume after partial failure (US4)', () => {
       const stored = homebox(ctx);
       stored.push({ id: 'h0', name: 'Clavier sans fil Exemple Pro' });
       await pendingStore.save({ ...pendingBase({ orderNumber: null }), createUncertain: true });
-      expect(await ctx.orchestrator.retryImport('o1')).toEqual({ ok: false, error: 'DUPLICATE_SUSPECTED' });
+      expect(await ctx.orchestrator.retryImport('o1')).toEqual({
+        ok: false,
+        error: 'DUPLICATE_SUSPECTED',
+      });
     });
 
     it('search failed → resume refused (DUPLICATE_CHECK_FAILED), no POST, state kept', async () => {
       const ctx = setup();
       ctx.client.searchEntities.mockResolvedValue(err('DUPLICATE_CHECK_FAILED'));
       await pendingStore.save({ ...pendingBase(), createUncertain: true });
-      expect(await ctx.orchestrator.retryImport('o1')).toEqual({ ok: false, error: 'DUPLICATE_CHECK_FAILED' });
+      expect(await ctx.orchestrator.retryImport('o1')).toEqual({
+        ok: false,
+        error: 'DUPLICATE_CHECK_FAILED',
+      });
       expect(ctx.client.createEntity).not.toHaveBeenCalled();
       expect((await pendingStore.get('o1'))?.createUncertain).toBe(true);
     });
@@ -275,10 +334,16 @@ describe('orchestrator — resume after partial failure (US4)', () => {
       client.addAttachment.mock.calls.filter(([, f]) => f.type === 'photo');
 
     /** Imports with a photo whose POST fails, and returns the identifier of the import to resume. */
-    async function failedUpload(ctx = setup({ attach: [ok(undefined), err('ATTACHMENT_FAILED', 500)] })) {
+    async function failedUpload(
+      ctx = setup({ attach: [ok(undefined), err('ATTACHMENT_FAILED', 500)] }),
+    ) {
       const first = await ctx.orchestrator.startImport(5, [draft({ photo: draftPhoto() })], []);
       const p = first.ok ? first.value[0]! : undefined;
-      expect(p).toMatchObject({ status: 'partial', photoAttempted: true, steps: { photo: 'failed' } });
+      expect(p).toMatchObject({
+        status: 'partial',
+        photoAttempted: true,
+        steps: { photo: 'failed' },
+      });
       return { ...ctx, id: p!.id };
     }
 
@@ -288,7 +353,11 @@ describe('orchestrator — resume after partial failure (US4)', () => {
       const first = await ctx.orchestrator.startImport(5, [draft({ photo: draftPhoto() })], []);
       const id = first.ok ? first.value[0]!.id : '';
       const retry = await ctx.orchestrator.retryImport(id);
-      expect(retry.ok && retry.value).toMatchObject({ status: 'success', error: null, photoError: null });
+      expect(retry.ok && retry.value).toMatchObject({
+        status: 'success',
+        error: null,
+        photoError: null,
+      });
       expect(photoPost(ctx.client)).toHaveLength(1);
       expect(ctx.client.getEntity).not.toHaveBeenCalled();
       expect(ctx.client.createEntity).toHaveBeenCalledTimes(1);
@@ -296,10 +365,21 @@ describe('orchestrator — resume after partial failure (US4)', () => {
     });
 
     it('photoAttempted = true and photo already attached (type = photo) → done without sending (scenario 8)', async () => {
-      const ctx = await failedUpload(setup({
-        attach: [ok(undefined), err('HOMEBOX_UNREACHABLE')],
-        get: [ok({ id: 'e1', name: 'x', attachments: [{ id: 'a1', type: 'receipt' }, { id: 'a2', type: 'photo' }] })],
-      }));
+      const ctx = await failedUpload(
+        setup({
+          attach: [ok(undefined), err('HOMEBOX_UNREACHABLE')],
+          get: [
+            ok({
+              id: 'e1',
+              name: 'x',
+              attachments: [
+                { id: 'a1', type: 'receipt' },
+                { id: 'a2', type: 'photo' },
+              ],
+            }),
+          ],
+        }),
+      );
       const retry = await ctx.orchestrator.retryImport(ctx.id);
       expect(retry.ok && retry.value).toMatchObject({ status: 'success', photoError: null });
       expect(ctx.client.getEntity).toHaveBeenCalledWith('e1');
@@ -307,10 +387,18 @@ describe('orchestrator — resume after partial failure (US4)', () => {
     });
 
     it('the duplicate guard tests type === photo, never primary', async () => {
-      const ctx = await failedUpload(setup({
-        attach: [ok(undefined), err('ATTACHMENT_FAILED', 500)],
-        get: [ok({ id: 'e1', name: 'x', attachments: [{ id: 'a1', type: 'receipt', primary: true }] })],
-      }));
+      const ctx = await failedUpload(
+        setup({
+          attach: [ok(undefined), err('ATTACHMENT_FAILED', 500)],
+          get: [
+            ok({
+              id: 'e1',
+              name: 'x',
+              attachments: [{ id: 'a1', type: 'receipt', primary: true }],
+            }),
+          ],
+        }),
+      );
       // A `primary` attachment that is not a photo does not count: the photo is sent again.
       const retry = await ctx.orchestrator.retryImport(ctx.id);
       expect(retry.ok && retry.value.status).toBe('success');
@@ -318,12 +406,18 @@ describe('orchestrator — resume after partial failure (US4)', () => {
     });
 
     it('photoAttempted = true and no photo → back to pending then send', async () => {
-      const ctx = await failedUpload(setup({
-        attach: [ok(undefined), err('ATTACHMENT_FAILED', 500)],
-        get: [ok({ id: 'e1', name: 'x', attachments: [] })],
-      }));
+      const ctx = await failedUpload(
+        setup({
+          attach: [ok(undefined), err('ATTACHMENT_FAILED', 500)],
+          get: [ok({ id: 'e1', name: 'x', attachments: [] })],
+        }),
+      );
       const retry = await ctx.orchestrator.retryImport(ctx.id);
-      expect(retry.ok && retry.value).toMatchObject({ status: 'success', error: null, photoError: null });
+      expect(retry.ok && retry.value).toMatchObject({
+        status: 'success',
+        error: null,
+        photoError: null,
+      });
       expect(photoPost(ctx.client)).toHaveLength(2);
       expect(await sessionKeys()).toEqual([]);
     });
@@ -336,10 +430,12 @@ describe('orchestrator — resume after partial failure (US4)', () => {
     });
 
     it('re-read impossible → failed (PHOTO_UPLOAD_FAILED) without sending', async () => {
-      const ctx = await failedUpload(setup({
-        attach: [ok(undefined), err('ATTACHMENT_FAILED', 500)],
-        get: [err('HOMEBOX_UNREACHABLE')],
-      }));
+      const ctx = await failedUpload(
+        setup({
+          attach: [ok(undefined), err('ATTACHMENT_FAILED', 500)],
+          get: [err('HOMEBOX_UNREACHABLE')],
+        }),
+      );
       const retry = await ctx.orchestrator.retryImport(ctx.id);
       expect(retry.ok && retry.value).toMatchObject({
         status: 'partial',
@@ -351,14 +447,21 @@ describe('orchestrator — resume after partial failure (US4)', () => {
     });
 
     it('resume from `sending` (service worker stopped during the POST): re-read before any send', async () => {
-      const ctx = setup({ get: [ok({ id: 'e1', name: 'x', attachments: [{ id: 'a', type: 'photo' }] })] });
+      const ctx = setup({
+        get: [ok({ id: 'e1', name: 'x', attachments: [{ id: 'a', type: 'photo' }] })],
+      });
       await pendingStore.save({
         id: 's1',
         tabId: 5,
         pageUrl: null,
         draft: draft({ photo: draftPhoto() }),
         entityId: 'e1',
-        steps: { create: 'done', update: 'done', attachments: { 'detected-0': 'done' }, photo: 'sending' },
+        steps: {
+          create: 'done',
+          update: 'done',
+          attachments: { 'detected-0': 'done' },
+          photo: 'sending',
+        },
         photoError: null,
         photoAttempted: true,
         status: 'partial',
@@ -377,7 +480,11 @@ describe('orchestrator — resume after partial failure (US4)', () => {
       const first = await ctx.orchestrator.startImport(5, [draft({ photo: draftPhoto() })], []);
       const p = first.ok ? first.value[0]! : undefined;
       // invoice failed, photo already sent: the retry only resends the invoice
-      expect(p).toMatchObject({ status: 'partial', error: 'ATTACHMENT_FAILED', steps: { photo: 'done' } });
+      expect(p).toMatchObject({
+        status: 'partial',
+        error: 'ATTACHMENT_FAILED',
+        steps: { photo: 'done' },
+      });
       const retry = await ctx.orchestrator.retryImport(p!.id);
       expect(retry.ok && retry.value.status).toBe('success');
       expect(ctx.client.createEntity).toHaveBeenCalledTimes(1);
@@ -394,7 +501,9 @@ describe('orchestrator — resume after partial failure (US4)', () => {
       expect(retry.ok && retry.value.status).toBe('success');
       expect(ctx.client.createEntity).toHaveBeenCalledTimes(1);
       expect(ctx.client.updateEntity).toHaveBeenCalledTimes(1);
-      expect(ctx.client.addAttachment.mock.calls.filter(([, f]) => f.type === 'receipt')).toHaveLength(1);
+      expect(
+        ctx.client.addAttachment.mock.calls.filter(([, f]) => f.type === 'receipt'),
+      ).toHaveLength(1);
       expect(ctx.downloadDetected).toHaveBeenCalledTimes(1);
     });
   });
@@ -417,8 +526,13 @@ describe('orchestrator — resume after LOCATION_NOT_FOUND (T070, FR-018)', () =
     const { client, orchestrator, id } = await notFound();
     const retry = await orchestrator.retryImport(id, [], CAVE);
     expect(retry.ok && retry.value).toMatchObject({ status: 'success', entityId: 'e1' });
-    expect(client.createEntity).toHaveBeenLastCalledWith(expect.objectContaining({ parentId: 'loc-cave' }));
-    expect(client.updateEntity).toHaveBeenCalledWith('e1', expect.objectContaining({ parentId: 'loc-cave' }));
+    expect(client.createEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({ parentId: 'loc-cave' }),
+    );
+    expect(client.updateEntity).toHaveBeenCalledWith(
+      'e1',
+      expect.objectContaining({ parentId: 'loc-cave' }),
+    );
   });
 
   it('retry with null: creation without parentId (import without location)', async () => {
@@ -432,7 +546,9 @@ describe('orchestrator — resume after LOCATION_NOT_FOUND (T070, FR-018)', () =
   it("location absent: the draft's choice is unchanged", async () => {
     const { client, orchestrator, id } = await notFound();
     await orchestrator.retryImport(id);
-    expect(client.createEntity).toHaveBeenLastCalledWith(expect.objectContaining({ parentId: 'loc-garage' }));
+    expect(client.createEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({ parentId: 'loc-garage' }),
+    );
   });
 
   it('location provided while entityId is set → BAD_MESSAGE with no request (invariant 3)', async () => {
@@ -440,10 +556,17 @@ describe('orchestrator — resume after LOCATION_NOT_FOUND (T070, FR-018)', () =
     const first = await ctx.orchestrator.startImport(5, [draft({ location: GARAGE })], []);
     const p = first.ok ? first.value[0]! : (undefined as never);
     expect(p.entityId).toBe('e1');
-    for (const c of Object.values(ctx.client)) if (typeof c === 'function' && 'mockClear' in c) c.mockClear();
+    for (const c of Object.values(ctx.client))
+      if (typeof c === 'function' && 'mockClear' in c) c.mockClear();
 
-    expect(await ctx.orchestrator.retryImport(p.id, [], CAVE)).toEqual({ ok: false, error: 'BAD_MESSAGE' });
-    expect(await ctx.orchestrator.retryImport(p.id, [], null)).toEqual({ ok: false, error: 'BAD_MESSAGE' });
+    expect(await ctx.orchestrator.retryImport(p.id, [], CAVE)).toEqual({
+      ok: false,
+      error: 'BAD_MESSAGE',
+    });
+    expect(await ctx.orchestrator.retryImport(p.id, [], null)).toEqual({
+      ok: false,
+      error: 'BAD_MESSAGE',
+    });
     for (const [name, c] of Object.entries(ctx.client)) {
       if (typeof c === 'function' && 'mock' in c) expect(c, name).not.toHaveBeenCalled();
     }
@@ -451,13 +574,18 @@ describe('orchestrator — resume after LOCATION_NOT_FOUND (T070, FR-018)', () =
   });
 
   it('the choice is persisted in the draft: a later resume reuses it', async () => {
-    const ctx = setup({ create: [err('CREATE_FAILED', 404), err('CREATE_FAILED', 500)], tree: [ok([]), ok([{ id: 'loc-cave', name: 'x', type: 'location' }])] });
+    const ctx = setup({
+      create: [err('CREATE_FAILED', 404), err('CREATE_FAILED', 500)],
+      tree: [ok([]), ok([{ id: 'loc-cave', name: 'x', type: 'location' }])],
+    });
     const first = await ctx.orchestrator.startImport(5, [draft({ location: GARAGE })], []);
     const id = first.ok ? first.value[0]!.id : '';
     await ctx.orchestrator.retryImport(id, [], CAVE); // fails: CREATE_FAILED (the location exists)
     expect((await pendingStore.get(id))?.draft.location).toEqual(CAVE);
     await ctx.orchestrator.retryImport(id);
-    expect(ctx.client.createEntity).toHaveBeenLastCalledWith(expect.objectContaining({ parentId: 'loc-cave' }));
+    expect(ctx.client.createEntity).toHaveBeenLastCalledWith(
+      expect.objectContaining({ parentId: 'loc-cave' }),
+    );
   });
 });
 
@@ -473,29 +601,48 @@ describe('orchestrator: resume keeps the document type (007, Q-U7, FR-010)', () 
   it.each([
     ['warranty', 'w1'],
     ['manual', 'm1'],
-  ] as const)('%s fails (500), then resume: same type replayed, object not recreated, invoice not resent', async (kind, id) => {
-    const { client, orchestrator } = setup({ attach: [ok(undefined), err('ATTACHMENT_FAILED', 500)] });
-    const first = await orchestrator.startImport(5, [draft({ documents: [typed('inv', 'invoice'), typed(id, kind)] })], []);
-    const p = first.ok ? first.value[0] : undefined;
-    expect(p).toMatchObject({ status: 'partial', error: 'ATTACHMENT_FAILED' });
-    expect(p?.steps.attachments).toEqual({ inv: 'done', [id]: 'failed' });
+  ] as const)(
+    '%s fails (500), then resume: same type replayed, object not recreated, invoice not resent',
+    async (kind, id) => {
+      const { client, orchestrator } = setup({
+        attach: [ok(undefined), err('ATTACHMENT_FAILED', 500)],
+      });
+      const first = await orchestrator.startImport(
+        5,
+        [draft({ documents: [typed('inv', 'invoice'), typed(id, kind)] })],
+        [],
+      );
+      const p = first.ok ? first.value[0] : undefined;
+      expect(p).toMatchObject({ status: 'partial', error: 'ATTACHMENT_FAILED' });
+      expect(p?.steps.attachments).toEqual({ inv: 'done', [id]: 'failed' });
 
-    const retry = await orchestrator.retryImport(p!.id);
-    expect(retry.ok && retry.value.status).toBe('success');
-    expect(client.createEntity).toHaveBeenCalledTimes(1);
-    expect(client.addAttachment).toHaveBeenCalledTimes(3);
-    expect(client.addAttachment.mock.calls.map(([, f]) => f.type)).toEqual(['receipt', kind, kind]);
-  });
+      const retry = await orchestrator.retryImport(p!.id);
+      expect(retry.ok && retry.value.status).toBe('success');
+      expect(client.createEntity).toHaveBeenCalledTimes(1);
+      expect(client.addAttachment).toHaveBeenCalledTimes(3);
+      expect(client.addAttachment.mock.calls.map(([, f]) => f.type)).toEqual([
+        'receipt',
+        kind,
+        kind,
+      ]);
+    },
+  );
 
   it('a state persisted before the feature (no attachmentFallbacks) is read and resumed without migration', async () => {
     for (const kind of ['invoice', 'order_document'] as const) {
       const { client, orchestrator } = setup();
       const base = pendingBase({ documents: [typed('detected-0', kind)] });
-      await pendingStore.save({ ...base, entityId: 'e9', steps: { ...base.steps, create: 'done', update: 'done' } });
+      await pendingStore.save({
+        ...base,
+        entityId: 'e9',
+        steps: { ...base.steps, create: 'done', update: 'done' },
+      });
       const retry = await orchestrator.retryImport('o1');
       expect(retry.ok && retry.value.status).toBe('success');
       expect(client.createEntity).not.toHaveBeenCalled();
-      expect(client.addAttachment.mock.calls[0]?.[1].type).toBe(kind === 'invoice' ? 'receipt' : 'attachment');
+      expect(client.addAttachment.mock.calls[0]?.[1].type).toBe(
+        kind === 'invoice' ? 'receipt' : 'attachment',
+      );
     }
   });
 
@@ -504,7 +651,11 @@ describe('orchestrator: resume keeps the document type (007, Q-U7, FR-010)', () 
       attach: [err('ATTACHMENT_FAILED', 422), ok(undefined)],
       update: [err('UPDATE_FAILED', 400)],
     });
-    const first = await orchestrator.startImport(5, [draft({ documents: [typed('m1', 'manual')] })], []);
+    const first = await orchestrator.startImport(
+      5,
+      [draft({ documents: [typed('m1', 'manual')] })],
+      [],
+    );
     const p = first.ok ? first.value[0] : undefined;
     expect(p).toMatchObject({ status: 'partial', attachmentFallbacks: ['m1'] });
     const before = client.addAttachment.mock.calls.length;
@@ -514,16 +665,28 @@ describe('orchestrator: resume keeps the document type (007, Q-U7, FR-010)', () 
   });
 
   it('a local document keeps its type when its file is reselected', async () => {
-    const local: DocumentRef = { id: 'manual-7', origin: 'manual', kind: 'warranty', label: 'garantie.pdf' };
+    const local: DocumentRef = {
+      id: 'manual-7',
+      origin: 'manual',
+      kind: 'warranty',
+      label: 'garantie.pdf',
+    };
     const { client, orchestrator } = setup({ attach: [err('ATTACHMENT_FAILED', 500)] });
-    const first = await orchestrator.startImport(5, [draft({ documents: [local] })], [
-      { docId: 'manual-7', filename: 'garantie.pdf', base64: PDF_B64 },
-    ]);
+    const first = await orchestrator.startImport(
+      5,
+      [draft({ documents: [local] })],
+      [{ docId: 'manual-7', filename: 'garantie.pdf', base64: PDF_B64 }],
+    );
     const p = first.ok ? first.value[0] : undefined;
     expect(p?.draft.documents[0]?.kind).toBe('warranty');
-    const retry = await orchestrator.retryImport(p!.id, [{ docId: 'manual-7', filename: 'garantie.pdf', base64: PDF_B64 }]);
+    const retry = await orchestrator.retryImport(p!.id, [
+      { docId: 'manual-7', filename: 'garantie.pdf', base64: PDF_B64 },
+    ]);
     expect(retry.ok && retry.value.status).toBe('success');
-    expect(client.addAttachment.mock.calls.map(([, f]) => f.type)).toEqual(['warranty', 'warranty']);
+    expect(client.addAttachment.mock.calls.map(([, f]) => f.type)).toEqual([
+      'warranty',
+      'warranty',
+    ]);
   });
 });
 
@@ -560,7 +723,12 @@ describe('orchestrator: the warranty survives a failed PUT and a resume (011, Q-
     await pendingStore.save({
       ...pendingBase(),
       entityId: 'e1',
-      steps: { create: 'done', update: 'pending', attachments: { 'detected-0': 'done' }, photo: 'unavailable' },
+      steps: {
+        create: 'done',
+        update: 'pending',
+        attachments: { 'detected-0': 'done' },
+        photo: 'unavailable',
+      },
     });
     const retry = await ctx.orchestrator.retryImport('o1');
     expect(retry.ok && retry.value.status).toBe('success');
@@ -571,7 +739,14 @@ describe('orchestrator: the warranty survives a failed PUT and a resume (011, Q-
   it('a warranty added in HomeBox between two attempts is kept', async () => {
     const ctx = setup({
       update: [err('UPDATE_FAILED', 500)],
-      get: [ok({ id: 'e1', name: 'x', warrantyExpires: '2031-05-05', warrantyDetails: 'Ajoutée dans HomeBox' })],
+      get: [
+        ok({
+          id: 'e1',
+          name: 'x',
+          warrantyExpires: '2031-05-05',
+          warrantyDetails: 'Ajoutée dans HomeBox',
+        }),
+      ],
     });
     const first = await ctx.orchestrator.startImport(5, [draft({ warranty })], []);
     const retry = await ctx.orchestrator.retryImport(first.ok ? first.value[0]!.id : '');

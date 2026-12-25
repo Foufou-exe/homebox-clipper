@@ -175,7 +175,9 @@ describe('TemplatePicker: combobox edge cases', () => {
   it('Escape closes an open list without leaking the key to the parent, and does nothing when closed', async () => {
     const parentKeys: string[] = [];
     const w = mountPicker(MANY);
-    w.element.parentElement!.addEventListener('keydown', (e: Event) => parentKeys.push((e as KeyboardEvent).key));
+    w.element.parentElement!.addEventListener('keydown', (e: Event) =>
+      parentKeys.push((e as KeyboardEvent).key),
+    );
     const input = comboOf(w);
     await input.trigger('focus');
     await input.trigger('keydown', { key: 'Escape' });

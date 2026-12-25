@@ -17,7 +17,10 @@ function rng(seed: number) {
 function fuzz(pieces: string[], count: number, maxParts: number, seed: number): string[] {
   const next = rng(seed);
   return Array.from({ length: count }, () =>
-    Array.from({ length: Math.floor(next() * maxParts) }, () => pieces[Math.floor(next() * pieces.length)]).join(''),
+    Array.from(
+      { length: Math.floor(next() * maxParts) },
+      () => pieces[Math.floor(next() * pieces.length)],
+    ).join(''),
   );
 }
 
@@ -56,8 +59,14 @@ describe('warranty-text: tag removal and LIFETIME', () => {
       `${'<'.repeat(5000)} garantie 2 ans`,
       `${'<'.repeat(300)}>`,
     ];
-    const random = fuzz(['<', '>', 'a', ' ', '\n', '\u0001', 'garantie ', '2 ans', '</b>'], 600, 14, 7);
-    for (const t of [...fixed, ...random]) expect(cleanLabel(t), JSON.stringify(t)).toEqual(cleanOriginal(t));
+    const random = fuzz(
+      ['<', '>', 'a', ' ', '\n', '\u0001', 'garantie ', '2 ans', '</b>'],
+      600,
+      14,
+      7,
+    );
+    for (const t of [...fixed, ...random])
+      expect(cleanLabel(t), JSON.stringify(t)).toEqual(cleanOriginal(t));
   });
 
   it('lifetime detection equals the original regex in the 7 languages', () => {
@@ -85,10 +94,28 @@ describe('warranty-text: tag removal and LIFETIME', () => {
       'garantía de por  vida 5 años',
       'garanzia a  vita',
     ];
-    const pieces = ['garantie', 'garantía', 'garanzia', ' ', 'a vita', 'à vie', 'illimitée', 'lifetime', 'warranty', 'lebenslange', 'levenslange', 'de por vida', 'vitalicia', 'ilimitada', 'x'];
+    const pieces = [
+      'garantie',
+      'garantía',
+      'garanzia',
+      ' ',
+      'a vita',
+      'à vie',
+      'illimitée',
+      'lifetime',
+      'warranty',
+      'lebenslange',
+      'levenslange',
+      'de por vida',
+      'vitalicia',
+      'ilimitada',
+      'x',
+    ];
     for (const p of [...phrases, ...fuzz(pieces, 800, 6, 11)]) {
       const label = cleanLabel(p);
-      expect(parseWarrantyText(p)?.lifetime === true, p).toBe(label !== null && LIFETIME_ORIGINAL.test(label));
+      expect(parseWarrantyText(p)?.lifetime === true, p).toBe(
+        label !== null && LIFETIME_ORIGINAL.test(label),
+      );
     }
   });
 });
@@ -98,7 +125,10 @@ describe('anonymize-amazon: edgeSpaces and findEmails', () => {
     const fixed = ['', ' ', '  a  ', 'a', '\n\t a b  ﻿', ' ', 'a ', ' x ', `${' '.repeat(5000)}a`];
     const random = fuzz([' ', '\n', '\t', ' ', '﻿', ' ', 'a', 'b c'], 500, 8, 3);
     for (const t of [...fixed, ...random]) {
-      expect(edgeSpaces(t), JSON.stringify(t)).toEqual([/^\s*/.exec(t)?.[0] ?? '', /\s*$/.exec(t)?.[0] ?? '']);
+      expect(edgeSpaces(t), JSON.stringify(t)).toEqual([
+        /^\s*/.exec(t)?.[0] ?? '',
+        /\s*$/.exec(t)?.[0] ?? '',
+      ]);
     }
   });
 
@@ -138,16 +168,45 @@ describe('anonymize-amazon: edgeSpaces and findEmails', () => {
   });
 
   it('findEmails equals the original on random mixes', () => {
-    const random = fuzz(['a', 'B', '1', '_', '.', '+', '-', '@', '@', ' ', '\n', '<', '"', 'é', 'exemple', '.org', '..'], 3000, 16, 5);
+    const random = fuzz(
+      [
+        'a',
+        'B',
+        '1',
+        '_',
+        '.',
+        '+',
+        '-',
+        '@',
+        '@',
+        ' ',
+        '\n',
+        '<',
+        '"',
+        'é',
+        'exemple',
+        '.org',
+        '..',
+      ],
+      3000,
+      16,
+      5,
+    );
     for (const t of random) expect(findEmails(t), JSON.stringify(t)).toEqual(emailsOriginal(t));
   });
 });
 
 describe('reconstruct-amazon: withoutInvoice and withoutPdf', () => {
   const invoiceOriginal = (html: string) =>
-    html.replace(/\s*<div data-component="orderInvoice">[\s\S]*?<\/div>/, '\n<div data-component="orderInvoice"></div>');
+    html.replace(
+      /\s*<div data-component="orderInvoice">[\s\S]*?<\/div>/,
+      '\n<div data-component="orderInvoice"></div>',
+    );
   const pdfOriginal = (html: string) =>
-    html.replace(/\s*<li>\s*<span class="a-list-item">\s*<a [^>]*\/documents\/download\/[\s\S]*?<\/li>/g, '');
+    html.replace(
+      /\s*<li>\s*<span class="a-list-item">\s*<a [^>]*\/documents\/download\/[\s\S]*?<\/li>/g,
+      '',
+    );
 
   const INV = '<div data-component="orderInvoice">';
   const LI = '<li>';
@@ -181,7 +240,22 @@ describe('reconstruct-amazon: withoutInvoice and withoutPdf', () => {
     `${' '.repeat(4000)}${LI}x`,
     `${(LI + ' ').repeat(5000)}`,
   ];
-  const pieces = [INV, '</div>', LI, '</li>', SPAN, A, DOC, ' ', '\n', '>', '<', 'x', '<div>', '<ul>'];
+  const pieces = [
+    INV,
+    '</div>',
+    LI,
+    '</li>',
+    SPAN,
+    A,
+    DOC,
+    ' ',
+    '\n',
+    '>',
+    '<',
+    'x',
+    '<div>',
+    '<ul>',
+  ];
 
   it('withoutInvoice equals the original replace', () => {
     for (const t of [...fixedInvoice, ...fuzz(pieces, 3000, 14, 21)]) {

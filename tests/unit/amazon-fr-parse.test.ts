@@ -64,7 +64,11 @@ describe('parseOrderNumber', () => {
 });
 
 describe('parseQuantity', () => {
-  it.each([['3', 3], ['Qté : 2', 2], ['Quantité : 10', 10]])('%s → %d', (input, expected) => {
+  it.each([
+    ['3', 3],
+    ['Qté : 2', 2],
+    ['Quantité : 10', 10],
+  ])('%s → %d', (input, expected) => {
     expect(parseQuantity(input)).toBe(expected);
   });
   it.each(['', '0', 'abc'])('%s → null', (input) => expect(parseQuantity(input)).toBeNull());
@@ -79,11 +83,23 @@ describe('cleanText', () => {
 
 describe('toPhotoUrl (R7)', () => {
   it.each([
-    ['https://m.media-amazon.com/images/I/test-1._SS284_.jpg', 'https://m.media-amazon.com/images/I/test-1._SL1000_.jpg'],
-    ['https://m.media-amazon.com/images/I/test-1._AC_UL320_.png', 'https://m.media-amazon.com/images/I/test-1._SL1000_.png'],
-    ['https://m.media-amazon.com/images/I/test-1._SL500_.webp', 'https://m.media-amazon.com/images/I/test-1._SL1000_.webp'],
+    [
+      'https://m.media-amazon.com/images/I/test-1._SS284_.jpg',
+      'https://m.media-amazon.com/images/I/test-1._SL1000_.jpg',
+    ],
+    [
+      'https://m.media-amazon.com/images/I/test-1._AC_UL320_.png',
+      'https://m.media-amazon.com/images/I/test-1._SL1000_.png',
+    ],
+    [
+      'https://m.media-amazon.com/images/I/test-1._SL500_.webp',
+      'https://m.media-amazon.com/images/I/test-1._SL1000_.webp',
+    ],
     // several tokens: a single replacement, the whole token block is consumed
-    ['https://m.media-amazon.com/images/I/test-1._AC_SX679_SY400_.jpg', 'https://m.media-amazon.com/images/I/test-1._SL1000_.jpg'],
+    [
+      'https://m.media-amazon.com/images/I/test-1._AC_SX679_SY400_.jpg',
+      'https://m.media-amazon.com/images/I/test-1._SL1000_.jpg',
+    ],
   ])('%s → jeton _SL1000_', (input, expected) => {
     expect(toPhotoUrl(input)).toBe(expected);
   });

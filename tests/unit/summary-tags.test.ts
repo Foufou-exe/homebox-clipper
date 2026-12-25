@@ -24,7 +24,16 @@ const fr = loadCatalog('fr');
 const config: ConfigView = {
   configured: true,
   // ADAPTED (016): the view lists the instances and names the default one (the target of the messages).
-  instances: [{ id: 'inst-a', name: 'homebox.example.com', baseUrl: 'https://homebox.example.com', maskedKey: 'hb_••••a1b2', lastCheck: null, keyState: 'ready' }],
+  instances: [
+    {
+      id: 'inst-a',
+      name: 'homebox.example.com',
+      baseUrl: 'https://homebox.example.com',
+      maskedKey: 'hb_••••a1b2',
+      lastCheck: null,
+      keyState: 'ready',
+    },
+  ],
   defaultInstanceId: 'inst-a',
   // ADAPTED (016, T100): no top-level compatibility fields (baseUrl, maskedKey, lastCheck) any more.
 };
@@ -65,13 +74,17 @@ async function mountSummary(p: DetectedPurchase | null, tags: TagReply = [], set
     if (msg.type === 'detect/run')
       return Promise.resolve(p ? ok({ purchase: p, warnings: [] }) : fail('NOT_AN_ORDER_PAGE'));
     // ADAPTED (015): the duplicate/check reply also carries similar, moreSimilar and incomplete.
-    if (msg.type === 'duplicate/check') return Promise.resolve(ok({ matches: [], similar: [], moreSimilar: false, incomplete: false }));
+    if (msg.type === 'duplicate/check')
+      return Promise.resolve(
+        ok({ matches: [], similar: [], moreSimilar: false, incomplete: false }),
+      );
     if (msg.type === 'tag/list') {
       if (tags instanceof Promise) return tags;
       return Promise.resolve(typeof tags === 'string' ? fail(tags) : ok({ tags }));
     }
     // ADAPTED (018): template/list answers an instance without templates (no picker, no banner).
-    if (msg.type === 'template/list') return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' }));
+    if (msg.type === 'template/list')
+      return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' }));
     return Promise.resolve(ok({ locations: [], lastUsedId: null }));
   }) as never);
   const wrapper = mount(SummaryView, { props: { tabId: 1, config }, attachTo: document.body });
@@ -110,7 +123,9 @@ describe('SummaryView: proposed tags (US1-1, US1-5, US1-6, FR-001, FR-003)', () 
       true,
     );
     const html = w.get('.line').html();
-    expect(html.indexOf('class="warranty hb-section__content"')).toBeLessThan(html.indexOf('class="tag-picker hb-section__content"'));
+    expect(html.indexOf('class="warranty hb-section__content"')).toBeLessThan(
+      html.indexOf('class="tag-picker hb-section__content"'),
+    );
   });
 
   it('tag/list is sent once at mount, without blocking the display', async () => {
@@ -331,30 +346,50 @@ describe('SummaryView: new tags (US3-2, US3-4, SC-003)', () => {
 
 describe('SummaryView: HomeBox names not normalised (review 014, point 1)', () => {
   it('a HomeBox tag « Amazon  » and a name in NFD: the import message stays valid, with the right id', async () => {
-    const { isMessage } = await vi.importActual<typeof import('@/shared/messages')>('@/shared/messages');
+    const { isMessage } =
+      await vi.importActual<typeof import('@/shared/messages')>('@/shared/messages');
     const nfd = 'Écran'.normalize('NFD');
-    const w = await mountSummary(purchase([SSD]), [{ id: 'tA', name: 'Amazon  ' }, { id: 'tE', name: nfd }], {
-      v: 1,
-      merchantTag: true,
-      rules: [{ id: 'r', contains: 'ssd', tag: 'Écran' }],
-    });
+    const w = await mountSummary(
+      purchase([SSD]),
+      [
+        { id: 'tA', name: 'Amazon  ' },
+        { id: 'tE', name: nfd },
+      ],
+      {
+        v: 1,
+        merchantTag: true,
+        rules: [{ id: 'r', contains: 'ssd', tag: 'Écran' }],
+      },
+    );
     await confirm(w);
     const drafts = submitted(w)!.drafts;
-    expect(drafts[0]!.tags).toEqual([{ name: 'Amazon', id: 'tA' }, { name: 'Écran', id: 'tE' }]);
-    expect(isMessage({ type: 'import/start', instanceId: 'inst-a', tabId: 1, drafts, manualFiles: [] })).toBe(true); // ADAPTED (016)
+    expect(drafts[0]!.tags).toEqual([
+      { name: 'Amazon', id: 'tA' },
+      { name: 'Écran', id: 'tE' },
+    ]);
+    expect(
+      isMessage({ type: 'import/start', instanceId: 'inst-a', tabId: 1, drafts, manualFiles: [] }),
+    ).toBe(true); // ADAPTED (016)
   });
 });
 
 describe('SummaryView: at most 50 proposed tags (review 014, point 2)', () => {
   it('60 matching rules: the merchant then the first 49 rules, the import message stays valid', async () => {
-    const { isMessage } = await vi.importActual<typeof import('@/shared/messages')>('@/shared/messages');
-    const rules = Array.from({ length: 60 }, (_, i) => ({ id: `r${i}`, contains: 'ssd', tag: `Tag ${i}` }));
+    const { isMessage } =
+      await vi.importActual<typeof import('@/shared/messages')>('@/shared/messages');
+    const rules = Array.from({ length: 60 }, (_, i) => ({
+      id: `r${i}`,
+      contains: 'ssd',
+      tag: `Tag ${i}`,
+    }));
     const w = await mountSummary(purchase([SSD]), [], { v: 1, merchantTag: true, rules });
     expect(tagNames(w)).toHaveLength(50);
     expect(tagNames(w)[0]).toBe('Amazon');
     expect(tagNames(w)[49]).toBe('Tag 48');
     await confirm(w);
     const drafts = submitted(w)!.drafts;
-    expect(isMessage({ type: 'import/start', instanceId: 'inst-a', tabId: 1, drafts, manualFiles: [] })).toBe(true); // ADAPTED (016)
+    expect(
+      isMessage({ type: 'import/start', instanceId: 'inst-a', tabId: 1, drafts, manualFiles: [] }),
+    ).toBe(true); // ADAPTED (016)
   });
 });

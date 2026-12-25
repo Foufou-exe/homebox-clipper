@@ -3,7 +3,19 @@ import tseslint from 'typescript-eslint';
 import vue from 'eslint-plugin-vue';
 
 export default tseslint.config(
-  { ignores: ['.output/', '.wxt/', 'node_modules/', 'coverage/', 'tests/fixtures/', 'specs/', '.claude/', '.agents/', 'docs/site/'] },
+  {
+    ignores: [
+      '.output/',
+      '.wxt/',
+      'node_modules/',
+      'coverage/',
+      'tests/fixtures/',
+      'specs/',
+      '.claude/',
+      '.agents/',
+      'docs/site/',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strict,
   ...vue.configs['flat/recommended'],
@@ -18,7 +30,10 @@ export default tseslint.config(
       // TypeScript already checks undefined identifiers.
       'no-undef': 'off',
       'vue/multi-word-component-names': 'off',
-      // Formatting is left to Prettier.
+      // Formatting is left to Prettier and Oxfmt.
+      'vue/html-closing-bracket-newline': 'off',
+      'vue/html-indent': 'off',
+      'vue/multiline-html-element-content-newline': 'off',
       'vue/max-attributes-per-line': 'off',
       'vue/singleline-html-element-content-newline': 'off',
       'vue/html-self-closing': 'off',

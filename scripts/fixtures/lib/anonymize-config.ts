@@ -1,6 +1,14 @@
 /** Schema and validation of `anonymize.config.json` (contracts/anonymize-config.md). Unknown keys are refused. */
 
-export const KINDS = ['product', 'price', 'date', 'quantity', 'seller', 'orderNumber', 'filler'] as const;
+export const KINDS = [
+  'product',
+  'price',
+  'date',
+  'quantity',
+  'seller',
+  'orderNumber',
+  'filler',
+] as const;
 export type Kind = (typeof KINDS)[number];
 
 export interface KindRule {
@@ -38,14 +46,17 @@ const fail = (path: string, why: string): never => {
 };
 
 function asObject(value: unknown, path: string, allowed: readonly string[]): Obj {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return fail(path, 'must be an object');
+  if (typeof value !== 'object' || value === null || Array.isArray(value))
+    return fail(path, 'must be an object');
   const obj = value as Obj;
-  for (const key of Object.keys(obj)) if (!allowed.includes(key)) fail(`${path}.${key}`, 'is not a known key');
+  for (const key of Object.keys(obj))
+    if (!allowed.includes(key)) fail(`${path}.${key}`, 'is not a known key');
   return obj;
 }
 
 function asString(value: unknown, path: string, pattern?: RegExp): string {
-  if (typeof value !== 'string' || value === '' || value.length > 500) return fail(path, 'must be a non-empty string');
+  if (typeof value !== 'string' || value === '' || value.length > 500)
+    return fail(path, 'must be a non-empty string');
   if (pattern && !pattern.test(value)) return fail(path, 'has an invalid format');
   return value;
 }
@@ -105,8 +116,17 @@ function asList<T>(value: unknown, path: string, one: (v: unknown, p: string) =>
 }
 
 const KEYS = [
-  'merchant', 'lang', 'root', 'removeSelectors', 'keepLabels', 'orderNumber', 'kinds', 'links',
-  'imageHosts', 'dataAttributes', 'expectLabels',
+  'merchant',
+  'lang',
+  'root',
+  'removeSelectors',
+  'keepLabels',
+  'orderNumber',
+  'kinds',
+  'links',
+  'imageHosts',
+  'dataAttributes',
+  'expectLabels',
 ] as const;
 
 export function parseConfig(raw: unknown): AnonymizeConfig {

@@ -22,7 +22,16 @@ const GITHUB = 'https://github.com/Foufou-exe/homebox-clipper';
 const config = (over: Partial<ConfigView> = {}): ConfigView => ({
   configured: true,
   // ADAPTED (016, T100): the instance carries the address and the last check (no top-level compatibility fields).
-  instances: [{ id: 'inst-a', name: 'homebox.example.com', baseUrl: 'https://homebox.example.com', maskedKey: 'hb_••••a1b2', lastCheck: { status: 'ok', version: '0.27.0', at: '2026-10-22T10:00:00Z' }, keyState: 'ready' }],
+  instances: [
+    {
+      id: 'inst-a',
+      name: 'homebox.example.com',
+      baseUrl: 'https://homebox.example.com',
+      maskedKey: 'hb_••••a1b2',
+      lastCheck: { status: 'ok', version: '0.27.0', at: '2026-10-22T10:00:00Z' },
+      keyState: 'ready',
+    },
+  ],
   defaultInstanceId: 'inst-a',
   ...over,
 });
@@ -41,7 +50,14 @@ describe('PROJECT_LINKS (FR-003, FR-004, SC-003)', () => {
 
   it('ProjectLinks.vue makes no request, log, message or programmatic navigation (FR-007, FR-013)', () => {
     const source = read('src/ui/components/ProjectLinks.vue');
-    for (const forbidden of ['fetch', 'XMLHttpRequest', 'sendMessage', 'console.', 'tabs.create', 'window.open']) {
+    for (const forbidden of [
+      'fetch',
+      'XMLHttpRequest',
+      'sendMessage',
+      'console.',
+      'tabs.create',
+      'window.open',
+    ]) {
       expect(source, forbidden).not.toContain(forbidden);
     }
     expect(source).not.toMatch(/@click|v-if/);
@@ -53,7 +69,10 @@ describe('PROJECT_LINKS (FR-003, FR-004, SC-003)', () => {
       for (const name of readdirSync(dir)) {
         const path = join(dir, name);
         if (statSync(path).isDirectory()) walk(path);
-        else if (/\.(ts|vue|yml|html)$/.test(name) && !path.endsWith(join('shared', 'project-links.ts'))) {
+        else if (
+          /\.(ts|vue|yml|html)$/.test(name) &&
+          !path.endsWith(join('shared', 'project-links.ts'))
+        ) {
           if (readFileSync(path, 'utf8').includes('github.com/')) offenders.push(path);
         }
       }
@@ -63,7 +82,9 @@ describe('PROJECT_LINKS (FR-003, FR-004, SC-003)', () => {
   });
 });
 
-function expectLinks(scope: { findAll: (s: string) => { attributes: (n?: string) => Record<string, string> | string }[] }) {
+function expectLinks(scope: {
+  findAll: (s: string) => { attributes: (n?: string) => Record<string, string> | string }[];
+}) {
   const links = scope.findAll('a');
   expect(links).toHaveLength(2);
   const attr = (i: number, n: string) => links[i]!.attributes(n) as string;
@@ -124,7 +145,9 @@ describe('options: "Help and project" section (US2, FR-002)', () => {
     expect(help).toBeGreaterThan(-1);
     expect(help).toBe(titles.indexOf('Apparence') + 1);
     expect(titles).toHaveLength(help + 1);
-    const section = wrapper.findAll('section').find((x) => x.find('h2').exists() && x.find('h2').text() === 'Aide et projet')!;
+    const section = wrapper
+      .findAll('section')
+      .find((x) => x.find('h2').exists() && x.find('h2').text() === 'Aide et projet')!;
     expect(section.find('p').text()).toContain('Un bug ou un nouveau marchand');
     expectLinks(section);
     expect(section.findAll('a').map((a) => a.text())).toEqual(['Support', 'GitHub']);
@@ -134,21 +157,26 @@ describe('options: "Help and project" section (US2, FR-002)', () => {
 describe('accessibility and language (US3, FR-009, FR-010, SC-005)', () => {
   it('ProjectLinks.vue defines a visible focus for links', () => {
     const source = read('src/ui/components/ProjectLinks.vue');
-    expect(source).toMatch(/a\.project-link:focus-visible\s*{[^}]*outline:\s*2px solid var\(--color-focus\)/);
+    expect(source).toMatch(
+      /a\.project-link:focus-visible\s*{[^}]*outline:\s*2px solid var\(--color-focus\)/,
+    );
   });
 
-  it.each(['fr', 'en'] as const)('texts and accessible names come from the %s catalog', async (lang) => {
-    setTestLanguage(lang);
-    const catalog = loadCatalog(lang);
-    vi.mocked(send).mockResolvedValue({ configured: false } as never);
-    const wrapper = mount(PopupApp);
-    await flushPromises();
-    const [support, github] = wrapper.findAll('footer a');
-    expect(support!.text()).toBe(catalog['links.support']);
-    expect(github!.text()).toBe(catalog['links.github']);
-    expect(support!.attributes('aria-label')).toBe(catalog['links.supportAria']);
-    expect(github!.attributes('aria-label')).toBe(catalog['links.githubAria']);
-  });
+  it.each(['fr', 'en'] as const)(
+    'texts and accessible names come from the %s catalog',
+    async (lang) => {
+      setTestLanguage(lang);
+      const catalog = loadCatalog(lang);
+      vi.mocked(send).mockResolvedValue({ configured: false } as never);
+      const wrapper = mount(PopupApp);
+      await flushPromises();
+      const [support, github] = wrapper.findAll('footer a');
+      expect(support!.text()).toBe(catalog['links.support']);
+      expect(github!.text()).toBe(catalog['links.github']);
+      expect(support!.attributes('aria-label')).toBe(catalog['links.supportAria']);
+      expect(github!.attributes('aria-label')).toBe(catalog['links.githubAria']);
+    },
+  );
 
   it('the French accessible name is the exact expected sentence', async () => {
     vi.mocked(send).mockResolvedValue({ configured: false } as never);
@@ -162,12 +190,17 @@ describe('accessibility and language (US3, FR-009, FR-010, SC-005)', () => {
 
 describe('releaseNotesUrl (013, Q-U6, FR-013)', () => {
   it('a release tag address for a valid version', () => {
-    expect(releaseNotesUrl('0.4.0')).toBe('https://github.com/Foufou-exe/homebox-clipper/releases/tag/v0.4.0');
+    expect(releaseNotesUrl('0.4.0')).toBe(
+      'https://github.com/Foufou-exe/homebox-clipper/releases/tag/v0.4.0',
+    );
   });
 
-  it.each(['x', '', '1.0.0/../x', 'v0.4.0', '1.2.3.4.5'])('null for %j (nothing else can enter the address)', (v) => {
-    expect(releaseNotesUrl(v)).toBeNull();
-  });
+  it.each(['x', '', '1.0.0/../x', 'v0.4.0', '1.2.3.4.5'])(
+    'null for %j (nothing else can enter the address)',
+    (v) => {
+      expect(releaseNotesUrl(v)).toBeNull();
+    },
+  );
 
   it('github.com/ still only appears in src/shared/project-links.ts (UpdateBanner.vue included)', () => {
     expect(read('src/ui/components/UpdateBanner.vue')).not.toContain('github.com/');
@@ -198,13 +231,21 @@ describe('version number next to the project links (013, Q-U9, FR-017)', () => {
     vi.mocked(send).mockResolvedValue({ configured: false } as never);
     const wrapper = mount(OptionsApp);
     await flushPromises();
-    const section = wrapper.findAll('section').find((x) => x.find('h2').exists() && x.find('h2').text() === 'Aide et projet')!;
+    const section = wrapper
+      .findAll('section')
+      .find((x) => x.find('h2').exists() && x.find('h2').text() === 'Aide et projet')!;
     expectLinks(section);
     expect(section.get('.buttons .project-version').text()).toBe('Version 0.4.0');
   });
 
   it.each([
-    ['throws', () => vi.spyOn(fakeBrowser.runtime, 'getManifest').mockImplementation(() => { throw new Error('x'); })],
+    [
+      'throws',
+      () =>
+        vi.spyOn(fakeBrowser.runtime, 'getManifest').mockImplementation(() => {
+          throw new Error('x');
+        }),
+    ],
     ['unreadable version', () => manifest('<b>x</b>')],
     ['no version', () => vi.spyOn(fakeBrowser.runtime, 'getManifest').mockReturnValue({} as never)],
   ])('getManifest %s: the two links, no version, no exception', async (_label, setup) => {
@@ -236,7 +277,8 @@ describe('version number next to the project links (013, Q-U9, FR-017)', () => {
     }
     expect(source).not.toMatch(/@click/);
     // The links are never conditional; only the version may be absent.
-    for (const line of source.split('\n').filter((l) => l.includes('<a '))) expect(line).not.toMatch(/v-if|v-show/);
+    for (const line of source.split('\n').filter((l) => l.includes('<a ')))
+      expect(line).not.toMatch(/v-if|v-show/);
   });
 });
 

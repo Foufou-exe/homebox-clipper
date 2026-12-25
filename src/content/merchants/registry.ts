@@ -13,5 +13,8 @@ export const MERCHANTS: readonly MerchantExtractor[] = [
 
 /** Module of the URL; without one, the generic extractor on an https page (issue #184); otherwise none. */
 export function merchantFor(url: URL): MerchantExtractor | undefined {
-  return MERCHANTS.find((m) => m.matchesUrl(url)) ?? (GENERIC_EXTRACTOR.matchesUrl(url) ? GENERIC_EXTRACTOR : undefined);
+  return (
+    MERCHANTS.find((m) => m.matchesUrl(url)) ??
+    (GENERIC_EXTRACTOR.matchesUrl(url) ? GENERIC_EXTRACTOR : undefined)
+  );
 }

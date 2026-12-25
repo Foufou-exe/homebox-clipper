@@ -24,17 +24,26 @@ const summary = (p: DetectedPurchase) => ({
   number: p.orderNumber.value,
   date: p.orderDate.value,
   total: p.total?.value,
-  products: p.products.map((x) => [x.name.value, x.unitPrice.value, x.currency.value, x.quantity.value]),
+  products: p.products.map((x) => [
+    x.name.value,
+    x.unitPrice.value,
+    x.currency.value,
+    x.quantity.value,
+  ]),
 });
 
 describe('Boulanger: page selection', () => {
   it('takes the orders pages only, and leaves the rest of the shop to the generic extractor', () => {
     expect(boulanger.id).toBe('boulanger.com');
-    expect(merchantFor(new URL('https://www.boulanger.com/account/my-orders'))?.id).toBe('boulanger.com');
+    expect(merchantFor(new URL('https://www.boulanger.com/account/my-orders'))?.id).toBe(
+      'boulanger.com',
+    );
     for (const other of ['/ref/0000001', '/account/my-orders-help', '/']) {
       expect(merchantFor(new URL(other, LIST_URL))?.id).toBe('generic');
     }
-    expect(merchantFor(new URL('https://www.boulanger.com.evil.example/account/my-orders/'))?.id).toBe('generic');
+    expect(
+      merchantFor(new URL('https://www.boulanger.com.evil.example/account/my-orders/'))?.id,
+    ).toBe('generic');
   });
 
   it('needs at least one order on the page', () => {
@@ -45,7 +54,12 @@ describe('Boulanger: page selection', () => {
   });
 
   it('is in the catalogue: EUR, French warranty, no seller assumed', () => {
-    expect(storeForPageUrl(LIST_URL)).toMatchObject({ id: 'boulanger.com', status: 'testing', defaultCurrency: 'EUR', country: 'FR' });
+    expect(storeForPageUrl(LIST_URL)).toMatchObject({
+      id: 'boulanger.com',
+      status: 'testing',
+      defaultCurrency: 'EUR',
+      country: 'FR',
+    });
     expect(boulanger.extract(doc, url).seller.value).toBeNull();
   });
 });
@@ -94,10 +108,13 @@ describe('Boulanger: orders of the page', () => {
   });
 
   // The fixture carries the fictional number of the project; the shop writes letters and digits.
-  it.each(['N° A111BC22222', 'N°\u00a0A111BC22222', 'A111BC22222'])('reads the order number of "%s"', (label) => {
-    const page = oneOrder((order) => (order.querySelector('.orderId')!.textContent = label));
-    expect(boulanger.extract(page, url).orderNumber.value).toBe('A111BC22222');
-  });
+  it.each(['N° A111BC22222', 'N°\u00a0A111BC22222', 'A111BC22222'])(
+    'reads the order number of "%s"',
+    (label) => {
+      const page = oneOrder((order) => (order.querySelector('.orderId')!.textContent = label));
+      expect(boulanger.extract(page, url).orderNumber.value).toBe('A111BC22222');
+    },
+  );
 
   it('reads a price above 1000 € and several products in one order', () => {
     const page = oneOrder((order) => {
@@ -120,13 +137,22 @@ describe('Boulanger: orders of the page', () => {
   ])('photo %s: read = %s', (src, read) => {
     const page = oneOrder((order) => order.querySelector('img')!.setAttribute('src', src));
     expect(boulanger.extract(page, url).products[0]?.imageUrl.value).toBe(
-      read ? 'https://boulanger.scene7.com/is/image/Boulanger/0000000000001_h_f_l_0?wid=1000&hei=1000&fit=constrain,0&fmt=jpeg' : null,
+      read
+        ? 'https://boulanger.scene7.com/is/image/Boulanger/0000000000001_h_f_l_0?wid=1000&hei=1000&fit=constrain,0&fmt=jpeg'
+        : null,
     );
   });
 
   it('keeps an unreadable order, with absent fields', () => {
-    const page = oneOrder((order) => order.querySelectorAll('.orderHeader, .productInfo').forEach((el) => el.remove()));
+    const page = oneOrder((order) =>
+      order.querySelectorAll('.orderHeader, .productInfo').forEach((el) => el.remove()),
+    );
     const found = boulanger.extract(page, url);
-    expect(summary(found)).toEqual({ number: null, date: null, total: null, products: [[null, null, null, 1]] });
+    expect(summary(found)).toEqual({
+      number: null,
+      date: null,
+      total: null,
+      products: [[null, null, null, 1]],
+    });
   });
 });

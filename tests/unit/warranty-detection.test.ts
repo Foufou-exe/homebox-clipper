@@ -16,11 +16,18 @@ const first = (name: string) => extract(name).products[0]!;
 
 describe('page warranty on a fictional merchant (011, Q-U8, US2, FR-004, FR-011, principle VII)', () => {
   it('"Garantie 3 ans": 36 months, the label read', () => {
-    expect(first('warranty-3y.html').pageWarranty?.value).toEqual({ months: 36, lifetime: false, label: 'Garantie 3 ans' });
+    expect(first('warranty-3y.html').pageWarranty?.value).toEqual({
+      months: 36,
+      lifetime: false,
+      label: 'Garantie 3 ans',
+    });
   });
 
   it('"Garantie à vie": lifetime', () => {
-    expect(first('warranty-lifetime.html').pageWarranty?.value).toMatchObject({ months: null, lifetime: true });
+    expect(first('warranty-lifetime.html').pageWarranty?.value).toMatchObject({
+      months: null,
+      lifetime: true,
+    });
   });
 
   it('"Garantie 2 ans" + "Extension de garantie 3 ans": 60 months, the label mentions the extension', () => {
@@ -36,7 +43,10 @@ describe('page warranty on a fictional merchant (011, Q-U8, US2, FR-004, FR-011,
   });
 
   it('"Garantie 15 ans" (out of bounds): unparsable', () => {
-    expect(first('warranty-out-of-bounds.html').pageWarranty).toEqual({ value: null, reason: 'unparsable' });
+    expect(first('warranty-out-of-bounds.html').pageWarranty).toEqual({
+      value: null,
+      reason: 'unparsable',
+    });
   });
 
   it('"Satisfait ou remboursé 30 jours": not found', () => {
@@ -87,7 +97,11 @@ describe('page warranty through the proposal (011, US2-1 to US2-4, US3-3)', () =
   });
 
   it('US2-2: lifetime, no date', () => {
-    expect(draftOf('warranty-lifetime.html').warranty).toMatchObject({ origin: 'page', lifetime: true, expires: null });
+    expect(draftOf('warranty-lifetime.html').warranty).toMatchObject({
+      origin: 'page',
+      lifetime: true,
+      expires: null,
+    });
   });
 
   it('US2-3: extension, 5 years, the detail mentions the extension', () => {
@@ -112,7 +126,9 @@ describe('page warranty through the proposal (011, US2-1 to US2-4, US3-3)', () =
   });
 
   it('US3-3: the page warranty is proposed even when the setting is off', () => {
-    expect(draftOf('warranty-3y.html', { settings: { v: 1, enabled: false, years: null } }).warranty).toMatchObject({
+    expect(
+      draftOf('warranty-3y.html', { settings: { v: 1, enabled: false, years: null } }).warranty,
+    ).toMatchObject({
       origin: 'page',
       durationMonths: 36,
     });
@@ -123,11 +139,20 @@ describe('page warranty through the proposal (011, US2-1 to US2-4, US3-3)', () =
     const [withPage, other] = purchase.products;
     const store = MERCHANT_CATALOG.find((e) => e.id === 'amazon.fr')!;
     expect(isStoreSeller(withPage!.seller?.value ?? null, store.ownSellers)).toBe(false);
-    expect(proposalFor(purchase, withPage!).warranty).toMatchObject({ origin: 'page', durationMonths: 36 });
-    expect(proposalFor(purchase, other!).warranty).toMatchObject({ origin: 'page', durationMonths: 24 });
+    expect(proposalFor(purchase, withPage!).warranty).toMatchObject({
+      origin: 'page',
+      durationMonths: 36,
+    });
+    expect(proposalFor(purchase, other!).warranty).toMatchObject({
+      origin: 'page',
+      durationMonths: 24,
+    });
   });
 
   it('page without a warranty: the legal default', () => {
-    expect(draftOf('warranty-none.html').warranty).toMatchObject({ origin: 'legal', durationMonths: 24 });
+    expect(draftOf('warranty-none.html').warranty).toMatchObject({
+      origin: 'legal',
+      durationMonths: 24,
+    });
   });
 });

@@ -118,7 +118,9 @@ describe('photo-fetch: content refused (FR-006)', () => {
 
 describe('photo-fetch : taille (R7)', () => {
   it('excessive Content-Length → PHOTO_TOO_LARGE without reading the body', async () => {
-    const f = fakeFetch(() => image(JPEG, 'image/jpeg', { 'Content-Length': String(MAX_IMAGE_BYTES + 1) }));
+    const f = fakeFetch(() =>
+      image(JPEG, 'image/jpeg', { 'Content-Length': String(MAX_IMAGE_BYTES + 1) }),
+    );
     expect(await fetchPhoto(photo(), f.fetch)).toEqual({ ok: false, error: 'PHOTO_TOO_LARGE' });
   });
 
@@ -137,7 +139,9 @@ describe('photo-fetch : taille (R7)', () => {
         cancelled = true;
       },
     });
-    const f = fakeFetch(() => new Response(body, { status: 200, headers: { 'Content-Type': 'image/jpeg' } }));
+    const f = fakeFetch(
+      () => new Response(body, { status: 200, headers: { 'Content-Type': 'image/jpeg' } }),
+    );
     expect(await fetchPhoto(photo(), f.fetch)).toEqual({ ok: false, error: 'PHOTO_TOO_LARGE' });
     expect(pulled).toBeLessThan(50);
     expect(cancelled).toBe(true);
@@ -166,7 +170,10 @@ describe('photo-fetch: success, type and name set by the signature', () => {
   it('a misleading Content-Type does not change the type: the signature is authoritative', async () => {
     const f = fakeFetch(() => image(PNG, 'image/jpeg'));
     const res = await fetchPhoto(photo(), f.fetch);
-    expect(res.ok && res.value).toMatchObject({ mimeType: 'image/png', filename: 'photo-produit.png' });
+    expect(res.ok && res.value).toMatchObject({
+      mimeType: 'image/png',
+      filename: 'photo-produit.png',
+    });
   });
 });
 
@@ -177,9 +184,12 @@ describe('photo-fetch: logs and key isolation (FR-023, FR-026)', () => {
     );
     await fetchPhoto(photo(), fakeFetch(() => image(JPEG)).fetch);
     await fetchPhoto(photo(), fakeFetch(() => new Response('x', { status: 404 })).fetch);
-    await fetchPhoto(photo(), fakeFetch(() => {
-      throw new TypeError('x');
-    }).fetch);
+    await fetchPhoto(
+      photo(),
+      fakeFetch(() => {
+        throw new TypeError('x');
+      }).fetch,
+    );
     const output = JSON.stringify(spies.flatMap((s) => s.mock.calls));
     expect(output).not.toContain('media-amazon');
     expect(output).not.toContain('test-1');
@@ -188,7 +198,10 @@ describe('photo-fetch: logs and key isolation (FR-023, FR-026)', () => {
   it('the module imports neither the HomeBox client nor the key vault', async () => {
     const { readFileSync } = await import('node:fs');
     const { resolve } = await import('node:path');
-    const source = readFileSync(resolve(__dirname, '../../src/background/import/photo-fetch.ts'), 'utf8');
+    const source = readFileSync(
+      resolve(__dirname, '../../src/background/import/photo-fetch.ts'),
+      'utf8',
+    );
     expect(source).not.toMatch(/homebox\/client|key-vault|config-store|apiKey|Authorization/i);
   });
 });
@@ -211,15 +224,21 @@ describe('photo-fetch: the 8 Amazon stores (006, FR-009, FR-017, Q-U16)', () => 
     expect(f.calls.map((c) => c.url)).toEqual([URL_OK]);
   });
 
-  it.each(STORES)('%s: another Amazon image host → PHOTO_UNAVAILABLE without a request', async (merchantId) => {
-    const f = fakeFetch(() => image(JPEG));
-    for (const url of [
-      'https://images-eu.ssl-images-amazon.com/images/I/test-1.jpg',
-      'https://images-na.ssl-images-amazon.com/images/I/test-1.jpg',
-      'https://www.amazon.de/images/I/test-1.jpg',
-    ]) {
-      expect(await fetchPhoto(photo({ merchantId, url }), f.fetch)).toEqual({ ok: false, error: 'PHOTO_UNAVAILABLE' });
-    }
-    expect(f.calls).toHaveLength(0);
-  });
+  it.each(STORES)(
+    '%s: another Amazon image host → PHOTO_UNAVAILABLE without a request',
+    async (merchantId) => {
+      const f = fakeFetch(() => image(JPEG));
+      for (const url of [
+        'https://images-eu.ssl-images-amazon.com/images/I/test-1.jpg',
+        'https://images-na.ssl-images-amazon.com/images/I/test-1.jpg',
+        'https://www.amazon.de/images/I/test-1.jpg',
+      ]) {
+        expect(await fetchPhoto(photo({ merchantId, url }), f.fetch)).toEqual({
+          ok: false,
+          error: 'PHOTO_UNAVAILABLE',
+        });
+      }
+      expect(f.calls).toHaveLength(0);
+    },
+  );
 });

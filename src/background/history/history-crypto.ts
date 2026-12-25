@@ -52,7 +52,15 @@ export async function seal(
 }
 
 const STATUSES = new Set<string>(['running', 'complete', 'partial', 'failed']);
-const MISSING = new Set<string>(['details', 'invoice', 'manual', 'warranty', 'deliveryNote', 'documents', 'photo']);
+const MISSING = new Set<string>([
+  'details',
+  'invoice',
+  'manual',
+  'warranty',
+  'deliveryNote',
+  'documents',
+  'photo',
+]);
 const KEYS = new Set([
   'v',
   'id',

@@ -16,11 +16,28 @@ test on (a "fixture"). Prerequisite: the project is [set up](/homebox-clipper/co
 | `bun run test:build` | Checks the production manifest (permissions, CSP); run **after** `bun run build`. |
 | `bun run typecheck` | Types (`vue-tsc --noEmit`). |
 | `bun run lint` | ESLint. |
+| `bun run lint:ox` | Oxlint. |
+| `bun run format:check` | Formatting (Oxfmt); `bun run format` fixes it. |
+| `bun run knip` | Unused code, files and dependencies. |
 | `bun run check:config` | Repository settings: JSON(C), YAML, Bun version, issue templates and labels, `en`/`fr` catalog parity. |
-| `bun run ci` | Everything, in order: check:config, typecheck, lint, test, build, test:build. |
+| `bun run ci` | Everything, in order: check:config, typecheck, lint, lint:ox, format:check, knip, test, build, test:build. |
 
 GitHub CI runs the same checks on pull requests and on `main`; run **`bun run ci` locally before every push** to catch errors early. An
 optional `pre-push` hook can run it automatically (`bun run setup` offers it).
+
+### What each tool catches
+
+| Tool | What it catches |
+|------|-----------------|
+| TypeScript (strict mode) | Type errors, forgotten empty values |
+| Oxlint | Code that is too long or too complex, `any`, forbidden imports between folders (for example the interface reading the storage or calling HomeBox directly) |
+| Oxfmt | Badly formatted code |
+| Knip | Unused code, files and dependencies |
+
+ESLint stays for the other rules and the Vue templates, and Prettier still formats on save. The
+limits and the import boundaries are in `.oxlintrc.json`. If `format:check` fails, run `bun run format`.
+Where Prettier and Oxfmt wrap the same code differently (mostly long union types), put
+`// prettier-ignore` above the declaration: both respect it.
 
 ## Layout of `tests/`
 

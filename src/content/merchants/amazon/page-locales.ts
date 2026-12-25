@@ -157,7 +157,11 @@ export const PAGE_LOCALES: Readonly<Record<PageLanguage, PageLocale>> = {
     // Spec 027, to confirm on a real page (research R3).
     productDetailLabels: {
       manufacturer: ['Fabricante'],
-      modelNumber: ['Número de modelo del producto', 'Número de modelo', 'Referencia del fabricante'],
+      modelNumber: [
+        'Número de modelo del producto',
+        'Número de modelo',
+        'Referencia del fabricante',
+      ],
     },
   },
   it: {
@@ -295,7 +299,29 @@ export const SHORT_ORDER_LABELS = {
   total: String.raw`montant(?=\s?:)`,
   /** Before « N° », in the same element: the number of an invoice, a company, a customer, a parcel, a case… */
   notAnOrder: [
-    'facture', 'siret', 'siren', 'rcs', 'tva', 'client', 'suivi', 'colis', 'tél', 'tel', 'téléphone', 'telephone', 'fax',
-    'article', 'réf', 'ref', 'référence', 'reference', 'série', 'serie', 'livraison', 'devis', 'contrat', 'dossier',
+    'facture',
+    'siret',
+    'siren',
+    'rcs',
+    'tva',
+    'client',
+    'suivi',
+    'colis',
+    'tél',
+    'tel',
+    'téléphone',
+    'telephone',
+    'fax',
+    'article',
+    'réf',
+    'ref',
+    'référence',
+    'reference',
+    'série',
+    'serie',
+    'livraison',
+    'devis',
+    'contrat',
+    'dossier',
   ],
 } as const;

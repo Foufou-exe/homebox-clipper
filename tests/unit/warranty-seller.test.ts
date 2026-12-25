@@ -68,7 +68,10 @@ describe('seller read per row, in every page language (011, R5, V-7)', () => {
     const window = new Window({ url });
     const html = fixtureHtml(file, dir);
     window.document.write(replaceBy === null ? html : html.replaceAll('Vendeur Fictif', replaceBy));
-    const purchase = createAmazonExtractor(store).extract(window.document as unknown as Document, new URL(url));
+    const purchase = createAmazonExtractor(store).extract(
+      window.document as unknown as Document,
+      new URL(url),
+    );
     return { store, purchase };
   };
 
@@ -81,16 +84,19 @@ describe('seller read per row, in every page language (011, R5, V-7)', () => {
     ['amazon-com-be', 'amazon.com.be'],
     ['amazon-co-uk', 'amazon.co.uk'],
     ['amazon-com', 'amazon.com'],
-  ])('%s: the same proper name "Amazon" is read and recognized; "Vendeur Fictif" is not', (dir, id) => {
-    const { store, purchase } = extract(dir, 'reconstructed-order-single.html', id, 'Amazon');
-    const [product] = purchase.products;
-    expect(product?.seller?.value).toBe('Amazon');
-    expect(isStoreSeller(product?.seller?.value ?? null, store.ownSellers)).toBe(true);
+  ])(
+    '%s: the same proper name "Amazon" is read and recognized; "Vendeur Fictif" is not',
+    (dir, id) => {
+      const { store, purchase } = extract(dir, 'reconstructed-order-single.html', id, 'Amazon');
+      const [product] = purchase.products;
+      expect(product?.seller?.value).toBe('Amazon');
+      expect(isStoreSeller(product?.seller?.value ?? null, store.ownSellers)).toBe(true);
 
-    const { purchase: other } = extract(dir, 'reconstructed-order-single.html', id, null);
-    expect(other.products[0]?.seller?.value).toBe('Vendeur Fictif');
-    expect(isStoreSeller(other.products[0]?.seller?.value ?? null, store.ownSellers)).toBe(false);
-  });
+      const { purchase: other } = extract(dir, 'reconstructed-order-single.html', id, null);
+      expect(other.products[0]?.seller?.value).toBe('Vendeur Fictif');
+      expect(isStoreSeller(other.products[0]?.seller?.value ?? null, store.ownSellers)).toBe(false);
+    },
+  );
 
   it('amazon-fr order-multi-item: sold by Amazon EU S.à r.l. is the store itself', () => {
     const { store, purchase } = extract('amazon-fr', 'order-multi-item.html', 'amazon.fr', null);

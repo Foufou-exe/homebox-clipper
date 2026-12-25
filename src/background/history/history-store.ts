@@ -25,7 +25,8 @@ const keyOf = (id: string) => `${HISTORY_PREFIX}${id}`;
 
 /** Instance id of a stored envelope (`inst`), if any. */
 function instOf(raw: unknown): string | undefined {
-  const inst = typeof raw === 'object' && raw !== null ? (raw as { inst?: unknown }).inst : undefined;
+  const inst =
+    typeof raw === 'object' && raw !== null ? (raw as { inst?: unknown }).inst : undefined;
   return typeof inst === 'string' && inst !== '' ? inst : undefined;
 }
 
@@ -75,7 +76,10 @@ export function createHistoryStore(
   }
 
   /** Reads the existing entry: `null` if absent, unreadable or of a later version (never modified). */
-  async function readEntry(id: string, key: HistoryKey): Promise<{ entry: ImportHistoryEntry; inst?: string } | null> {
+  async function readEntry(
+    id: string,
+    key: HistoryKey,
+  ): Promise<{ entry: ImportHistoryEntry; inst?: string } | null> {
     const raw = (await local().get(keyOf(id)))[keyOf(id)];
     if (raw === undefined) return null;
     const entry = await open(raw, key, id);
@@ -118,7 +122,9 @@ export function createHistoryStore(
     }
     const removed = new Set(prune(opened, clock()));
     if (removed.size) await local().remove([...removed].map(keyOf));
-    return opened.flatMap((o) => (o.entry && !removed.has(o.id) ? [{ entry: o.entry, inst: o.inst }] : []));
+    return opened.flatMap((o) =>
+      o.entry && !removed.has(o.id) ? [{ entry: o.entry, inst: o.inst }] : [],
+    );
   }
 
   const store = {
@@ -128,7 +134,11 @@ export function createHistoryStore(
     start(key: HistoryKey, p: PendingImport, instance: string, instanceId?: string): Promise<void> {
       return enqueue(async () => {
         if (!(await isEnabled())) return;
-        await write(toEntry(p, { importedAt: new Date(clock()).toISOString(), instance }), key, instanceId);
+        await write(
+          toEntry(p, { importedAt: new Date(clock()).toISOString(), instance }),
+          key,
+          instanceId,
+        );
         await maintain(key, false);
       });
     },
@@ -152,7 +162,8 @@ export function createHistoryStore(
       return enqueue(async () => {
         if (!(await isEnabled())) return;
         const existing = await readEntry(p.id, key);
-        if (existing?.entry.status === 'running') await write(reconcileEntry(existing.entry), key, existing.inst);
+        if (existing?.entry.status === 'running')
+          await write(reconcileEntry(existing.entry), key, existing.inst);
       });
     },
 
@@ -160,7 +171,10 @@ export function createHistoryStore(
      * Spec 016 (R5): sets `inst` on every envelope without one whose recorded address equals the address of an
      * instance; others stay without `inst`. Idempotent. Only `inst` changes: the ciphertext is kept as is.
      */
-    attach(key: HistoryKey, instances: ReadonlyArray<{ id: string; baseUrl: string }>): Promise<void> {
+    attach(
+      key: HistoryKey,
+      instances: ReadonlyArray<{ id: string; baseUrl: string }>,
+    ): Promise<void> {
       return enqueue(async () => {
         const { all, keys } = await historyKeys();
         const updates: Record<string, unknown> = {};
@@ -238,8 +252,6 @@ export function createHistoryStore(
   };
   return store;
 }
-
-export type HistoryStore = ReturnType<typeof createHistoryStore>;
 
 export const historyStore = createHistoryStore({
   isActive: (id) => activeImports.has(id),

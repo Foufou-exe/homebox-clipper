@@ -100,7 +100,8 @@ export function proposeTags(input: {
   if (input.settings.merchantTag && input.merchantTagName) add(input.merchantTagName, 'merchant');
   const productName = input.productName;
   if (productName) {
-    for (const rule of input.settings.rules) if (ruleMatches(rule, productName)) add(rule.tag, 'rule');
+    for (const rule of input.settings.rules)
+      if (ruleMatches(rule, productName)) add(rule.tag, 'rule');
   }
   return out;
 }

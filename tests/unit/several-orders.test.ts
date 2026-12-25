@@ -24,13 +24,20 @@ vi.mock('@/platform', async (importOriginal) => {
 });
 
 const fr = loadCatalog('fr');
-const load = () => loadFixture('orders.html', 'https://boutique.example.com/achats?annee=2026', 'several-orders-test');
+const load = () =>
+  loadFixture(
+    'orders.html',
+    'https://boutique.example.com/achats?annee=2026',
+    'several-orders-test',
+  );
 const noFetch = vi.fn() as unknown as typeof fetch;
 
 async function detected(keep = 3): Promise<Awaited<ReturnType<typeof detect>>> {
   const { doc, url } = load();
   [...doc.querySelectorAll('.order')].slice(keep).forEach((el) => el.remove());
-  vi.mocked(sendToTab).mockResolvedValue(ok(await extractPage(SEVERAL_ORDERS_MERCHANT, doc, url, noFetch)) as never);
+  vi.mocked(sendToTab).mockResolvedValue(
+    ok(await extractPage(SEVERAL_ORDERS_MERCHANT, doc, url, noFetch)) as never,
+  );
   return detect(1);
 }
 async function orders(): Promise<DetectedOrder[]> {
@@ -42,7 +49,10 @@ async function orders(): Promise<DetectedOrder[]> {
 describe('detection of a page with several orders', () => {
   it('every order keeps its own number, date, products and documents; an unreadable one is not dropped', async () => {
     const seen = (await orders()).map(({ purchase: p }) => [
-      p.orderNumber.value, p.orderDate.value, p.products.map((x) => x.name.value), p.documents.map((d) => d.label),
+      p.orderNumber.value,
+      p.orderDate.value,
+      p.products.map((x) => x.name.value),
+      p.documents.map((d) => d.label),
     ]);
     expect(seen).toEqual([
       ['CMD-000001', '2026-11-02', ['Lampe Exemple', 'Tapis Exemple'], ['facture-CMD-000001.pdf']],
@@ -53,12 +63,19 @@ describe('detection of a page with several orders', () => {
   });
 
   it('the warnings are those of each order', async () => {
-    expect((await orders()).map((o) => o.warnings)).toEqual([[], ['INVOICE_MISSING'], ['PRODUCT_NOT_FOUND', 'INVOICE_MISSING']]);
+    expect((await orders()).map((o) => o.warnings)).toEqual([
+      [],
+      ['INVOICE_MISSING'],
+      ['PRODUCT_NOT_FOUND', 'INVOICE_MISSING'],
+    ]);
   });
 
   it('a single order gives the usual result, without a list', async () => {
     const res = await detected(1);
-    expect(res).toMatchObject({ ok: true, value: { purchase: { orderNumber: { value: 'CMD-000001' } }, warnings: [] } });
+    expect(res).toMatchObject({
+      ok: true,
+      value: { purchase: { orderNumber: { value: 'CMD-000001' } }, warnings: [] },
+    });
     expect(res.ok && 'orders' in res.value).toBe(false);
   });
 
@@ -75,21 +92,38 @@ describe('detection of a page with several orders', () => {
 });
 
 const instance = (id: string, name: string) => ({
-  id, name, baseUrl: `https://${id}.example.com`, maskedKey: 'hb_••••xxxx', lastCheck: null, keyState: 'ready' as const,
+  id,
+  name,
+  baseUrl: `https://${id}.example.com`,
+  maskedKey: 'hb_••••xxxx',
+  lastCheck: null,
+  keyState: 'ready' as const,
 });
-const config: ConfigView = { configured: true, instances: [instance('inst-a', 'Maison'), instance('inst-b', 'Bureau')], defaultInstanceId: 'inst-a' };
+const config: ConfigView = {
+  configured: true,
+  instances: [instance('inst-a', 'Maison'), instance('inst-b', 'Bureau')],
+  defaultInstanceId: 'inst-a',
+};
 
 async function open(result?: unknown) {
   const reply = result ?? (await detected());
   vi.mocked(send).mockReset();
   vi.mocked(send).mockImplementation(((msg: { type: string }) => {
     switch (msg.type) {
-      case 'detect/run': return Promise.resolve(reply);
-      case 'duplicate/check': return Promise.resolve(ok({ matches: [], similar: [], moreSimilar: false, incomplete: false }));
-      case 'tag/list': return Promise.resolve(ok({ tags: [] }));
-      case 'location/list': return Promise.resolve(ok({ locations: [], lastUsedId: null }));
-      case 'template/list': return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' }));
-      default: return Promise.resolve(ok(undefined));
+      case 'detect/run':
+        return Promise.resolve(reply);
+      case 'duplicate/check':
+        return Promise.resolve(
+          ok({ matches: [], similar: [], moreSimilar: false, incomplete: false }),
+        );
+      case 'tag/list':
+        return Promise.resolve(ok({ tags: [] }));
+      case 'location/list':
+        return Promise.resolve(ok({ locations: [], lastUsedId: null }));
+      case 'template/list':
+        return Promise.resolve(ok({ templates: [], defaultTemplate: null, defaultState: 'none' }));
+      default:
+        return Promise.resolve(ok(undefined));
     }
   }) as never);
   const w = mount(OrderFlow, { props: { tabId: 1, config }, attachTo: document.body });
@@ -98,23 +132,39 @@ async function open(result?: unknown) {
 }
 type Flow = Awaited<ReturnType<typeof open>>;
 const choices = (w: Flow) => w.findAll('.orders button');
-const pick = async (w: Flow, i: number) => { await choices(w)[i]!.trigger('click'); await flushPromises(); };
-const back = async (w: Flow) => { await w.get('button.back').trigger('click'); await flushPromises(); };
+const pick = async (w: Flow, i: number) => {
+  await choices(w)[i]!.trigger('click');
+  await flushPromises();
+};
+const back = async (w: Flow) => {
+  await w.get('button.back').trigger('click');
+  await flushPromises();
+};
 const values = (w: Flow) => w.findAll('input').map((i) => (i.element as HTMLInputElement).value);
 const add = async (w: Flow) => {
   await w.get('.footer button.primary').trigger('click');
   await flushPromises();
   const dialog = w.find('[role="alertdialog"] button.primary');
-  if (dialog.exists()) { await dialog.trigger('click'); await flushPromises(); }
-  return (w.emitted('submit')?.at(-1)?.[0] ?? null) as { instanceId: string; drafts: ImportDraft[] } | null;
+  if (dialog.exists()) {
+    await dialog.trigger('click');
+    await flushPromises();
+  }
+  return (w.emitted('submit')?.at(-1)?.[0] ?? null) as {
+    instanceId: string;
+    drafts: ImportDraft[];
+  } | null;
 };
 
 describe('choice of the order in the popup', () => {
-  afterEach(() => { document.body.innerHTML = ''; });
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
 
   it('lists the orders first; no summary and no import button before a choice', async () => {
     const w = await open();
-    expect(choices(w).map((b) => b.findAll('strong, span').map((e) => e.text().replace(/\s/g, ' ')))).toEqual([
+    expect(
+      choices(w).map((b) => b.findAll('strong, span').map((e) => e.text().replace(/\s/g, ' '))),
+    ).toEqual([
       ['Commande CMD-000001', '02/11/2026 · 30,00 €', 'Lampe Exemple (autres produits : 1)'],
       ['Commande CMD-000002', '05/11/2026 · 45,50 €', 'Chaise Exemple'],
       [fr['orders.noNumber'], fr['orders.unreadable']],
@@ -135,7 +185,14 @@ describe('choice of the order in the popup', () => {
     await pick(w, 0);
     expect(document.activeElement).toBe(w.get('button.back').element);
     const sent = await add(w);
-    expect(sent?.drafts.map((d) => [d.name, d.orderNumber, d.purchaseDate, d.documents.map((x) => x.label)])).toEqual([
+    expect(
+      sent?.drafts.map((d) => [
+        d.name,
+        d.orderNumber,
+        d.purchaseDate,
+        d.documents.map((x) => x.label),
+      ]),
+    ).toEqual([
       ['Lampe Exemple', 'CMD-000001', '2026-11-02', ['facture-CMD-000001.pdf']],
       ['Tapis Exemple', 'CMD-000001', '2026-11-02', ['facture-CMD-000001.pdf']],
     ]);
@@ -149,7 +206,9 @@ describe('choice of the order in the popup', () => {
     expect(document.activeElement).toBe(choices(w)[0]!.element);
     await pick(w, 1);
     const sent = await add(w);
-    expect(sent?.drafts.map((d) => [d.name, d.orderNumber, d.purchasePrice, d.documents])).toEqual([['Chaise Exemple', 'CMD-000002', 45.5, []]]);
+    expect(sent?.drafts.map((d) => [d.name, d.orderNumber, d.purchasePrice, d.documents])).toEqual([
+      ['Chaise Exemple', 'CMD-000002', 45.5, []],
+    ]);
   });
 
   it('back, then the same order: the edits are forgotten, document type included', async () => {
@@ -164,7 +223,9 @@ describe('choice of the order in the popup', () => {
   it('the HomeBox instance chosen for an order is kept for the next one', async () => {
     const w = await open();
     await pick(w, 0);
-    const picker = w.findAll('select').find((s) => s.findAll('option').some((o) => o.element.value === 'inst-b'))!;
+    const picker = w
+      .findAll('select')
+      .find((s) => s.findAll('option').some((o) => o.element.value === 'inst-b'))!;
     await picker.setValue('inst-b');
     await flushPromises();
     await back(w);

@@ -22,12 +22,18 @@ describe('lock-policy: parseLockSettings (Q-U1, FR-010)', () => {
     expect(parseLockSettings(raw)).toEqual({ v: 1, policy: 'browser-close' });
   });
 
-  it.each(['browser-close', 'idle-15m', 'idle-1h', 'idle-4h', 'every-open'] as const)('keeps %s', (policy) => {
-    expect(parseLockSettings({ v: 1, policy })).toEqual({ v: 1, policy });
-  });
+  it.each(['browser-close', 'idle-15m', 'idle-1h', 'idle-4h', 'every-open'] as const)(
+    'keeps %s',
+    (policy) => {
+      expect(parseLockSettings({ v: 1, policy })).toEqual({ v: 1, policy });
+    },
+  );
 
   it('does not copy an unknown field', () => {
-    expect(parseLockSettings({ v: 1, policy: 'idle-1h', extra: 'x' })).toEqual({ v: 1, policy: 'idle-1h' });
+    expect(parseLockSettings({ v: 1, policy: 'idle-1h', extra: 'x' })).toEqual({
+      v: 1,
+      policy: 'idle-1h',
+    });
   });
 
   it('returns a fresh default object (the constant is never shared)', () => {
@@ -39,7 +45,13 @@ describe('lock-policy: parseLockSettings (Q-U1, FR-010)', () => {
 
 describe('lock-policy: LOCK_POLICIES and isLockPolicy (Q-U1, FR-001, FR-002)', () => {
   it('exactly five choices, in display order, without "never"', () => {
-    expect([...LOCK_POLICIES]).toEqual(['browser-close', 'idle-15m', 'idle-1h', 'idle-4h', 'every-open']);
+    expect([...LOCK_POLICIES]).toEqual([
+      'browser-close',
+      'idle-15m',
+      'idle-1h',
+      'idle-4h',
+      'every-open',
+    ]);
     expect(LOCK_POLICIES.join(' ')).not.toMatch(/never|jamais/);
   });
 
@@ -71,11 +83,14 @@ describe('lock-policy: idleLimitMs', () => {
 describe('lock-policy: isIdleExpired (Q-U2, fail closed)', () => {
   const now = 1_800_000_000_000;
 
-  it.each(['browser-close', 'every-open'] as const)('%s never expires, even with an invalid timestamp', (policy) => {
-    for (const at of [undefined, NaN, -1, 'x', now - 10 * 3_600_000, now + 3_600_000]) {
-      expect(isIdleExpired(policy, at, now)).toBe(false);
-    }
-  });
+  it.each(['browser-close', 'every-open'] as const)(
+    '%s never expires, even with an invalid timestamp',
+    (policy) => {
+      for (const at of [undefined, NaN, -1, 'x', now - 10 * 3_600_000, now + 3_600_000]) {
+        expect(isIdleExpired(policy, at, now)).toBe(false);
+      }
+    },
+  );
 
   const durations: [LockPolicy, number][] = [
     ['idle-15m', 900_000],

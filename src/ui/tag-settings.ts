@@ -1,5 +1,12 @@
 import { browser } from '@/platform';
-import { DEFAULT_TAG_SETTINGS, normalizeTagName, ruleTextError, tagNameError, type TagRule, type TagSettings } from '@/shared/tags';
+import {
+  DEFAULT_TAG_SETTINGS,
+  normalizeTagName,
+  ruleTextError,
+  tagNameError,
+  type TagRule,
+  type TagSettings,
+} from '@/shared/tags';
 
 /**
  * Automatic-tag setting (spec 014, R6): `storage.local`, key `tagSettings`, in clear (preferences, no secret).
@@ -14,7 +21,13 @@ const defaults = (): TagSettings => ({ ...DEFAULT_TAG_SETTINGS, rules: [] });
 function parseRule(raw: unknown): TagRule | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const { id, contains, tag } = raw as Record<string, unknown>;
-  if (typeof id !== 'string' || id === '' || typeof contains !== 'string' || typeof tag !== 'string') return null;
+  if (
+    typeof id !== 'string' ||
+    id === '' ||
+    typeof contains !== 'string' ||
+    typeof tag !== 'string'
+  )
+    return null;
   if (ruleTextError(contains) !== null || tagNameError(tag) !== null) return null;
   return { id, contains: normalizeTagName(contains), tag: normalizeTagName(tag) };
 }

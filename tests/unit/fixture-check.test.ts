@@ -19,41 +19,122 @@ const b64 = ['Zm9vYmFy', 'QmF6MTIz', 'NDU2Nzg5', 'MEFiQ2Rl'].join('');
 const POSITIVE: [string, string[]][] = [
   ['CHK-EMAIL', [`jane${at}gmail.com`, `a.b+c${at}mail.fr`, `<p>X${at}corp.co.uk</p>`]],
   ['CHK-PHONE', ['+33 6 12 34 56 78', '06 12 34 56 78', '(415) 555-2671', '+44 20 7946 0958']],
-  ['CHK-IBAN', ['FR76 3000 6000 0112 3456 7890 189', 'DE89 3704 0044 0532 0130 00', 'GB82WEST12345698765432']],
-  ['CHK-CARD', ['4111 1111 1111 1111', '5500-0000-0000-0004', '3782 822463 10005', 'se terminant par 4242', 'ending in 1234', 'endet auf 9876']],
+  [
+    'CHK-IBAN',
+    ['FR76 3000 6000 0112 3456 7890 189', 'DE89 3704 0044 0532 0130 00', 'GB82WEST12345698765432'],
+  ],
+  [
+    'CHK-CARD',
+    [
+      '4111 1111 1111 1111',
+      '5500-0000-0000-0004',
+      '3782 822463 10005',
+      'se terminant par 4242',
+      'ending in 1234',
+      'endet auf 9876',
+    ],
+  ],
   ['CHK-ORDERNO', ['123-4567890-1234567', '12345678', '305-1234567-7654321', 'n° 9876543210']],
   ['CHK-POSTAL', ['75011 Paris', 'Springfield, CA 90210', '1011 AB', 'SW1A 1AA']],
   ['CHK-TOKEN', [hex32, 'eyJhbGciOiJI.eyJzdWIiOiIx', '123e4567-e89b-12d3-a456-426614174000', b64]],
-  ['CHK-COOKIE', ['Set-Cookie: abc', 'csrf-token=xyz123', 'session-id=123', 'Authorization: Bearer abcdefghijkl']],
+  [
+    'CHK-COOKIE',
+    [
+      'Set-Cookie: abc',
+      'csrf-token=xyz123',
+      'session-id=123',
+      'Authorization: Bearer abcdefghijkl',
+    ],
+  ],
   ['CHK-SIGURL', ['/a?X-Amz-Signature=abc', '/a?x=1&token=abc', '/a?key=1', '/a?x=1&amp;sig=zz']],
   ['CHK-IP', ['10.1.2.3', '8.8.8.8', '2a01:4f8::1', 'ip 172.16.254.1']],
-  ['CHK-ELEMENT', ['<script>x</script>', '<iframe src="#"></iframe>', '<div onclick="x">a</div>', '<input value="abc">', '<div style="background:url(x)">a</div>', '<meta name="a" content="b">', '<form action="https://x.test/y"></form>']],
-  ['CHK-HOST', ['<a href="https://evil.test.com/x">a</a>', '<img src="//cdn.other.net/x.png">', '<a href="http://shop.fr:8080/a">a</a>']],
+  [
+    'CHK-ELEMENT',
+    [
+      '<script>x</script>',
+      '<iframe src="#"></iframe>',
+      '<div onclick="x">a</div>',
+      '<input value="abc">',
+      '<div style="background:url(x)">a</div>',
+      '<meta name="a" content="b">',
+      '<form action="https://x.test/y"></form>',
+    ],
+  ],
+  [
+    'CHK-HOST',
+    [
+      '<a href="https://evil.test.com/x">a</a>',
+      '<img src="//cdn.other.net/x.png">',
+      '<a href="http://shop.fr:8080/a">a</a>',
+    ],
+  ],
 ];
 
 const NEGATIVE: [string, string[]][] = [
-  ['CHK-EMAIL', [`x${at}example.com`, `x${at}mail.example.org`, `see ${at}mention`, `x${at}localhost`]],
+  [
+    'CHK-EMAIL',
+    [`x${at}example.com`, `x${at}mail.example.org`, `see ${at}mention`, `x${at}localhost`],
+  ],
   ['CHK-PHONE', ['+00 0 00 00 00 00', '000 000 0000', '2024-03-15 10:30', 'version 12 34']],
   ['CHK-IBAN', ['FR00 0000 0000 0000 0000 0000 000', 'AB12 CDEF', 'DE89 3704 0044 0532 0130 01']],
-  ['CHK-CARD', ['0000 0000 0000 0000', '4111 1111 1111 1112', 'ending in 0000', 'Commande 999-0000000-0000001']],
+  [
+    'CHK-CARD',
+    [
+      '0000 0000 0000 0000',
+      '4111 1111 1111 1112',
+      'ending in 0000',
+      'Commande 999-0000000-0000001',
+    ],
+  ],
   ['CHK-ORDERNO', ['999-0000000-0000001', '00000000', 'B00FAKE001', '1234567']],
   ['CHK-POSTAL', ['00000 Ville Fictive', 'version 12', '0000 AA', 'Texte fictif']],
-  ['CHK-TOKEN', ['00000000-0000-0000-0000-000000000001', `<p class="${b64}">a</p>`, 'productDetails_techSpec_section_1', '0'.repeat(40)]],
+  [
+    'CHK-TOKEN',
+    [
+      '00000000-0000-0000-0000-000000000001',
+      `<p class="${b64}">a</p>`,
+      'productDetails_techSpec_section_1',
+      '0'.repeat(40),
+    ],
+  ],
   ['CHK-COOKIE', ['Cookie', 'nonce', 'Mes cookies', 'session expirée']],
   ['CHK-SIGURL', ['/p?ref=x', '/documents/a.pdf', '<a href="#">a</a>', '/a?tokenizer=1']],
   ['CHK-IP', ['192.0.2.10', '198.51.100.7', '2001:db8::1', 'v1.2.3', '12:30:45', '999.1.1.1']],
-  ['CHK-ELEMENT', ['<meta charset="utf-8">', '<input type="submit" value="OK">', '<div class="a">a</div>', '<form action="/x"></form>', '<!-- note -->']],
-  ['CHK-HOST', ['<a href="https://example.com/x">a</a>', '<img src="https://img.example.com/a.png">', '<a href="#">a</a>', '<a href="/p/1">a</a>']],
+  [
+    'CHK-ELEMENT',
+    [
+      '<meta charset="utf-8">',
+      '<input type="submit" value="OK">',
+      '<div class="a">a</div>',
+      '<form action="/x"></form>',
+      '<!-- note -->',
+    ],
+  ],
+  [
+    'CHK-HOST',
+    [
+      '<a href="https://example.com/x">a</a>',
+      '<img src="https://img.example.com/a.png">',
+      '<a href="#">a</a>',
+      '<a href="/p/1">a</a>',
+    ],
+  ],
 ];
 
 describe('check-fixture: rules (contracts/fixture-check.md)', () => {
-  it.each(POSITIVE.flatMap(([rule, cases]) => cases.map((c) => [rule, c] as const)))('%s flags %s', (rule, text) => {
-    expect(rulesOf(text)).toContain(rule);
-  });
+  it.each(POSITIVE.flatMap(([rule, cases]) => cases.map((c) => [rule, c] as const)))(
+    '%s flags %s',
+    (rule, text) => {
+      expect(rulesOf(text)).toContain(rule);
+    },
+  );
 
-  it.each(NEGATIVE.flatMap(([rule, cases]) => cases.map((c) => [rule, c] as const)))('%s ignores %s', (rule, text) => {
-    expect(rulesOf(text)).not.toContain(rule);
-  });
+  it.each(NEGATIVE.flatMap(([rule, cases]) => cases.map((c) => [rule, c] as const)))(
+    '%s ignores %s',
+    (rule, text) => {
+      expect(rulesOf(text)).not.toContain(rule);
+    },
+  );
 
   it('covers every rule of the contract with at least 3 cases each way', () => {
     expect(POSITIVE.every(([, c]) => c.length >= 3)).toBe(true);
@@ -62,16 +143,22 @@ describe('check-fixture: rules (contracts/fixture-check.md)', () => {
   });
 
   it('M1: a button value is exempt only when it is a short label without digit or @', () => {
-    expect(rulesOf('<input type="submit" value="Jean Dupont Martin Durand Lefebvre Moreau Girard">')).toContain('CHK-ELEMENT');
+    expect(
+      rulesOf('<input type="submit" value="Jean Dupont Martin Durand Lefebvre Moreau Girard">'),
+    ).toContain('CHK-ELEMENT');
     expect(rulesOf(`<input type="submit" value="jane${at}x">`)).toContain('CHK-ELEMENT');
     expect(rulesOf('<input type="button" value="Agent 007">')).toContain('CHK-ELEMENT');
     expect(rulesOf('<input type="submit" value="Ajouter au panier">')).not.toContain('CHK-ELEMENT');
   });
 
-  it.each(['/a?sessionToken=abc', '/a?access_token=abc', '/a?x=1&sid=abc', '/a?SESSION=abc', '/a?Key=abc', '/a?x=1&AUTH=abc'])(
-    'M2: CHK-SIGURL flags %s',
-    (text) => expect(rulesOf(text)).toContain('CHK-SIGURL'),
-  );
+  it.each([
+    '/a?sessionToken=abc',
+    '/a?access_token=abc',
+    '/a?x=1&sid=abc',
+    '/a?SESSION=abc',
+    '/a?Key=abc',
+    '/a?x=1&AUTH=abc',
+  ])('M2: CHK-SIGURL flags %s', (text) => expect(rulesOf(text)).toContain('CHK-SIGURL'));
 
   it.each([
     [`x&#64;evil.net`, 'CHK-EMAIL'],
@@ -86,7 +173,10 @@ describe('check-fixture: rules (contracts/fixture-check.md)', () => {
   });
 
   it('M3: keeps the original line and column of an entity-encoded finding, without value', () => {
-    const f = checkText('f.html', `<p>ok</p>\n<p>a b x&#64;evil.net</p>`, { allowedHosts: [], denylist: [] });
+    const f = checkText('f.html', `<p>ok</p>\n<p>a b x&#64;evil.net</p>`, {
+      allowedHosts: [],
+      denylist: [],
+    });
     expect(f.map((x) => [x.line, x.column, x.rule])).toEqual([[2, 8, 'CHK-EMAIL']]);
     expect(f[0]!.length).toBe('x&#64;evil.net'.length);
   });
@@ -182,7 +272,9 @@ describe('check-fixture: command line', () => {
 
   it('--quiet prints only the summary', () => {
     write('leak.html', `<p>jane${at}gmail.com</p>`);
-    expect(runCheck(['--quiet', 'leak.html'], dir).stdout).toEqual(['summary: files=1 findings=1 rules=CHK-EMAIL']);
+    expect(runCheck(['--quiet', 'leak.html'], dir).stdout).toEqual([
+      'summary: files=1 findings=1 rules=CHK-EMAIL',
+    ]);
   });
 
   it('exits 2 on usage errors, unreadable input and a denylist inside the repository', () => {

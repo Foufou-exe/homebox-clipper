@@ -1,4 +1,8 @@
-import { checkDuplicates, findDuplicates, findDuplicatesByName } from '@/background/import/duplicates';
+import {
+  checkDuplicates,
+  findDuplicates,
+  findDuplicatesByName,
+} from '@/background/import/duplicates';
 import { fail, ok, type Result } from '@/shared/errors';
 
 const client = (result: ReturnType<typeof ok> | ReturnType<typeof fail>) => ({
@@ -18,12 +22,21 @@ describe('findDuplicates (US5)', () => {
     expect(c.searchEntities).toHaveBeenCalledWith('"999-0000000-0000001"');
     expect(r).toEqual({
       ok: true,
-      value: [{ id: 'a', name: '  clavier SANS fil   Exemple Pro', url: 'https://homebox.example.com/item/a' }],
+      value: [
+        {
+          id: 'a',
+          name: '  clavier SANS fil   Exemple Pro',
+          url: 'https://homebox.example.com/item/a',
+        },
+      ],
     });
   });
 
   it('no match → []', async () => {
-    expect(await findDuplicates(client(ok([])), '999-0000000-0000001', 'x')).toEqual({ ok: true, value: [] });
+    expect(await findDuplicates(client(ok([])), '999-0000000-0000001', 'x')).toEqual({
+      ok: true,
+      value: [],
+    });
   });
 
   it('search error → DUPLICATE_CHECK_FAILED (non-blocking)', async () => {
@@ -50,7 +63,13 @@ describe('findDuplicatesByName (uncertain creation, R8)', () => {
     expect(c.searchEntities).toHaveBeenCalledWith('"Clavier sans fil Exemple Pro"');
     expect(r).toEqual({
       ok: true,
-      value: [{ id: 'a', name: '  clavier SANS fil   Exemple Pro', url: 'https://homebox.example.com/item/a' }],
+      value: [
+        {
+          id: 'a',
+          name: '  clavier SANS fil   Exemple Pro',
+          url: 'https://homebox.example.com/item/a',
+        },
+      ],
     });
   });
 
@@ -76,28 +95,45 @@ describe('checkDuplicates (015)', () => {
   /** Mocked client: `replies` maps a query (q) to its result; any other query returns []. */
   const searchClient = (replies: Record<string, Reply> = {}) => ({
     baseUrl: BASE,
-    searchEntities: vi.fn<(q: string, pageSize?: number) => Promise<Reply>>(async (q) => replies[q] ?? ok([])),
+    searchEntities: vi.fn<(q: string, pageSize?: number) => Promise<Reply>>(
+      async (q) => replies[q] ?? ok([]),
+    ),
   });
   const url = (id: string) => `${BASE}/item/${id}`;
 
   it('exact queries: the order number in quotes (no pageSize), then one query per word with pageSize 50', async () => {
     const c = searchClient();
     await checkDuplicates(c, NUMBER, 'Câble USB-C 2 m noir');
-    expect(c.searchEntities.mock.calls).toEqual([[`"${NUMBER}"`], ['noir', 50], ['usb', 50], ['cable', 50]]);
+    expect(c.searchEntities.mock.calls).toEqual([
+      [`"${NUMBER}"`],
+      ['noir', 50],
+      ['usb', 50],
+      ['cable', 50],
+    ]);
   });
 
   it('without an order number: word queries only, matches: []', async () => {
     const c = searchClient();
     const r = await checkDuplicates(c, '', 'Perceuse visseuse Bosch 18V');
-    expect(c.searchEntities.mock.calls).toEqual([['18v', 50], ['perceuse', 50], ['visseuse', 50]]);
-    expect(r).toEqual({ ok: true, value: { matches: [], similar: [], moreSimilar: false, incomplete: false } });
+    expect(c.searchEntities.mock.calls).toEqual([
+      ['18v', 50],
+      ['perceuse', 50],
+      ['visseuse', 50],
+    ]);
+    expect(r).toEqual({
+      ok: true,
+      value: { matches: [], similar: [], moreSimilar: false, incomplete: false },
+    });
   });
 
   it('a name without a significant word: the order number query only, similar: []', async () => {
     const c = searchClient({ [`"${NUMBER}"`]: ok([{ id: 'a', name: 'Lampe LED' }]) });
     const r = await checkDuplicates(c, NUMBER, 'De la');
     expect(c.searchEntities.mock.calls).toEqual([[`"${NUMBER}"`]]);
-    expect(r).toEqual({ ok: true, value: { matches: [], similar: [], moreSimilar: false, incomplete: false } });
+    expect(r).toEqual({
+      ok: true,
+      value: { matches: [], similar: [], moreSimilar: false, incomplete: false },
+    });
   });
 
   it('no order number and no significant word: no query, empty result', async () => {
@@ -113,14 +149,22 @@ describe('checkDuplicates (015)', () => {
     ['US1-1', 'Câble USB-C 2 m noir', 'noir', 'Cable usb c noir 2m'],
     ['US1-2', 'Logitech M185 Souris sans fil, Gris', 'm185', 'Souris sans fil Logitech M185'],
     ['US2-1', 'Perceuse visseuse Bosch 18V', '18v', 'Perceuse visseuse Bosch 18V'],
-  ])('%s: a close item returned by a word query is in similar, named as in HomeBox, with its link', async (_id, product, word, item) => {
-    const c = searchClient({ [word]: ok([{ id: 's1', name: item }]) });
-    const r = await checkDuplicates(c, NUMBER, product);
-    expect(r).toEqual({
-      ok: true,
-      value: { matches: [], similar: [{ id: 's1', name: item, url: url('s1') }], moreSimilar: false, incomplete: false },
-    });
-  });
+  ])(
+    '%s: a close item returned by a word query is in similar, named as in HomeBox, with its link',
+    async (_id, product, word, item) => {
+      const c = searchClient({ [word]: ok([{ id: 's1', name: item }]) });
+      const r = await checkDuplicates(c, NUMBER, product);
+      expect(r).toEqual({
+        ok: true,
+        value: {
+          matches: [],
+          similar: [{ id: 's1', name: item, url: url('s1') }],
+          moreSimilar: false,
+          incomplete: false,
+        },
+      });
+    },
+  );
 
   it('US1-6: an unrelated item returned by a word query is left out', async () => {
     const c = searchClient({ noir: ok([{ id: 'l', name: 'Lampe de bureau' }]) });
@@ -134,7 +178,12 @@ describe('checkDuplicates (015)', () => {
     const r = await checkDuplicates(c, NUMBER, 'Câble USB-C 2 m noir');
     expect(r).toEqual({
       ok: true,
-      value: { matches: [{ ...item, url: url('a') }], similar: [], moreSimilar: false, incomplete: false },
+      value: {
+        matches: [{ ...item, url: url('a') }],
+        similar: [],
+        moreSimilar: false,
+        incomplete: false,
+      },
     });
   });
 
@@ -158,7 +207,10 @@ describe('checkDuplicates (015)', () => {
   });
 
   it('7 close items → the 5 closest in similar, sorted, and moreSimilar: true', async () => {
-    const items = Array.from({ length: 7 }, (_, i) => ({ id: `s${7 - i}`, name: `Câble USB-C noir ${7 - i}` }));
+    const items = Array.from({ length: 7 }, (_, i) => ({
+      id: `s${7 - i}`,
+      name: `Câble USB-C noir ${7 - i}`,
+    }));
     const c = searchClient({ noir: ok(items) });
     const r = await checkDuplicates(c, '', 'Câble USB-C noir');
     expect(r.ok && r.value.similar.map((m) => m.id)).toEqual(['s1', 's2', 's3', 's4', 's5']);
@@ -168,7 +220,11 @@ describe('checkDuplicates (015)', () => {
   it('partial failure: order number OK + a word query failed → results kept, incomplete: true', async () => {
     const dup = { id: 'a', name: 'Câble USB-C 2 m noir' };
     const close = { id: 's1', name: 'Cable usb c noir 2m' };
-    const c = searchClient({ [`"${NUMBER}"`]: ok([dup]), noir: fail('DUPLICATE_CHECK_FAILED'), usb: ok([close]) });
+    const c = searchClient({
+      [`"${NUMBER}"`]: ok([dup]),
+      noir: fail('DUPLICATE_CHECK_FAILED'),
+      usb: ok([close]),
+    });
     const r = await checkDuplicates(c, NUMBER, 'Câble USB-C 2 m noir');
     expect(r).toEqual({
       ok: true,
@@ -187,14 +243,24 @@ describe('checkDuplicates (015)', () => {
     const r = await checkDuplicates(c, NUMBER, 'Câble USB-C 2 m noir');
     expect(r).toEqual({
       ok: true,
-      value: { matches: [], similar: [{ ...close, url: url('s1') }], moreSimilar: false, incomplete: true },
+      value: {
+        matches: [],
+        similar: [{ ...close, url: url('s1') }],
+        moreSimilar: false,
+        incomplete: true,
+      },
     });
   });
 
   it.each(['HOMEBOX_UNREACHABLE', 'UNAUTHORIZED', 'DUPLICATE_CHECK_FAILED'] as const)(
     'every query failed (%s) → DUPLICATE_CHECK_FAILED',
     async (code) => {
-      const c = { baseUrl: BASE, searchEntities: vi.fn<(q: string, pageSize?: number) => Promise<Reply>>(async () => fail(code)) };
+      const c = {
+        baseUrl: BASE,
+        searchEntities: vi.fn<(q: string, pageSize?: number) => Promise<Reply>>(async () =>
+          fail(code),
+        ),
+      };
       expect(await checkDuplicates(c, NUMBER, 'Câble USB-C 2 m noir')).toEqual({
         ok: false,
         error: 'DUPLICATE_CHECK_FAILED',
@@ -209,9 +275,9 @@ describe('checkDuplicates (015): any origin, with or without an order number (US
   const NUMBER = '999-0000000-0000001';
   const searchClient = (replies: Record<string, Result<{ id: string; name: string }[]>>) => ({
     baseUrl: BASE,
-    searchEntities: vi.fn<(q: string, pageSize?: number) => Promise<Result<{ id: string; name: string }[]>>>(
-      async (q) => replies[q] ?? ok([]),
-    ),
+    searchEntities: vi.fn<
+      (q: string, pageSize?: number) => Promise<Result<{ id: string; name: string }[]>>
+    >(async (q) => replies[q] ?? ok([])),
   });
 
   it('US2-1 / US2-4: an item without any note, found by a word, for a product without an order number → similar', async () => {
@@ -237,7 +303,10 @@ describe('checkDuplicates (015): any origin, with or without an order number (US
   });
 
   it('FR-002: an item returned only by a word query (never by the order number query) is kept', async () => {
-    const c = searchClient({ [`"${NUMBER}"`]: ok([]), cable: ok([{ id: 'w1', name: 'Cable usb c noir 2m' }]) });
+    const c = searchClient({
+      [`"${NUMBER}"`]: ok([]),
+      cable: ok([{ id: 'w1', name: 'Cable usb c noir 2m' }]),
+    });
     const r = await checkDuplicates(c, NUMBER, 'Câble USB-C 2 m noir');
     expect(r.ok && r.value.similar.map((m) => m.id)).toEqual(['w1']);
   });

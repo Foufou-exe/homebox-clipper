@@ -28,10 +28,20 @@ describe('version: isVersion', () => {
     expect(isVersion(v)).toBe(true);
   });
 
-  it.each(['', 'a', '1.2.3.4.5', '65536.0.0', '1.0.0/../x', 'v1.0.0', '1..0', '1.0.', ' 1.0', 42, undefined, null])(
-    'refuses %j',
-    (v) => {
-      expect(isVersion(v)).toBe(false);
-    },
-  );
+  it.each([
+    '',
+    'a',
+    '1.2.3.4.5',
+    '65536.0.0',
+    '1.0.0/../x',
+    'v1.0.0',
+    '1..0',
+    '1.0.',
+    ' 1.0',
+    42,
+    undefined,
+    null,
+  ])('refuses %j', (v) => {
+    expect(isVersion(v)).toBe(false);
+  });
 });

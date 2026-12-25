@@ -64,6 +64,7 @@ export const ERROR_CODES = [
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
+// prettier-ignore
 export type Result<T> =
   | { ok: true; value: T }
   | { ok: false; error: ErrorCode; httpStatus?: number };

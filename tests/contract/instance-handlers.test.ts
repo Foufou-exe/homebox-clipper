@@ -27,9 +27,11 @@ const page = { url: `${EXT}options.html` };
 const call = (msg: unknown) => dispatch(msg, { id: fakeBrowser.runtime.id, ...page });
 const homeboxOk = () =>
   mockFetch(json(200, { health: true, build: { version: 'v0.27.0' } }), json(200, {}));
+// prettier-ignore
 const stored = async () =>
   (await fakeBrowser.storage.local.get('homeboxInstances')).homeboxInstances as
-    InstancesStore | undefined;
+    | InstancesStore
+    | undefined;
 const snapshot = async () => JSON.stringify(await fakeBrowser.storage.local.get(null));
 const add = (over: Record<string, unknown> = {}) => ({
   type: 'instance/add',

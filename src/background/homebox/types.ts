@@ -76,7 +76,14 @@ export interface EntityOut {
   /** `null` (Go nil slice) means no tag. */
   tags?: { id: string; name?: string }[] | null;
   /** `title`: attachment name as normalised by HomeBox (spec 021: documents already present). */
-  attachments?: { id: string; type?: string; primary?: boolean; title?: string; path?: string; mimeType?: string }[];
+  attachments?: {
+    id: string;
+    type?: string;
+    primary?: boolean;
+    title?: string;
+    path?: string;
+    mimeType?: string;
+  }[];
   /** Custom fields; `null` (Go nil slice) or absent means none. */
   fields?: EntityField[] | null;
 }

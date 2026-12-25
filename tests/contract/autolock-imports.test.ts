@@ -180,12 +180,23 @@ describe('automatic lock and imports (013, review T070)', () => {
   });
 
   it('two instances (016, US5-5): a lock due during an import to B is deferred to its end, then applies to every instance', async () => {
-    await seedStore(await buildStore({ instances: [A, B], historyKey: crypto.getRandomValues(new Uint8Array(32)) }));
+    await seedStore(
+      await buildStore({
+        instances: [A, B],
+        historyKey: crypto.getRandomValues(new Uint8Array(32)),
+      }),
+    );
     expect(await configStore.unlock(PASSPHRASE)).toEqual({ ok: true, value: undefined });
     await setPolicy('idle-15m');
     const hb = blockedHomebox();
     vi.stubGlobal('fetch', hb.fetchMock);
-    const running = call({ type: 'import/start', instanceId: B.id, tabId: 5, manualFiles: [], drafts: [draft({ documents: [] })] });
+    const running = call({
+      type: 'import/start',
+      instanceId: B.id,
+      tabId: 5,
+      manualFiles: [],
+      drafts: [draft({ documents: [] })],
+    });
     await vi.waitFor(() => expect(hb.posts).toHaveLength(1));
     expect(hb.posts[0]!.startsWith(`${B.baseUrl}/`)).toBe(true);
     vi.setSystemTime(T0 + 20 * MIN);
@@ -197,7 +208,10 @@ describe('automatic lock and imports (013, review T070)', () => {
     expect(await running).toMatchObject({ ok: true });
     expect(activeImports.size).toBe(0);
     expect(await fakeBrowser.storage.session.get(null)).not.toHaveProperty('homeboxUnlocked');
-    expect((await configStore.getView()).instances!.map((i) => i.keyState)).toEqual(['locked', 'locked']);
+    expect((await configStore.getView()).instances!.map((i) => i.keyState)).toEqual([
+      'locked',
+      'locked',
+    ]);
   });
 
   it('the orchestrator never reads the configuration store: a running import only uses the keys captured at its start', () => {

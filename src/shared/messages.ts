@@ -7,7 +7,13 @@ import { isLockPolicy, type LockPolicy, type LockSettings } from './lock-policy'
 import { isVersion } from './version';
 import { MAX_TAGS_PER_PRODUCT, normalizeTagName, tagKey, tagNameError } from './tags';
 import { isOrderLinkSettings, orderLinkUrl, type OrderLinkSettings } from './order-link';
-import { ORDER_FIELD_ROLES, fieldNameError, isOrderFieldSettings, orderValueError, type OrderFieldSettings } from './order-fields';
+import {
+  ORDER_FIELD_ROLES,
+  fieldNameError,
+  isOrderFieldSettings,
+  orderValueError,
+  type OrderFieldSettings,
+} from './order-fields';
 import { isCollectionId, type CollectionList } from './collections';
 import { ALL_IDENTIFIER_KEYS, TEMPLATE_IDENTIFIER_KEYS, isProductIdentifiers } from './identifiers';
 import type {
@@ -39,7 +45,14 @@ export type Message =
   | { type: 'config/get' }
   | { type: 'config/delete' }
   // Spec 016, delivery B: instance management, extension pages only (`instance/` prefix). Never answered with a key.
-  | { type: 'instance/add'; baseUrl: string; apiKey: string; name: string; passphrase: string; newPassphrase: boolean }
+  | {
+      type: 'instance/add';
+      baseUrl: string;
+      apiKey: string;
+      name: string;
+      passphrase: string;
+      newPassphrase: boolean;
+    }
   | {
       type: 'instance/update';
       instanceId: string;
@@ -135,7 +148,10 @@ export interface DetectedOrder {
 }
 
 /** One order, or several to choose from (issue #227): never a default one, so that none is imported by mistake. */
-export type DetectResult = DetectedOrder | { orders: DetectedOrder[]; purchase?: undefined; warnings?: undefined };
+// prettier-ignore
+export type DetectResult =
+  | DetectedOrder
+  | { orders: DetectedOrder[]; purchase?: undefined; warnings?: undefined };
 
 /** Response of `update/apply` (013): closed result, no new error code. */
 export type UpdateApplyResult = { applied: true } | { applied: false; reason: 'busy' | 'none' };
@@ -196,7 +212,8 @@ const isStr = (x: unknown): x is string => typeof x === 'string';
 const isInt = (x: unknown): x is number => Number.isInteger(x);
 const isArr = Array.isArray;
 /** Instance identifier (spec 016): non-empty string of 1 to 64 characters. */
-export const isInstanceId = (x: unknown): x is string => isStr(x) && x.length >= 1 && x.length <= 64;
+export const isInstanceId = (x: unknown): x is string =>
+  isStr(x) && x.length >= 1 && x.length <= 64;
 
 /** `ImportDraft.photo`: absent or `null` (no photo), otherwise a properly typed `{ url, merchantId, include }`. */
 const isDraftPhoto = (x: unknown): boolean =>
@@ -206,22 +223,33 @@ const isDraftPhoto = (x: unknown): boolean =>
 /** `LocationChoice`: textual `id` and `path` as an array of strings. */
 const isLocationChoice = (x: unknown): boolean =>
   isObj(x) && isStr(x.id) && isArr(x.path) && x.path.every(isStr);
-const isOptionalLocation = (x: unknown): boolean => x === undefined || x === null || isLocationChoice(x);
+const isOptionalLocation = (x: unknown): boolean =>
+  x === undefined || x === null || isLocationChoice(x);
 /** `DocumentRef` as sent by the popup: closed `kind` and `origin`, textual `id` and `label` (spec 007, V1). */
 const isDocumentRef = (x: unknown): boolean =>
-  isObj(x) && isStr(x.id) && isStr(x.label) && (x.origin === 'detected' || x.origin === 'manual') && isDocumentKind(x.kind);
+  isObj(x) &&
+  isStr(x.id) &&
+  isStr(x.label) &&
+  (x.origin === 'detected' || x.origin === 'manual') &&
+  isDocumentKind(x.kind);
 /** `ImportDraft.warranty` (spec 011): absent, `null` or conforming to the validation rules of data-model.md. */
 const isWarrantyDraft = (x: unknown): boolean =>
   x === undefined ||
   x === null ||
   (isObj(x) &&
-    (x.origin === 'legal' || x.origin === 'page' || x.origin === 'user' || x.origin === 'template') &&
+    (x.origin === 'legal' ||
+      x.origin === 'page' ||
+      x.origin === 'user' ||
+      x.origin === 'template') &&
     (x.expires === null || isValidIsoDate(x.expires)) &&
     typeof x.lifetime === 'boolean' &&
     !(x.lifetime === true && x.expires !== null) &&
     isStr(x.details) &&
     x.details.length <= 1000 &&
-    (x.durationMonths === null || (isInt(x.durationMonths) && (x.durationMonths as number) >= 1 && (x.durationMonths as number) <= 1200)) &&
+    (x.durationMonths === null ||
+      (isInt(x.durationMonths) &&
+        (x.durationMonths as number) >= 1 &&
+        (x.durationMonths as number) <= 1200)) &&
     typeof x.edited === 'boolean');
 /**
  * `ImportDraft.tags` (spec 014): absent, or at most 50 objects with a normalised, valid `name` and an `id` absent or
@@ -242,7 +270,8 @@ const isTagChoices = (x: unknown): boolean =>
         (c.noCreate === undefined || c.noCreate === true),
     ) &&
     new Set(x.map((c) => tagKey((c as { name: string }).name))).size === x.length);
-const strLen = (x: unknown, min: number, max: number): x is string => isStr(x) && x.length >= min && x.length <= max;
+const strLen = (x: unknown, min: number, max: number): x is string =>
+  isStr(x) && x.length >= min && x.length <= max;
 /** Template identifier (spec 018): 1 to 64 characters. */
 export const isTemplateId = (x: unknown): x is string => strLen(x, 1, 64);
 const isFingerprint = (x: unknown): x is string => isStr(x) && /^[0-9a-f]{64}$/.test(x);
@@ -256,8 +285,19 @@ const FIELD_KINDS: ReadonlySet<string> = new Set(['text', 'number', 'boolean', '
 /** One confirmed field (data-model §3): bounds, then the consistency of the kind with the values (research D1). */
 const isTemplateFieldValue = (f: unknown): boolean => {
   if (!isObj(f)) return false;
-  if (!strLen(f.type, 1, 32) || !isStr(f.kind) || !FIELD_KINDS.has(f.kind) || !byteLen(f.name, 1, MAX_FIELD_NAME_BYTES)) return false;
-  if (!byteLen(f.textValue, 0, MAX_FIELD_TEXT_BYTES) || !Number.isSafeInteger(f.numberValue) || typeof f.booleanValue !== 'boolean') return false;
+  if (
+    !strLen(f.type, 1, 32) ||
+    !isStr(f.kind) ||
+    !FIELD_KINDS.has(f.kind) ||
+    !byteLen(f.name, 1, MAX_FIELD_NAME_BYTES)
+  )
+    return false;
+  if (
+    !byteLen(f.textValue, 0, MAX_FIELD_TEXT_BYTES) ||
+    !Number.isSafeInteger(f.numberValue) ||
+    typeof f.booleanValue !== 'boolean'
+  )
+    return false;
   switch (f.kind) {
     case 'number':
       return f.textValue === '' ? f.numberValue === 0 : f.textValue === String(f.numberValue);
@@ -284,9 +324,17 @@ const isTemplateChoice = (x: unknown): boolean =>
     x.fields.every(isTemplateFieldValue));
 const ORDER_ROLES: ReadonlySet<unknown> = new Set(ORDER_FIELD_ROLES);
 /** One confirmed order field (data-model §3, rules 2 to 4): trimmed, valid name and value; the number is the draft's. */
-const isOrderFieldValue = (f: unknown, others: readonly string[], d: Record<string, unknown>): boolean => {
+const isOrderFieldValue = (
+  f: unknown,
+  others: readonly string[],
+  d: Record<string, unknown>,
+): boolean => {
   if (!isObj(f) || !ORDER_ROLES.has(f.role) || !isStr(f.name) || !isStr(f.value)) return false;
-  const { role, name, value } = f as { role: (typeof ORDER_FIELD_ROLES)[number]; name: string; value: string };
+  const { role, name, value } = f as {
+    role: (typeof ORDER_FIELD_ROLES)[number];
+    name: string;
+    value: string;
+  };
   if (name !== name.trim() || fieldNameError(name, others) !== null) return false;
   if (value !== value.trim() || value === '' || orderValueError(role, value) !== null) return false;
   return role !== 'orderNumber' || (isStr(d.orderNumber) && value === d.orderNumber);
@@ -300,11 +348,20 @@ const templateFieldNames = (d: Record<string, unknown>): string[] => {
 /** `ImportDraft.orderFields` (spec 019): absent (never `[]` nor `null`), or 1 to 3 valid entries of distinct roles. */
 const isOrderFields = (x: unknown, d: Record<string, unknown>): boolean => {
   if (x === undefined) return true;
-  if (!isArr(x) || x.length < 1 || x.length > ORDER_FIELD_ROLES.length || !x.every(isObj)) return false;
+  if (!isArr(x) || x.length < 1 || x.length > ORDER_FIELD_ROLES.length || !x.every(isObj))
+    return false;
   if (new Set(x.map((f) => f.role)).size !== x.length) return false;
   const names = x.map((f) => (isStr(f.name) ? f.name : ''));
   const shared = new Set(templateFieldNames(d));
-  return x.every((f, i) => isOrderFieldValue(f, names.filter((_, j) => j !== i), d)) && !names.some((n) => shared.has(n));
+  return (
+    x.every((f, i) =>
+      isOrderFieldValue(
+        f,
+        names.filter((_, j) => j !== i),
+        d,
+      ),
+    ) && !names.some((n) => shared.has(n))
+  );
 };
 /**
  * `ImportDraft.orderLink` (spec 025): absent, or exactly `true` on a draft whose page address can be attached and which
@@ -312,7 +369,11 @@ const isOrderFields = (x: unknown, d: Record<string, unknown>): boolean => {
  */
 const isOrderLink = (x: unknown, d: Record<string, unknown>): boolean => {
   if (x === undefined) return true;
-  return x === true && d.complete === undefined && orderLinkUrl(isStr(d.pageUrl) ? d.pageUrl : null) !== null;
+  return (
+    x === true &&
+    d.complete === undefined &&
+    orderLinkUrl(isStr(d.pageUrl) ? d.pageUrl : null) !== null
+  );
 };
 /**
  * `ImportDraft.identifiers` (spec 027): absent, or clean values on a draft that does not complete an existing item
@@ -345,9 +406,15 @@ const MAX_COMPLETION_KEYS = 200;
 /** Values a prefixed key may designate in the draft: document ids, keys of the checked tags, order roles. */
 function completionTargets(d: Record<string, unknown>): Set<string> {
   const objects = (x: unknown): Record<string, unknown>[] => (isArr(x) ? x.filter(isObj) : []);
-  const docs = objects(d.documents).filter((x) => isStr(x.id)).map((x) => `doc:${String(x.id)}`);
-  const tags = objects(d.tags).filter((x) => isStr(x.name)).map((x) => `tag:${tagKey(String(x.name))}`);
-  const fields = objects(d.orderFields).filter((x) => ORDER_ROLES.has(x.role)).map((x) => `field:${String(x.role)}`);
+  const docs = objects(d.documents)
+    .filter((x) => isStr(x.id))
+    .map((x) => `doc:${String(x.id)}`);
+  const tags = objects(d.tags)
+    .filter((x) => isStr(x.name))
+    .map((x) => `tag:${tagKey(String(x.name))}`);
+  const fields = objects(d.orderFields)
+    .filter((x) => ORDER_ROLES.has(x.role))
+    .map((x) => `field:${String(x.role)}`);
   return new Set([...docs, ...tags, ...fields]);
 }
 /** One confirmed key (contracts/runtime-messages.md §2): fixed, or a prefixed key designating something of the draft. */
@@ -363,9 +430,15 @@ const isQuantityIncrease = (x: unknown, d: Record<string, unknown>): boolean =>
 const isCompletionChoice = (x: unknown, d: Record<string, unknown>): boolean => {
   if (x === undefined) return true;
   if (!isObj(x) || isArr(x) || d.template !== undefined || d.location !== null) return false;
-  if (!strLen(x.entityId, 1, 64) || !strLen(x.itemName, 1, 255) || !isQuantityIncrease(x.quantityIncrease, d)) return false;
+  if (
+    !strLen(x.entityId, 1, 64) ||
+    !strLen(x.itemName, 1, 255) ||
+    !isQuantityIncrease(x.quantityIncrease, d)
+  )
+    return false;
   const keys = x.keys;
-  if (!isArr(keys) || keys.length > MAX_COMPLETION_KEYS || new Set(keys).size !== keys.length) return false;
+  if (!isArr(keys) || keys.length > MAX_COMPLETION_KEYS || new Set(keys).size !== keys.length)
+    return false;
   const targets = completionTargets(d);
   return keys.every((k) => isCompletionKey(k, targets));
 };
@@ -397,7 +470,11 @@ const validators: { [K in MessageType]: (m: Record<string, unknown>) => boolean 
   'config/get': () => true,
   'config/delete': () => true,
   'instance/add': (m) =>
-    isStr(m.baseUrl) && isStr(m.apiKey) && isStr(m.name) && isStr(m.passphrase) && typeof m.newPassphrase === 'boolean',
+    isStr(m.baseUrl) &&
+    isStr(m.apiKey) &&
+    isStr(m.name) &&
+    isStr(m.passphrase) &&
+    typeof m.newPassphrase === 'boolean',
   'instance/update': (m) =>
     isInstanceId(m.instanceId) &&
     isStr(m.baseUrl) &&
@@ -408,7 +485,8 @@ const validators: { [K in MessageType]: (m: Record<string, unknown>) => boolean 
   'instance/test': (m) => isInstanceId(m.instanceId),
   'instance/delete': (m) => isInstanceId(m.instanceId),
   'instance/collections': (m) => isInstanceId(m.instanceId),
-  'instance/set-collection': (m) => isInstanceId(m.instanceId) && (m.collectionId === null || isCollectionId(m.collectionId)),
+  'instance/set-collection': (m) =>
+    isInstanceId(m.instanceId) && (m.collectionId === null || isCollectionId(m.collectionId)),
   'session/change-passphrase': (m) => isStr(m.current) && isStr(m.next),
   'session/unlock': (m) => isStr(m.passphrase),
   'session/lock': () => true,
@@ -427,7 +505,8 @@ const validators: { [K in MessageType]: (m: Record<string, unknown>) => boolean 
   'template/get': (m) => isInstanceId(m.instanceId) && isTemplateId(m.templateId),
   'template/check': (m) => isInstanceId(m.instanceId) && isTemplateRefs(m.refs),
   'template/get-default': (m) => isInstanceId(m.instanceId),
-  'template/set-default': (m) => isInstanceId(m.instanceId) && (m.templateId === null || isTemplateId(m.templateId)),
+  'template/set-default': (m) =>
+    isInstanceId(m.instanceId) && (m.templateId === null || isTemplateId(m.templateId)),
   'order-fields/get': (m) => isInstanceId(m.instanceId),
   'order-fields/set': (m) => isInstanceId(m.instanceId) && isOrderFieldSettings(m.settings),
   'order-fields/names': (m) => isInstanceId(m.instanceId),
@@ -441,7 +520,9 @@ const validators: { [K in MessageType]: (m: Record<string, unknown>) => boolean 
     (m.orderLocationId === undefined || m.orderLocationId === null || isStr(m.orderLocationId)) &&
     (m.entityTypesRead === undefined || typeof m.entityTypesRead === 'boolean'),
   'import/retry': (m) =>
-    isStr(m.pendingId) && (m.manualFiles === undefined || isArr(m.manualFiles)) && isOptionalLocation(m.location),
+    isStr(m.pendingId) &&
+    (m.manualFiles === undefined || isArr(m.manualFiles)) &&
+    isOptionalLocation(m.location),
   'import/abandon': (m) => isStr(m.pendingId),
   // Spec 021: the previewed draft never carries a completion nor a template (contracts/runtime-messages.md §1).
   'import/complete-preview': (m) =>

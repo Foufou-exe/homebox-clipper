@@ -239,7 +239,10 @@ function checkBodyItem(f: string, b: unknown, i: number, seen: Set<string>): voi
     else if (seen.has(b.id)) fail(f, `duplicate field id: "${b.id}"`);
     else seen.add(b.id);
   }
-  if (b.validations !== undefined && (!isObj(b.validations) || typeof b.validations.required !== 'boolean')) {
+  if (
+    b.validations !== undefined &&
+    (!isObj(b.validations) || typeof b.validations.required !== 'boolean')
+  ) {
     fail(f, `body[${i}]: \`validations.required\` must be a boolean`);
   }
 }

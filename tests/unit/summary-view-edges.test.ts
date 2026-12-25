@@ -15,7 +15,14 @@ vi.mock('@/shared/messages', async (importOriginal) => ({
 }));
 
 const fr = loadCatalog('fr');
-const A = { id: 'inst-a', name: 'Maison', baseUrl: 'https://homebox.example.com', maskedKey: 'hb_••••xxxx', lastCheck: null, keyState: 'ready' as const };
+const A = {
+  id: 'inst-a',
+  name: 'Maison',
+  baseUrl: 'https://homebox.example.com',
+  maskedKey: 'hb_••••xxxx',
+  lastCheck: null,
+  keyState: 'ready' as const,
+};
 const CONFIG: ConfigView = { configured: true, instances: [A], defaultInstanceId: 'inst-a' };
 const NO_TARGET: ConfigView = { configured: true, instances: [], defaultInstanceId: null };
 
@@ -35,7 +42,9 @@ const purchase = (): DetectedPurchase => ({
   orderDate: found('2026-11-03'),
   seller: found('Amazon EU S.à r.l.'),
   products: [ROMAN],
-  documents: [{ id: 'detected-0', origin: 'detected', kind: 'invoice', label: 'facture-999.pdf', size: 2048 }],
+  documents: [
+    { id: 'detected-0', origin: 'detected', kind: 'invoice', label: 'facture-999.pdf', size: 2048 },
+  ],
 });
 const LOCATIONS = [{ id: 'loc-1', name: 'Bureau', path: ['Maison', 'Bureau'] }];
 const OPTIONS = [
@@ -45,7 +54,11 @@ const OPTIONS = [
 
 type Handler = (msg: { type: string } & Record<string, unknown>) => unknown;
 /** Default answers; `over` replaces the answer of a message type (a function may throw: a transport failure). */
-async function mountSummary(over: Record<string, Handler> = {}, config = CONFIG, attachTo = document.body) {
+async function mountSummary(
+  over: Record<string, Handler> = {},
+  config = CONFIG,
+  attachTo = document.body,
+) {
   vi.mocked(send).mockImplementation(((msg: { type: string } & Record<string, unknown>) => {
     const custom = over[msg.type];
     if (custom) return Promise.resolve().then(() => custom(msg));
@@ -53,13 +66,17 @@ async function mountSummary(over: Record<string, Handler> = {}, config = CONFIG,
       case 'detect/run':
         return Promise.resolve(ok({ purchase: purchase(), warnings: [] }));
       case 'duplicate/check':
-        return Promise.resolve(ok({ matches: [], similar: [], moreSimilar: false, incomplete: false }));
+        return Promise.resolve(
+          ok({ matches: [], similar: [], moreSimilar: false, incomplete: false }),
+        );
       case 'tag/list':
         return Promise.resolve(ok({ tags: [] }));
       case 'location/list':
         return Promise.resolve(ok({ locations: LOCATIONS, lastUsedId: null }));
       case 'template/list':
-        return Promise.resolve(ok({ templates: OPTIONS, defaultTemplate: null, defaultState: 'none' }));
+        return Promise.resolve(
+          ok({ templates: OPTIONS, defaultTemplate: null, defaultState: 'none' }),
+        );
       case 'template/get-default':
         return Promise.resolve(ok({ defaultTemplate: null }));
       default:
@@ -72,8 +89,13 @@ async function mountSummary(over: Record<string, Handler> = {}, config = CONFIG,
 }
 type Mounted = Awaited<ReturnType<typeof mountSummary>>;
 const addButton = (w: Mounted) => w.get('.footer button.primary');
-const sent = (type: string) => vi.mocked(send).mock.calls.map((c) => c[0] as { type: string }).filter((m) => m.type === type);
-const submitted = (w: Mounted) => (w.emitted('submit')?.[0] as [{ drafts: ImportDraft[] }] | undefined)?.[0];
+const sent = (type: string) =>
+  vi
+    .mocked(send)
+    .mock.calls.map((c) => c[0] as { type: string })
+    .filter((m) => m.type === type);
+const submitted = (w: Mounted) =>
+  (w.emitted('submit')?.[0] as [{ drafts: ImportDraft[] }] | undefined)?.[0];
 const boom = () => {
   throw new Error('worker stopped');
 };
@@ -116,7 +138,9 @@ describe('SummaryView: reads that fail never block the summary', () => {
   it('a location list that throws is reported as unavailable, the product is still shown', async () => {
     const w = await mountSummary({ 'location/list': boom });
     expect(w.text()).toContain(fr['error.LOCATIONS_UNAVAILABLE']);
-    expect((w.get('input[maxlength="255"]').element as HTMLInputElement).value).toBe('Roman exemple');
+    expect((w.get('input[maxlength="255"]').element as HTMLInputElement).value).toBe(
+      'Roman exemple',
+    );
   });
 
   it('a malformed location answer is reported as unavailable', async () => {
@@ -151,7 +175,13 @@ describe('SummaryView: documents', () => {
     document.body.innerHTML = '';
   });
 
-  const manual = { id: 'manual-1', origin: 'manual' as const, kind: 'manual' as const, label: 'notice.pdf', size: 1024 };
+  const manual = {
+    id: 'manual-1',
+    origin: 'manual' as const,
+    kind: 'manual' as const,
+    label: 'notice.pdf',
+    size: 1024,
+  };
   const file = { name: 'notice.pdf', mimeType: 'application/pdf', base64: 'JVBERi0=' };
 
   it('a manual document can be added then removed; the detected one stays', async () => {
@@ -174,7 +204,10 @@ describe('SummaryView: documents', () => {
     // The question is in view (issue #238): it replaces the form and takes the focus.
     expect((w.get('.form').element as HTMLElement).style.display).toBe('none');
     expect(document.activeElement?.textContent?.trim()).toBe(fr['summary.back']);
-    await w.findAll('.dialog button').find((b) => b.text() === fr['summary.back'])!.trigger('click');
+    await w
+      .findAll('.dialog button')
+      .find((b) => b.text() === fr['summary.back'])!
+      .trigger('click');
     await flushPromises();
     expect(w.find('[role="alertdialog"]').exists()).toBe(false);
     expect((w.get('.form').element as HTMLElement).style.display).toBe('');
@@ -187,20 +220,26 @@ describe('SummaryView: documents', () => {
   it.each([
     ['the popup content scrolls', 'auto'],
     ['the window is low, the page scrolls', 'visible'],
-  ])('a question is read from its top, then the form comes back where it was: %s', async (_case, overflowY) => {
-    const content = document.body.appendChild(document.createElement('div'));
-    content.className = 'content';
-    content.style.overflowY = overflowY;
-    const scroller = overflowY === 'auto' ? content : document.documentElement;
-    const w = await mountSummary({}, CONFIG, content.appendChild(document.createElement('div')));
-    await w.get('ul.docs input[type="checkbox"]').setValue(false);
-    scroller.scrollTop = 250;
-    await addButton(w).trigger('click');
-    await flushPromises();
-    expect(scroller.scrollTop).toBe(0);
-    await w.findAll('.dialog button').find((b) => b.text() === fr['summary.back'])!.trigger('click');
-    await flushPromises();
-    expect(scroller.scrollTop).toBe(250);
-    scroller.scrollTop = 0;
-  });
+  ])(
+    'a question is read from its top, then the form comes back where it was: %s',
+    async (_case, overflowY) => {
+      const content = document.body.appendChild(document.createElement('div'));
+      content.className = 'content';
+      content.style.overflowY = overflowY;
+      const scroller = overflowY === 'auto' ? content : document.documentElement;
+      const w = await mountSummary({}, CONFIG, content.appendChild(document.createElement('div')));
+      await w.get('ul.docs input[type="checkbox"]').setValue(false);
+      scroller.scrollTop = 250;
+      await addButton(w).trigger('click');
+      await flushPromises();
+      expect(scroller.scrollTop).toBe(0);
+      await w
+        .findAll('.dialog button')
+        .find((b) => b.text() === fr['summary.back'])!
+        .trigger('click');
+      await flushPromises();
+      expect(scroller.scrollTop).toBe(250);
+      scroller.scrollTop = 0;
+    },
+  );
 });

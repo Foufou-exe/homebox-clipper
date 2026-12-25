@@ -89,7 +89,10 @@ export function parseWarrantyText(text: string): PageWarranty | null {
  * Total of a base warranty and an extension (months added, at most 120). An extension without a base is
  * ambiguous: `null`. The label keeps the extension text so that its mention of an "extension" is visible.
  */
-export function combineWarranties(base: PageWarranty | null, extension: PageWarranty | null): PageWarranty | null {
+export function combineWarranties(
+  base: PageWarranty | null,
+  extension: PageWarranty | null,
+): PageWarranty | null {
   if (!base || !extension || base.lifetime || extension.lifetime) return null;
   const months = (base.months ?? 0) + (extension.months ?? 0);
   if (months < 1 || months > MAX_MONTHS) return null;

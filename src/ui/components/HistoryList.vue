@@ -14,7 +14,10 @@ import { completionErrorMessage } from '@/ui/popup/completion';
  * Local import history (spec 012, contracts/ui.md). Read-only towards HomeBox: no request, no re-import.
  * The service worker returns no entry while locked: nothing is kept here between two openings.
  */
-const props = withDefaults(defineProps<{ instances: InstanceView[]; variant?: 'popup' | 'options' }>(), { variant: 'popup' });
+const props = withDefaults(
+  defineProps<{ instances: InstanceView[]; variant?: 'popup' | 'options' }>(),
+  { variant: 'popup' },
+);
 const emit = defineEmits<{ changed: []; unlock: []; loaded: [view: HistoryListView] }>();
 
 const loading = ref(true);
@@ -28,7 +31,9 @@ const clearButton = ref<HTMLButtonElement | null>(null);
 const cancelButton = ref<HTMLButtonElement | null>(null);
 const confirmId = `history-clear-${useId()}`;
 
-const entries = computed<HistoryEntryView[]>(() => (view.value?.state === 'ready' ? view.value.entries : []));
+const entries = computed<HistoryEntryView[]>(() =>
+  view.value?.state === 'ready' ? view.value.entries : [],
+);
 const groups = computed(() => groupByOrder(entries.value));
 
 async function reload(): Promise<void> {
@@ -59,7 +64,9 @@ function focusTitle(): void {
   root.value?.closest('section')?.querySelector<HTMLElement>('h2')?.focus();
 }
 
-const deleteButtons = () => [...(root.value?.querySelectorAll<HTMLButtonElement>('button.delete') ?? [])];
+const deleteButtons = () => [
+  ...(root.value?.querySelectorAll<HTMLButtonElement>('button.delete') ?? []),
+];
 
 /** No confirmation for a single entry (R5.1); the focus moves to the next "Delete", else the previous one. */
 async function remove(entry: HistoryEntryView): Promise<void> {
@@ -112,9 +119,15 @@ function storeName(entry: HistoryEntryView): string {
 }
 
 /** Spec 021: the reason of a completed item never says "the item was created". */
-const reasonText = (code: ErrorCode, completed: boolean): string => (completed ? completionErrorMessage(code) : errorMessage(code));
+const reasonText = (code: ErrorCode, completed: boolean): string =>
+  completed ? completionErrorMessage(code) : errorMessage(code);
 /** Complete keeps the default (accent) badge; the other statuses pick the warning or danger variant. */
-const statusTone = { complete: '', partial: 'hb-badge--warning', running: 'hb-badge--warning', failed: 'hb-badge--danger' } as const;
+const statusTone = {
+  complete: '',
+  partial: 'hb-badge--warning',
+  running: 'hb-badge--warning',
+  failed: 'hb-badge--danger',
+} as const;
 const statusKey = (entry: HistoryEntryView) => `history.status.${entry.status}` as MessageKey;
 /** "Missing: invoice not sent, photo not sent" — only for a partial import (contracts/ui.md, item 4). */
 function missingText(entry: HistoryEntryView): string | null {
@@ -165,20 +178,36 @@ const instanceName = (entry: HistoryEntryView): string | null =>
       @keydown.esc.stop="cancelClear"
     >
       <p :id="confirmId">{{ t('history.clearConfirm') }}</p>
-      <button class="confirm hb-btn hb-btn--danger" type="button" @click="confirmClear">{{ t('history.clearConfirmYes') }}</button>
-      <button ref="cancelButton" class="cancel hb-btn hb-btn--secondary" type="button" @click="cancelClear">{{ t('history.cancel') }}</button>
+      <button class="confirm hb-btn hb-btn--danger" type="button" @click="confirmClear">
+        {{ t('history.clearConfirmYes') }}
+      </button>
+      <button
+        ref="cancelButton"
+        class="cancel hb-btn hb-btn--secondary"
+        type="button"
+        @click="cancelClear"
+      >
+        {{ t('history.cancel') }}
+      </button>
     </div>
 
     <template v-else-if="view?.state === 'locked'">
       <p class="state" role="status">{{ t('history.locked') }}</p>
       <p class="muted">{{ t('history.lockedHint') }}</p>
-      <button v-if="variant === 'popup'" class="primary hb-btn" type="button" @click="emit('unlock')">
+      <button
+        v-if="variant === 'popup'"
+        class="primary hb-btn"
+        type="button"
+        @click="emit('unlock')"
+      >
         {{ t('history.unlock') }}
       </button>
       <p v-else class="muted">{{ t('history.lockedOptionsHint') }}</p>
     </template>
 
-    <p v-else-if="view?.state === 'unavailable'" class="muted" role="status">{{ t('history.unavailable') }}</p>
+    <p v-else-if="view?.state === 'unavailable'" class="muted" role="status">
+      {{ t('history.unavailable') }}
+    </p>
 
     <template v-else-if="view?.state === 'ready'">
       <p v-if="!view.enabled" class="notice" role="status">{{ t('history.disabledNotice') }}</p>
@@ -194,25 +223,46 @@ const instanceName = (entry: HistoryEntryView): string | null =>
             {{ t('history.orderGroup', [group.orderNumber, storeName(group.entries[0]!)]) }}
           </h3>
           <ul class="entries">
-            <li v-for="entry in group.entries" :key="entry.id" class="entry hb-history-item" :data-id="entry.id">
+            <li
+              v-for="entry in group.entries"
+              :key="entry.id"
+              class="entry hb-history-item"
+              :data-id="entry.id"
+            >
               <div class="head hb-history-item__head">
                 <div class="hb-history-item__main">
                   <strong class="name hb-history-item__title">{{ entry.name }}</strong>
                   <p class="meta hb-history-item__meta">
                     <span class="store">{{ storeName(entry) }}</span>
                     <span>{{ t('history.importedOn', [formatDateTime(entry.importedAt)]) }}</span>
-                    <span v-if="entry.purchaseDate">{{ t('history.purchasedOn', [formatDate(entry.purchaseDate)]) }}</span>
+                    <span v-if="entry.purchaseDate">{{
+                      t('history.purchasedOn', [formatDate(entry.purchaseDate)])
+                    }}</span>
                   </p>
                 </div>
-                <span class="badge hb-badge" :class="[`badge-${entry.status}`, statusTone[entry.status]]">
-                  <Icon v-if="entry.status === 'complete'" name="check" :size="13" class="hb-icon" />{{ t(statusKey(entry)) }}
+                <span
+                  class="badge hb-badge"
+                  :class="[`badge-${entry.status}`, statusTone[entry.status]]"
+                >
+                  <Icon
+                    v-if="entry.status === 'complete'"
+                    name="check"
+                    :size="13"
+                    class="hb-icon"
+                  />{{ t(statusKey(entry)) }}
                 </span>
               </div>
-              <p v-if="instanceName(entry)" class="instance-name">{{ t('history.instanceName', [instanceName(entry) ?? '']) }}</p>
+              <p v-if="instanceName(entry)" class="instance-name">
+                {{ t('history.instanceName', [instanceName(entry) ?? '']) }}
+              </p>
               <p v-if="missingText(entry)" class="missing">{{ missingText(entry) }}</p>
-              <p v-if="entry.reason" class="reason">{{ t('history.reason', [reasonText(entry.reason, entry.completed === true)]) }}</p>
+              <p v-if="entry.reason" class="reason">
+                {{ t('history.reason', [reasonText(entry.reason, entry.completed === true)]) }}
+              </p>
               <p v-if="entry.completed" class="completed hb-history-item__note">
-                <Icon name="info" :size="14" class="hb-icon" />{{ t('completion.historyCompleted') }}
+                <Icon name="info" :size="14" class="hb-icon" />{{
+                  t('completion.historyCompleted')
+                }}
               </p>
               <p v-if="entry.interrupted" class="interrupted">{{ t('recovery.interrupted') }}</p>
               <p v-if="entry.resumable" class="resumable">{{ t('history.resumable') }}</p>
@@ -224,8 +274,11 @@ const instanceName = (entry: HistoryEntryView): string | null =>
                   rel="noopener"
                   class="hb-link"
                   :aria-label="t('history.openItemAria', [entry.name])"
-                >{{ t('result.openInHomebox') }}<Icon name="ext" :size="15" class="hb-icon" /></a>
-                <span v-else-if="entry.entityId" class="muted other">{{ t('history.otherInstance', [entry.instance]) }}</span>
+                  >{{ t('result.openInHomebox') }}<Icon name="ext" :size="15" class="hb-icon"
+                /></a>
+                <span v-else-if="entry.entityId" class="muted other">{{
+                  t('history.otherInstance', [entry.instance])
+                }}</span>
                 <button
                   class="delete hb-icon-btn"
                   type="button"

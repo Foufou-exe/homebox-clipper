@@ -75,8 +75,19 @@ import IdentifiersSection from '@/ui/components/IdentifiersSection.vue';
 import { lineIdentifiersFor, prefillTemplateValues, tooLongKeys } from './identifiers';
 import { loadWarrantySettings } from '@/ui/warranty-settings';
 import { loadTagSettings } from '@/ui/tag-settings';
-import { DEFAULT_TAG_SETTINGS, findExisting, normalizeTagName, tagKey, tagNameError, type TagSettings } from '@/shared/tags';
-import { DEFAULT_WARRANTY_SETTINGS, manualWarrantyMonths, type WarrantySettings } from '@/shared/warranty';
+import {
+  DEFAULT_TAG_SETTINGS,
+  findExisting,
+  normalizeTagName,
+  tagKey,
+  tagNameError,
+  type TagSettings,
+} from '@/shared/tags';
+import {
+  DEFAULT_WARRANTY_SETTINGS,
+  manualWarrantyMonths,
+  type WarrantySettings,
+} from '@/shared/warranty';
 import { MERCHANT_CATALOG } from '@/content/merchants/catalog';
 
 /** Stores where the import works, in the order of the table; "(testing)" after a testing store (FR-012, FR-016). */
@@ -118,7 +129,10 @@ const emit = defineEmits<{
  * ignored (US3-8).
  */
 const instances = computed(() => props.config.instances ?? []);
-const target = ref<string | null>((instances.value.find((i) => i.id === props.initialInstance) ?? defaultInstance(props.config))?.id ?? null);
+const target = ref<string | null>(
+  (instances.value.find((i) => i.id === props.initialInstance) ?? defaultInstance(props.config))
+    ?.id ?? null,
+);
 const targetInstance = computed(() => instances.value.find((i) => i.id === target.value) ?? null);
 const several = computed(() => instances.value.length > 1);
 /** Spec 024 (FR-008): collection of the target, from the view (no request); null under the default rule. */
@@ -136,7 +150,10 @@ let generation = 0;
 const confirmError = ref<ErrorCode | null>(null);
 
 /** Reads bound to the current target: an answer for a former generation is ignored. */
-const loadForTarget = createTargetLoader(() => target.value, () => generation);
+const loadForTarget = createTargetLoader(
+  () => target.value,
+  () => generation,
+);
 
 const loading = ref(true);
 const detectError = ref<ErrorCode | null>(null);
@@ -177,7 +194,10 @@ const tagOptions = ref<TagOption[]>([]);
 const templateState = ref<'loading' | 'ready' | 'empty' | 'unavailable'>('loading');
 const templateOptions = ref<TemplateOption[]>([]);
 const templateError = ref<ErrorCode>('TEMPLATES_UNAVAILABLE');
-const defaultTpl = ref<{ ref: DefaultTemplateRef | null; state: 'none' | 'ok' | 'missing' | 'unavailable' }>({ ref: null, state: 'none' });
+const defaultTpl = ref<{
+  ref: DefaultTemplateRef | null;
+  state: 'none' | 'ok' | 'missing' | 'unavailable';
+}>({ ref: null, state: 'none' });
 const details = new Map<string, TemplateDetail>();
 const templateAnnounce = ref('');
 /** Template whose detail could not be read, per product: shown with « Try again » (US5-5). */
@@ -187,7 +207,8 @@ const templateNotices = ref<string[]>([]);
 let linesReady = false;
 let defaultApplied = false;
 
-const templateName = (id: string) => templateOptions.value.find((o) => o.id === id)?.name ?? details.get(id)?.name ?? id;
+const templateName = (id: string) =>
+  templateOptions.value.find((o) => o.id === id)?.name ?? details.get(id)?.name ?? id;
 
 type DetailResult = { detail: TemplateDetail } | { code: ErrorCode };
 /** Reads in flight, by template: the default template applied to several products is read once (SC-005). */
@@ -223,17 +244,24 @@ async function readDetail(id: string): Promise<DetailResult> {
 
 /** Applies a detail on a line (§1.3) and places the proposed location (order field or product). */
 function applyOn(line: Line, detail: TemplateDetail) {
-  const res = applyTemplate({ draft: line.draft, tags: line.tags, template: line.template }, detail, {
-    manual: line.product === null,
-    tagState: tagState.value,
-    tagOptions: tagOptions.value,
-    locations: locState.value === 'ready' ? locations.value : [],
-    currentLocation: effectiveLocation(line),
-  });
+  const res = applyTemplate(
+    { draft: line.draft, tags: line.tags, template: line.template },
+    detail,
+    {
+      manual: line.product === null,
+      tagState: tagState.value,
+      tagOptions: tagOptions.value,
+      locations: locState.value === 'ready' ? locations.value : [],
+      currentLocation: effectiveLocation(line),
+    },
+  );
   line.draft = res.line.draft;
   line.tags = res.line.tags;
   // Spec 027 (D3): the template's empty manufacturer and model take the line's values.
-  line.template = { ...res.line.template, values: prefillTemplateValues(res.line.template.values, line.identifiers) };
+  line.template = {
+    ...res.line.template,
+    values: prefillTemplateValues(res.line.template.values, line.identifiers),
+  };
   if (res.location) {
     if (multi.value) line.location = res.location;
     else if (orderTouched) line.template.applied.location = false;
@@ -280,11 +308,18 @@ async function chooseTemplate(line: Line, id: string | null) {
 
 /** Default template of the instance (FR-002): preselected on each product selected when the list arrives. */
 function applyDefault() {
-  if (defaultApplied || !linesReady || templateState.value !== 'ready' || defaultTpl.value.state !== 'ok') return;
+  if (
+    defaultApplied ||
+    !linesReady ||
+    templateState.value !== 'ready' ||
+    defaultTpl.value.state !== 'ok'
+  )
+    return;
   const ref = defaultTpl.value.ref;
   defaultApplied = true;
   if (!ref || !templateOptions.value.some((o) => o.id === ref.id)) return;
-  for (const line of lines.value) if (line.selected && line.template.id === null) void chooseTemplate(line, ref.id);
+  for (const line of lines.value)
+    if (line.selected && line.template.id === null) void chooseTemplate(line, ref.id);
 }
 
 /** Without a template list, a remembered default is only read to say it was not applied (US5-4). No network. */
@@ -317,7 +352,10 @@ function loadTemplates(): Promise<void> {
       }
       templateOptions.value = res.value.templates;
       templateState.value = res.value.templates.length ? 'ready' : 'empty';
-      defaultTpl.value = { ref: res.value.defaultTemplate ?? null, state: res.value.defaultState ?? 'none' };
+      defaultTpl.value = {
+        ref: res.value.defaultTemplate ?? null,
+        state: res.value.defaultState ?? 'none',
+      };
       applyDefault();
     },
     failed: () => {
@@ -339,7 +377,10 @@ function loadEntityTypes(): Promise<void> {
   const instanceId = target.value;
   const gen = generation;
   if (!instanceId) return Promise.resolve();
-  return entityTypes.load(() => send({ type: 'entity-type/list', instanceId }), () => gen === generation);
+  return entityTypes.load(
+    () => send({ type: 'entity-type/list', instanceId }),
+    () => gen === generation,
+  );
 }
 
 /**
@@ -348,7 +389,10 @@ function loadEntityTypes(): Promise<void> {
  */
 const orderSettings = ref<OrderFieldSettings | null>(null);
 /** On with at least one named field: without any name nothing is created, so nothing is shown. */
-const orderOn = computed(() => orderSettings.value?.enabled === true && Object.values(orderSettings.value.names).some(Boolean));
+const orderOn = computed(
+  () =>
+    orderSettings.value?.enabled === true && Object.values(orderSettings.value.names).some(Boolean),
+);
 
 function loadOrderSettings(): Promise<void> {
   const off = () => {
@@ -358,7 +402,8 @@ function loadOrderSettings(): Promise<void> {
     none: off,
     read: (instanceId) => send({ type: 'order-fields/get', instanceId }),
     apply: (res) => {
-      orderSettings.value = res?.ok && isOrderFieldSettings(res.value?.settings) ? res.value.settings : null;
+      orderSettings.value =
+        res?.ok && isOrderFieldSettings(res.value?.settings) ? res.value.settings : null;
     },
     failed: off,
   });
@@ -392,7 +437,8 @@ function linkNotice(before: boolean): string {
 /** Rows of the order fields of a line, with the settings of the target (only called with the option on). */
 const rowsOf = (line: Line): OrderFieldRow[] => orderRowsOf(line, orderSettings.value);
 /** What the section shows (hidden, or the names it creates): a change at a change of target is announced (FR-037). */
-const orderShape = () => (orderOn.value && orderSettings.value ? JSON.stringify(orderSettings.value.names) : null);
+const orderShape = () =>
+  orderOn.value && orderSettings.value ? JSON.stringify(orderSettings.value.names) : null;
 function orderNotice(before: string | null): string {
   const after = orderShape();
   if (after === before) return '';
@@ -407,7 +453,10 @@ function reconcileTags(target: Line[]) {
   if (tagState.value !== 'ready') return;
   for (const line of target) {
     for (const tag of line.tags) {
-      const found = findExisting(tag.id ? { name: tag.name, id: tag.id } : { name: tag.name }, tagOptions.value);
+      const found = findExisting(
+        tag.id ? { name: tag.name, id: tag.id } : { name: tag.name },
+        tagOptions.value,
+      );
       if (found) {
         // The HomeBox spelling, normalised (spaces, NFC) so that the import message stays valid; an invalid
         // HomeBox name keeps ours. The identifier is enough to match the tag.
@@ -462,7 +511,9 @@ function loadLocations(): Promise<void> {
       locations.value = res.value.locations;
       locState.value = 'ready';
       // Last location used (FR-020): preselected if it is in the list, without overwriting a choice already made.
-      const last = res.value.lastUsedId ? locations.value.find((l) => l.id === res.value.lastUsedId) : undefined;
+      const last = res.value.lastUsedId
+        ? locations.value.find((l) => l.id === res.value.lastUsedId)
+        : undefined;
       if (last && !orderTouched) orderLocation.value = { id: last.id, path: [...last.path] };
     },
     failed: () => {
@@ -478,7 +529,13 @@ function loadLocations(): Promise<void> {
  * documents, photo and warranty kept. The target never changes by itself (no automatic switch after an error).
  */
 async function changeTarget(id: string) {
-  if (submitting.value || dialog.value.kind !== 'none' || id === target.value || !instances.value.some((i) => i.id === id)) return;
+  if (
+    submitting.value ||
+    dialog.value.kind !== 'none' ||
+    id === target.value ||
+    !instances.value.some((i) => i.id === id)
+  )
+    return;
   // Spec 018 (US5-1): the template of each product and what it set are removed; templates belong to one instance.
   for (const line of lines.value) if (line.template.id !== null) dropTemplate(line);
   // Spec 019: the section follows the settings of the new target; the values typed are kept (FR-015).
@@ -511,14 +568,29 @@ async function changeTarget(id: string) {
     line.location = 'inherit';
     for (const tag of line.tags) tag.id = null;
   }
-  await Promise.all([loadLocations(), loadTags(), loadTemplates(), loadEntityTypes(), loadOrderSettings(), loadOrderLinkSettings()]);
+  await Promise.all([
+    loadLocations(),
+    loadTags(),
+    loadTemplates(),
+    loadEntityTypes(),
+    loadOrderSettings(),
+    loadOrderLinkSettings(),
+  ]);
   if (gen === generation && targetInstance.value) {
-    announce.value = [t('summary.instanceLoaded', [targetInstance.value.name]), orderNotice(orderBefore), linkNotice(linkBefore)].filter(Boolean).join(' ');
+    announce.value = [
+      t('summary.instanceLoaded', [targetInstance.value.name]),
+      orderNotice(orderBefore),
+      linkNotice(linkBefore),
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
 }
 
-const effectiveLocation = (line: Line): LocationChoice | null => locationOf(line, orderLocation.value);
-const locationText = (loc: LocationChoice | null) => (loc ? loc.path.join(t('location.pathSeparator')) : t('location.none'));
+const effectiveLocation = (line: Line): LocationChoice | null =>
+  locationOf(line, orderLocation.value);
+const locationText = (loc: LocationChoice | null) =>
+  loc ? loc.path.join(t('location.pathSeparator')) : t('location.none');
 function setLineLocation(line: Line, v: LocationChoice | null) {
   line.location = v;
   editingLines.delete(line.key);
@@ -571,7 +643,8 @@ watch(
     const content = root.value?.closest('.content');
     if (!content) return;
     // Window lower than the popup: .content no longer scrolls, the page does (App.vue).
-    const scroller = getComputedStyle(content).overflowY === 'visible' ? document.documentElement : content;
+    const scroller =
+      getComputedStyle(content).overflowY === 'visible' ? document.documentElement : content;
     if (!isQuestion(before)) formScroll = scroller.scrollTop;
     await nextTick();
     if (root.value) scroller.scrollTop = isQuestion(kind) ? 0 : formScroll;
@@ -644,13 +717,18 @@ onMounted(async () => {
       identifiers: lineIdentifiersFor(p),
     };
   };
-  const built = products.length ? products.map((p) => lineFor(p.key, p)) : [lineFor('manual', null)];
+  const built = products.length
+    ? products.map((p) => lineFor(p.key, p))
+    : [lineFor('manual', null)];
   reconcileTags(built);
   lines.value = built;
   // Copied: the type of a document can be edited, the list of orders must keep the detected one (#227).
   // Generic detection (issue #184): a PDF of unknown nature is suggested unchecked; only an invoice link is checked.
   const generic = found.purchase.source === 'generic';
-  documents.value = found.purchase.documents.map((doc) => ({ doc: { ...doc }, selected: !generic || doc.kind === 'invoice' }));
+  documents.value = found.purchase.documents.map((doc) => ({
+    doc: { ...doc },
+    selected: !generic || doc.kind === 'invoice',
+  }));
   linesReady = true;
   applyDefault();
   await nextTick();
@@ -662,26 +740,36 @@ const multi = computed(() => lines.value.length > 1);
 const productName = (line: Line) => line.draft.name || t('summary.unnamedProduct');
 /** Duration proposed by "Add a warranty": the setting, else the legal duration of the store's country. */
 const manualMonths = computed(() =>
-  manualWarrantyMonths(warrantySettings.value, MERCHANT_CATALOG.find((e) => e.id === purchase.value?.source)?.country ?? null),
+  manualWarrantyMonths(
+    warrantySettings.value,
+    MERCHANT_CATALOG.find((e) => e.id === purchase.value?.source)?.country ?? null,
+  ),
 );
 
 const selectedLines = computed(() => lines.value.filter((l) => l.selected));
 const selectedDocs = computed(() => documents.value.filter((d) => d.selected).map((d) => d.doc));
 /** Spec 018 (FR-005): a product with a template needs an effective location. */
-const needsLocation = (line: Line) => line.selected && line.template.id !== null && effectiveLocation(line) === null;
+const needsLocation = (line: Line) =>
+  line.selected && line.template.id !== null && effectiveLocation(line) === null;
 const locationRequiredMessage = computed(() =>
-  locState.value === 'unavailable' ? t('templates.locationRequiredUnavailable') : t('templates.locationRequired'),
+  locState.value === 'unavailable'
+    ? t('templates.locationRequiredUnavailable')
+    : t('templates.locationRequired'),
 );
 const canSubmit = computed(
   () =>
     selectedLines.value.length > 0 &&
     selectedLines.value.every((l) => draftErrors(l.draft).length === 0) &&
     // Spec 018: template loaded, fields valid, location chosen (contracts/ui.md §1.6).
-    selectedLines.value.every((l) => !templateBlocks(l.template, mergedOf(l)) && !needsLocation(l)) &&
+    selectedLines.value.every(
+      (l) => !templateBlocks(l.template, mergedOf(l)) && !needsLocation(l),
+    ) &&
     // Spec 019 (FR-013): an order field to create with an invalid value blocks; an empty one never does.
     selectedLines.value.every((l) => !orderOn.value || !orderFieldsBlock(rowsOf(l))) &&
     // Spec 027: an identifier over 255 bytes blocks; an empty one never does.
-    selectedLines.value.every((l) => tooLongKeys(l.identifiers, identifierKeysOf(l)).length === 0) &&
+    selectedLines.value.every(
+      (l) => tooLongKeys(l.identifiers, identifierKeysOf(l)).length === 0,
+    ) &&
     dialog.value.kind === 'none',
 );
 
@@ -736,7 +824,12 @@ async function checkDuplicates() {
       // Without an order number (manual entry, not detected): checked by close name only (FR-003). Without a target
       // instance nothing is sent and the product stays "not checked".
       res = instanceId
-        ? await send({ type: 'duplicate/check', instanceId, orderNumber: line.draft.orderNumber ?? '', name: line.draft.name })
+        ? await send({
+            type: 'duplicate/check',
+            instanceId,
+            orderNumber: line.draft.orderNumber ?? '',
+            name: line.draft.name,
+          })
         : null;
     } catch {
       res = null; // unexpected rejection = not checked, never silent
@@ -781,7 +874,8 @@ async function closeDialog() {
 /** Primary button of the duplicate dialog: "Create anyway", or the preview of the completions (spec 021, FR-003). */
 async function onDuplicatesPrimary() {
   if (dialog.value.kind !== 'duplicates') return;
-  if (dialog.value.groups.some((g) => choiceOf(g.key).kind === 'complete')) await previewCompletions();
+  if (dialog.value.groups.some((g) => choiceOf(g.key).kind === 'complete'))
+    await previewCompletions();
   else await submit();
 }
 
@@ -809,13 +903,19 @@ async function previewCompletions() {
       hasTemplate: line.template.id !== null,
       hasLocation: effectiveLocation(line) !== null,
     };
-    const read = (draft: ImportDraft) => send({ type: 'import/complete-preview', instanceId, entityId: choice.entityId, draft });
+    const read = (draft: ImportDraft) =>
+      send({ type: 'import/complete-preview', instanceId, entityId: choice.entityId, draft });
     items.push(await previewItem(request, read)); // NOSONAR: sequential on purpose (one instance)
   }
   previewing.value = false;
   // The dialog changed meanwhile (closed, target changed): the answers are dropped, nothing is opened.
   if (dialog.value !== current) return;
-  dialog.value = { kind: 'completion', groups: current.groups, unchecked: current.unchecked, items };
+  dialog.value = {
+    kind: 'completion',
+    groups: current.groups,
+    unchecked: current.unchecked,
+    items,
+  };
 }
 
 /** "Back": the duplicate dialog again, every choice intact; nothing is sent (FR-006). */
@@ -860,7 +960,9 @@ function noticeFor(r: TemplateCheck, withTemplate: Line[]): string | null {
     changes = merged.changes;
     // The description follows the template as long as the user did not change what the template set (or left empty).
     const { applied } = l.template;
-    const untouched = l.draft.description === (applied.description ?? '') && (applied.description !== null || before === '');
+    const untouched =
+      l.draft.description === (applied.description ?? '') &&
+      (applied.description !== null || before === '');
     if (untouched && l.draft.description !== r.template.description) {
       l.draft.description = r.template.description;
       applied.description = r.template.description || null;
@@ -923,7 +1025,9 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
     return;
   }
   // Spec 021: a completed product never uses its template; it is not checked again.
-  const withTemplate = selectedLines.value.filter((l) => l.template.id !== null && !completions?.has(l.key));
+  const withTemplate = selectedLines.value.filter(
+    (l) => l.template.id !== null && !completions?.has(l.key),
+  );
   if (withTemplate.length) {
     dialog.value = { kind: 'checking' };
     templateNotices.value = [];
@@ -976,7 +1080,9 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
       :announce="announce"
     />
     <InstanceBadge v-else-if="targetInstance" :instance="targetInstance" />
-    <p v-if="targetCollection" class="target-collection">{{ t('collections.summaryLine', [targetCollection]) }}</p>
+    <p v-if="targetCollection" class="target-collection">
+      {{ t('collections.summaryLine', [targetCollection]) }}
+    </p>
 
     <p v-if="loading" class="muted" role="status">{{ t('summary.detecting') }}</p>
 
@@ -1003,14 +1109,32 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
           <p class="muted">{{ t('tags.unavailableHelp') }}</p>
         </template>
         <!-- Spec 018: a template list that cannot be read never blocks an import without template (US5-3). -->
-        <ErrorBanner v-if="templateState === 'unavailable'" :code="templateError" tone="warning" :instance="errorInstance">
-          <button class="hb-btn hb-btn--secondary" type="button" :disabled="submitting || dialog.kind !== 'none'" @click="loadTemplates">{{ t('templates.retry') }}</button>
+        <ErrorBanner
+          v-if="templateState === 'unavailable'"
+          :code="templateError"
+          tone="warning"
+          :instance="errorInstance"
+        >
+          <button
+            class="hb-btn hb-btn--secondary"
+            type="button"
+            :disabled="submitting || dialog.kind !== 'none'"
+            @click="loadTemplates"
+          >
+            {{ t('templates.retry') }}
+          </button>
         </ErrorBanner>
-        <output v-if="defaultTpl.state === 'unavailable'" class="muted">{{ t('templates.defaultNotApplied') }}</output>
-        <output v-if="defaultTpl.state === 'missing'" class="muted">{{ t('templates.defaultMissing') }}</output>
+        <output v-if="defaultTpl.state === 'unavailable'" class="muted">{{
+          t('templates.defaultNotApplied')
+        }}</output>
+        <output v-if="defaultTpl.state === 'missing'" class="muted">{{
+          t('templates.defaultMissing')
+        }}</output>
         <p class="visually-hidden" aria-live="polite">{{ templateAnnounce }}</p>
         <p v-if="detectError" class="muted">{{ t('summary.manualHint') }}</p>
-        <p v-if="purchase?.source === 'generic'" class="muted generic-hint">{{ t('summary.genericHint') }}</p>
+        <p v-if="purchase?.source === 'generic'" class="muted generic-hint">
+          {{ t('summary.genericHint') }}
+        </p>
 
         <OrderLocationField
           v-if="multi"
@@ -1030,17 +1154,37 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
             <span>{{ line.draft.name || t('summary.unnamedProduct') }}</span>
           </label>
           <div v-if="line.selected && line.draft.photo" class="photo">
-            <img :src="line.draft.photo.url" alt="" referrerpolicy="no-referrer" width="64" height="64" @error="onPhotoError(line)" />
+            <img
+              :src="line.draft.photo.url"
+              alt=""
+              referrerpolicy="no-referrer"
+              width="64"
+              height="64"
+              @error="onPhotoError(line)"
+            />
             <div>
               <label class="pick">
-                <input v-model="line.draft.photo.include" type="checkbox" :disabled="photoErrors.has(line.key)" />
+                <input
+                  v-model="line.draft.photo.include"
+                  type="checkbox"
+                  :disabled="photoErrors.has(line.key)"
+                />
                 <span>{{ t('summary.photoInclude') }}</span>
               </label>
-              <p v-if="photoErrors.has(line.key)" class="muted" role="status">{{ t('summary.photoLoadFailed') }}</p>
+              <p v-if="photoErrors.has(line.key)" class="muted" role="status">
+                {{ t('summary.photoLoadFailed') }}
+              </p>
             </div>
           </div>
-          <p v-else-if="line.selected && line.product" class="photo muted">{{ t('summary.photoNone') }}</p>
-          <FieldEditor v-if="line.selected" v-model="line.draft" :missing="missingFields(purchase, line.product)" :suggested="suggestedFields(purchase, line.product)" />
+          <p v-else-if="line.selected && line.product" class="photo muted">
+            {{ t('summary.photoNone') }}
+          </p>
+          <FieldEditor
+            v-if="line.selected"
+            v-model="line.draft"
+            :missing="missingFields(purchase, line.product)"
+            :suggested="suggestedFields(purchase, line.product)"
+          />
           <EntityTypePicker
             v-if="line.selected && entityTypeView"
             :options="entityTypeView.types"
@@ -1058,7 +1202,9 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
               :disabled="submitting || dialog.kind !== 'none'"
               @update:model-value="chooseTemplate(line, $event)"
             />
-            <output v-if="line.template.state === 'loading'" class="muted">{{ t('templates.loading') }}</output>
+            <output v-if="line.template.state === 'loading'" class="muted">{{
+              t('templates.loading')
+            }}</output>
             <ErrorBanner v-if="line.template.state === 'error'" code="TEMPLATE_NOT_FOUND" />
             <TemplateSection
               v-if="line.template.state === 'ready'"
@@ -1085,9 +1231,20 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
             :url="linkUrlOf(line) ?? ''"
             :id-prefix="`${uid}-${line.key}`"
           />
-          <ErrorBanner v-if="line.selected && loadFailed.has(line.key)" :code="loadFailed.get(line.key)!.code" tone="warning">
-            <p class="failed-name">{{ t('templates.loadFailed', [loadFailed.get(line.key)!.name]) }}</p>
-            <button class="hb-btn hb-btn--secondary" type="button" :disabled="submitting || dialog.kind !== 'none'" @click="chooseTemplate(line, loadFailed.get(line.key)!.id)">
+          <ErrorBanner
+            v-if="line.selected && loadFailed.has(line.key)"
+            :code="loadFailed.get(line.key)!.code"
+            tone="warning"
+          >
+            <p class="failed-name">
+              {{ t('templates.loadFailed', [loadFailed.get(line.key)!.name]) }}
+            </p>
+            <button
+              class="hb-btn hb-btn--secondary"
+              type="button"
+              :disabled="submitting || dialog.kind !== 'none'"
+              @click="chooseTemplate(line, loadFailed.get(line.key)!.id)"
+            >
               {{ t('templates.retry') }}
             </button>
           </ErrorBanner>
@@ -1110,9 +1267,16 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
             :state="tagState"
             :product-name="productName(line)"
           />
-          <div v-if="multi && line.selected && locState === 'ready' && locations.length > 0" class="product-location">
+          <div
+            v-if="multi && line.selected && locState === 'ready' && locations.length > 0"
+            class="product-location"
+          >
             <template v-if="line.location === 'inherit'">
-              <span class="muted">{{ effectiveLocation(line) ? t('location.inherited', [effectiveLocation(line)!.path.at(-1) ?? '']) : t('location.none') }}</span>
+              <span class="muted">{{
+                effectiveLocation(line)
+                  ? t('location.inherited', [effectiveLocation(line)!.path.at(-1) ?? ''])
+                  : t('location.none')
+              }}</span>
             </template>
             <template v-else>
               <span class="muted">{{ t('location.productLabel') }} :</span>
@@ -1154,7 +1318,9 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
           :options="locations"
           :multi="false"
           :instance="errorInstance"
-          :required-message="lines[0] && needsLocation(lines[0]) ? locationRequiredMessage : undefined"
+          :required-message="
+            lines[0] && needsLocation(lines[0]) ? locationRequiredMessage : undefined
+          "
         />
 
         <details class="hb-section" :open="documents.length > 0">
@@ -1170,29 +1336,45 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
                   <span>
                     {{ d.doc.label }}
                     <small class="muted">
-                      {{ d.doc.origin === 'detected' ? t('summary.originDetected') : t('summary.originLocal') }}
+                      {{
+                        d.doc.origin === 'detected'
+                          ? t('summary.originDetected')
+                          : t('summary.originLocal')
+                      }}
                       {{ formatSize(d.doc.size) }}
                     </small>
                   </span>
                 </label>
-                <button v-if="d.doc.origin === 'manual'" class="link hb-link" type="button" @click="removeManual(d.doc.id)">
+                <button
+                  v-if="d.doc.origin === 'manual'"
+                  class="link hb-link"
+                  type="button"
+                  @click="removeManual(d.doc.id)"
+                >
                   {{ t('summary.remove') }}
                 </button>
                 <div class="kind-row">
-                  <label :for="`${uid}-kind-${d.doc.id}`" class="kind-label">{{ t('documents.kindShort') }}</label>
+                  <label :for="`${uid}-kind-${d.doc.id}`" class="kind-label">{{
+                    t('documents.kindShort')
+                  }}</label>
                   <select
                     :id="`${uid}-kind-${d.doc.id}`"
                     v-model="d.doc.kind"
                     class="kind hb-input"
                     :aria-label="t('documents.kindFor', [d.doc.label])"
                   >
-                    <option v-for="k in DOCUMENT_KIND_OPTIONS" :key="k" :value="k">{{ t(DOCUMENT_KIND_KEYS[k].label) }}</option>
+                    <option v-for="k in DOCUMENT_KIND_OPTIONS" :key="k" :value="k">
+                      {{ t(DOCUMENT_KIND_KEYS[k].label) }}
+                    </option>
                   </select>
                 </div>
               </li>
               <li v-if="documents.length === 0" class="muted">{{ t('summary.noDocuments') }}</li>
             </ul>
-            <DocumentPicker :allow-replace="documents.some((d) => d.doc.origin === 'detected')" @add="onPicked" />
+            <DocumentPicker
+              :allow-replace="documents.some((d) => d.doc.origin === 'detected')"
+              @add="onPicked"
+            />
           </div>
         </details>
       </div>
@@ -1206,8 +1388,17 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
       >
         <p id="noinv">{{ t('summary.noInvoicePrompt') }}</p>
         <div class="actions">
-          <button class="primary hb-btn" type="button" @click="checkDuplicates">{{ t('summary.createAnyway') }}</button>
-          <button ref="noInvoiceBack" class="hb-btn hb-btn--secondary" type="button" @click="closeDialog">{{ t('summary.back') }}</button>
+          <button class="primary hb-btn" type="button" @click="checkDuplicates">
+            {{ t('summary.createAnyway') }}
+          </button>
+          <button
+            ref="noInvoiceBack"
+            class="hb-btn hb-btn--secondary"
+            type="button"
+            @click="closeDialog"
+          >
+            {{ t('summary.back') }}
+          </button>
         </div>
       </div>
 
@@ -1233,14 +1424,24 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
         @confirm="confirmCompletions"
       />
       <ErrorBanner v-if="duplicateCheckFailed" code="DUPLICATE_CHECK_FAILED" tone="warning" />
-      <p v-for="(notice, i) in templateNotices" :key="i" class="required" role="alert">{{ notice }}</p>
+      <p v-for="(notice, i) in templateNotices" :key="i" class="required" role="alert">
+        {{ notice }}
+      </p>
       <ErrorBanner v-if="confirmError" :code="confirmError" :instance="errorInstance" />
 
       <div v-show="!isQuestion(dialog.kind)" class="actions footer">
-        <button ref="addButton" class="primary hb-btn hb-btn--lg" type="button" :disabled="!canSubmit" @click="onAdd">
+        <button
+          ref="addButton"
+          class="primary hb-btn hb-btn--lg"
+          type="button"
+          :disabled="!canSubmit"
+          @click="onAdd"
+        >
           {{ dialog.kind === 'checking' ? t('summary.checking') : t('summary.add') }}
         </button>
-        <button class="hb-btn hb-btn--secondary hb-btn--lg" type="button" @click="cancel">{{ t('summary.cancel') }}</button>
+        <button class="hb-btn hb-btn--secondary hb-btn--lg" type="button" @click="cancel">
+          {{ t('summary.cancel') }}
+        </button>
       </div>
     </template>
   </section>
@@ -1388,7 +1589,10 @@ output.muted {
 /* Pinned to the bottom of the scroll area (App.vue owns .content): it stays visible while the form scrolls. */
 .footer {
   position: sticky;
-  bottom: var(--sticky-bottom, -16px); /* flush with the bottom edge of .content, past its 16px padding */
+  bottom: var(
+    --sticky-bottom,
+    -16px
+  ); /* flush with the bottom edge of .content, past its 16px padding */
   z-index: 1;
   margin: 0 -16px -16px;
   padding: 12px 16px;

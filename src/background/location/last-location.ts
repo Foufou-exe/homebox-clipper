@@ -7,7 +7,9 @@ type ByInstance = Record<string, string>;
 async function read(): Promise<ByInstance> {
   const stored = (await browser.storage.local.get(LAST_LOCATION_KEY))[LAST_LOCATION_KEY];
   if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) return {};
-  return Object.fromEntries(Object.entries(stored).filter(([, v]) => typeof v === 'string')) as ByInstance;
+  return Object.fromEntries(
+    Object.entries(stored).filter(([, v]) => typeof v === 'string'),
+  ) as ByInstance;
 }
 
 /**
@@ -21,7 +23,9 @@ export const lastLocation = {
   },
 
   async set(instanceId: string, locationId: string): Promise<void> {
-    await browser.storage.local.set({ [LAST_LOCATION_KEY]: { ...(await read()), [instanceId]: locationId } });
+    await browser.storage.local.set({
+      [LAST_LOCATION_KEY]: { ...(await read()), [instanceId]: locationId },
+    });
   },
 
   async remove(instanceId: string): Promise<void> {

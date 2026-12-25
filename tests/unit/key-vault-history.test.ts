@@ -176,7 +176,11 @@ describe('key-vault: primitives exported for the vault of spec 016 (T009, additi
     const key = await deriveKey(PASS, base64ToBytes(blob.salt), blob.iterations);
     expect(key.extractable).toBe(false);
     const plain = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: base64ToBytes(blob.iv) as Uint8Array<ArrayBuffer>, additionalData: new TextEncoder().encode(URL) },
+      {
+        name: 'AES-GCM',
+        iv: base64ToBytes(blob.iv) as Uint8Array<ArrayBuffer>,
+        additionalData: new TextEncoder().encode(URL),
+      },
       key,
       base64ToBytes(blob.ct) as Uint8Array<ArrayBuffer>,
     );
@@ -184,7 +188,8 @@ describe('key-vault: primitives exported for the vault of spec 016 (T009, additi
   });
 
   it('sealHistoryKey / openHistoryKey: round trip, same seal as encryptSecrets, garbage → null', async () => {
-    const { deriveKey, sealHistoryKey, openHistoryKey } = await import('@/background/config/key-vault');
+    const { deriveKey, sealHistoryKey, openHistoryKey } =
+      await import('@/background/config/key-vault');
     const raw = hek();
     const sealed = await encryptSecrets(KEY, raw, PASS, URL, FAST);
     const key = await deriveKey(PASS, base64ToBytes(sealed.encryptedKey.salt), FAST);
@@ -192,7 +197,10 @@ describe('key-vault: primitives exported for the vault of spec 016 (T009, additi
     const resealed = await sealHistoryKey(raw, key);
     expect(resealed.iv).not.toBe(sealed.historyKey.iv);
     expect(await openHistoryKey(resealed, key)).toEqual(raw);
-    expect((await decryptSecrets(sealed.encryptedKey, resealed, PASS, URL))?.history).toEqual({ key: raw });
-    for (const bad of [null, 42, {}, { iv: 'x', ct: 'y' }]) expect(await openHistoryKey(bad, key)).toBeNull();
+    expect((await decryptSecrets(sealed.encryptedKey, resealed, PASS, URL))?.history).toEqual({
+      key: raw,
+    });
+    for (const bad of [null, 42, {}, { iv: 'x', ct: 'y' }])
+      expect(await openHistoryKey(bad, key)).toBeNull();
   });
 });

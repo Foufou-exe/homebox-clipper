@@ -40,12 +40,23 @@ describe.each(AMAZON_STORES.map((s) => [s.id, s.origin] as const))(
     });
 
     it('redirect to another origin → DOWNLOAD_REFUSED, even for a PDF', async () => {
-      const f = respond(PDF, { status: 200, headers: { 'Content-Type': 'application/pdf' }, url: 'https://evil.example.com/invoice.pdf' });
-      expect(await downloadDocument(pdfUrl, origin, f)).toMatchObject({ ok: false, error: 'DOWNLOAD_REFUSED' });
+      const f = respond(PDF, {
+        status: 200,
+        headers: { 'Content-Type': 'application/pdf' },
+        url: 'https://evil.example.com/invoice.pdf',
+      });
+      expect(await downloadDocument(pdfUrl, origin, f)).toMatchObject({
+        ok: false,
+        error: 'DOWNLOAD_REFUSED',
+      });
     });
 
     it('redirect within the same origin → PDF downloaded', async () => {
-      const f = respond(PDF, { status: 200, headers: { 'Content-Type': 'application/pdf' }, url: `${origin}/documents/other/invoice.pdf` });
+      const f = respond(PDF, {
+        status: 200,
+        headers: { 'Content-Type': 'application/pdf' },
+        url: `${origin}/documents/other/invoice.pdf`,
+      });
       expect((await downloadDocument(pdfUrl, origin, f)).ok).toBe(true);
     });
 

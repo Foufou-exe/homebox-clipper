@@ -9,7 +9,11 @@ import Icon from '@/ui/components/Icon.vue';
  * and its value before the confirmation (principle II). The number is the single existing entry (read-only here);
  * the merchant and the URL are edited here without touching the notes. Text by interpolation only; nothing is logged.
  */
-const props = defineProps<{ rows: OrderFieldRow[]; idPrefix: string; modelValue: LineOrderFields }>();
+const props = defineProps<{
+  rows: OrderFieldRow[];
+  idPrefix: string;
+  modelValue: LineOrderFields;
+}>();
 const emit = defineEmits<{ 'update:modelValue': [value: LineOrderFields] }>();
 
 const inputId = (role: OrderFieldRole) => `${props.idPrefix}-${role}`;
@@ -21,9 +25,12 @@ const ERROR_TEXT = {
 } as const;
 
 /** Error shown only for a field that will be sent. */
-const errorOf = (r: OrderFieldRow) => (r.state === 'create' || r.state === 'merged' ? r.error : null);
+const errorOf = (r: OrderFieldRow) =>
+  r.state === 'create' || r.state === 'merged' ? r.error : null;
 const describedBy = (r: OrderFieldRow) =>
-  [errorOf(r) ? errorId(r.role) : null, r.state === 'empty' ? noteId(r.role) : null].filter(Boolean).join(' ') || undefined;
+  [errorOf(r) ? errorId(r.role) : null, r.state === 'empty' ? noteId(r.role) : null]
+    .filter(Boolean)
+    .join(' ') || undefined;
 
 function edit(role: 'merchant' | 'orderUrl', e: Event) {
   const value = (e.target as HTMLInputElement).value;
@@ -63,11 +70,19 @@ function edit(role: 'merchant' | 'orderUrl', e: Event) {
             @input="edit(r.role as 'merchant' | 'orderUrl', $event)"
           />
         </div>
-        <p v-if="r.state === 'empty'" :id="noteId(r.role)" class="muted help">{{ t('orderFields.notSet') }}</p>
-        <p v-if="r.state === 'merged'" class="muted help">{{ t('orderFields.merged', [r.templateFieldName ?? r.name]) }}</p>
+        <p v-if="r.state === 'empty'" :id="noteId(r.role)" class="muted help">
+          {{ t('orderFields.notSet') }}
+        </p>
+        <p v-if="r.state === 'merged'" class="muted help">
+          {{ t('orderFields.merged', [r.templateFieldName ?? r.name]) }}
+        </p>
         <!-- Non-blocking (FR-017): the template field is kept, this order field is not created. -->
-        <output v-if="r.state === 'conflict'" class="help conflict">{{ t('orderFields.typeConflict', [r.name, r.templateType ?? '']) }}</output>
-        <p v-if="errorOf(r)" :id="errorId(r.role)" class="hb-field__error error" role="alert">{{ ERROR_TEXT[errorOf(r)!]() }}</p>
+        <output v-if="r.state === 'conflict'" class="help conflict">{{
+          t('orderFields.typeConflict', [r.name, r.templateType ?? ''])
+        }}</output>
+        <p v-if="errorOf(r)" :id="errorId(r.role)" class="hb-field__error error" role="alert">
+          {{ ERROR_TEXT[errorOf(r)!]() }}
+        </p>
       </div>
     </fieldset>
   </details>

@@ -25,7 +25,9 @@ describe('warrantyPatch (011, FR-006, FR-008, R10, V-2)', () => {
   });
 
   it('lifetime: lifetimeWarranty true and never a date, even when one is stored', () => {
-    const patch = warrantyPatch(w({ lifetime: true, expires: '2028-11-03', details: '' }), { lifetimeWarranty: false });
+    const patch = warrantyPatch(w({ lifetime: true, expires: '2028-11-03', details: '' }), {
+      lifetimeWarranty: false,
+    });
     expect(patch).toEqual({ lifetimeWarranty: true });
     expect(patch).not.toHaveProperty('warrantyExpires');
   });
@@ -35,11 +37,15 @@ describe('warrantyPatch (011, FR-006, FR-008, R10, V-2)', () => {
   });
 
   it('details are trimmed', () => {
-    expect(warrantyPatch(w({ expires: null, details: '  x  ' }), {})).toEqual({ warrantyDetails: 'x' });
+    expect(warrantyPatch(w({ expires: null, details: '  x  ' }), {})).toEqual({
+      warrantyDetails: 'x',
+    });
   });
 
   it('details of 1000 characters are sent, 1001 are not', () => {
-    expect(warrantyPatch(w({ expires: null, details: 'a'.repeat(1000) }), {})).toEqual({ warrantyDetails: 'a'.repeat(1000) });
+    expect(warrantyPatch(w({ expires: null, details: 'a'.repeat(1000) }), {})).toEqual({
+      warrantyDetails: 'a'.repeat(1000),
+    });
     expect(warrantyPatch(w({ expires: null, details: 'a'.repeat(1001) }), {})).toEqual({});
   });
 
@@ -61,13 +67,18 @@ describe('warrantyPatch (011, FR-006, FR-008, R10, V-2)', () => {
     });
   });
 
-  it.each([undefined, null, '', '0001-01-01'])('HomeBox empty value %j: sending is allowed', (empty) => {
-    const existing = { warrantyExpires: empty, warrantyDetails: empty } as unknown as Parameters<typeof warrantyPatch>[1];
-    expect(warrantyPatch(w(), existing)).toEqual({
-      warrantyExpires: '2028-11-03',
-      warrantyDetails: 'Garantie légale de conformité (2 ans)',
-    });
-  });
+  it.each([undefined, null, '', '0001-01-01'])(
+    'HomeBox empty value %j: sending is allowed',
+    (empty) => {
+      const existing = { warrantyExpires: empty, warrantyDetails: empty } as unknown as Parameters<
+        typeof warrantyPatch
+      >[1];
+      expect(warrantyPatch(w(), existing)).toEqual({
+        warrantyExpires: '2028-11-03',
+        warrantyDetails: 'Garantie légale de conformité (2 ans)',
+      });
+    },
+  );
 
   it('a warranty without date, lifetime or details: nothing', () => {
     expect(warrantyPatch(w({ expires: null, details: '' }), {})).toEqual({});

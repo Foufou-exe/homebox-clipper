@@ -43,7 +43,13 @@ const MISSING_OF_KIND: Record<DocumentKind, HistoryMissing> = {
   delivery_note: 'deliveryNote',
   order_document: 'documents',
 };
-const DOCUMENT_MISSING_ORDER: readonly HistoryMissing[] = ['invoice', 'manual', 'warranty', 'deliveryNote', 'documents'];
+const DOCUMENT_MISSING_ORDER: readonly HistoryMissing[] = [
+  'invoice',
+  'manual',
+  'warranty',
+  'deliveryNote',
+  'documents',
+];
 
 /** research.md R3.1: what is missing from an object created in HomeBox. */
 export function missingOf(p: PendingImport): HistoryMissing[] {
@@ -51,7 +57,9 @@ export function missingOf(p: PendingImport): HistoryMissing[] {
   const missing: HistoryMissing[] = [];
   if (p.steps.update !== 'done') missing.push('details');
   const notSent = new Set(
-    p.draft.documents.filter((d) => p.steps.attachments[d.id] !== 'done').map((d) => MISSING_OF_KIND[d.kind]),
+    p.draft.documents
+      .filter((d) => p.steps.attachments[d.id] !== 'done')
+      .map((d) => MISSING_OF_KIND[d.kind]),
   );
   // Display order, without duplicates.
   for (const m of DOCUMENT_MISSING_ORDER) if (notSent.has(m)) missing.push(m);
