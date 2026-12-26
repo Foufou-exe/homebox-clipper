@@ -327,6 +327,7 @@ describe('US2: option off — strictly unchanged (FR-014, FR-025, SC-002)', () =
     'detect/run',
     'duplicate/check',
     'entity-type/list',
+    'instance/currency',
     'location/list',
     'order-fields/get',
     'tag/list',

@@ -1,4 +1,5 @@
 /** Interpreter of the shops described by a JSON file (issue #185): the format is `DeclaredMerchant`. */
+import { resolveDollar } from '@/shared/currency';
 import { isAllowedImageUrl } from '@/shared/image';
 import { shopHost } from '@/shared/shop-host';
 import type { DetectedProduct, DetectedPurchase, DocumentRef, Field } from '@/shared/types';
@@ -19,7 +20,10 @@ export function createDeclaredExtractor(shop: DeclaredMerchant): MerchantExtract
   const label = shop.orderNumberLabel ? `(?:${escapeRegExp(shop.orderNumberLabel)} ?)?` : '';
   const orderNumberPattern = new RegExp(`^${label}([A-Z0-9-]{5,40})$`);
   const numericOrder = shop.country === 'US' ? 'MDY' : 'DMY';
-  const price = (el: Element) => parsePrice(text(el), language);
+  const price = (el: Element) => {
+    const read = parsePrice(text(el), language);
+    return read && { ...read, currency: resolveDollar(read.currency, shop.defaultCurrency) };
+  };
 
   function photoUrl(el: Element): string | null {
     const src = el.getAttribute('src') ?? '';

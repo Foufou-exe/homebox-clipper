@@ -626,11 +626,12 @@ describe('interface texts: everything comes from fr.yml (FR-004)', () => {
       ).toEqual([
         'detect/run',
         'entity-type/list',
+        'instance/currency',
         'location/list',
         'order-fields/get',
         'tag/list',
         'template/list',
-      ]); // ADAPTED (023): item types read at opening
+      ]); // ADAPTED (023): item types; (#249): collection currency read at opening
       expect(fetchSpy).not.toHaveBeenCalled();
       await wrapper.find('button.primary').trigger('click');
       await flushPromises();
@@ -994,11 +995,12 @@ describe('location choice (US2, US3)', () => {
       ).toEqual([
         'detect/run',
         'entity-type/list',
+        'instance/currency',
         'location/list',
         'order-fields/get',
         'tag/list',
         'template/list',
-      ]); // ADAPTED (023): item types read at opening
+      ]); // ADAPTED (023): item types; (#249): collection currency read at opening
       await flushPromises();
       expect(wrapper.text()).toContain('Chargement des emplacements…');
       expect(wrapper.find('button.primary').attributes('disabled')).toBeUndefined();

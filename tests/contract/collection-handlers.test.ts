@@ -467,3 +467,30 @@ describe('instance/collections and instance/set-collection: edge answers', () =>
     expect(await settingA()).toEqual(before);
   });
 });
+
+describe('instance/currency (#249)', () => {
+  it('reads the currency of the chosen collection, on THIS instance', async () => {
+    await setA({ chosen: { id: ID_W, name: 'Atelier' }, seen: null });
+    const m = mockFetch(json(200, { ...ATELIER, currency: 'CAD' }));
+    vi.stubGlobal('fetch', m.fetch);
+    expect(await call({ type: 'instance/currency', instanceId: 'inst-a' })).toEqual({
+      ok: true,
+      value: { currency: 'CAD' },
+    });
+    expect(m.calls.map((c) => c.url)).toEqual([`${A.baseUrl}/api/v1/groups`]);
+    expect(tenantOf(m.calls[0]!)).toBe(ID_W);
+  });
+
+  it('unknown instance or failed read: an error, never another instance', async () => {
+    const m = mockFetch(networkError());
+    vi.stubGlobal('fetch', m.fetch);
+    expect(await call({ type: 'instance/currency', instanceId: 'inst-z' })).toEqual({
+      ok: false,
+      error: 'INSTANCE_NOT_FOUND',
+    });
+    expect(m.calls).toHaveLength(0);
+    expect(await call({ type: 'instance/currency', instanceId: 'inst-a' })).toMatchObject({
+      ok: false,
+    });
+  });
+});

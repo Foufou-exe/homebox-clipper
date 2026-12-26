@@ -74,7 +74,7 @@ The same summary in the dark theme (the theme can be light, dark or automatic).
 
 - It replaces typing each purchase into HomeBox by hand: product, price, date, order number, invoice and photo are filled in for you.
 - No intermediary server and no broad permission: the extension talks only to your instance, to the store whose order page you opened and, for the product photo, to that store's image server. Access to your instance is requested for its exact address.
-- What it does not do: no currency conversion (prices in pounds or dollars are kept as is, with a warning), and it works from the order detail page only. On other sites, the product and price are typed by you.
+- What it does not do: no currency conversion (a price in another currency than your HomeBox collection's is kept as is, with a warning), and it works from the order detail page only. On other sites, the product and price are typed by you.
 
 ## ✨ Features
 

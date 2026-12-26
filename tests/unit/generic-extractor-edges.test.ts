@@ -59,3 +59,53 @@ describe('generic extractor: several « N° » without a full label', () => {
     expect(found.orderDate.value).toBe('2026-03-12');
   });
 });
+
+describe('generic extractor: the currency of the total (#249)', () => {
+  const total = (body: string) => read(body).total?.value;
+
+  it.each([
+    ['Total : $99.00', '$'],
+    ['Total : $99.00 CAD', 'CAD'],
+    ['Total : CAD $99.00', 'CAD'],
+    ['Total : CA$99.00', 'CAD'],
+    ['Total : CDN$ 99.00', 'CAD'],
+    ['Total : US$99.00', 'USD'],
+    ['Total : US $99.00', 'USD'],
+    ['Total : 99,00 $ CA', 'CAD'],
+    ['Total : 99,00 $ CAD', 'CAD'],
+    ['Total : 99,00 $ (CAD)', 'CAD'],
+    ['Total : $99.00 (CAD)', 'CAD'],
+    ['Total : $99.00 (USD 72.00)', '$'],
+    ['Total : 99,00 $ US CAD $120.00', 'USD'],
+    ['Total : 99,00 $ US CAD CA$120.00', 'USD'],
+    ['Total : $99.00 (€90.00)', '$'],
+    ['Total : R$ 99,00', 'BRL'],
+    ['Total : 99,00 CAD', 'CAD'],
+  ])('%s → %s', (line, currency) => {
+    expect(total(`<p>${line}</p>`)).toEqual({ amount: 99, currency });
+  });
+
+  // What follows the code on the next line: a second dollar amount takes it, anything else leaves it to the total.
+  it.each([
+    ['<p>99,00 $ CAD</p><p>€90,00</p>', 'CAD'],
+    ['<p>99,00 $ CAD</p><p>2 articles</p>', 'CAD'],
+    ['<p>99,00 $ US</p><p>CAD</p><p>$120.00</p>', 'USD'],
+    ['<p>99,00 $ US</p><p>CAD</p><p>135,00 $</p>', 'USD'],
+    ['<p>99,00 $ US CAD US $120.00</p>', 'USD'],
+  ])('total then %s → %s', (body, currency) => {
+    expect(total(body.replace('<p>', '<p>Total : '))).toEqual({ amount: 99, currency });
+  });
+
+  it('a bare « $ » and the same amount with its code are one total: the code wins', () => {
+    const found = total('<p>Total : $99.00</p><p>Total : $99.00 CAD</p>');
+    expect(found).toEqual({ amount: 99, currency: 'CAD' });
+  });
+
+  it.each([
+    ['two amounts', '<p>Total : $99.00</p><p>Total : $12.00 CAD</p>'],
+    ['the same figure in euros', '<p>Total : $99.00</p><p>Total : 99,00 €</p>'],
+    ['two dollars', '<p>Total : 99 USD</p><p>Total : 99 CAD</p>'],
+  ])('doubt stays when there are %s', (_why, body) => {
+    expect(total(body)).toBeNull();
+  });
+});

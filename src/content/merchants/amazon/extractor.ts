@@ -1,5 +1,6 @@
 import type { DetectedProduct, DocumentRef, Field } from '@/shared/types';
 import type { MerchantExtractor } from '../types';
+import { resolveDollar } from '@/shared/currency';
 import { isAllowedImageUrl } from '@/shared/image';
 import {
   cleanText,
@@ -136,7 +137,10 @@ function extractProduct(
       ? { value: price.value.amount, selector: price.selector }
       : missing(price.reason),
     currency: price.value
-      ? { value: price.value.currency, selector: price.selector }
+      ? {
+          value: resolveDollar(price.value.currency, ctx.store.defaultCurrency),
+          selector: price.selector,
+        }
       : missing(price.reason),
     quantity: quantity.value ? quantity : { value: 1, selector: 'default' },
     imageUrl: photoField(scope, ctx),

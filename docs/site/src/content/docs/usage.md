@@ -444,8 +444,14 @@ only request is the one your browser makes when you click.
 
 - Amazon stores only (Amazon.fr, .de, .es, .it, .com.be, .nl, .co.uk, .com), and only the "Order Details"
   page: see [Supported-merchants](/homebox-clipper/supported-merchants/). All but Amazon.fr are still in testing.
-- HomeBox stores an amount without a currency: for a purchase in a currency other than the euro (pounds on
-  Amazon.co.uk, dollars on Amazon.com), the extension warns you before confirmation ("Detected currency:
-  GBP. HomeBox will store the amount as is, without conversion.") and never converts it.
+- HomeBox stores an amount without a currency, and the extension never converts it. When the currency of the
+  order differs from the one of your HomeBox collection, the summary says so before confirmation ("Detected
+  currency: GBP, but your HomeBox collection uses EUR. The amount will be stored as is, without
+  conversion."). A new HomeBox collection is in USD: if you see this warning on purchases in your own
+  currency, set the currency of the collection in HomeBox.
+- A `$` that names no country is read with the currency of the shop when the extension knows it (USD on
+  Amazon.com). On another site it takes the currency of your collection if that is a dollar, and stays `$`
+  otherwise; if no price is read there, the field takes the currency of the collection. When the dollar comes
+  from your collection, a note under the price says that the page names no country.
 - Detection depends on Amazon's HTML, which changes regularly: if a field is not detected, use manual
   entry and [report the badly detected page](https://github.com/Foufou-exe/homebox-clipper/issues).

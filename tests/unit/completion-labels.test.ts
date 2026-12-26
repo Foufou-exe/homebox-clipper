@@ -14,6 +14,7 @@ describe('formatAmount', () => {
 
   it('an unknown currency code falls back to the bare number', () => {
     expect(formatAmount(12.5, 'not-a-currency')).toBe('12.5');
+    expect(formatAmount(12.5, '$')).toBe('12.5');
   });
 });
 

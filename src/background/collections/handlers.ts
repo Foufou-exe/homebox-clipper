@@ -89,6 +89,14 @@ export function registerCollectionHandlers(): void {
     });
   });
 
+  // #249: the currency of the collection an import goes to, for the warning and the bare « $ » of the summary.
+  register('instance/currency', async ({ instanceId }) => {
+    const creds = await configStore.getCredentials(instanceId);
+    if (!creds.ok) return creds;
+    const currency = await createHomeBoxClient(creds.value).getCurrency();
+    return currency.ok ? ok({ currency: currency.value }) : fail(currency.error);
+  });
+
   // FR-006: the id is checked against a fresh read; the name kept is the one HomeBox returned, never the message's.
   register('instance/set-collection', async ({ instanceId, collectionId }) => {
     const creds = await configStore.getKeyCredentials(instanceId);

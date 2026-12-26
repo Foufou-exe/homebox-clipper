@@ -106,10 +106,10 @@ describe('parsePrice (FR-005, SC-003)', () => {
     ['1.299,99 €', 'de', 1299.99, 'EUR'],
     ['EUR 12,00', 'fr', 12, 'EUR'],
     ['0,00 €', 'fr', 0, 'EUR'],
-    ['$15.00', 'fr', 15, 'USD'],
+    ['$15.00', 'fr', 15, '$'],
     ['£8.50', 'fr', 8.5, 'GBP'],
     ['£1,299.99', 'en', 1299.99, 'GBP'],
-    ['$1,299.99', 'en', 1299.99, 'USD'],
+    ['$1,299.99', 'en', 1299.99, '$'],
     ['£1,299', 'en', 1299, 'GBP'],
     ['1.299 €', 'de', 1299, 'EUR'],
     ['€12.99', 'en', 12.99, 'EUR'],
@@ -118,10 +118,42 @@ describe('parsePrice (FR-005, SC-003)', () => {
     ['€ 1.111,11', 'nl', 1111.11, 'EUR'],
     ['1.111,11 €', 'es', 1111.11, 'EUR'],
     ['1.234.567,89 €', 'de', 1234567.89, 'EUR'],
-    ['$1,234,567', 'en', 1234567, 'USD'],
+    ['$1,234,567', 'en', 1234567, '$'],
     ['1.111,11 €', 'unknown', 1111.11, 'EUR'],
   ] as const)('%j (%s) → %d %s', (text, lang, amount, currency) => {
     expect(parsePrice(text, lang)).toEqual({ amount, currency });
+  });
+
+  // #249: a `$` is a US dollar only when the page says so.
+  it.each([
+    ['US$99.00', 'USD'],
+    ['US $99.00', 'USD'],
+    ['$99.00 USD', 'USD'],
+    ['$99.00 CAD', 'CAD'],
+    ['$99.00CAD', 'CAD'],
+    ['CAD $99.00', 'CAD'],
+    ['CA$99.00', 'CAD'],
+    ['C $99.00', 'CAD'],
+    ['CDN$ 99.00', 'CAD'],
+    ['99.00 $ CA', 'CAD'],
+    ['99.00 $US', 'USD'],
+    ['A$99.00', 'AUD'],
+    ['AU $99.00', 'AUD'],
+    ['$99.00 AUD', 'AUD'],
+    ['NZ$99.00', 'NZD'],
+    ['S$99.00', 'SGD'],
+    ['HK$99.00', 'HKD'],
+    ['MX$99.00', 'MXN'],
+    ['R$ 99.00', 'BRL'],
+    // A dollar this table does not know stays as written: never taken for another one.
+    ['NT$99.00', 'NT$'],
+    ['$99.00', '$'],
+    ['Total$99.00', '$'],
+    ['TOTAL$99.00', '$'],
+    ['$99.00 Tax included', '$'],
+    ['99.00 $ cadeau', '$'],
+  ])('%j → %s', (text, currency) => {
+    expect(parsePrice(text, 'en')).toEqual({ amount: 99, currency });
   });
 
   it.each([

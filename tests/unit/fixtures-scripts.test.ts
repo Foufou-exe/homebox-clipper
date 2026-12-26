@@ -76,7 +76,9 @@ describe('reconstruct-amazon: pure functions (R7)', () => {
     'formatFixturePrice %s %s → %j, read back by parsePrice',
     (lang, currency, expected) => {
       expect(formatFixturePrice(1111.11, lang, currency)).toBe(expected);
-      expect(parsePrice(expected, lang)).toEqual({ amount: 1111.11, currency });
+      // A bare `$` names no currency (#249): the shop or the collection resolves it.
+      const read = currency === 'USD' ? '$' : currency;
+      expect(parsePrice(expected, lang)).toEqual({ amount: 1111.11, currency: read });
     },
   );
 

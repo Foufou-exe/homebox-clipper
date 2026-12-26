@@ -125,7 +125,7 @@ describe('generic extractor on reconstructed pages (issue #184)', () => {
   it.each([
     ['order-fr.html', 'https://www.boutique.example.com/c/1', 127.99, 'EUR'],
     ['order-de.html', 'https://shop.example.de/b/1', 1249, 'EUR'],
-    ['order-en.html', 'https://store.example.org/o/1', 64.5, 'USD'],
+    ['order-en.html', 'https://store.example.org/o/1', 64.5, '$'],
   ])(
     '%s: total read at its label, sub-total and shipping ignored',
     (name, url, amount, currency) => {

@@ -5,8 +5,15 @@
  * suggestion.
  */
 import type { DetectedPurchase, DocumentRef, Field } from '@/shared/types';
+import { UNKNOWN_DOLLAR, isDollarCurrency } from '@/shared/currency';
 import { shopHost } from '@/shared/shop-host';
-import { cleanText, parseOrderDate, parsePrice } from './amazon/parse';
+import {
+  CURRENCY_MARKER,
+  DOLLAR_CODES,
+  cleanText,
+  parseOrderDate,
+  parsePrice,
+} from './amazon/parse';
 import { SHORT_ORDER_LABELS } from './amazon/page-locales';
 import type { PageLanguage } from './amazon/stores';
 import { NOT_AN_INVOICE, documentId, documentLabel, isInvoiceText } from './document-labels';
@@ -73,9 +80,12 @@ const TOTAL_LABELS: Readonly<Record<PageLanguage, string>> = {
 };
 /** Read only on a page with one order number and no amount at a full label (issue #227). */
 const SHORT_TOTAL_LABELS = { fr: SHORT_ORDER_LABELS.total } as const;
-const CUR = String.raw`(?:€|\$|£|EUR|USD|GBP)`;
+// A code after the amount: « 99,00 $ CAD », « $99.00 (CAD) ». It is left to a second amount when a number follows
+// on the same line, or a dollar amount even on the next one; « €90 » below names its own currency.
+const TRAILING_CODE = String.raw`(?:\s*(?:\((?:${DOLLAR_CODES})\)|(?:${DOLLAR_CODES})(?![a-z]|[^\S\n]*\d|\s*(?:(?:[A-Z]{1,3}\s?)?\$\s*\d|\d[\d.,]*[^\S\n]*\$))))?`;
+// Up to two markers before the amount: « CAD $99.00 ».
 const TOTAL_TAIL = new RegExp(
-  String.raw`^(?:\s*\([^)]{0,30}\)|\s+ttc\b)?\s*:?\s*((?:${CUR}\s*)?\d(?:[\d.,\s]*\d)?\s*(?:${CUR})?)`,
+  String.raw`^(?:\s*\([^)]{0,30}\)|\s+ttc\b)?\s*:?\s*((?:${CURRENCY_MARKER}\s*){0,2}\d(?:[\d.,\s]*\d)?\s*(?:${CURRENCY_MARKER})?${TRAILING_CODE})`,
   'i',
 );
 
@@ -217,7 +227,13 @@ function amountsOf(
       if (price) seen.set(`${price.amount} ${price.currency}`, price);
     }
   }
-  return [...seen.values()];
+  const all = [...seen.values()];
+  // « $99.00 » and « $99.00 CAD » are one amount: the named dollar wins.
+  return all.filter(
+    (a) =>
+      a.currency !== UNKNOWN_DOLLAR ||
+      !all.some((b) => b.amount === a.amount && isDollarCurrency(b.currency)),
+  );
 }
 
 /** Same-origin links whose text names an invoice, or that point to a PDF; in page order, without duplicates. */

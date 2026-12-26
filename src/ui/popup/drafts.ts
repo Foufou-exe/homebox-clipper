@@ -47,7 +47,7 @@ export function emptyDraft(): ImportDraft {
     name: '',
     description: '',
     purchasePrice: null,
-    currency: 'EUR',
+    currency: '',
     purchaseDate: null,
     purchaseFrom: '',
     orderNumber: null,
@@ -124,7 +124,7 @@ export function draftFrom(
     // Generic detection, no product read: the order total is suggested for the single product to enter.
     purchasePrice: product?.unitPrice.value ?? suggested?.amount ?? null,
     // Price not detected: currency of the store (GBP on Amazon.co.uk), never a conversion (R9).
-    currency: product?.currency.value ?? suggested?.currency ?? store?.defaultCurrency ?? 'EUR',
+    currency: product?.currency.value ?? suggested?.currency ?? store?.defaultCurrency ?? '',
     purchaseDate: date,
     // Boulanger also sells for others and its page never names the seller: left blank, never assumed.
     // shortcut: one shop, compared by id; a catalogue field when a second one needs it.

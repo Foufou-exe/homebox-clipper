@@ -74,7 +74,7 @@ Le même résumé dans le thème sombre (le thème peut être clair, sombre ou a
 
 - Il remplace la saisie manuelle de chaque achat dans HomeBox : produit, prix, date, numéro de commande, facture et photo sont remplis pour vous.
 - Aucun serveur intermédiaire et aucune permission générale : l'extension ne communique qu'avec votre instance, avec la boutique dont vous avez ouvert la page de commande et, pour la photo du produit, avec le serveur d'images de cette boutique. L'accès à votre instance est demandé pour son adresse exacte.
-- Ce qu'il ne fait pas : aucune conversion de devise (un prix en livres ou en dollars est gardé tel quel, avec un avertissement), et il fonctionne depuis la page de détail d'une commande uniquement. Sur les autres sites, le produit et le prix sont à saisir.
+- Ce qu'il ne fait pas : aucune conversion de devise (un prix dans une autre devise que celle de votre collection HomeBox est gardé tel quel, avec un avertissement), et il fonctionne depuis la page de détail d'une commande uniquement. Sur les autres sites, le produit et le prix sont à saisir.
 
 ## ✨ Fonctionnalités
 

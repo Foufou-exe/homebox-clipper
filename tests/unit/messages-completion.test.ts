@@ -77,6 +77,15 @@ describe('import/complete-preview (021, M1 to M3)', () => {
   });
 });
 
+// The currency is a label: a `$` the popup could not resolve must not refuse the import (#249).
+it.each(['$', 'NT$'])(
+  'a draft in %s is accepted by import/start and by the preview',
+  (currency) => {
+    expect(isMessage(start(base({ currency })))).toBe(true);
+    expect(isMessage(preview({ draft: base({ currency }) }))).toBe(true);
+  },
+);
+
 describe('import/start with ImportDraft.complete (021, M4 to M10)', () => {
   it('M4: a valid completion (one key of each shape) is accepted', () => {
     expect(isMessage(start({ ...base(), complete: complete() }))).toBe(true);

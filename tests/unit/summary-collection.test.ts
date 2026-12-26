@@ -95,7 +95,8 @@ describe('summary: the collection line, without any request (FR-008)', () => {
     serve();
     const w = await mountSummary(view([inst('inst-a', 'Maison', CHOSEN)]));
     expect(collectionLine(w).text()).toBe(line('Atelier'));
-    expect(types().some((t) => t.startsWith('instance/'))).toBe(false);
+    // The name comes from the configuration; only the currency is read from HomeBox (#249).
+    expect(types().filter((t) => t.startsWith('instance/'))).toEqual(['instance/currency']);
   });
 
   it('default setting, several collections seen: the default one is named', async () => {
@@ -114,6 +115,7 @@ describe('summary: the collection line, without any request (FR-008)', () => {
     expect([...new Set(types())].sort()).toEqual([
       'detect/run',
       'entity-type/list',
+      'instance/currency',
       'location/list',
       'order-fields/get',
       'tag/list',

@@ -222,6 +222,21 @@ export function createHomeBoxClient({ baseUrl, apiKey, tenant, fetchImpl }: Home
       return isCollectionRef(json.value) ? ok(refOf(json.value)) : fail('COLLECTIONS_UNAVAILABLE');
     },
 
+    /** GET /groups on the target collection (with `X-Tenant` when one is chosen): its currency code (#249). */
+    async getCurrency(): Promise<Result<string>> {
+      const res = await request('GET', '/groups', {
+        auth: true,
+        endpoint: 'GET /groups',
+        onHttpError: 'COLLECTIONS_UNAVAILABLE',
+      });
+      const json = await readJson<{ currency?: unknown } | null>(res, 'COLLECTIONS_UNAVAILABLE');
+      if (!json.ok) return json;
+      const code = json.value?.currency;
+      return typeof code === 'string' && /^[a-z]{3}$/i.test(code)
+        ? ok(code.toUpperCase())
+        : fail('COLLECTIONS_UNAVAILABLE');
+    },
+
     async createEntity(data: EntityCreate): Promise<Result<EntityOut>> {
       const res = await request('POST', '/entities', {
         auth: true,
