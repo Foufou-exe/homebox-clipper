@@ -3,9 +3,9 @@
 # Merchants roadmap
 
 homebox-clipper imports an online purchase from a merchant's "Your orders" page into your
-self-hosted [HomeBox](https://github.com/sysadminsmedia/homebox). Two merchants are read
+self-hosted [HomeBox](https://github.com/sysadminsmedia/homebox). Three merchants are read
 today: Amazon, on eight stores, Amazon.fr (supported) and Amazon.de, .es, .it, .com.be, .nl, .co.uk
-and .com (testing), and Boulanger (testing). This page is the roadmap: the best-known order sites, France first, then
+and .com (testing), Boulanger (testing) and Cdiscount (testing). This page is the roadmap: the best-known order sites, France first, then
 country by country and region by region, ranked by priority.
 
 Your store is not listed? [Request it](https://github.com/Foufou-exe/homebox-clipper/issues/new?template=merchant-request.yml).
@@ -42,6 +42,7 @@ on real pages, not promises. See [Sources](#sources).
 | Amazon United Kingdom | `www.amazon.co.uk` | 🟡 testing | P1 | Same fields as Amazon.fr; reconstructed test pages only; page languages: English; price in GBP, no conversion |
 | Amazon United States | `www.amazon.com` | 🟡 testing | P1 | Same fields as Amazon.fr; reconstructed test pages only; page languages: English; price in USD, no conversion; invoice often HTML only |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Order list page ("Mes achats"), one order chosen at a time; name, price, date, order number, total, photo; no invoice, seller or quantity |
+| Cdiscount | `clients.cdiscount.com` | 🟡 testing | P1 | Order detail page; name, price, date, order number, quantity, photo (with a permission), invoice; no seller or total |
 
 **Partial support:** _None yet._
 
@@ -55,7 +56,7 @@ a sourced line (official text read) before any default duration is proposed.
 | Site | Domain | Status | Priority | Notes |
 |------|--------|--------|----------|-------|
 | Amazon.fr | `www.amazon.fr` | ✅ supported | P1 | Marketplace and own sales |
-| Cdiscount | `www.cdiscount.com` | 📋 backlog | P1 | Marketplace; PDF invoice to check |
+| Cdiscount | `www.cdiscount.com` | 🟡 testing | P1 | Marketplace; order detail page on `clients.cdiscount.com` |
 | Fnac | `www.fnac.com` | 📋 backlog | P1 | Own sales plus marketplace; PDF invoice to check |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Home appliances and electronics, strong warranty use case |
 | Darty | `www.darty.com` | 📋 backlog | P2 | Same group as Fnac; appliances and electronics |

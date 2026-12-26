@@ -122,7 +122,9 @@ needed, a pure resolution rewrite (`toPhotoUrl` for Amazon), and puts the result
 worker rechecks the URL before the `fetch`. **CORS question**: the photo is retrieved by an anonymous
 `fetch` from the service worker, with no added permission; the merchant's CDN must therefore answer with a
 suitable `Access-Control-Allow-Origin` header. Otherwise the photo fails cleanly (`PHOTO_UNAVAILABLE`) and
-a decision specific to that merchant is needed before adding any access.
+a decision specific to that merchant is needed before adding any access. When the maintainer accepts one, list the
+image host in `PHOTO_PERMISSION_HOSTS` (`src/shared/image.ts`): the summary then shows an **Allow photos** button
+that asks for this optional permission (Cdiscount).
 
 ### A page that lists several orders
 

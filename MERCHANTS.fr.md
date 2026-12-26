@@ -3,9 +3,9 @@
 # Feuille de route des marchands
 
 homebox-clipper importe un achat en ligne depuis la page « Vos commandes » d'un marchand vers votre
-instance [HomeBox](https://github.com/sysadminsmedia/homebox) auto-hébergée. Deux marchands
+instance [HomeBox](https://github.com/sysadminsmedia/homebox) auto-hébergée. Trois marchands
 sont lus aujourd'hui : Amazon, sur huit boutiques, Amazon.fr (supported, prise en charge) et Amazon.de,
-.es, .it, .com.be, .nl, .co.uk et .com (testing, en test), et Boulanger (testing, en test). Cette page est la feuille de route : les sites de commande les
+.es, .it, .com.be, .nl, .co.uk et .com (testing, en test), Boulanger (testing, en test) et Cdiscount (testing, en test). Cette page est la feuille de route : les sites de commande les
 plus connus, la France d'abord, puis pays par pays et région par région, classés par priorité.
 
 Votre boutique n'y figure pas ? [Demandez-la](https://github.com/Foufou-exe/homebox-clipper/issues/new?template=merchant-request.yml).
@@ -48,6 +48,7 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
 | Amazon Royaume-Uni | `www.amazon.co.uk` | 🟡 testing | P1 | Mêmes champs qu'Amazon.fr ; pages de test reconstituées seulement ; langues de page : anglais ; prix en GBP, sans conversion |
 | Amazon États-Unis | `www.amazon.com` | 🟡 testing | P1 | Mêmes champs qu'Amazon.fr ; pages de test reconstituées seulement ; langues de page : anglais ; prix en USD, sans conversion ; facture souvent HTML seulement |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Page de la liste des commandes (« Mes achats »), une commande choisie à la fois ; nom, prix, date, numéro de commande, total, photo ; ni facture, ni vendeur, ni quantité |
+| Cdiscount | `clients.cdiscount.com` | 🟡 testing | P1 | Page de détail d'une commande ; nom, prix, date, numéro de commande, quantité, photo (avec une autorisation), facture ; ni vendeur, ni total |
 
 **Support partiel :** _None yet._ (aucun pour l'instant)
 
@@ -56,7 +57,7 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
 | Site | Domaine | Statut | Priorité | Notes |
 |------|---------|--------|----------|-------|
 | Amazon.fr | `www.amazon.fr` | ✅ supported | P1 | Marketplace et ventes en propre |
-| Cdiscount | `www.cdiscount.com` | 📋 backlog | P1 | Marketplace ; facture PDF à vérifier |
+| Cdiscount | `www.cdiscount.com` | 🟡 testing | P1 | Marketplace ; page de détail d'une commande sur `clients.cdiscount.com` |
 | Fnac | `www.fnac.com` | 📋 backlog | P1 | Ventes en propre et marketplace ; facture PDF à vérifier |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Électroménager et électronique, usage garantie fort |
 | Darty | `www.darty.com` | 📋 backlog | P2 | Même groupe que Fnac ; électroménager et électronique |

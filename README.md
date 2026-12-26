@@ -21,7 +21,7 @@
 
 **homebox-clipper** is a browser extension: from the order page of an online store, it detects the product, price, date, order number, seller and PDF invoice, then creates the item in your HomeBox instance. You review, you confirm, it is filed away.
 
-**Supported stores:** Amazon.fr (supported); Amazon.de, .es, .it, .com.be, .nl, .co.uk and .com (testing: checked on reconstructed test pages, not yet on a real order page); Boulanger (testing: order list page, without the invoice). On another site's order page (https), a generic detection suggests the order number, the date and the invoice links, to be checked. The full list and how to request a store: [MERCHANTS.md](MERCHANTS.md).
+**Supported stores:** Amazon.fr (supported); Amazon.de, .es, .it, .com.be, .nl, .co.uk and .com (testing: checked on reconstructed test pages, not yet on a real order page); Boulanger (testing: order list page, without the invoice); Cdiscount (testing: order detail page; the photo needs a permission you give from the summary). On another site's order page (https), a generic detection suggests the order number, the date and the invoice links, to be checked. The full list and how to request a store: [MERCHANTS.md](MERCHANTS.md).
 
 > [!NOTE]
 > Nothing is written to HomeBox without your confirmation, and the imported data goes only to **your** HomeBox instance. The extension also contacts the store and its image server to read the order and show the photo, some of it as soon as you open it: what is requested, and when, is in the [privacy policy](PRIVACY.md).

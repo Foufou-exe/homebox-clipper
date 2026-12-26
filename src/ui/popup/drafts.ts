@@ -80,6 +80,10 @@ export function warrantyTexts(): WarrantyTexts {
   };
 }
 
+/** Marketplaces whose order page showed no seller. */
+// shortcut: listed by id; a catalogue field when the list grows.
+const SELLER_UNNAMED: ReadonlySet<string> = new Set(['boulanger.com', 'cdiscount.com']);
+
 /** Store of a detected purchase: `source` is always set by its extractor. */
 function storeOf(purchase: DetectedPurchase) {
   return MERCHANT_CATALOG.find((e) => e.id === purchase.source);
@@ -126,9 +130,8 @@ export function draftFrom(
     // Price not detected: currency of the store (GBP on Amazon.co.uk), never a conversion (R9).
     currency: product?.currency.value ?? suggested?.currency ?? store?.defaultCurrency ?? '',
     purchaseDate: date,
-    // Boulanger also sells for others and its page never names the seller: left blank, never assumed.
-    // shortcut: one shop, compared by id; a catalogue field when a second one needs it.
-    purchaseFrom: purchase.seller.value ?? (purchase.source === 'boulanger.com' ? '' : storeName),
+    // These shops also sell for others and no seller was seen on their page: left blank, never assumed.
+    purchaseFrom: purchase.seller.value ?? (SELLER_UNNAMED.has(purchase.source) ? '' : storeName),
     orderNumber: purchase.orderNumber.value,
     quantity: product?.quantity.value ?? 1,
     pageUrl: purchase.pageUrl,

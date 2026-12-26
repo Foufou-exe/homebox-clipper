@@ -13,4 +13,4 @@ export type AmazonStoreId =
   | 'amazon.com';
 
 /** `generic`: a page without a merchant module, read by the generic extractor (issue #184). Never in the catalogue. */
-export type MerchantId = AmazonStoreId | 'boulanger.com' | 'generic';
+export type MerchantId = AmazonStoreId | 'boulanger.com' | 'cdiscount.com' | 'generic';
