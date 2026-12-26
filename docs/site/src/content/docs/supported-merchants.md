@@ -26,14 +26,21 @@ image and PDF invoice(s), on the "Order Details" page only.
 | Amazon United Kingdom | `www.amazon.co.uk` | GB | GBP | English | 🟡 testing |
 | Amazon United States | `www.amazon.com` | US | USD | English | 🟡 testing |
 | Boulanger | `www.boulanger.com` | FR | EUR | French | 🟡 testing |
+| Cdiscount | `clients.cdiscount.com` | FR | EUR | French | 🟡 testing |
 
 **Boulanger** is read on the page that lists your purchases ("Mes achats"): when it shows several orders, the
 extension asks which one to import. It reads the name, price, date, order number, total and photo. The page gives no
 quantity (1 is proposed) and no seller, and the invoice is behind a button the extension cannot follow:
 download the PDF yourself and add it in the summary.
 
+**Cdiscount** is read on the details page of one order (not on the list of your orders). It reads the name, price,
+date, order number, quantity and PDF invoice. It takes no photo (the image servers of the shop refuse the
+download), reads neither the seller nor the order total, and leaves "Seller" for you to fill in. The page itself
+cuts long product names (at 50 characters on the page seen): complete them in the summary. Only orders of one unit
+per product have been seen so far: check the quantity and the price when you bought several.
+
 **Testing** means the store has been checked on few pages: for Amazon, test pages reconstructed from the
-Amazon.fr pages; for Boulanger, a single real anonymized page. Please report any wrong detection. A page in
+Amazon.fr pages; for Boulanger and Cdiscount, a single real anonymized page each. Please report any wrong detection. A page in
 another language (Turkish on Amazon.de, for example) is read without guessing: the date and the seller are
 left for manual entry. Prices in pounds or dollars are kept as is, with a warning before confirmation:
 HomeBox stores the amount without conversion. On Amazon.com the invoice is often a printable HTML summary

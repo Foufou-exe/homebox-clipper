@@ -1,0 +1,32 @@
+{
+  "merchant": "cdiscount",
+  "lang": "fr",
+  "root": "#order-summary",
+  "removeSelectors": [
+    ".czOrderDeliveryBloc",
+    ".czAddProductBloc",
+    ".servGuaranteeDiv",
+    "#changeCardOnSaleFolder",
+    "#FallBackDsChangeOnSaleFolder",
+    "#associated_services_title",
+    "#associated_services",
+    "snack-bar",
+    "#askedQuestionsBloc"
+  ],
+  "keepLabels": ["Commande du", "Référence", "Référence :", "Quantité", "Quantité : 1", "Imprimer la facture"],
+  "orderNumber": {
+    "pattern": "\\d{9} - \\d{11}[A-Z0-9]{4}",
+    "fictional": "111111111 - 999-0000000-{n:7}"
+  },
+  "kinds": [
+    { "selector": ".czPrdDesc strong", "kind": "product" },
+    { "selector": "#orderPrice span", "kind": "price" },
+    { "selector": ".date span:not(.czCmdCours)", "kind": "date", "sample": "15 septembre 2024" },
+    { "selector": "#orderQuantity", "kind": "quantity" },
+    { "selector": "#orderSeller", "kind": "seller" }
+  ],
+  "links": [{ "pattern": "^/dp\\.aspx", "fictional": "/dp.aspx?sku=fictif-{n:3}" }],
+  "imageHosts": [],
+  "dataAttributes": [],
+  "expectLabels": ["Imprimer la facture", "Commande du"]
+}

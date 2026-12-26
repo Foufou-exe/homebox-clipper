@@ -26,14 +26,22 @@ quantité, image et facture(s) PDF, uniquement sur la page « Détails de la com
 | Amazon Royaume-Uni | `www.amazon.co.uk` | GB | GBP | anglais | 🟡 en test |
 | Amazon États-Unis | `www.amazon.com` | US | USD | anglais | 🟡 en test |
 | Boulanger | `www.boulanger.com` | FR | EUR | français | 🟡 en test |
+| Cdiscount | `clients.cdiscount.com` | FR | EUR | français | 🟡 en test |
 
 **Boulanger** est lu sur la page qui liste vos achats (« Mes achats ») : si elle montre plusieurs commandes,
 l'extension demande laquelle importer. Elle lit le nom, le prix, la date, le numéro de commande, le total et la photo. La
 page ne donne ni la quantité (1 est proposé) ni le vendeur, et la facture est derrière un bouton que l'extension
 ne peut pas suivre : téléchargez le PDF vous-même et ajoutez-le dans le résumé.
 
+**Cdiscount** est lu sur la page de détail d'une commande (pas sur la liste de vos commandes). L'extension lit le
+nom, le prix, la date, le numéro de commande, la quantité et la facture PDF. Elle ne prend pas de photo (les
+serveurs d'images de la boutique refusent le téléchargement), ne lit ni le vendeur ni le total de la commande, et
+vous laisse remplir « Vendeur ». La page elle-même coupe les noms de produit trop longs (à 50 caractères sur la page
+vue) : complétez-les dans le résumé. Seules des commandes d'une unité par produit ont été vues pour l'instant :
+vérifiez la quantité et le prix si vous en avez acheté plusieurs.
+
 **En test** signifie que la boutique a été vérifiée sur peu de pages : pour Amazon, des pages de test
-reconstituées à partir de celles d'Amazon.fr ; pour Boulanger, une seule vraie page anonymisée. Signalez toute
+reconstituées à partir de celles d'Amazon.fr ; pour Boulanger et Cdiscount, une seule vraie page anonymisée chacun. Signalez toute
 détection erronée. Une page dans une autre langue (le turc sur Amazon.de, par exemple) est lue sans
 deviner : la date et le vendeur sont laissés à la saisie manuelle. Les prix en livres ou en dollars sont
 conservés tels quels, avec un avertissement avant la confirmation : HomeBox enregistre le montant sans

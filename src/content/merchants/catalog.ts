@@ -23,9 +23,21 @@ export interface CatalogEntry {
   readonly tagName: string;
 }
 
+/** Shop read by a module of its own (issue #55): `./cdiscount/extractor.ts`. */
+export const CDISCOUNT: CatalogEntry = {
+  id: 'cdiscount.com',
+  displayName: 'Cdiscount',
+  origin: 'https://clients.cdiscount.com',
+  status: 'testing',
+  defaultCurrency: 'EUR',
+  country: 'FR',
+  ownSellers: ['Cdiscount'],
+  tagName: 'Cdiscount',
+};
+
 /** The Amazon stores in the order of AMAZON_STORES, then the other shops. */
 export const MERCHANT_CATALOG: readonly CatalogEntry[] = [
-  ...[...AMAZON_STORES, ...DECLARED_MERCHANTS].map(
+  ...[...AMAZON_STORES, ...DECLARED_MERCHANTS, CDISCOUNT].map(
     ({ id, displayName, origin, status, defaultCurrency, country, ownSellers, tagName }) => ({
       id,
       displayName,
