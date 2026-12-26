@@ -211,3 +211,30 @@ describe('getDefaultCollection (GET /api/v1/groups)', () => {
     expect(res.ok === false && res.error).toBe('COLLECTIONS_UNAVAILABLE');
   });
 });
+
+describe('currency of the target collection (#249)', () => {
+  it('GET /groups with the chosen collection: its currency code, upper-cased', async () => {
+    const m = mockFetch(json(200, { id: TENANT, name: 'Canada', currency: 'cad' }));
+    expect(await client(m.fetch, TENANT).getCurrency()).toEqual({ ok: true, value: 'CAD' });
+    expect(m.calls[0]?.url).toBe(`${BASE}/api/v1/groups`);
+    expect(m.calls[0]?.headers.get('X-Tenant')).toBe(TENANT);
+  });
+
+  it.each([
+    ['no currency', { id: ID_A }],
+    ['not a code', { currency: '€' }],
+    ['not an object', null],
+  ])('%s: the read fails', async (_why, body) => {
+    const m = mockFetch(json(200, body));
+    expect(await client(m.fetch).getCurrency()).toEqual({
+      ok: false,
+      error: 'COLLECTIONS_UNAVAILABLE',
+    });
+  });
+
+  it('an HTTP or network error is passed on', async () => {
+    const m = mockFetch(json(500, {}), networkError());
+    expect((await client(m.fetch).getCurrency()).ok).toBe(false);
+    expect((await client(m.fetch).getCurrency()).ok).toBe(false);
+  });
+});

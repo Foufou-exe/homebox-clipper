@@ -68,9 +68,9 @@ describe('draftFrom: store of origin', () => {
 });
 
 describe('emptyDraft (manual entry)', () => {
-  it('keeps EUR and no store text', () => {
+  it('leaves the currency unread and has no store text', () => {
     const d = emptyDraft();
-    expect(d.currency).toBe('EUR');
+    expect(d.currency).toBe('');
     expect(d.description).toBe('');
     expect(d.purchaseFrom).toBe('');
   });
@@ -102,8 +102,8 @@ describe('draftFrom: currency', () => {
     expect(draftFrom(purchase('amazon.co.uk'), null).currency).toBe('GBP');
   });
 
-  it('emptyDraft (manual entry) keeps EUR', () => {
-    expect(emptyDraft().currency).toBe('EUR');
+  it('emptyDraft (manual entry) leaves the currency unread (#249)', () => {
+    expect(emptyDraft().currency).toBe('');
   });
 });
 
@@ -265,7 +265,8 @@ describe('warrantyTexts: duration in the sentence', () => {
 });
 
 describe('draftFrom: unknown shop without any amount', () => {
-  it('falls back to euros and leaves the price empty', () => {
+  // The popup then shows the currency of the HomeBox collection (#249).
+  it('leaves the currency unread and the price empty', () => {
     const d = draftFrom(
       {
         ...purchase('amazon.fr'),
@@ -275,7 +276,7 @@ describe('draftFrom: unknown shop without any amount', () => {
       },
       null,
     );
-    expect(d).toMatchObject({ currency: 'EUR', purchasePrice: null });
+    expect(d).toMatchObject({ currency: '', purchasePrice: null });
   });
 });
 

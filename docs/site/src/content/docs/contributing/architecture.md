@@ -177,7 +177,9 @@ without it (no fallback PUT in the orchestrator either; duplicates report it too
 `getCredentials` fail with `COLLECTION_UNAVAILABLE` (never the default collection); the discovery reads use
 `getKeyCredentials`. An import keeps the collection it started with (`PendingImport.collection`): every resume uses it,
 whatever the current setting, and the result names it. The summary names the collection from the view
-(`InstanceView.collection`), without any request.
+(`InstanceView.collection`), without any request. Its currency is read with `instance/currency`
+(`GET /api/v1/groups`, with `X-Tenant` when a collection is chosen) at each opening and change of target: it labels
+the price, resolves a bare `$` (`shared/currency.ts`) and drives the warning. HomeBox receives the number only.
 
 ### Completing an existing item (spec 021)
 

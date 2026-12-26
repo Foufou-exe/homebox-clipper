@@ -7,13 +7,18 @@ import { loadCatalog } from './i18n-harness';
 
 const fr = loadCatalog('fr');
 
-const mountEditor = (over: Partial<ImportDraft> = {}, missing?: string[]) => {
+const mountEditor = (
+  over: Partial<ImportDraft> = {},
+  missing?: string[],
+  ownCurrency: string | null = null,
+) => {
   const model = reactive(makeDraft({ documents: [], ...over }));
   const w = mount(FieldEditor, {
     props: {
       modelValue: model,
       'onUpdate:modelValue': (v: ImportDraft) => w.setProps({ modelValue: v }),
       missing,
+      ownCurrency,
     },
   });
   return w;
@@ -67,9 +72,35 @@ describe('FieldEditor', () => {
     expect(mountEditor().findAll('.missing')).toHaveLength(0);
   });
 
-  it('warns when the currency is not EUR, and only then', () => {
+  it('collection currency unread: warns when the currency is not EUR, and only then', () => {
     expect(mountEditor({ currency: 'USD' }).find('.warn').text()).toContain('USD');
     expect(mountEditor({ currency: 'EUR' }).find('.warn').exists()).toBe(false);
+  });
+
+  // #249: detected currency, currency of the collection, currency shown.
+  it.each([
+    ['EUR', 'USD', 'EUR'],
+    ['USD', 'CAD', 'USD'],
+    ['$', 'EUR', '$'],
+  ])('%s detected in a %s collection: shows %s and names both', (detected, own, shown) => {
+    const w = mountEditor({ currency: detected }, undefined, own);
+    expect(w.get('.warn').text()).toBe(
+      fr['fields.currencyMismatch']!.replace('$1', () => shown).replace('$2', () => own),
+    );
+    expect(w.get('label[for$="-price"]').text()).toContain(`(${shown})`);
+  });
+
+  it.each([
+    ['CAD', 'CAD', 'CAD'],
+    ['$', 'CAD', 'CAD'],
+    ['', 'USD', 'USD'],
+    ['', null, 'EUR'],
+    ['EUR', 'EUR', 'EUR'],
+  ])('%j detected in a %s collection: shows %s without warning', (detected, own, shown) => {
+    const w = mountEditor({ currency: detected }, undefined, own);
+    expect(w.find('.warn').exists()).toBe(false);
+    expect(w.get('label[for$="-price"]').text()).toContain(`(${shown})`);
+    expect(w.find('.hb-field__suffix').exists()).toBe(shown === 'EUR');
   });
 
   it.each([

@@ -185,7 +185,10 @@ d'écriture de la configuration. Une entrée illisible fait échouer `getCredent
 (jamais la collection par défaut) ; les lectures de découverte utilisent `getKeyCredentials`. Un import garde la
 collection avec laquelle il a démarré (`PendingImport.collection`) : chaque reprise l'utilise, quel que soit le
 réglage actuel, et le résultat la nomme. Le récapitulatif nomme la collection à partir de la vue
-(`InstanceView.collection`), sans aucune requête.
+(`InstanceView.collection`), sans aucune requête. Sa devise est lue avec `instance/currency`
+(`GET /api/v1/groups`, avec `X-Tenant` quand une collection est choisie) à chaque ouverture et changement de cible :
+elle libelle le prix, résout un `$` nu (`shared/currency.ts`) et décide de l'avertissement. HomeBox ne reçoit que
+le nombre.
 
 ### Compléter un objet existant (spec 021)
 

@@ -29,6 +29,7 @@ import Icon from '@/ui/components/Icon.vue';
 import InstancePicker from '@/ui/components/InstancePicker.vue';
 import { defaultInstance } from '@/ui/instances';
 import { displayedCollection } from '@/shared/collections';
+import { shownCurrency } from '@/shared/currency';
 import LocationPicker from '@/ui/components/LocationPicker.vue';
 import OrderFieldsSection from '@/ui/components/OrderFieldsSection.vue';
 import TagPicker from '@/ui/components/TagPicker.vue';
@@ -139,6 +140,8 @@ const pickerModel = computed({
   set: (id: string) => changeTarget(id),
 });
 const announce = ref('');
+/** Currency of the target collection; null while unread or unreadable (#249). */
+const ownCurrency = ref<string | null>(null);
 /** Incremented at each change of target: an answer of an older generation is ignored. */
 let generation = 0;
 /** Error of the confirmation itself (e.g. the target was deleted meanwhile, FR-020): nothing is sent. */
@@ -490,6 +493,20 @@ function loadTags(): Promise<void> {
 /** Rows whose location picker is open. */
 const editingLines = reactive(new Set<string>());
 
+function loadCurrency(): Promise<void> {
+  const unread = () => {
+    ownCurrency.value = null;
+  };
+  return loadForTarget({
+    none: unread,
+    read: (instanceId) => send({ type: 'instance/currency', instanceId }),
+    apply: (res) => {
+      ownCurrency.value = res.ok ? (res.value?.currency ?? null) : null;
+    },
+    failed: unread,
+  });
+}
+
 function loadLocations(): Promise<void> {
   // Spec 016: the target instance; without one, nothing is sent (no fallback).
   return loadForTarget({
@@ -558,6 +575,7 @@ async function changeTarget(id: string) {
   editingLines.clear();
   tagOptions.value = [];
   tagState.value = 'loading';
+  ownCurrency.value = null;
   // Spec 023: a type belongs to one instance; the choices are reset and the types of the new target are read.
   entityTypes.reset();
   for (const line of lines.value) {
@@ -565,6 +583,7 @@ async function changeTarget(id: string) {
     for (const tag of line.tags) tag.id = null;
   }
   await Promise.all([
+    loadCurrency(),
     loadLocations(),
     loadTags(),
     loadTemplates(),
@@ -652,6 +671,7 @@ watch(
 const backButton = ref<HTMLButtonElement | null>(null);
 
 onMounted(async () => {
+  void loadCurrency();
   void loadLocations();
   void loadTags();
   void loadTemplates();
@@ -1002,7 +1022,7 @@ async function checkTemplates(instanceId: string, withTemplate: Line[]): Promise
 
 /** Draft of a line as the import sends it (specs 014, 018, 019: unchanged). */
 function draftOf(l: Line, docs: DocumentRef[]): ImportDraft {
-  return buildDraft(l, {
+  const draft = buildDraft(l, {
     documents: docs,
     photoErrors,
     orderLocation: orderLocation.value,
@@ -1010,6 +1030,8 @@ function draftOf(l: Line, docs: DocumentRef[]): ImportDraft {
     orderLinkOn: orderLinkOn.value,
     entityTypeFor: entityTypes.draftFor,
   });
+  // The label the confirmations show; HomeBox receives the number only.
+  return { ...draft, currency: shownCurrency(draft.currency, ownCurrency.value) };
 }
 
 /**
@@ -1183,6 +1205,7 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
           <FieldEditor
             v-if="line.selected"
             v-model="line.draft"
+            :own-currency="ownCurrency"
             :missing="missingFields(purchase, line.product)"
             :suggested="suggestedFields(purchase, line.product)"
           />

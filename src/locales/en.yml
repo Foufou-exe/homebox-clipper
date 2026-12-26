@@ -86,6 +86,7 @@ fields:
   price: "Purchase price ($1)"
   quantity: "Quantity"
   currencyWarning: "Detected currency: $1. HomeBox will store the amount as is, without conversion."
+  currencyMismatch: "Detected currency: $1, but your HomeBox collection uses $2. The amount will be stored as is, without conversion."
   date: "Purchase date"
   orderNumber: "Order number"
   seller: "Seller"

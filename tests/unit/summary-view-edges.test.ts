@@ -707,3 +707,66 @@ describe('SummaryView: repeated or late actions', () => {
     expect(w.findComponent(DuplicateDialog).props('choices').get('a')).toEqual(complete);
   });
 });
+
+/** #249: the currency of the target collection. */
+describe('SummaryView: currency of the collection', () => {
+  const B = { ...A, id: 'inst-b', name: 'Cabane' };
+  const inCurrency =
+    (value: string): Handler =>
+    () =>
+      ok({
+        purchase: { ...purchase(), products: [{ ...ROMAN, currency: found(value) }] },
+        warnings: [],
+      });
+  const priceLabel = (w: Mounted) => w.get('label[for$="-price"]').text();
+
+  beforeEach(() => {
+    fakeBrowser.reset();
+    vi.mocked(send).mockReset();
+  });
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is read for the target, shown, and sent with a bare `$`', async () => {
+    const w = await mountSummary({
+      'detect/run': inCurrency('$'),
+      'instance/currency': () => ok({ currency: 'CAD' }),
+    });
+    expect(sent('instance/currency')).toEqual([
+      { type: 'instance/currency', instanceId: 'inst-a' },
+    ]);
+    expect(priceLabel(w)).toContain('(CAD)');
+    await addButton(w).trigger('click');
+    await flushPromises();
+    expect(submitted(w)?.drafts[0]?.currency).toBe('CAD');
+  });
+
+  it('is read again for another target, the draft is not rewritten', async () => {
+    const w = await mountSummary(
+      {
+        'detect/run': inCurrency('$'),
+        'instance/currency': (msg) => ok({ currency: msg.instanceId === 'inst-a' ? 'CAD' : 'EUR' }),
+      },
+      { ...CONFIG, instances: [A, B] },
+    );
+    expect(priceLabel(w)).toContain('(CAD)');
+    w.findComponent(InstancePicker).vm.$emit('update:modelValue', 'inst-b');
+    await flushPromises();
+    expect(priceLabel(w)).toContain('($)');
+    expect(w.get('.warn').text()).toContain('EUR');
+  });
+
+  it.each([
+    ['refused', () => fail('COLLECTIONS_UNAVAILABLE')],
+    ['malformed', () => ok({})],
+    ['thrown', boom],
+  ] as [string, Handler][])(
+    'read %s: the detected currency, compared with the euro',
+    async (_, h) => {
+      const w = await mountSummary({ 'detect/run': inCurrency('USD'), 'instance/currency': h });
+      expect(priceLabel(w)).toContain('(USD)');
+      expect(w.get('.warn').text()).toContain(fr['fields.currencyWarning']!.split('$1')[1]!);
+    },
+  );
+});

@@ -210,6 +210,15 @@ describe('fields without a real page', () => {
     expect(found.products[0]?.imageUrl.value).toBe('https://img.shop.example/1.jpg?w=80');
   });
 
+  it.each([
+    ['USD', 'USD'],
+    ['EUR', '$'],
+  ] as const)('a bare « $ » on a shop in %s is read as %s, price and total (#249)', (own, read) => {
+    const inOwn = createDeclaredExtractor({ ...SHOP, defaultCurrency: own });
+    const found = inOwn.extract(page(order(1, '')), url);
+    expect([found.products[0]?.currency.value, found.total?.value?.currency]).toEqual([read, read]);
+  });
+
   it('a shop without number label nor photo selector: bare number, no photo', () => {
     const plain = createDeclaredExtractor({
       ...SHOP,

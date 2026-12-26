@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
+import { shownCurrency } from '@/shared/currency';
 import type { ImportDraft } from '@/shared/types';
 import { t } from '@/ui/i18n';
 import { fieldErrors, type DraftField } from '@/ui/popup/drafts';
 
 const draft = defineModel<ImportDraft>({ required: true });
-const props = defineProps<{ missing?: string[]; suggested?: string[] }>();
+const props = defineProps<{
+  missing?: string[];
+  suggested?: string[];
+  /** Currency of the target HomeBox collection; null while unread (#249). */
+  ownCurrency?: string | null;
+}>();
+const currency = computed(() => shownCurrency(draft.value.currency, props.ownCurrency ?? null));
+// Compared with the collection's currency; with the euro while it is unread.
+const otherCurrency = computed(() => currency.value !== (props.ownCurrency ?? 'EUR'));
 
 const id = useId();
 const today = new Date().toISOString().slice(0, 10);
@@ -56,9 +65,9 @@ const orderNumber = computed({
     </div>
 
     <div class="row">
-      <div class="hb-field" :class="{ 'hb-field--suffix': draft.currency === 'EUR' }">
+      <div class="hb-field" :class="{ 'hb-field--suffix': currency === 'EUR' }">
         <label class="hb-field__label" :for="`${id}-price`">
-          {{ t('fields.price', [draft.currency]) }}
+          {{ t('fields.price', [currency]) }}
           <span v-if="isMissing('purchasePrice')" class="missing">{{
             t('fields.notDetected')
           }}</span>
@@ -74,7 +83,7 @@ const orderNumber = computed({
             inputmode="decimal"
             v-bind="errorAttrs('purchasePrice')"
           />
-          <span v-if="draft.currency === 'EUR'" class="hb-field__suffix" aria-hidden="true">€</span>
+          <span v-if="currency === 'EUR'" class="hb-field__suffix" aria-hidden="true">€</span>
         </div>
       </div>
       <div class="hb-field qty">
@@ -101,8 +110,12 @@ const orderNumber = computed({
         {{ errors.quantity }}
       </p>
     </div>
-    <p v-if="draft.currency !== 'EUR'" class="warn" role="note">
-      {{ t('fields.currencyWarning', [draft.currency]) }}
+    <p v-if="otherCurrency" class="warn" role="note">
+      {{
+        ownCurrency
+          ? t('fields.currencyMismatch', [currency, ownCurrency])
+          : t('fields.currencyWarning', [currency])
+      }}
     </p>
 
     <div class="hb-field">

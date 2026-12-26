@@ -443,8 +443,13 @@ seule requête est celle que votre navigateur fait quand vous cliquez.
 
 - Boutiques Amazon uniquement (Amazon.fr, .de, .es, .it, .com.be, .nl, .co.uk, .com), et seulement la page « Détails de la commande » :
   voir [Marchands pris en charge](/homebox-clipper/fr/supported-merchants/). Toutes sauf Amazon.fr sont encore en test.
-- HomeBox enregistre un montant sans devise : pour un achat dans une devise autre que l'euro (livres sur
-  Amazon.co.uk, dollars sur Amazon.com), l'extension vous avertit avant la confirmation (« Devise détectée :
-  GBP. HomeBox enregistrera le montant tel quel, sans conversion. ») et ne le convertit jamais.
+- HomeBox enregistre un montant sans devise, et l'extension ne le convertit jamais. Quand la devise de la
+  commande diffère de celle de votre collection HomeBox, le récapitulatif le dit avant la confirmation
+  (« Devise détectée : GBP, mais votre collection HomeBox est en EUR. Le montant sera enregistré tel quel,
+  sans conversion. »). Une nouvelle collection HomeBox est en USD : si cet avertissement s'affiche pour des
+  achats dans votre propre devise, réglez la devise de la collection dans HomeBox.
+- Un `$` qui ne nomme aucun pays prend la devise de la boutique quand l'extension la connaît (USD sur
+  Amazon.com). Sur un autre site, il prend la devise de votre collection si c'est un dollar, et reste `$`
+  sinon ; si aucun prix n'y est lu, le champ prend la devise de la collection.
 - La détection dépend du HTML d'Amazon, qui change régulièrement : si un champ n'est pas détecté, utilisez la saisie
   manuelle et [signalez la page mal détectée](https://github.com/Foufou-exe/homebox-clipper/issues).

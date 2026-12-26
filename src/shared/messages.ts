@@ -67,6 +67,7 @@ export type Message =
   | { type: 'instance/delete'; instanceId: string }
   // Target collection (024): extension pages only (`instance/` prefix); the key is needed (HomeBox reads).
   | { type: 'instance/collections'; instanceId: string }
+  | { type: 'instance/currency'; instanceId: string }
   | { type: 'instance/set-collection'; instanceId: string; collectionId: string | null }
   | { type: 'session/change-passphrase'; current: string; next: string }
   | { type: 'session/unlock'; passphrase: string }
@@ -165,6 +166,7 @@ export interface ResponseMap {
   'instance/test': Result<ConfigView>;
   'instance/delete': Result<ConfigView>;
   'instance/collections': Result<CollectionList>;
+  'instance/currency': Result<{ currency: string }>;
   'instance/set-collection': Result<CollectionList>;
   /** `reenter`: ids of the instances whose key was unreadable and must be entered again. */
   'session/change-passphrase': Result<{ view: ConfigView; reenter: string[] }>;
@@ -489,6 +491,7 @@ const validators: { [K in MessageType]: (m: Record<string, unknown>) => boolean 
   'instance/test': (m) => isInstanceId(m.instanceId),
   'instance/delete': (m) => isInstanceId(m.instanceId),
   'instance/collections': (m) => isInstanceId(m.instanceId),
+  'instance/currency': (m) => isInstanceId(m.instanceId),
   'instance/set-collection': (m) =>
     isInstanceId(m.instanceId) && (m.collectionId === null || isCollectionId(m.collectionId)),
   'session/change-passphrase': (m) => isStr(m.current) && isStr(m.next),
