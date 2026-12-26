@@ -80,8 +80,9 @@ const TOTAL_LABELS: Readonly<Record<PageLanguage, string>> = {
 };
 /** Read only on a page with one order number and no amount at a full label (issue #227). */
 const SHORT_TOTAL_LABELS = { fr: SHORT_ORDER_LABELS.total } as const;
-// A code after the amount: « 99,00 $ CAD », « $99.00 (CAD) ». Never the one of a second amount.
-const TRAILING_CODE = String.raw`(?:\s*(?:\((?:${DOLLAR_CODES})\)|(?:${DOLLAR_CODES})(?![a-z]|\s*(?:${CURRENCY_MARKER}\s*)?\d)))?`;
+// A code after the amount: « 99,00 $ CAD », « $99.00 (CAD) ». It is left to a second amount when a number follows
+// on the same line, or a dollar amount even on the next one; « €90 » below names its own currency.
+const TRAILING_CODE = String.raw`(?:\s*(?:\((?:${DOLLAR_CODES})\)|(?:${DOLLAR_CODES})(?![a-z]|[^\S\n]*\d|\s*(?:(?:[A-Z]{1,3}\s?)?\$\s*\d|\d[\d.,]*[^\S\n]*\$))))?`;
 // Up to two markers before the amount: « CAD $99.00 ».
 const TOTAL_TAIL = new RegExp(
   String.raw`^(?:\s*\([^)]{0,30}\)|\s+ttc\b)?\s*:?\s*((?:${CURRENCY_MARKER}\s*){0,2}\d(?:[\d.,\s]*\d)?\s*(?:${CURRENCY_MARKER})?${TRAILING_CODE})`,

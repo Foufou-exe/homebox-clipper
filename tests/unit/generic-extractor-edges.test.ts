@@ -85,6 +85,17 @@ describe('generic extractor: the currency of the total (#249)', () => {
     expect(total(`<p>${line}</p>`)).toEqual({ amount: 99, currency });
   });
 
+  // What follows the code on the next line: a second dollar amount takes it, anything else leaves it to the total.
+  it.each([
+    ['<p>99,00 $ CAD</p><p>€90,00</p>', 'CAD'],
+    ['<p>99,00 $ CAD</p><p>2 articles</p>', 'CAD'],
+    ['<p>99,00 $ US</p><p>CAD</p><p>$120.00</p>', 'USD'],
+    ['<p>99,00 $ US</p><p>CAD</p><p>135,00 $</p>', 'USD'],
+    ['<p>99,00 $ US CAD US $120.00</p>', 'USD'],
+  ])('total then %s → %s', (body, currency) => {
+    expect(total(body.replace('<p>', '<p>Total : '))).toEqual({ amount: 99, currency });
+  });
+
   it('a bare « $ » and the same amount with its code are one total: the code wins', () => {
     const found = total('<p>Total : $99.00</p><p>Total : $99.00 CAD</p>');
     expect(found).toEqual({ amount: 99, currency: 'CAD' });
