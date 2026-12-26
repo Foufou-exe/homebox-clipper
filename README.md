@@ -177,6 +177,15 @@ Run `bun run ci` before every push. Rules and workflow: [CONTRIBUTING.md](CONTRI
 
 Code released under the **[MIT license](LICENSE)**. The logo, derived from the [HomeBox](https://github.com/sysadminsmedia/homebox) box (© HomeBox contributors, AGPL-3.0) and redrawn with a "+" badge (`src/ui/components/AppHeader.vue`, `public/icon/`), stays under AGPL-3.0. Fonts: [Inter](https://github.com/rsms/inter) and [Space Grotesk](https://github.com/floriankarsten/space-grotesk), SIL Open Font License 1.1 (`src/ui/fonts/`). The close icon comes from [Feather Icons](https://feathericons.com) (MIT).
 
+## ⭐ Star history
+
+<a href="https://www.star-history.com/#Foufou-exe/homebox-clipper&type=date&legend=top-left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Foufou-exe/homebox-clipper&type=date&legend=top-left&theme=dark">
+    <img alt="Evolution of the GitHub stars of homebox-clipper" src="https://api.star-history.com/svg?repos=Foufou-exe/homebox-clipper&type=date&legend=top-left">
+  </picture>
+</a>
+
 ---
 
 <sub>homebox-clipper is an independent project, not affiliated with Amazon or the HomeBox team.</sub>

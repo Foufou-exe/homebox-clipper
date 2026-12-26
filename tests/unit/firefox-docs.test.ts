@@ -56,8 +56,9 @@ const ALLOWED_HOST =
 /** Same, plus the tooling and documentation hosts used by the guides (not instance addresses). */
 // ADAPTED (028): the documentation website host (foufou-exe.github.io) is allowed in the guides.
 // ADAPTED (readme-restructure): the Buy Me a Coffee support link (buymeacoffee.com) is allowed in the guides.
+// ADAPTED (star history): the star chart at the end of the README (star-history.com) is allowed in the guides.
 const ALLOWED_HOST_GUIDES =
-  /(^|\.)(example\.com|foufou-exe\.github\.io|localhost|github\.com|githubusercontent\.com|mozilla\.org|shields\.io|bun\.sh|nodejs\.org|mise\.jdx\.dev|sonarcloud\.io|buymeacoffee\.com|feathericons\.com|keepachangelog\.com|conventionalcommits\.org|semver\.org|chrome\.google\.com|chromewebstore\.google\.com|console\.cloud\.google\.com|developers\.google\.com|www\.googleapis\.com|developer\.chrome\.com|127\.0\.0\.1|192\.0\.2\.10)$/;
+  /(^|\.)(example\.com|foufou-exe\.github\.io|localhost|github\.com|githubusercontent\.com|mozilla\.org|shields\.io|bun\.sh|nodejs\.org|mise\.jdx\.dev|sonarcloud\.io|buymeacoffee\.com|star-history\.com|feathericons\.com|keepachangelog\.com|conventionalcommits\.org|semver\.org|chrome\.google\.com|chromewebstore\.google\.com|console\.cloud\.google\.com|developers\.google\.com|www\.googleapis\.com|developer\.chrome\.com|127\.0\.0\.1|192\.0\.2\.10)$/;
 /** Hosts of the URLs in a text; the wildcard patterns of the manifest (a star as host) are not addresses. */
 const hostsOf = (text: string) =>
   [...text.matchAll(/https?:\/\/([^/\s`'")<>\]:]+)/g)]
