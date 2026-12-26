@@ -6,7 +6,7 @@ homebox-clipper imports an online purchase from a merchant's "Your orders" page 
 self-hosted [HomeBox](https://github.com/sysadminsmedia/homebox). Two merchants are read
 today: Amazon, on eight stores, Amazon.fr (supported) and Amazon.de, .es, .it, .com.be, .nl, .co.uk
 and .com (testing), and Boulanger (testing). This page is the roadmap: the best-known order sites, France first, then
-country by country, ranked by priority.
+country by country and region by region, ranked by priority.
 
 Your store is not listed? [Request it](https://github.com/Foufou-exe/homebox-clipper/issues/new?template=merchant-request.yml).
 
@@ -63,7 +63,16 @@ a sourced line (official text read) before any default duration is proposed.
 | Decathlon | `www.decathlon.fr` | 📋 backlog | P2 | Sports gear; own sales plus marketplace |
 | AliExpress | `fr.aliexpress.com` | 📋 backlog | P2 | Marketplace; no standard invoice expected |
 | Temu | `www.temu.com` | 📋 backlog | P2 | Marketplace; no standard invoice expected |
+| LDLC | `www.ldlc.com` | 📋 backlog | P2 | Computing and electronics |
+| ManoMano | `www.manomano.fr` | 📋 backlog | P2 | DIY and garden marketplace |
+| Back Market | `www.backmarket.fr` | 📋 backlog | P2 | Refurbished electronics, warranty use case |
+| Conforama | `www.conforama.fr` | 📋 backlog | P2 | Furniture and appliances; same group as But |
+| But | `www.but.fr` | 📋 backlog | P2 | Furniture and appliances |
+| Castorama | `www.castorama.fr` | 📋 backlog | P2 | DIY and home |
 | Leboncoin | `www.leboncoin.fr` | 📋 backlog | P3 | Peer-to-peer classifieds, no invoices |
+| Maisons du Monde | `www.maisonsdumonde.com` | 📋 backlog | P3 | Furniture and decoration |
+| Veepee | `www.veepee.fr` | 📋 backlog | P3 | Flash sales, mixed goods |
+| Vinted | `www.vinted.fr` | 📋 backlog | P3 | Second-hand, mostly between individuals; only professional sellers owe an invoice |
 
 ## Germany
 
@@ -76,7 +85,11 @@ a sourced line (official text read) before any default duration is proposed.
 | Kaufland | `www.kaufland.de` | 📋 backlog | P2 | Marketplace |
 | Temu | `www.temu.com` | 📋 backlog | P2 | Marketplace |
 | AliExpress | `www.aliexpress.com` | 📋 backlog | P2 | Marketplace |
+| Saturn | `www.saturn.de` | 📋 backlog | P2 | Electronics (MediaMarkt group) |
+| OBI | `www.obi.de` | 📋 backlog | P2 | DIY and garden |
 | Zalando | `www.zalando.de` | 📋 backlog | P3 | Fashion |
+| Alternate | `www.alternate.de` | 📋 backlog | P3 | Computing and electronics |
+| notebooksbilliger | `www.notebooksbilliger.de` | 📋 backlog | P3 | Computing and electronics |
 
 ## United Kingdom
 
@@ -86,9 +99,13 @@ a sourced line (official text read) before any default duration is proposed.
 | eBay | `www.ebay.co.uk` | 📋 backlog | P1 | Marketplace |
 | Argos | `www.argos.co.uk` | 📋 backlog | P2 | Generalist retailer |
 | Currys | `www.currys.co.uk` | 📋 backlog | P2 | Electronics and appliances |
+| AO | `www.ao.com` | 📋 backlog | P2 | Appliances and electronics |
+| B&Q | `www.diy.com` | 📋 backlog | P2 | DIY and home |
+| Screwfix | `www.screwfix.com` | 📋 backlog | P2 | Tools and DIY |
 | John Lewis | `www.johnlewis.com` | 📋 backlog | P3 | Home and electronics |
 | Etsy | `www.etsy.com` | 📋 backlog | P3 | Marketplace of independent sellers |
 | Temu | `www.temu.com` | 📋 backlog | P3 | Marketplace |
+| Very | `www.very.co.uk` | 📋 backlog | P3 | Generalist online retailer |
 
 ## Spain
 
@@ -149,8 +166,15 @@ a sourced line (official text read) before any default duration is proposed.
 | Target | `www.target.com` | 📋 backlog | P2 | Generalist retailer |
 | Best Buy | `www.bestbuy.com` | 📋 backlog | P2 | Electronics and appliances |
 | Home Depot | `www.homedepot.com` | 📋 backlog | P2 | DIY and home |
+| Lowe's | `www.lowes.com` | 📋 backlog | P2 | DIY and appliances |
+| Newegg | `www.newegg.com` | 📋 backlog | P2 | Computing and electronics |
+| Wayfair | `www.wayfair.com` | 📋 backlog | P2 | Furniture and home |
 | Costco | `www.costco.com` | 📋 backlog | P3 | Membership retailer |
 | Temu | `www.temu.com` | 📋 backlog | P3 | Marketplace |
+| B&H | `www.bhphotovideo.com` | 📋 backlog | P3 | Photo, video and electronics |
+| Micro Center | `www.microcenter.com` | 📋 backlog | P3 | Computing and electronics |
+| Sam's Club | `www.samsclub.com` | 📋 backlog | P3 | Membership retailer |
+| Macy's | `www.macys.com` | 📋 backlog | P3 | Department store, fashion and home |
 
 ## Canada
 
@@ -164,17 +188,122 @@ a sourced line (official text read) before any default duration is proposed.
 | Costco | `www.costco.ca` | 📋 backlog | P3 | Membership retailer |
 | eBay | `www.ebay.ca` | 📋 backlog | P3 | Marketplace |
 
-## Other countries
+## Worldwide
 
-Short list; more will follow on request.
+| Site | Domain | Status | Priority | Notes |
+|------|--------|--------|----------|-------|
+| IKEA | `www.ikea.com` | 📋 backlog | P1 | Furniture and home; own stores in many countries and currencies |
+| Apple | `www.apple.com` | 📋 backlog | P2 | Electronics; own store |
+| Samsung | `www.samsung.com` | 📋 backlog | P2 | Electronics and appliances; own store |
+| Dell | `www.dell.com` | 📋 backlog | P3 | Computers; own store |
+| Lenovo | `www.lenovo.com` | 📋 backlog | P3 | Computers; own store |
+| Nike | `www.nike.com` | 📋 backlog | P3 | Fashion and sport |
+| Zara | `www.zara.com` | 📋 backlog | P3 | Fashion |
+| H&M | `www2.hm.com` | 📋 backlog | P3 | Fashion |
+| ASOS | `www.asos.com` | 📋 backlog | P3 | Fashion |
+| Shein | `www.shein.com` | 📋 backlog | P3 | Marketplace, mostly fashion |
+
+## Rest of Europe and Central Asia
+
+| Site | Domain | Status | Priority | Notes |
+|------|--------|--------|----------|-------|
+| Amazon.ie (Ireland) | `www.amazon.ie` | 📋 backlog | P2 | Extension of the Amazon extractor; EUR and English are already read |
+| Amazon.pl (Poland) | `www.amazon.pl` | 📋 backlog | P3 | Extension of the Amazon extractor |
+| Allegro (Poland) | `allegro.pl` | 📋 backlog | P3 | Largest Polish marketplace |
+| Amazon.se (Sweden) | `www.amazon.se` | 📋 backlog | P3 | Extension of the Amazon extractor |
+| Worten (Portugal) | `www.worten.pt` | 📋 backlog | P3 | Electronics and appliances; Portuguese |
+| Digitec (Switzerland) | `www.digitec.ch` | 📋 backlog | P3 | Electronics; CHF |
+| Galaxus (Switzerland) | `www.galaxus.ch` | 📋 backlog | P3 | Generalist; CHF (also sells on galaxus.de and galaxus.fr) |
+| Ricardo (Switzerland) | `www.ricardo.ch` | 📋 backlog | P3 | Auctions between individuals; CHF |
+| Elgiganten (Denmark) | `www.elgiganten.dk` | 📋 backlog | P3 | Electronics; Danish, DKK |
+| Elkjøp (Norway) | `www.elkjop.no` | 📋 backlog | P3 | Electronics; Norwegian, NOK |
+| CDON (Sweden) | `cdon.se` | 📋 backlog | P3 | Marketplace; Swedish, SEK |
+| Verkkokauppa (Finland) | `www.verkkokauppa.com` | 📋 backlog | P3 | Electronics; Finnish |
+| FINN (Norway) | `www.finn.no` | 📋 backlog | P3 | Classifieds; Norwegian, NOK |
+| x-kom (Poland) | `www.x-kom.pl` | 📋 backlog | P3 | Computing; Polish, PLN |
+| Alza (Czechia) | `www.alza.cz` | 📋 backlog | P3 | Electronics; Czech, CZK |
+| eMAG (Romania) | `www.emag.ro` | 📋 backlog | P3 | Generalist; Romanian, RON |
+| Skroutz (Greece) | `www.skroutz.gr` | 📋 backlog | P3 | Marketplace; Greek |
+| Ozon (Russia) | `www.ozon.ru` | 📋 backlog | P3 | Marketplace; Russian, RUB |
+| Wildberries (Russia) | `www.wildberries.ru` | 📋 backlog | P3 | Marketplace; Russian, RUB |
+| Kaspi (Kazakhstan) | `kaspi.kz` | 📋 backlog | P3 | Marketplace; KZT |
+
+## Latin America
+
+| Site | Domain | Status | Priority | Notes |
+|------|--------|--------|----------|-------|
+| Mercado Libre (Mexico) | `www.mercadolibre.com.mx` | 📋 backlog | P3 | Marketplace; MXN |
+| Mercado Livre (Brazil) | `www.mercadolivre.com.br` | 📋 backlog | P3 | Marketplace; Portuguese, BRL |
+| Falabella (several countries) | `www.falabella.com` | 📋 backlog | P3 | Department store; South American currencies |
+| Amazon.com.br (Brazil) | `www.amazon.com.br` | 📋 backlog | P3 | Extension of the Amazon extractor; Portuguese, BRL |
+| Magazine Luiza (Brazil) | `www.magazineluiza.com.br` | 📋 backlog | P3 | Generalist; Portuguese, BRL |
+| Americanas (Brazil) | `www.americanas.com.br` | 📋 backlog | P3 | Generalist; Portuguese, BRL |
+| Casas Bahia (Brazil) | `www.casasbahia.com.br` | 📋 backlog | P3 | Furniture and appliances; Portuguese, BRL |
+| Amazon.com.mx (Mexico) | `www.amazon.com.mx` | 📋 backlog | P3 | Extension of the Amazon extractor; MXN |
+| Liverpool (Mexico) | `www.liverpool.com.mx` | 📋 backlog | P3 | Department store; MXN |
+
+## Asia
+
+| Site | Domain | Status | Priority | Notes |
+|------|--------|--------|----------|-------|
+| Amazon.co.jp (Japan) | `www.amazon.co.jp` | 📋 backlog | P3 | Japanese interface, needs dedicated parsing |
+| Taobao (China) | `www.taobao.com` | 📋 backlog | P3 | Marketplace; Chinese, CNY |
+| Tmall (China) | `www.tmall.com` | 📋 backlog | P3 | Marketplace; Chinese, CNY |
+| JD.com (China) | `www.jd.com` | 📋 backlog | P3 | Generalist; Chinese, CNY |
+| Pinduoduo (China) | `mobile.yangkeduo.com` | 📋 backlog | P3 | Marketplace; Chinese, CNY; orders on the mobile site |
+| Rakuten (Japan) | `www.rakuten.co.jp` | 📋 backlog | P3 | Marketplace; Japanese, JPY |
+| Yahoo! Shopping (Japan) | `shopping.yahoo.co.jp` | 📋 backlog | P3 | Marketplace; Japanese, JPY; not available from the EEA or the UK |
+| Yodobashi (Japan) | `www.yodobashi.com` | 📋 backlog | P3 | Electronics; Japanese, JPY |
+| Mercari (Japan) | `jp.mercari.com` | 📋 backlog | P3 | Second-hand between individuals; Japanese, JPY |
+| Coupang (South Korea) | `www.coupang.com` | 📋 backlog | P3 | Generalist; Korean, KRW |
+| Gmarket (South Korea) | `www.gmarket.co.kr` | 📋 backlog | P3 | Marketplace; Korean, KRW |
+| 11st (South Korea) | `www.11st.co.kr` | 📋 backlog | P3 | Marketplace; Korean, KRW |
+| Naver Shopping (South Korea) | `shopping.naver.com` | 📋 backlog | P3 | Shopping portal; Korean, KRW; order history on `pay.naver.com` |
+| Shopee (Singapore) | `shopee.sg` | 📋 backlog | P3 | Marketplace; SGD |
+| Lazada (Singapore) | `www.lazada.sg` | 📋 backlog | P3 | Marketplace; SGD |
+| Amazon.sg (Singapore) | `www.amazon.sg` | 📋 backlog | P3 | Extension of the Amazon extractor; SGD |
+| Tokopedia (Indonesia) | `www.tokopedia.com` | 📋 backlog | P3 | Marketplace; Indonesian, IDR |
+| Tiki (Vietnam) | `tiki.vn` | 📋 backlog | P3 | Marketplace; Vietnamese, VND |
+| Amazon.in (India) | `www.amazon.in` | 📋 backlog | P3 | Extension of the Amazon extractor; INR |
+| Flipkart (India) | `www.flipkart.com` | 📋 backlog | P3 | Generalist; INR |
+| Myntra (India) | `www.myntra.com` | 📋 backlog | P3 | Fashion; INR |
+| Croma (India) | `www.croma.com` | 📋 backlog | P3 | Electronics and appliances; INR |
+| Daraz (Pakistan) | `www.daraz.pk` | 📋 backlog | P3 | Marketplace; PKR |
+
+## Middle East and Turkey
+
+| Site | Domain | Status | Priority | Notes |
+|------|--------|--------|----------|-------|
+| Noon (Gulf countries) | `www.noon.com` | 📋 backlog | P3 | Marketplace; AED, SAR |
+| Amazon.ae (United Arab Emirates) | `www.amazon.ae` | 📋 backlog | P3 | Extension of the Amazon extractor; AED |
+| Amazon.sa (Saudi Arabia) | `www.amazon.sa` | 📋 backlog | P3 | Extension of the Amazon extractor; SAR |
+| Amazon.com.tr (Turkey) | `www.amazon.com.tr` | 📋 backlog | P3 | Extension of the Amazon extractor; Turkish, TRY |
+| Trendyol (Turkey) | `www.trendyol.com` | 📋 backlog | P3 | Marketplace; Turkish, TRY |
+| Hepsiburada (Turkey) | `www.hepsiburada.com` | 📋 backlog | P3 | Marketplace; Turkish, TRY |
+| n11 (Turkey) | `www.n11.com` | 📋 backlog | P3 | Marketplace; Turkish, TRY |
+| Digikala (Iran) | `www.digikala.com` | 📋 backlog | P3 | Marketplace; Persian, IRR |
+
+## Africa
+
+| Site | Domain | Status | Priority | Notes |
+|------|--------|--------|----------|-------|
+| Jumia (Nigeria) | `www.jumia.com.ng` | 📋 backlog | P3 | Marketplace; NGN |
+| Takealot (South Africa) | `www.takealot.com` | 📋 backlog | P3 | Generalist; ZAR |
+| Amazon.co.za (South Africa) | `www.amazon.co.za` | 📋 backlog | P3 | Extension of the Amazon extractor; ZAR |
+| Amazon.eg (Egypt) | `www.amazon.eg` | 📋 backlog | P3 | Extension of the Amazon extractor; EGP |
+
+## Oceania
 
 | Site | Domain | Status | Priority | Notes |
 |------|--------|--------|----------|-------|
 | Amazon.com.au (Australia) | `www.amazon.com.au` | 📋 backlog | P2 | Extension of the Amazon extractor |
-| Amazon.co.jp (Japan) | `www.amazon.co.jp` | 📋 backlog | P3 | Japanese interface, needs dedicated parsing |
-| Amazon.pl (Poland) | `www.amazon.pl` | 📋 backlog | P3 | Extension of the Amazon extractor |
-| Allegro (Poland) | `allegro.pl` | 📋 backlog | P3 | Largest Polish marketplace |
-| Amazon.se (Sweden) | `www.amazon.se` | 📋 backlog | P3 | Extension of the Amazon extractor |
+| JB Hi-Fi (Australia) | `www.jbhifi.com.au` | 📋 backlog | P3 | Electronics and appliances; AUD |
+| Kogan (Australia) | `www.kogan.com` | 📋 backlog | P3 | Generalist; AUD |
+| Bunnings (Australia) | `www.bunnings.com.au` | 📋 backlog | P3 | DIY and home; AUD |
+| Kmart (Australia) | `www.kmart.com.au` | 📋 backlog | P3 | Generalist; AUD |
+| Officeworks (Australia) | `www.officeworks.com.au` | 📋 backlog | P3 | Office supplies and electronics; AUD |
+| Trade Me (New Zealand) | `www.trademe.co.nz` | 📋 backlog | P3 | Auctions and marketplace; NZD |
+| The Warehouse (New Zealand) | `www.thewarehouse.co.nz` | 📋 backlog | P3 | Generalist; NZD |
 
 ## How support is added
 
@@ -214,4 +343,9 @@ Rankings are indicative; no audience figure is reproduced here. Consulted on 9 N
   were placed by editorial judgement.
 - United States, Canada, other countries: no recent ranking was checked; the order is editorial
   judgement.
+- World list ([issue #239](https://github.com/Foufou-exe/homebox-clipper/issues/239)), checked on
+  26 December 2026 by requesting each domain. Closures were searched for on the web for only part of
+  the shops. Many shops refuse or ignore automated requests, so their pages were not read, and no
+  order history was checked. Priorities are editorial judgement: a shop whose language or currency
+  the extension cannot read today is mostly P3, as are fashion and second-hand.
 - Inclusion is not an endorsement; homebox-clipper is not affiliated with any listed merchant.
