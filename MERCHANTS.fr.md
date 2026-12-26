@@ -73,7 +73,7 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
 | Leboncoin | `www.leboncoin.fr` | 📋 backlog | P3 | Petites annonces entre particuliers, pas de factures |
 | Maisons du Monde | `www.maisonsdumonde.com` | 📋 backlog | P3 | Meubles et décoration |
 | Veepee | `www.veepee.fr` | 📋 backlog | P3 | Ventes privées, produits variés |
-| Vinted | `www.vinted.fr` | 📋 backlog | P3 | Occasion entre particuliers, pas de factures |
+| Vinted | `www.vinted.fr` | 📋 backlog | P3 | Occasion, surtout entre particuliers ; seuls les vendeurs professionnels doivent une facture |
 
 ## Allemagne
 
@@ -259,7 +259,7 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
 | Coupang (Corée du Sud) | `www.coupang.com` | 📋 backlog | P3 | Généraliste ; coréen, KRW |
 | Gmarket (Corée du Sud) | `www.gmarket.co.kr` | 📋 backlog | P3 | Marketplace ; coréen, KRW |
 | 11st (Corée du Sud) | `www.11st.co.kr` | 📋 backlog | P3 | Marketplace ; coréen, KRW |
-| Naver Shopping (Corée du Sud) | `shopping.naver.com` | 📋 backlog | P3 | Portail d'achat ; coréen, KRW |
+| Naver Shopping (Corée du Sud) | `shopping.naver.com` | 📋 backlog | P3 | Portail d'achat ; coréen, KRW ; historique des commandes sur `pay.naver.com` |
 | Shopee (Singapour) | `shopee.sg` | 📋 backlog | P3 | Marketplace ; SGD |
 | Lazada (Singapour) | `www.lazada.sg` | 📋 backlog | P3 | Marketplace ; SGD |
 | Amazon.sg (Singapour) | `www.amazon.sg` | 📋 backlog | P3 | Extension de l'extracteur Amazon ; SGD |

@@ -72,7 +72,7 @@ a sourced line (official text read) before any default duration is proposed.
 | Leboncoin | `www.leboncoin.fr` | 📋 backlog | P3 | Peer-to-peer classifieds, no invoices |
 | Maisons du Monde | `www.maisonsdumonde.com` | 📋 backlog | P3 | Furniture and decoration |
 | Veepee | `www.veepee.fr` | 📋 backlog | P3 | Flash sales, mixed goods |
-| Vinted | `www.vinted.fr` | 📋 backlog | P3 | Second-hand between individuals, no invoices |
+| Vinted | `www.vinted.fr` | 📋 backlog | P3 | Second-hand, mostly between individuals; only professional sellers owe an invoice |
 
 ## Germany
 
@@ -258,7 +258,7 @@ a sourced line (official text read) before any default duration is proposed.
 | Coupang (South Korea) | `www.coupang.com` | 📋 backlog | P3 | Generalist; Korean, KRW |
 | Gmarket (South Korea) | `www.gmarket.co.kr` | 📋 backlog | P3 | Marketplace; Korean, KRW |
 | 11st (South Korea) | `www.11st.co.kr` | 📋 backlog | P3 | Marketplace; Korean, KRW |
-| Naver Shopping (South Korea) | `shopping.naver.com` | 📋 backlog | P3 | Shopping portal; Korean, KRW |
+| Naver Shopping (South Korea) | `shopping.naver.com` | 📋 backlog | P3 | Shopping portal; Korean, KRW; order history on `pay.naver.com` |
 | Shopee (Singapore) | `shopee.sg` | 📋 backlog | P3 | Marketplace; SGD |
 | Lazada (Singapore) | `www.lazada.sg` | 📋 backlog | P3 | Marketplace; SGD |
 | Amazon.sg (Singapore) | `www.amazon.sg` | 📋 backlog | P3 | Extension of the Amazon extractor; SGD |
