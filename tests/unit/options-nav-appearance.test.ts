@@ -61,7 +61,8 @@ describe('side navigation (#190)', () => {
   it('every link points to a section of the page, and a click makes it the only current entry', async () => {
     const w = await options();
     const links = w.findAll('nav a');
-    expect(links.length).toBe(7);
+    // ADAPTED: the « Number on the icon » card adds an entry, after the tags one.
+    expect(links.length).toBe(8);
     for (const a of links) {
       const id = a.attributes('href')!.slice(1);
       expect(document.getElementById(id), id).not.toBeNull();

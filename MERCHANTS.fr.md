@@ -317,8 +317,9 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
    **vraies pages de commande, anonymisées** (noms, adresses, numéros de commande et prix masqués).
    Ne joignez jamais de page brute ni de donnée personnelle à un ticket.
 3. **Permission d'hôte au cas par cas.** L'extension ne déclare aucune permission d'hôte statique.
-   Elle lit l'onglet du marchand via `activeTab` à l'ouverture de la popup, et la seule origine
-   demandée à l'exécution est celle de votre instance HomeBox, au cas par cas.
+   Elle lit l'onglet du marchand via `activeTab` à l'ouverture de la popup. À l'exécution, elle demande, au
+   cas par cas, l'origine de votre instance HomeBox, le serveur d'images de Cdiscount (photos) et, seulement
+   si vous activez une boutique pour le numéro sur l'icône, le site de cette boutique.
 4. **Registre et cette page.** Un marchand est enregistré dans
    `src/content/merchants/registry.ts`, puis passe dans « Supported » ici (un test unitaire vérifie
    la cohérence). Voir [CONTRIBUTING.md](CONTRIBUTING.md).

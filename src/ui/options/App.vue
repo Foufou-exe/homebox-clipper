@@ -8,6 +8,7 @@ import type { ConfigView } from '@/shared/types';
 import AppHeader from '@/ui/components/AppHeader.vue';
 import ErrorBanner from '@/ui/components/ErrorBanner.vue';
 import HistoryCard from './HistoryCard.vue';
+import BadgeCard from './BadgeCard.vue';
 import LockCard from './LockCard.vue';
 import WarrantyCard from './WarrantyCard.vue';
 import TagsCard from './TagsCard.vue';
@@ -41,6 +42,7 @@ const sections = computed(() => [
   { id: 'sec-history', label: t('options.historyTitle') },
   { id: 'sec-warranty', label: t('warranty.settings.title') },
   { id: 'sec-tags', label: t('tags.settings.title') },
+  { id: 'sec-badge', label: t('badge.title') },
   { id: 'sec-appearance', label: t('options.appearance') },
   { id: 'sec-help', label: t('options.helpTitle') },
 ]);
@@ -289,6 +291,8 @@ async function remove() {
       <WarrantyCard id="sec-warranty" />
 
       <TagsCard id="sec-tags" />
+
+      <BadgeCard id="sec-badge" />
 
       <section id="sec-appearance" class="card hb-card">
         <h2 class="hb-card__title">{{ t('options.appearance') }}</h2>

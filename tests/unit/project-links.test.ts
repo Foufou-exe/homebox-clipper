@@ -291,7 +291,9 @@ describe('options: « Automatic tags » card order (014, T046)', () => {
     const tags = titles.indexOf('Tags automatiques');
     expect(tags).toBeGreaterThan(-1);
     expect(titles[tags - 1]).toBe('Garantie');
-    expect(titles[tags + 1]).toBe('Apparence');
-    expect(titles[tags + 2]).toBe('Aide et projet');
+    // ADAPTED: the « Number on the icon » card is between the tags card and the appearance card.
+    expect(titles[tags + 1]).toBe('Numéro sur l’icône');
+    expect(titles[tags + 2]).toBe('Apparence');
+    expect(titles[tags + 3]).toBe('Aide et projet');
   });
 });

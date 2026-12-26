@@ -15,6 +15,8 @@ export interface MerchantExtractor {
   imageHosts: readonly string[];
   /** True if the URL belongs to this merchant (tested before any injection). */
   matchesUrl(url: URL): boolean;
+  /** Optional: the order pages alone, for a merchant whose `matchesUrl` takes its whole site. */
+  matchesOrderUrl?(url: URL): boolean;
   /** True if the document is an order detail page (DOM marker, or known path and readable order number). */
   isOrderPage(doc: Document, pageUrl: URL): boolean;
   /** Pure extraction, with no network access or side effect. Never throws. */

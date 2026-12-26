@@ -158,7 +158,9 @@ Rules: a selector that fails falls through to the next; no DOM dependency outsid
 ## 3. Injected script: nothing to create
 
 All merchants share one script, `src/entrypoints/amazon.content.ts` (the name is historical). The service
-worker injects it on demand, when the popup opens, thanks to `activeTab`: `injectExtractor` in
+worker injects it on demand: when the popup opens, thanks to `activeTab`, and, for a shop turned on for the number on
+the icon, when one of its order pages loads (if your `matchesUrl` takes the whole site, give `matchesOrderUrl` too).
+`injectExtractor` in
 `src/background/detect.ts` always loads this file, for detection and for the invoice download. The script
 then picks the extractor in `MERCHANTS` whose `matchesUrl` is true for the page, so the declaration of
 step 4 is enough. Do not create a `<merchant>.content.ts`: nothing would inject it. Leave the `matches` of the

@@ -146,6 +146,17 @@ The **Automatic tags** card of the settings chooses the tags suggested in the su
 The setting is stored in the browser (`tagSettings`, `storage.local`), works whether the extension is
 configured or locked, and is kept when you delete the settings. A change applies to the next summaries.
 
+## Number on the icon
+
+The card **Number on the icon** lists the supported shops, all off at first. Turn one on and allow the access
+your browser asks for: on the order pages of that shop, the extension icon then shows how many products the order
+lists, before you click it. On a page that lists several orders (Boulanger), it is the total of their products.
+Several units of the same product count as one, as in the summary.
+
+Your browser gives the extension access to the whole site of the shop; the extension reads its order pages only,
+and keeps and sends nothing. Turn the shop off to remove the access: **Delete settings** does not remove it. Pin the
+icon to the toolbar to see the number.
+
 ## Default item template
 
 Each HomeBox instance can have a **default template**, proposed on every product of the summary (see

@@ -81,6 +81,7 @@ The same summary in the dark theme (the theme can be light, dark or automatic).
 **🔍 Detection**
 - Automatic detection of an Amazon order on its detail page, in the language of the page.
 - Generic detection on other https order pages: order number, date and invoice links only, to be checked.
+- **Number on the icon** (optional, off by default): for the shops you turn on in the settings, the icon shows how many products an order page lists, before you open the extension.
 - **Manufacturer, model and serial number**: manufacturer and model are read on the Amazon product page (one cookie-less request per product to the same store, no API key or HomeBox data); the serial number is typed by you.
 
 **📥 Import**

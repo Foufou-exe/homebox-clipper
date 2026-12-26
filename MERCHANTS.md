@@ -315,8 +315,9 @@ a sourced line (official text read) before any default duration is proposed.
    **real order pages, anonymised** (names, addresses, order numbers and prices masked). Never
    attach raw pages or personal data to an issue.
 3. **Host permission on demand.** The extension declares no static host permission. It reads the
-   merchant tab through `activeTab` when you open the popup, and the only origin it asks for at
-   runtime is that of your HomeBox instance, case by case.
+   merchant tab through `activeTab` when you open the popup. At runtime it asks, case by case, for the
+   origin of your HomeBox instance, for the Cdiscount image server (photos) and, only if you turn on a
+   shop for the number on the icon, for that shop's site.
 4. **Registry and this page.** A merchant is registered in
    `src/content/merchants/registry.ts`, then moved to "Supported" here (a unit test checks the
    consistency). See [CONTRIBUTING.md](CONTRIBUTING.md).

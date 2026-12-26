@@ -430,7 +430,9 @@ describe('options: history card (US1)', () => {
     // ADAPTED (014, contracts/ui.md): the « Automatic tags » card sits between the warranty card and the
     // appearance card: « Apparence » moves from index 4 to 5.
     expect(titles[4]).toBe('Tags automatiques');
-    expect(titles[5]).toBe('Apparence');
+    // ADAPTED: the « Number on the icon » card sits between the tags card and the appearance card.
+    expect(titles[5]).toBe('Numéro sur l’icône');
+    expect(titles[6]).toBe('Apparence');
     expect(
       cards[2]!.findComponent(HistoryCard).exists() ||
         cards[2]!.findComponent(HistoryList).exists(),

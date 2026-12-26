@@ -1,6 +1,6 @@
 import { downloadDocument } from '@/content/merchants/amazon/download';
 import { AMAZON_STORES } from '@/content/merchants/amazon/stores';
-import { extractPage } from '@/content/merchants/extract-all';
+import { extractPage, productCount } from '@/content/merchants/extract-all';
 import { GENERIC_EXTRACTOR } from '@/content/merchants/generic';
 import { MERCHANTS } from '@/content/merchants/registry';
 import { browser } from '@/platform';
@@ -9,12 +9,13 @@ import { isMessage } from '@/shared/messages';
 
 /**
  * Script injected on demand (scripting.executeScript, R9) in the active tab of an Amazon store, or of any https page
- * without a merchant module (generic extractor, issue #184).
+ * without a merchant module (generic extractor, issue #184); also in the order pages of a shop turned on for the number
+ * on the icon, when they load.
  * It has no access to storage or to the HomeBox configuration (principle I).
  */
 export default defineContentScript({
   // Generated from the table of the stores (no duplicate list). These matches never reach the manifest:
-  // the build hook removes the host_permissions WXT derives from them (wxt.config.ts, activeTab only).
+  // the build hook removes the host_permissions WXT derives from them (wxt.config.ts, nothing is static).
   matches: AMAZON_STORES.map((s) => `${s.origin}/*`),
   registration: 'runtime',
   main() {
@@ -32,6 +33,17 @@ export default defineContentScript({
       const merchant =
         MERCHANTS.find((m) => m.matchesUrl(pageUrl)) ??
         (GENERIC_EXTRACTOR.matchesUrl(pageUrl) ? GENERIC_EXTRACTOR : undefined);
+
+      if (raw.type === 'amazon/count') {
+        sendResponse(
+          ok(
+            merchant?.isOrderPage(document, pageUrl)
+              ? productCount(merchant, document, pageUrl)
+              : 0,
+          ),
+        );
+        return false;
+      }
 
       if (raw.type === 'amazon/extract') {
         if (!merchant?.isOrderPage(document, pageUrl)) {

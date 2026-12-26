@@ -146,6 +146,18 @@ La carte **Tags automatiques** de la configuration choisit les tags proposés da
 Le réglage est stocké dans le navigateur (`tagSettings`, `storage.local`), fonctionne que l'extension soit
 configurée ou verrouillée, et est conservé quand vous supprimez la configuration. Une modification s'applique aux récapitulatifs suivants.
 
+## Numéro sur l'icône
+
+La carte **Numéro sur l'icône** liste les boutiques prises en charge, toutes désactivées au départ. Activez-en une et
+acceptez l'accès demandé par le navigateur : sur les pages de commande de cette boutique, l'icône de l'extension
+affiche alors combien de produits contient la commande, avant tout clic. Sur une page qui liste plusieurs commandes
+(Boulanger), c'est le total de leurs produits. Plusieurs unités d'un même produit comptent pour un, comme dans le
+récapitulatif.
+
+Le navigateur donne à l'extension l'accès à tout le site de la boutique ; elle ne lit que ses pages de commande, et
+ne garde ni n'envoie rien. Désactivez la boutique pour retirer l'accès : **Supprimer la configuration** ne le retire
+pas. Épinglez l'icône à la barre d'outils pour voir le numéro.
+
 ## Modèle d'objet par défaut
 
 Chaque instance HomeBox peut avoir un **modèle par défaut**, proposé pour chaque produit du récapitulatif (voir

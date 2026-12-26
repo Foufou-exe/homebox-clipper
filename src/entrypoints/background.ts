@@ -1,3 +1,4 @@
+import { registerBadge } from '@/background/badge';
 import { registerAutoLock } from '@/background/config/auto-lock';
 import { configStore } from '@/background/config/config-store';
 import { instanceStore } from '@/background/config/instance-store';
@@ -25,6 +26,7 @@ export default defineBackground(() => {
   // 013 (A-14): a session whose inactivity limit passed while the service worker was stopped is locked first.
   void configStore.expireIfDue().catch(() => undefined);
   registerAutoLock();
+  registerBadge();
   registerConfigHandlers();
   registerCollectionHandlers();
   registerDetectHandlers();
