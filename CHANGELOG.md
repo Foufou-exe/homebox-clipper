@@ -7,6 +7,20 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.20.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.19.0...v0.20.0) (2026-12-26)
+
+
+### Features
+
+* stop reading every $ as USD and compare prices with the collection currency ([#251](https://github.com/Foufou-exe/homebox-clipper/issues/251)) ([98113a9](https://github.com/Foufou-exe/homebox-clipper/commit/98113a947845d18fb0fa83a22a62d82973b4bdf1))
+* support the order pages of Cdiscount ([#252](https://github.com/Foufou-exe/homebox-clipper/issues/252)) ([6e0e39c](https://github.com/Foufou-exe/homebox-clipper/commit/6e0e39c0f9b9b9b451aa75434b619fcd93581812))
+
+
+### Documentation
+
+* add the best-known online shops of the world to the merchant roadmap ([#248](https://github.com/Foufou-exe/homebox-clipper/issues/248)) ([dafcced](https://github.com/Foufou-exe/homebox-clipper/commit/dafcced0e5a455ceaa48f4c76b53a76fe0d22f1a)), refs [#239](https://github.com/Foufou-exe/homebox-clipper/issues/239)
+* add the star history chart to the README ([#253](https://github.com/Foufou-exe/homebox-clipper/issues/253)) ([78db349](https://github.com/Foufou-exe/homebox-clipper/commit/78db349d09b4cdd2e0f0c92a5e9d22d5e424be7c))
+
 ## [0.19.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.18.1...v0.19.0) (2026-12-23)
 
 
