@@ -87,6 +87,7 @@ fields:
   quantity: "Quantité"
   currencyWarning: "Devise détectée : $1. HomeBox enregistrera le montant tel quel, sans conversion."
   currencyMismatch: "Devise détectée : $1, mais votre collection HomeBox est en $2. Le montant sera enregistré tel quel, sans conversion."
+  currencyGuessed: "La page affiche « $$ » sans préciser le pays : vérifiez que le montant est bien en $1."
   date: "Date d'achat"
   orderNumber: "N° de commande"
   seller: "Vendeur"

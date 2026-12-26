@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
-import { shownCurrency } from '@/shared/currency';
+import { shownCurrency, UNKNOWN_DOLLAR } from '@/shared/currency';
 import type { ImportDraft } from '@/shared/types';
 import { t } from '@/ui/i18n';
 import { fieldErrors, type DraftField } from '@/ui/popup/drafts';
@@ -15,6 +15,10 @@ const props = defineProps<{
 const currency = computed(() => shownCurrency(draft.value.currency, props.ownCurrency ?? null));
 // Compared with the collection's currency; with the euro while it is unread.
 const otherCurrency = computed(() => currency.value !== (props.ownCurrency ?? 'EUR'));
+// The page gave a bare `$`: which dollar it is comes from the collection, so it is said.
+const guessed = computed(
+  () => draft.value.currency === UNKNOWN_DOLLAR && currency.value !== UNKNOWN_DOLLAR,
+);
 
 const id = useId();
 const today = new Date().toISOString().slice(0, 10);
@@ -116,6 +120,9 @@ const orderNumber = computed({
           ? t('fields.currencyMismatch', [currency, ownCurrency])
           : t('fields.currencyWarning', [currency])
       }}
+    </p>
+    <p v-else-if="guessed" class="warn" role="note">
+      {{ t('fields.currencyGuessed', [currency]) }}
     </p>
 
     <div class="hb-field">

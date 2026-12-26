@@ -72,6 +72,11 @@ describe('generic extractor: the currency of the total (#249)', () => {
     ['Total : US$99.00', 'USD'],
     ['Total : US $99.00', 'USD'],
     ['Total : 99,00 $ CA', 'CAD'],
+    ['Total : 99,00 $ CAD', 'CAD'],
+    ['Total : 99,00 $ (CAD)', 'CAD'],
+    ['Total : $99.00 (CAD)', 'CAD'],
+    ['Total : $99.00 (USD 72.00)', '$'],
+    ['Total : $99.00 (€90.00)', '$'],
     ['Total : R$ 99,00', 'BRL'],
     ['Total : 99,00 CAD', 'CAD'],
   ])('%s → %s', (line, currency) => {

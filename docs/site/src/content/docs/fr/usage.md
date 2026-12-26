@@ -450,6 +450,7 @@ seule requête est celle que votre navigateur fait quand vous cliquez.
   achats dans votre propre devise, réglez la devise de la collection dans HomeBox.
 - Un `$` qui ne nomme aucun pays prend la devise de la boutique quand l'extension la connaît (USD sur
   Amazon.com). Sur un autre site, il prend la devise de votre collection si c'est un dollar, et reste `$`
-  sinon ; si aucun prix n'y est lu, le champ prend la devise de la collection.
+  sinon ; si aucun prix n'y est lu, le champ prend la devise de la collection. Quand le dollar vient de votre
+  collection, une note sous le prix signale que la page ne précise pas le pays.
 - La détection dépend du HTML d'Amazon, qui change régulièrement : si un champ n'est pas détecté, utilisez la saisie
   manuelle et [signalez la page mal détectée](https://github.com/Foufou-exe/homebox-clipper/issues).

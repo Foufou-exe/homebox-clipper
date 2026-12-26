@@ -14,8 +14,10 @@ export function cleanText(input: string, maxLength = Infinity): string {
   return input.replace(SPACES, ' ').trim().slice(0, maxLength);
 }
 
+/** Codes that say which dollar a `$` is. */
+export const DOLLAR_CODES = 'USD|CAD|AUD|NZD|SGD|HKD|MXN';
 /** Codes read when written out (CHF is not: « CHF 1'299.00 » would be misread). */
-const CODES = 'EUR|USD|GBP|CAD|AUD|NZD|SGD|HKD|MXN|BRL';
+const CODES = `EUR|GBP|BRL|${DOLLAR_CODES}`;
 /** Letters written before a `$`. « US », « CA », « C » and « AU » may be followed by a space. */
 const DOLLAR_PREFIXES: Readonly<Record<string, string>> = {
   US: 'USD',
@@ -36,8 +38,10 @@ const DOLLAR_SUFFIXES: Readonly<Record<string, string>> = { US: 'USD', CA: 'CAD'
 /** Every way a currency is written next to an amount, for the patterns that capture it with its amount. */
 export const CURRENCY_MARKER = String.raw`(?:€|£|(?:US|CA|C|AU)\s\$|(?:[A-Z]{1,3})?\$(?:\s?(?:US|CA|AU)(?![a-z]))?|(?:${CODES})(?![a-z]))`;
 
-const CODE = new RegExp(String.raw`(?<![a-z])(?:${CODES})(?![a-z])`, 'i');
-const DOLLAR = /(?:(?<![A-Za-z])(?:(US|CA|C|AU)\s|([A-Z]{1,3})))?\$(?:\s?(US|CA|AU)(?![A-Za-z]))?/;
+const CODE = new RegExp(`(?<![a-z])(?:${CODES})(?![a-z])`, 'i');
+const DOLLAR = /\$(?:\s?(US|CA|AU)(?![A-Za-z]))?/;
+/** Letters before the `$`: « CA$ », « AU $ ». */
+const DOLLAR_PREFIX = /(?<![A-Za-z])(?:(US|CA|C|AU)\s|([A-Z]{1,3}))$/;
 
 /** Currency written in a price; `$` when nothing says which dollar, `null` without any currency. */
 function currencyOf(text: string): string | null {
@@ -47,8 +51,9 @@ function currencyOf(text: string): string | null {
   if (text.includes('£')) return 'GBP';
   const dollar = DOLLAR.exec(text);
   if (!dollar) return null;
-  const [, spaced, attached, suffix] = dollar;
-  const prefix = spaced ?? attached;
+  const before = DOLLAR_PREFIX.exec(text.slice(0, dollar.index));
+  const prefix = before?.[1] ?? before?.[2];
+  const suffix = dollar[1];
   // An unknown prefix (« NT$ ») is kept as written: it is not the user's dollar.
   if (prefix) return DOLLAR_PREFIXES[prefix] ?? `${prefix}${UNKNOWN_DOLLAR}`;
   return (suffix && DOLLAR_SUFFIXES[suffix]) || UNKNOWN_DOLLAR;

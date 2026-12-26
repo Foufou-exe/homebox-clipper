@@ -3,7 +3,7 @@ import { reactive } from 'vue';
 import type { ImportDraft } from '@/shared/types';
 import FieldEditor from '@/ui/components/FieldEditor.vue';
 import { draft as makeDraft } from '../contract/orchestrator-harness';
-import { loadCatalog } from './i18n-harness';
+import { loadCatalog, makeGetMessage } from './i18n-harness';
 
 const fr = loadCatalog('fr');
 
@@ -92,7 +92,6 @@ describe('FieldEditor', () => {
 
   it.each([
     ['CAD', 'CAD', 'CAD'],
-    ['$', 'CAD', 'CAD'],
     ['', 'USD', 'USD'],
     ['', null, 'EUR'],
     ['EUR', 'EUR', 'EUR'],
@@ -101,6 +100,12 @@ describe('FieldEditor', () => {
     expect(w.find('.warn').exists()).toBe(false);
     expect(w.get('label[for$="-price"]').text()).toContain(`(${shown})`);
     expect(w.find('.hb-field__suffix').exists()).toBe(shown === 'EUR');
+  });
+
+  it.each(['USD', 'CAD'])('a bare `$` guessed from a %s collection: the guess is said', (own) => {
+    const w = mountEditor({ currency: '$' }, undefined, own);
+    expect(w.get('.warn').text()).toBe(makeGetMessage(fr)('fields.currencyGuessed', own));
+    expect(w.get('label[for$="-price"]').text()).toContain(`(${own})`);
   });
 
   it.each([
