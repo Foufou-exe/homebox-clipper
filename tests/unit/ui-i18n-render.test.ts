@@ -2351,7 +2351,9 @@ describe('warranty options card (011, Q-U19, FR-009)', () => {
     // ADAPTED (014, contracts/ui.md): the « Automatic tags » card is inserted right after the warranty card,
     // then comes « Appearance » as before.
     expect(titles[index + 1]).toBe(catalog['tags.settings.title']);
-    expect(titles[index + 2]).toBe(catalog['options.appearance']);
+    // ADAPTED: the « Number on the icon » card is between them.
+    expect(titles[index + 2]).toBe(catalog['badge.title']);
+    expect(titles[index + 3]).toBe(catalog['options.appearance']);
     expect(wrapper.findAll('section.card')[index - 1]!.text()).toContain(
       catalog['options.historyTitle'] ?? '',
     );

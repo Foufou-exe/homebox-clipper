@@ -81,6 +81,7 @@ Le même résumé dans le thème sombre (le thème peut être clair, sombre ou a
 **🔍 Détection**
 - Détection automatique d'une commande Amazon sur sa page de détail, dans la langue de la page.
 - Détection générique sur la page de commande d'un autre site (https) : numéro de commande, date et liens de facture seulement, à vérifier.
+- **Numéro sur l'icône** (facultatif, désactivé au départ) : un seul interrupteur dans la configuration, et sur les pages de commande des boutiques prises en charge l'icône indique combien de produits elles contiennent, avant d'ouvrir l'extension.
 - **Fabricant, modèle et numéro de série** : fabricant et modèle sont lus sur la page produit Amazon (une requête sans cookie par produit vers la même boutique, sans clé API ni donnée HomeBox) ; le numéro de série est saisi par vous.
 
 **📥 Import**

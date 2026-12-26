@@ -130,6 +130,7 @@ export type Message =
   | { type: 'history/set-enabled'; enabled: boolean }
   // service worker → injected script
   | { type: 'amazon/extract' }
+  | { type: 'amazon/count' }
   | { type: 'amazon/download'; url: string }
   // service worker → UI
   | { type: 'import/progress'; pending: PendingImport };
@@ -203,6 +204,7 @@ export interface ResponseMap {
   'history/clear': Result<void>;
   'history/set-enabled': Result<void>;
   'amazon/extract': Result<DetectedPurchase | DetectedPurchase[]>;
+  'amazon/count': Result<number>;
   'amazon/download': Result<DownloadedDocument>;
   'import/progress': undefined;
 }
@@ -548,6 +550,7 @@ const validators: { [K in MessageType]: (m: Record<string, unknown>) => boolean 
   'history/clear': () => true,
   'history/set-enabled': (m) => typeof m.enabled === 'boolean',
   'amazon/extract': () => true,
+  'amazon/count': () => true,
   'amazon/download': (m) => isStr(m.url),
   'import/progress': (m) => isObj(m.pending),
 };

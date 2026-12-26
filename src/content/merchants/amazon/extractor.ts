@@ -287,6 +287,12 @@ export function createAmazonExtractor(store: AmazonStore): MerchantExtractor {
       return url.origin === origin;
     },
 
+    matchesOrderUrl(url) {
+      return (
+        url.origin === origin && SELECTORS.orderDetailsPath.some((p) => url.pathname.startsWith(p))
+      );
+    },
+
     isOrderPage(doc, pageUrl) {
       if (hasAny(doc, SELECTORS.orderPageMarker)) return true;
       // The path widens the recognition (marker changed on a store), never restricts it (R3, SC-007).

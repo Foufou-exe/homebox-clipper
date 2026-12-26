@@ -118,9 +118,10 @@ L'extension conserve un court historique des imports que vous avez confirmés, *
 | Permission | Pourquoi |
 |------------|----------|
 | `storage` | Mémoriser l'adresse, la clé chiffrée, le thème et l'état des imports en cours. |
-| `activeTab` | Lire l'onglet courant (Amazon, ou un autre site https pour la détection générique) **uniquement quand vous ouvrez l'extension**. Aucun accès permanent à aucun site. |
+| `activeTab` | Lire l'onglet courant (Amazon, ou un autre site https pour la détection générique) **quand vous ouvrez l'extension**. Cette permission ne donne aucun accès permanent. |
 | `scripting` | Injecter le code de détection dans cet onglet, à ce moment-là. |
 | Accès à vos instances (**facultatif**, `https://*/*` et `http://*/*`) | Demandé à l'exécution pour **l'origine exacte** de chaque instance que vous configurez, retiré dès qu'aucune instance ne l'utilise (suppression d'une instance, changement de son adresse, suppression de la configuration). Le joker n'est jamais accordé en bloc ; la restriction de HTTP au réseau local est appliquée par le code. |
+| Accès aux sites des boutiques prises en charge (**facultatif**, origines exactes) | Demandé uniquement quand vous activez **Paramètres → Numéro sur l'icône**, en une seule fenêtre pour toutes : le nombre de produits d'une page de commande s'affiche alors sur l'icône, sans clic. Seules les pages de commande sont lues, et rien n'est gardé ni envoyé. Le désactiver retire cet accès. |
 | Accès à `i2.cdscdn.com` (**facultatif**, photos Cdiscount) | Demandé uniquement quand vous cliquez sur **Autoriser les photos** sous la photo d'un produit Cdiscount : ce serveur d'images n'envoie pas d'en-tête CORS, la photo ne peut pas être téléchargée sans lui. En cas de refus, l'import continue sans la photo. Il se retire dans les réglages des extensions de votre navigateur. |
 
 Dans Firefox, l'accès à une instance peut être retiré à tout moment dans `about:addons` › l'extension ›

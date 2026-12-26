@@ -1,5 +1,5 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { requestOrigin } from '@/platform';
+import { removeOrigin, requestOrigin } from '@/platform';
 import { log } from '@/shared/logger';
 
 describe('platform layer', () => {
@@ -7,6 +7,17 @@ describe('platform layer', () => {
     const request = vi.spyOn(fakeBrowser.permissions, 'request').mockResolvedValue(false as never);
     await expect(requestOrigin('https://homebox.example.com')).resolves.toBe(false);
     expect(request).toHaveBeenCalledWith({ origins: ['https://homebox.example.com/*'] });
+  });
+
+  it('asks several origins in one request, so in one prompt, and gives them back together', async () => {
+    const request = vi.spyOn(fakeBrowser.permissions, 'request').mockResolvedValue(true as never);
+    const remove = vi.spyOn(fakeBrowser.permissions, 'remove').mockResolvedValue(true as never);
+    const shops = ['https://a.example.com', 'https://b.example.com'];
+    const origins = ['https://a.example.com/*', 'https://b.example.com/*'];
+    await requestOrigin(...shops);
+    expect(request).toHaveBeenCalledExactlyOnceWith({ origins });
+    await removeOrigin(...shops);
+    expect(remove).toHaveBeenCalledExactlyOnceWith({ origins });
   });
 
   it('gives the language of the browser interface', async () => {

@@ -113,9 +113,10 @@ The extension keeps a short history of the imports you confirmed, **only in this
 | Permission | Why |
 |------------|-----|
 | `storage` | Remember the address, the encrypted key, the theme and the state of in-progress imports. |
-| `activeTab` | Read the current tab (Amazon, or another https site for the generic detection) **only when you open the extension**. No permanent access to any site. |
+| `activeTab` | Read the current tab (Amazon, or another https site for the generic detection) **when you open the extension**. This permission gives no permanent access. |
 | `scripting` | Inject the detection code into that tab, at that moment. |
 | Access to your instances (**optional**, `https://*/*` and `http://*/*`) | Requested at runtime for **the exact origin** of each instance you configure, removed as soon as no instance uses it (deleting an instance, changing its address, deleting the settings). The wildcard is never granted wholesale; the restriction of HTTP to the local network is enforced by the code. |
+| Access to the supported shops' sites (**optional**, exact origins) | Asked only when you turn on **Settings → Number on the icon**, in one prompt for all of them: the number of products of an order page then shows on the icon, without a click. Only order pages are read, and nothing is kept or sent. Turning it off removes the access. |
 | Access to `i2.cdscdn.com` (**optional**, Cdiscount photos) | Asked only when you click **Allow photos** under a Cdiscount product photo: this image server sends no CORS header, so the photo cannot be downloaded without it. Refused, the import goes on without the photo. Remove it in your browser's extension settings. |
 
 In Firefox, the access to an instance can be removed at any time in `about:addons` › the extension ›

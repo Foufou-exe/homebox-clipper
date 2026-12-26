@@ -14,8 +14,10 @@ déverrouillée (elle reste déverrouillée jusqu'au prochain verrouillage, voir
 1. Sur votre boutique Amazon (Amazon.fr, .de, .es, .it, .com.be, .nl, .co.uk ou .com), ouvrez vos commandes,
    puis la page de détails de la commande (« Détails de la commande »). La page peut être dans la langue principale de la boutique ou
    en anglais (français ou néerlandais sur Amazon.com.be).
-2. Cliquez sur l'icône de l'extension. C'est seulement à ce moment que l'extension injecte son code de détection dans cet
-   onglet (permission `activeTab`) et affiche le récapitulatif de l'achat.
+2. Cliquez sur l'icône de l'extension. Elle injecte alors son code de détection dans cet
+   onglet (permission `activeTab`) et affiche le récapitulatif de l'achat. Avec le
+   [numéro sur l'icône](/homebox-clipper/fr/configuration/#numéro-sur-licône) activé, l'icône indique déjà combien de
+   produits contient la commande d'une boutique prise en charge.
 3. Vérifiez et corrigez les champs : nom du produit (obligatoire), description, prix d'achat, quantité, date d'achat,
    numéro de commande, vendeur. Les champs qui n'ont pas été détectés sont marqués « non détecté ».
 4. Passez en revue les documents à joindre (facture détectée ou fichier local). Chaque document a un type
