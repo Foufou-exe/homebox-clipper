@@ -148,14 +148,15 @@ configured or locked, and is kept when you delete the settings. A change applies
 
 ## Number on the icon
 
-The card **Number on the icon** lists the supported shops, all off at first. Turn one on and allow the access
-your browser asks for: on the order pages of that shop, the extension icon then shows how many products the order
+The card **Number on the icon** has one switch, off at first. Turn it on and allow the access your browser asks for,
+once for all the supported shops: on their order pages, the extension icon then shows how many products the order
 lists, before you click it. On a page that lists several orders (Boulanger), it is the total of their products.
 Several units of the same product count as one, as in the summary.
 
-Your browser gives the extension access to the whole site of the shop; the extension reads its order pages only,
-and keeps and sends nothing. Turn the shop off to remove the access: **Delete settings** does not remove it. Pin the
-icon to the toolbar to see the number.
+Your browser gives the extension access to the whole sites of those shops; the extension reads their order pages
+only, and keeps and sends nothing. Turn the switch off to remove the access: **Delete settings** does not remove it.
+A shop added by a later version is counted once you turn the switch off and on again. Pin the icon to the toolbar
+to see the number.
 
 ## Default item template
 

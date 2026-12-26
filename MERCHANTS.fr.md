@@ -319,7 +319,7 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
 3. **Permission d'hôte au cas par cas.** L'extension ne déclare aucune permission d'hôte statique.
    Elle lit l'onglet du marchand via `activeTab` à l'ouverture de la popup. À l'exécution, elle demande, au
    cas par cas, l'origine de votre instance HomeBox, le serveur d'images de Cdiscount (photos) et, seulement
-   si vous activez une boutique pour le numéro sur l'icône, le site de cette boutique.
+   si vous activez le numéro sur l'icône, les sites des boutiques prises en charge, en une fois.
 4. **Registre et cette page.** Un marchand est enregistré dans
    `src/content/merchants/registry.ts`, puis passe dans « Supported » ici (un test unitaire vérifie
    la cohérence). Voir [CONTRIBUTING.md](CONTRIBUTING.md).

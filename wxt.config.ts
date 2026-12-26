@@ -16,7 +16,7 @@ export default defineConfig({
     description: '__MSG_extDescription__',
     // Principle V: no static host_permission. The Amazon tab is reachable
     // via activeTab; only exact origins are requested at runtime: the HomeBox instance, the Cdiscount
-    // photos, and a shop's site for the number on the icon.
+    // photos, and the shop sites for the number on the icon.
     // Same permissions in both builds (checked by tests/build/manifest.test.ts).
     permissions: ['storage', 'activeTab', 'scripting'],
     optional_host_permissions: [
@@ -70,7 +70,7 @@ export default defineConfig({
   hooks: {
     'build:manifestGenerated': (_wxt, manifest) => {
       // WXT adds the `matches` of runtime-injected scripts to host_permissions.
-      // Not needed here: injection goes through activeTab, or the optional permission of a shop (R9).
+      // Not needed here: injection goes through activeTab, or the optional permissions of the shops (R9).
       delete manifest.host_permissions;
     },
   },

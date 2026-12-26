@@ -105,19 +105,27 @@ describe('the icon', () => {
     count = vi.spyOn(fakeBrowser.tabs, 'sendMessage').mockResolvedValue(ok(3) as never);
     badge = vi.spyOn(fakeBrowser.action, 'setBadgeText').mockResolvedValue(undefined as never);
     get = vi.spyOn(fakeBrowser.tabs, 'get').mockResolvedValue({ url: ORDER_URL } as never);
+    vi.useFakeTimers();
   });
 
   afterEach(() => vi.useRealTimers());
 
+  /** The whole window of looks, on fake timers. */
+  async function run(href = ORDER_URL) {
+    const done = updateBadge(7, href);
+    await vi.advanceTimersByTimeAsync(5000);
+    await done;
+  }
+
   it('shows the number on an order page of an allowed shop', async () => {
-    await updateBadge(7, ORDER_URL);
+    await run();
     expect(contains).toHaveBeenCalledWith({ origins: ['https://www.amazon.fr/*'] });
     shown(7, '3');
   });
 
   it('never reads a shop that was not allowed', async () => {
     contains.mockResolvedValue(false as never);
-    await updateBadge(7, ORDER_URL);
+    await run();
     expect(inject).not.toHaveBeenCalled();
     shown(7, '');
   });
@@ -128,54 +136,64 @@ describe('the icon', () => {
     'https://homebox.example.com/',
   ])('never reads %s', async (href) => {
     get.mockResolvedValue({ url: href } as never);
-    await updateBadge(7, href);
+    await run(href);
     expect(inject).not.toHaveBeenCalled();
     shown(7, '');
   });
 
   it('looks again while the page is still drawing', async () => {
-    vi.useFakeTimers();
     count.mockResolvedValueOnce(ok(0) as never).mockResolvedValueOnce(ok(0) as never);
-    const done = updateBadge(7, ORDER_URL);
-    await vi.advanceTimersByTimeAsync(5000);
-    await done;
+    await run();
     shown(7, '3');
   });
 
+  it('catches up when more rows appear after the first look', async () => {
+    count.mockResolvedValueOnce(ok(1) as never);
+    await run();
+    expect(badge).toHaveBeenLastCalledWith({ tabId: 7, text: '3' });
+  });
+
+  it('keeps the number when a later look fails', async () => {
+    count.mockResolvedValueOnce(ok(3) as never).mockRejectedValue(new Error('no receiver'));
+    await run();
+    expect(badge).toHaveBeenLastCalledWith({ tabId: 7, text: '3' });
+  });
+
+  it('does not put the number back when the access is taken back during a look', async () => {
+    contains.mockResolvedValueOnce(true as never).mockResolvedValue(false as never);
+    await run();
+    expect(badge).not.toHaveBeenCalledWith({ tabId: 7, text: '3' });
+    shown(7, '');
+  });
+
   it('gives up after three looks and shows nothing', async () => {
-    vi.useFakeTimers();
     count.mockResolvedValue(ok(0) as never);
-    const done = updateBadge(7, ORDER_URL);
-    await vi.advanceTimersByTimeAsync(5000);
-    await done;
+    await run();
     expect(count).toHaveBeenCalledTimes(3);
     shown(7, '');
   });
 
   it('shows nothing when the page cannot be read', async () => {
     inject.mockRejectedValue(new Error('no access'));
-    await updateBadge(7, ORDER_URL);
+    await run();
     shown(7, '');
   });
 
   it('writes nothing for a page the tab has left', async () => {
     get.mockResolvedValue({ url: 'https://www.amazon.fr/' } as never);
-    await updateBadge(7, ORDER_URL);
+    await run();
     expect(badge).not.toHaveBeenCalled();
   });
 
   it('shows nothing when the script does not answer', async () => {
-    vi.useFakeTimers();
     count.mockRejectedValue(new Error('no receiver'));
-    const done = updateBadge(7, ORDER_URL);
-    await vi.advanceTimersByTimeAsync(5000);
-    await done;
+    await run();
     shown(7, '');
   });
 
   it('writes nothing for a tab closed while its page was read', async () => {
     get.mockRejectedValue(new Error('No tab with id: 7'));
-    await updateBadge(7, ORDER_URL);
+    await run();
     expect(badge).not.toHaveBeenCalled();
   });
 

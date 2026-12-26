@@ -9,8 +9,8 @@ import { isMessage } from '@/shared/messages';
 
 /**
  * Script injected on demand (scripting.executeScript, R9) in the active tab of an Amazon store, or of any https page
- * without a merchant module (generic extractor, issue #184); also in the order pages of a shop turned on for the number
- * on the icon, when they load.
+ * without a merchant module (generic extractor, issue #184); also in the order pages of the supported shops when they
+ * load, once the number on the icon is turned on.
  * It has no access to storage or to the HomeBox configuration (principle I).
  */
 export default defineContentScript({

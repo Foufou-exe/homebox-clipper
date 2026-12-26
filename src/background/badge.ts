@@ -8,34 +8,37 @@ import { injectExtractor } from './detect';
  * options (the permission is the setting), only on its order pages; nothing read is kept or sent.
  */
 
-// shortcut: the page may still be drawing when it is "complete": three looks, then nothing. Watch the page if a shop
-// draws its order later than that.
+// shortcut: the page may still be drawing when it is "complete": three looks over four seconds, rows drawn later are
+// not counted. Watch the page if a shop draws its order later than that.
 const WAITS_MS = [0, 1000, 3000];
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function productsOn(tabId: number, href: string): Promise<number> {
+/** The shops alone: the generic detection of other sites never reads without a click. */
+const isShopOrder = (url: URL) =>
+  MERCHANTS.some((m) => (m.matchesOrderUrl ? m.matchesOrderUrl(url) : m.matchesUrl(url)));
+
+export async function updateBadge(tabId: number, href: string): Promise<void> {
   const url = new URL(href);
-  // The shops alone: the generic detection of other sites never reads without a click.
-  const shop = MERCHANTS.some((m) =>
-    m.matchesOrderUrl ? m.matchesOrderUrl(url) : m.matchesUrl(url),
-  );
+  async function show(count: number) {
+    const tab = await browser.tabs.get(tabId).catch(() => undefined);
+    // The tab was closed or moved on while the page was read.
+    if (tab?.url !== href) return;
+    // Asked again at each write: the access may have been taken back meanwhile.
+    const text = count && (await hasOrigin(url.origin)) ? String(count) : '';
+    await browser.action.setBadgeText({ tabId, text });
+  }
   // The address of a tab can be readable without the permission (a click on the icon): it is asked for explicitly.
-  if (!shop || !(await hasOrigin(url.origin)) || !(await injectExtractor(tabId))) return 0;
+  if (!isShopOrder(url) || !(await hasOrigin(url.origin)) || !(await injectExtractor(tabId)))
+    return show(0);
+  // The highest look wins: rows still appearing are caught up, and a look that fails erases nothing.
+  let seen = 0;
   for (const wait of WAITS_MS) {
     await pause(wait);
     const res = await sendToTab(tabId, { type: 'amazon/count' }).catch(() => undefined);
-    if (res?.ok && res.value > 0) return res.value;
+    if (res?.ok) seen = Math.max(seen, res.value);
+    await show(seen);
   }
-  return 0;
-}
-
-export async function updateBadge(tabId: number, href: string): Promise<void> {
-  const count = await productsOn(tabId, href);
-  const tab = await browser.tabs.get(tabId).catch(() => undefined);
-  // The tab was closed or moved on while the page was read.
-  if (tab?.url !== href) return;
-  await browser.action.setBadgeText({ tabId, text: count ? String(count) : '' });
 }
 
 /** A shop was allowed or taken back: every open tab is counted again, or cleared. */

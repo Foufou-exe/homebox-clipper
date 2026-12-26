@@ -3,7 +3,7 @@ import { MERCHANT_CATALOG } from '@/content/merchants/catalog';
 import { hasOrigin, removeOrigin, requestOrigin } from '@/platform';
 import BadgeCard from '@/ui/options/BadgeCard.vue';
 
-/** One box per shop: the permission of its site is the setting itself. */
+/** One switch for every shop: the permission of their sites is the setting itself. */
 vi.mock('@/platform', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/platform')>()),
   hasOrigin: vi.fn(),
@@ -11,17 +11,18 @@ vi.mock('@/platform', async (importOriginal) => ({
   removeOrigin: vi.fn(),
 }));
 
+const SHOPS = MERCHANT_CATALOG.map((shop) => shop.origin);
 const granted = new Set<string>();
 
 beforeEach(() => {
   granted.clear();
   vi.mocked(hasOrigin).mockImplementation(async (origin) => granted.has(origin));
-  vi.mocked(requestOrigin).mockImplementation(async (origin) => {
-    granted.add(origin);
+  vi.mocked(requestOrigin).mockImplementation(async (...origins) => {
+    for (const origin of origins) granted.add(origin);
     return true;
   });
-  vi.mocked(removeOrigin).mockImplementation(async (origin) => {
-    granted.delete(origin);
+  vi.mocked(removeOrigin).mockImplementation(async (...origins) => {
+    for (const origin of origins) granted.delete(origin);
   });
 });
 
@@ -31,34 +32,33 @@ async function card() {
   return wrapper;
 }
 
-const first = MERCHANT_CATALOG[0]?.origin ?? '';
 type Card = Awaited<ReturnType<typeof card>>;
 const box = (wrapper: Card) => wrapper.get<HTMLInputElement>('input[type="checkbox"]');
 
 describe('the card of the icon number', () => {
-  it('offers one box per shop, none checked at first', async () => {
-    const boxes = (await card()).findAll<HTMLInputElement>('input[type="checkbox"]');
-    expect(boxes).toHaveLength(MERCHANT_CATALOG.length);
-    expect(boxes.filter((b) => b.element.checked)).toHaveLength(0);
-  });
-
-  it('shows them as on/off switches: several shops at once, unlike a list of choices', async () => {
+  it('has one switch for all the shops, off at first: no list to validate', async () => {
     const wrapper = await card();
-    expect(wrapper.findAll('input[role="switch"]')).toHaveLength(MERCHANT_CATALOG.length);
-    expect(wrapper.find('.hb-choice').exists()).toBe(false);
+    expect(wrapper.findAll('input')).toHaveLength(1);
+    expect(box(wrapper).attributes('role')).toBe('switch');
+    expect(box(wrapper).element.checked).toBe(false);
   });
 
-  it('shows the shops already allowed', async () => {
-    granted.add(first);
+  it('is on as soon as one shop is allowed, never off while a page is still read', async () => {
+    granted.add(SHOPS[3] ?? '');
     expect(box(await card()).element.checked).toBe(true);
   });
 
-  it('asks the browser for the site of the shop, in the click', async () => {
+  it('is off when the browser cannot be asked', async () => {
+    vi.mocked(hasOrigin).mockRejectedValue(new Error('unavailable'));
+    expect(box(await card()).element.checked).toBe(false);
+  });
+
+  it('asks the browser for every shop at once, in the click', async () => {
     const wrapper = await card();
     vi.mocked(hasOrigin).mockClear();
     void box(wrapper).setValue(true);
     // Before any other wait: the browser only asks on a user gesture.
-    expect(requestOrigin).toHaveBeenCalledWith(first);
+    expect(requestOrigin).toHaveBeenCalledExactlyOnceWith(...SHOPS);
     expect(hasOrigin).not.toHaveBeenCalled();
     await flushPromises();
     expect(box(wrapper).element.checked).toBe(true);
@@ -67,7 +67,7 @@ describe('the card of the icon number', () => {
   it.each([
     ['refused', async () => false],
     ['impossible', async () => Promise.reject(new Error('no gesture'))],
-  ])('unchecks the box when the permission is %s', async (_, answer) => {
+  ])('goes back off when the permission is %s', async (_, answer) => {
     vi.mocked(requestOrigin).mockImplementation(answer);
     const wrapper = await card();
     await box(wrapper).setValue(true);
@@ -75,12 +75,12 @@ describe('the card of the icon number', () => {
     expect(box(wrapper).element.checked).toBe(false);
   });
 
-  it('gives the permission back when the box is unchecked', async () => {
-    granted.add(first);
+  it('gives every shop back when turned off', async () => {
+    granted.add(SHOPS[0] ?? '');
     const wrapper = await card();
     await box(wrapper).setValue(false);
     await flushPromises();
-    expect(removeOrigin).toHaveBeenCalledWith(first);
+    expect(removeOrigin).toHaveBeenCalledExactlyOnceWith(...SHOPS);
     expect(box(wrapper).element.checked).toBe(false);
   });
 });

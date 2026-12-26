@@ -161,8 +161,8 @@ Règles : un sélecteur qui échoue passe au suivant ; aucune dépendance au DOM
 ## 3. Script injecté : rien à créer
 
 Tous les marchands partagent un seul script, `src/entrypoints/amazon.content.ts` (le nom est historique). Le
-service worker l'injecte à la demande : à l'ouverture de la popup, grâce à `activeTab`, et, pour une boutique activée
-pour le numéro sur l'icône, au chargement de ses pages de commande (si votre `matchesUrl` prend tout le site, donnez
+service worker l'injecte à la demande : à l'ouverture de la popup, grâce à `activeTab`, et, avec le numéro sur l'icône
+activé, au chargement d'une page de commande d'une boutique (si votre `matchesUrl` prend tout le site, donnez
 aussi `matchesOrderUrl`). `injectExtractor`, dans
 `src/background/detect.ts`, charge toujours ce fichier, pour la détection comme pour le téléchargement de la
 facture. Le script choisit ensuite dans `MERCHANTS` l'extracteur dont `matchesUrl` est vrai pour la page : la

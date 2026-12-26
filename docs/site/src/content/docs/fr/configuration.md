@@ -148,15 +148,16 @@ configurée ou verrouillée, et est conservé quand vous supprimez la configurat
 
 ## Numéro sur l'icône
 
-La carte **Numéro sur l'icône** liste les boutiques prises en charge, toutes désactivées au départ. Activez-en une et
-acceptez l'accès demandé par le navigateur : sur les pages de commande de cette boutique, l'icône de l'extension
-affiche alors combien de produits contient la commande, avant tout clic. Sur une page qui liste plusieurs commandes
-(Boulanger), c'est le total de leurs produits. Plusieurs unités d'un même produit comptent pour un, comme dans le
-récapitulatif.
+La carte **Numéro sur l'icône** a un seul interrupteur, désactivé au départ. Activez-le et acceptez l'accès demandé
+par le navigateur, une fois pour toutes les boutiques prises en charge : sur leurs pages de commande, l'icône de
+l'extension affiche alors combien de produits contient la commande, avant tout clic. Sur une page qui liste plusieurs
+commandes (Boulanger), c'est le total de leurs produits. Plusieurs unités d'un même produit comptent pour un, comme
+dans le récapitulatif.
 
-Le navigateur donne à l'extension l'accès à tout le site de la boutique ; elle ne lit que ses pages de commande, et
-ne garde ni n'envoie rien. Désactivez la boutique pour retirer l'accès : **Supprimer la configuration** ne le retire
-pas. Épinglez l'icône à la barre d'outils pour voir le numéro.
+Le navigateur donne à l'extension l'accès à tout le site de ces boutiques ; elle ne lit que leurs pages de commande,
+et ne garde ni n'envoie rien. Désactivez l'interrupteur pour retirer l'accès : **Supprimer la configuration** ne le
+retire pas. Une boutique ajoutée par une version suivante est comptée après avoir désactivé puis réactivé
+l'interrupteur. Épinglez l'icône à la barre d'outils pour voir le numéro.
 
 ## Modèle d'objet par défaut
 

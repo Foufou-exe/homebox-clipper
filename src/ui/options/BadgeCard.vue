@@ -1,35 +1,38 @@
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue';
+import { onMounted, ref } from 'vue';
 import { MERCHANT_CATALOG } from '@/content/merchants/catalog';
 import { hasOrigin, removeOrigin, requestOrigin } from '@/platform';
 import { t } from '@/ui/i18n';
 
 /**
- * "Number on the icon" card: one box per shop. The permission for the site of the shop is the setting itself, so it
- * stays true when the access is taken back from the browser, and nothing is stored.
+ * "Number on the icon" card: one switch for every shop. The permission for their sites is the setting itself, asked in
+ * one prompt, so it stays true when the access is taken back from the browser, and nothing is stored.
  */
-const allowed = reactive<Record<string, boolean>>({});
+// shortcut: a shop added by a later version is counted once the switch is turned off and on again. Offer it on the
+// card when shops are added often.
+const SHOPS = MERCHANT_CATALOG.map((shop) => shop.origin);
 
-/** A box that cannot be read stays unchecked. */
-async function isAllowed(origin: string): Promise<boolean> {
+const on = ref(false);
+
+/** On as soon as one shop is allowed: the switch never says "off" while a page is still read. */
+async function isOn(): Promise<boolean> {
   try {
-    return await hasOrigin(origin);
+    return (await Promise.all(SHOPS.map(hasOrigin))).includes(true);
   } catch {
     return false;
   }
 }
 
 onMounted(async () => {
-  for (const { origin } of MERCHANT_CATALOG) allowed[origin] = await isAllowed(origin);
+  on.value = await isOn();
 });
 
-async function onChange(origin: string, event: Event) {
+async function onChange(event: Event) {
   const box = event.target as HTMLInputElement;
-  // First thing of the handler: the browser only asks on a user gesture.
-  const change = box.checked ? requestOrigin(origin) : removeOrigin(origin);
+  // First statement: the browser only asks on a user gesture.
+  const change = box.checked ? requestOrigin(...SHOPS) : removeOrigin(...SHOPS);
   await change.catch(() => undefined);
-  // Set on the box itself: a refusal leaves the value unchanged, so Vue would not redraw it.
-  box.checked = allowed[origin] = await isAllowed(origin);
+  box.checked = on.value = await isOn();
 }
 </script>
 
@@ -39,19 +42,16 @@ async function onChange(origin: string, event: Event) {
       <h2 class="hb-card__title">{{ t('badge.title') }}</h2>
       <p class="intro hb-card__desc">{{ t('badge.intro') }}</p>
     </div>
-    <fieldset class="shops">
-      <legend>{{ t('badge.legend') }}</legend>
-      <label v-for="shop in MERCHANT_CATALOG" :key="shop.origin" class="hb-switch">
-        <input
-          type="checkbox"
-          role="switch"
-          class="hb-switch__input"
-          :checked="allowed[shop.origin]"
-          @change="onChange(shop.origin, $event)"
-        />
-        <span class="hb-switch__text hb-switch__label">{{ shop.displayName }}</span>
-      </label>
-    </fieldset>
+    <label class="hb-switch">
+      <input
+        type="checkbox"
+        role="switch"
+        class="hb-switch__input"
+        :checked="on"
+        @change="onChange"
+      />
+      <span class="hb-switch__text hb-switch__label">{{ t('badge.enable') }}</span>
+    </label>
     <p class="help">{{ t('badge.help') }}</p>
   </section>
 </template>
@@ -64,20 +64,5 @@ async function onChange(origin: string, event: Event) {
 .help {
   font-size: 13px;
   margin: 0;
-}
-legend {
-  color: var(--color-text);
-  font-size: 14px;
-  font-weight: 600;
-  padding: 0;
-  margin-bottom: 8px;
-}
-.shops {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: 0.75rem 1rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 </style>

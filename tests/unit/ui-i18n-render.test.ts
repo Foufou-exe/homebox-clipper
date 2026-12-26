@@ -71,8 +71,6 @@ const TECHNICAL_EXAMPLES = new Set([
   'https://homebox.example.com',
   'hb_…',
   ...MERCHANT_CATALOG.map((e) => e.tagName),
-  // ADAPTED: the shops of the « Number on the icon » card, named by their proper noun like the tags.
-  ...MERCHANT_CATALOG.map((e) => e.displayName),
 ]);
 
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim();

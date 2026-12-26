@@ -15,9 +15,9 @@ unlocked (it stays unlocked until it locks again, see [Automatic lock](#automati
    then the order details page ("Order Details"). The page may be in the main language of the store or
    in English (French or Dutch on Amazon.com.be).
 2. Click the extension icon. The extension then injects its detection code into that
-   tab (`activeTab` permission) and displays the purchase summary. For a shop turned on for the
-   [number on the icon](/homebox-clipper/configuration/#number-on-the-icon), the icon already shows how many products
-   the order lists.
+   tab (`activeTab` permission) and displays the purchase summary. With the
+   [number on the icon](/homebox-clipper/configuration/#number-on-the-icon) turned on, the icon already shows how many
+   products an order of a supported shop lists.
 3. Check and fix the fields: product name (required), description, purchase price, quantity, purchase
    date, order number, seller. Fields that were not detected are marked "not detected".
 4. Review the documents to attach (detected invoice or local file). Each document has a type

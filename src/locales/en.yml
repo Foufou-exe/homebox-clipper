@@ -521,8 +521,8 @@ entityType:
 badge:
   title: "Number on the icon"
   intro: "Shows on the extension icon how many products an order page lists, before you open the extension."
-  legend: "Shops whose order pages are counted"
-  help: "For a shop turned on, your browser gives the extension access to its whole site; the extension reads its order pages only, without a click, and keeps and sends nothing. Pin the icon to the toolbar to see the number."
+  enable: "Show the number on order pages"
+  help: "Your browser asks for the access to all supported shops at once; the extension reads their order pages only, without a click, and keeps and sends nothing. Pin the icon to the toolbar to see the number."
 
 templates:
   label: "Template"
