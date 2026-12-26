@@ -177,6 +177,15 @@ Lancez `bun run ci` avant chaque push. Règles et façon de travailler : [CONTRI
 
 Code publié sous **[licence MIT](LICENSE)**. Le logo, dérivé de la boîte de [HomeBox](https://github.com/sysadminsmedia/homebox) (© contributeurs HomeBox, AGPL-3.0) et redessiné avec une pastille « + » (`src/ui/components/AppHeader.vue`, `public/icon/`), reste sous AGPL-3.0. Polices : [Inter](https://github.com/rsms/inter) et [Space Grotesk](https://github.com/floriankarsten/space-grotesk), licence SIL Open Font License 1.1 (`src/ui/fonts/`). L'icône de fermeture vient de [Feather Icons](https://feathericons.com) (MIT).
 
+## ⭐ Évolution des étoiles
+
+<a href="https://www.star-history.com/#Foufou-exe/homebox-clipper&type=date&legend=top-left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Foufou-exe/homebox-clipper&type=date&legend=top-left&theme=dark">
+    <img alt="Évolution des étoiles GitHub de homebox-clipper" src="https://api.star-history.com/svg?repos=Foufou-exe/homebox-clipper&type=date&legend=top-left">
+  </picture>
+</a>
+
 ---
 
 <sub>homebox-clipper est un projet indépendant, sans lien avec Amazon ni avec l'équipe HomeBox.</sub>
