@@ -146,8 +146,8 @@ production.
   télécharge à nouveau la photo.
 - **Aucune permission n'est ajoutée** au manifeste pour cela.
 - **Aucune URL d'image n'est écrite dans les journaux** (seuls un modèle, un statut et une durée le sont).
-- La fenêtre contextuelle affiche la miniature depuis le serveur d'images du marchand : c'est la seule requête
-  d'image faite avant votre confirmation, et elle est faite par votre navigateur, comme sur la page d'Amazon.
+- La fenêtre contextuelle affiche une miniature : votre navigateur la charge depuis le serveur d'images du
+  marchand, à la taille qui serait envoyée. C'est la seule requête d'image faite avant votre confirmation.
 
 ## La page produit (fabricant et modèle)
 

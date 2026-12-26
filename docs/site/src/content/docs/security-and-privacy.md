@@ -140,8 +140,8 @@ production build.
   downloads the photo again.
 - **No permission is added** to the manifest for this.
 - **No image URL is written to logs** (only a template, a status and a duration are).
-- The popup shows the thumbnail from the merchant's image server: this is the only image request made
-  before your confirmation, and it is made by your browser, as on Amazon's page.
+- The popup shows a thumbnail: your browser loads it from the merchant's image server, at the size that
+  would be uploaded. This is the only image request made before your confirmation.
 
 ## The product page (manufacturer and model)
 
