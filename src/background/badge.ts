@@ -35,6 +35,8 @@ export async function updateBadge(tabId: number, href: string): Promise<void> {
   let seen = 0;
   for (const wait of WAITS_MS) {
     await pause(wait);
+    // Turned off between two looks: the page is not read again.
+    if (!(await hasOrigin(url.origin))) return show(0);
     const res = await sendToTab(tabId, { type: 'amazon/count' }).catch(() => undefined);
     if (res?.ok) seen = Math.max(seen, res.value);
     await show(seen);

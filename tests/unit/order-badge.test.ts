@@ -159,9 +159,16 @@ describe('the icon', () => {
     expect(badge).toHaveBeenLastCalledWith({ tabId: 7, text: '3' });
   });
 
-  it('does not put the number back when the access is taken back during a look', async () => {
-    contains.mockResolvedValueOnce(true as never).mockResolvedValue(false as never);
+  it('stops reading and writes no number once the access is taken back', async () => {
+    let granted = true;
+    contains.mockImplementation((async () => granted) as never);
+    // Taken back while the first look is in flight.
+    count.mockImplementation((async () => {
+      granted = false;
+      return ok(3);
+    }) as never);
     await run();
+    expect(count).toHaveBeenCalledTimes(1);
     expect(badge).not.toHaveBeenCalledWith({ tabId: 7, text: '3' });
     shown(7, '');
   });
