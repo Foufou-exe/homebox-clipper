@@ -34,8 +34,9 @@ quantity (1 is proposed) and no seller, and the invoice is behind a button the e
 download the PDF yourself and add it in the summary.
 
 **Cdiscount** is read on the details page of one order (not on the list of your orders). It reads the name, price,
-date, order number, quantity and PDF invoice. It takes no photo (the image servers of the shop refuse the
-download), reads neither the seller nor the order total, and leaves "Seller" for you to fill in. The page itself
+date, order number, quantity, photo and PDF invoice. The photo needs one permission: click **Allow photos** under
+it, once, and accept the browser's prompt (the shop's image server, `i2.cdscdn.com`, refuses the download
+otherwise). Do it before editing the summary: the browser may close the window, and your changes would be lost. It reads neither the seller nor the order total, and leaves "Seller" for you to fill in. The page itself
 cuts long product names (at 50 characters on the page seen): complete them in the summary. Only orders of one unit
 per product have been seen so far: check the quantity and the price when you bought several.
 

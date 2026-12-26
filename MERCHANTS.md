@@ -42,7 +42,7 @@ on real pages, not promises. See [Sources](#sources).
 | Amazon United Kingdom | `www.amazon.co.uk` | 🟡 testing | P1 | Same fields as Amazon.fr; reconstructed test pages only; page languages: English; price in GBP, no conversion |
 | Amazon United States | `www.amazon.com` | 🟡 testing | P1 | Same fields as Amazon.fr; reconstructed test pages only; page languages: English; price in USD, no conversion; invoice often HTML only |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Order list page ("Mes achats"), one order chosen at a time; name, price, date, order number, total, photo; no invoice, seller or quantity |
-| Cdiscount | `clients.cdiscount.com` | 🟡 testing | P1 | Order detail page; name, price, date, order number, quantity, invoice; no photo, seller or total |
+| Cdiscount | `clients.cdiscount.com` | 🟡 testing | P1 | Order detail page; name, price, date, order number, quantity, photo (with a permission), invoice; no seller or total |
 
 **Partial support:** _None yet._
 

@@ -83,6 +83,8 @@ import {
   type WarrantySettings,
 } from '@/shared/warranty';
 import { MERCHANT_CATALOG } from '@/content/merchants/catalog';
+import { hasOrigin, requestOrigin } from '@/platform';
+import { PHOTO_PERMISSION_HOSTS } from '@/shared/image';
 
 /** Stores where the import works, in the order of the table; "(testing)" after a testing store (FR-012, FR-016). */
 const supportedStores = MERCHANT_CATALOG.map((e) =>
@@ -165,6 +167,8 @@ const documents = ref<{ doc: DocumentRef; selected: boolean }[]>([]);
 const manualFiles = reactive(new Map<string, ManualFile>());
 /** Rows whose image could not be displayed: the photo is then not sent. */
 const photoErrors = reactive(new Set<string>());
+/** Image server of the shop while its permission is missing: no photo of the order can be downloaded. */
+const photoHost = ref<string | null>(null);
 
 /** Locations: loaded in parallel with detection, never blocking the summary (FR-017). */
 const locState = ref<'loading' | 'ready' | 'unavailable'>('loading');
@@ -620,6 +624,14 @@ function toggleEdit(line: Line) {
   if (!editingLines.delete(line.key)) editingLines.add(line.key);
 }
 
+/** Called by the click itself: the browser only prompts inside a user gesture. */
+async function allowPhotos(host: string) {
+  if (!(await requestOrigin(`https://${host}`).catch(() => false))) return;
+  photoHost.value = null;
+  for (const line of lines.value)
+    if (line.draft.photo) line.draft.photo.include = !photoErrors.has(line.key);
+}
+
 function onPhotoError(line: Line) {
   photoErrors.add(line.key);
   // Unreachable: the image that fails to load is only shown while the line has a photo.
@@ -739,6 +751,12 @@ onMounted(async () => {
   const built = products.length
     ? products.map((p) => lineFor(p.key, p))
     : [lineFor('manual', null)];
+  const imageHost = PHOTO_PERMISSION_HOSTS[found.purchase.source];
+  // Before `reconcileTags`: nothing may run between the tags and the lines they are set on.
+  if (imageHost && !(await hasOrigin(`https://${imageHost}`))) {
+    photoHost.value = imageHost;
+    for (const line of built) if (line.draft.photo) line.draft.photo.include = false;
+  }
   reconcileTags(built);
   lines.value = built;
   // Copied: the type of a document can be edited, the list of orders must keep the detected one (#227).
@@ -1190,13 +1208,23 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
                 <input
                   v-model="line.draft.photo.include"
                   type="checkbox"
-                  :disabled="photoErrors.has(line.key)"
+                  :disabled="photoErrors.has(line.key) || photoHost !== null"
                 />
                 <span>{{ t('summary.photoInclude') }}</span>
               </label>
               <p v-if="photoErrors.has(line.key)" class="muted" role="status">
                 {{ t('summary.photoLoadFailed') }}
               </p>
+              <template v-else-if="photoHost">
+                <p class="muted">{{ t('summary.photoPermission', [photoHost]) }}</p>
+                <button
+                  type="button"
+                  class="hb-btn hb-btn--secondary"
+                  @click="allowPhotos(photoHost)"
+                >
+                  {{ t('summary.photoAllow') }}
+                </button>
+              </template>
             </div>
           </div>
           <p v-else-if="line.selected && line.product" class="photo muted">

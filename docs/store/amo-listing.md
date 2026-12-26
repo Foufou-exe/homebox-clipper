@@ -182,16 +182,20 @@ instance, the extension calls `permissions.request` for the **exact origin** of 
 (for example `https://homebox.example.com/*`) and removes it with `permissions.remove` when no instance uses it
 any more. `http://` is accepted only for local-network addresses.
 
+The same optional patterns cover one more exact host, `i2.cdscdn.com` (the image server of
+Cdiscount, which sends no CORS header): asked by the **Allow photos** button under a Cdiscount product photo,
+never at install. Refused, the import goes on without the photo.
+
 EN:
 
 ```
-Optional host permissions are needed because the user's HomeBox instances are self-hosted at addresses unknown in advance (any domain, IP or local name). They are not granted at install. When the user adds an instance or changes its address, the extension requests access to the exact origin of each HomeBox instance only (via permissions.request, with Firefox's own prompt), and removes it as soon as no instance uses that origin any more (instance deleted, address changed, all settings deleted). Each permission is used solely to send the user-confirmed import (item, invoice, photo) and read the location list from the instance chosen, and each API key is sent only to its own instance. HTTP is accepted only for local-network addresses. No other website is ever accessed, and there is no fixed host permission.
+Optional host permissions are needed because the user's HomeBox instances are self-hosted at addresses unknown in advance (any domain, IP or local name). They are not granted at install. When the user adds an instance or changes its address, the extension requests access to the exact origin of each HomeBox instance only (via permissions.request, with Firefox's own prompt), and removes it as soon as no instance uses that origin any more (instance deleted, address changed, all settings deleted). Each permission is used solely to send the user-confirmed import (item, invoice, photo) and read the location list from the instance chosen, and each API key is sent only to its own instance. HTTP is accepted only for local-network addresses. Only other host: i2.cdscdn.com (Cdiscount photos), asked on the "Allow photos" click. There is no fixed host permission.
 ```
 
 FR :
 
 ```
-Les permissions d'hôte optionnelles sont nécessaires car les instances HomeBox de l'utilisateur sont auto-hébergées à des adresses inconnues à l'avance (domaine, IP ou nom local quelconque). Elles ne sont pas accordées à l'installation. Quand l'utilisateur ajoute une instance ou change son adresse, l'extension demande l'accès à l'origine exacte de chaque instance HomeBox (via permissions.request, avec la fenêtre d'autorisation de Firefox) et la retire dès qu'aucune instance n'utilise plus cette origine (instance supprimée, adresse changée, toute la configuration supprimée). Chaque permission sert uniquement à envoyer l'import confirmé par l'utilisateur (objet, facture, photo) et à lire la liste des emplacements de l'instance choisie, et chaque clé API n'est envoyée qu'à sa propre instance. Le HTTP n'est accepté que pour les adresses du réseau local. Aucun autre site n'est jamais accédé, et il n'y a aucune permission d'hôte fixe.
+Les permissions d'hôte optionnelles sont nécessaires car les instances HomeBox de l'utilisateur sont auto-hébergées à des adresses inconnues à l'avance (domaine, IP ou nom local quelconque). Elles ne sont pas accordées à l'installation. Quand l'utilisateur ajoute une instance ou change son adresse, l'extension demande l'accès à l'origine exacte de chaque instance HomeBox (via permissions.request, avec la fenêtre d'autorisation de Firefox) et la retire dès qu'aucune instance n'utilise plus cette origine (instance supprimée, adresse changée, toute la configuration supprimée). Chaque permission sert uniquement à envoyer l'import confirmé par l'utilisateur (objet, facture, photo) et à lire la liste des emplacements de l'instance choisie, et chaque clé API n'est envoyée qu'à sa propre instance. Le HTTP n'est accepté que pour les adresses du réseau local. Seul autre hôte : i2.cdscdn.com (photos Cdiscount), demandé au clic sur « Autoriser les photos ». Aucune permission d'hôte fixe.
 ```
 
 ## 5. Data collection
@@ -228,7 +232,7 @@ The extension is minified by the bundler, so AMO asks for the source code.
 English only. Paste:
 
 ```
-HomeBox Clipper only acts on an Amazon order page opened by the user and on the user's own self-hosted HomeBox instance. It has no server, no account and no telemetry. No host permission is granted at install: the extension asks for the exact origin of a HomeBox instance when the user adds it.
+HomeBox Clipper only acts on the order page of a supported shop opened by the user and on the user's own self-hosted HomeBox instance. It has no server, no account and no telemetry. No host permission is granted at install: the extension asks for the exact origin of a HomeBox instance when the user adds it, and for i2.cdscdn.com (Cdiscount product photos) only when the user clicks "Allow photos".
 
 To test without any real data or account:
 1. Start the demo HomeBox of the repository: `docker compose up -d` (fictitious data, see docs/local-homebox.md in the repository, also published in the wiki as "Local HomeBox instance"). It needs a local `.env` file with a random value for `HBOX_AUTH_API_KEY_PEPPER` (explained in that guide) and listens on http://localhost:3100.

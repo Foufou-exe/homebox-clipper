@@ -34,9 +34,11 @@ page ne donne ni la quantité (1 est proposé) ni le vendeur, et la facture est 
 ne peut pas suivre : téléchargez le PDF vous-même et ajoutez-le dans le résumé.
 
 **Cdiscount** est lu sur la page de détail d'une commande (pas sur la liste de vos commandes). L'extension lit le
-nom, le prix, la date, le numéro de commande, la quantité et la facture PDF. Elle ne prend pas de photo (les
-serveurs d'images de la boutique refusent le téléchargement), ne lit ni le vendeur ni le total de la commande, et
-vous laisse remplir « Vendeur ». La page elle-même coupe les noms de produit trop longs (à 50 caractères sur la page
+nom, le prix, la date, le numéro de commande, la quantité, la photo et la facture PDF. La photo demande une
+autorisation : cliquez une fois sur **Autoriser les photos** sous celle-ci, puis acceptez la demande du navigateur
+(sinon le serveur d'images de la boutique, `i2.cdscdn.com`, refuse le téléchargement). Faites-le avant de modifier le
+résumé : le navigateur peut fermer la fenêtre, et vos modifications seraient perdues. Elle ne lit ni le vendeur ni
+le total de la commande, et vous laisse remplir « Vendeur ». La page elle-même coupe les noms de produit trop longs (à 50 caractères sur la page
 vue) : complétez-les dans le résumé. Seules des commandes d'une unité par produit ont été vues pour l'instant :
 vérifiez la quantité et le prix si vous en avez acheté plusieurs.
 

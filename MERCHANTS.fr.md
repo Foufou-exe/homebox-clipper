@@ -48,7 +48,7 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
 | Amazon Royaume-Uni | `www.amazon.co.uk` | 🟡 testing | P1 | Mêmes champs qu'Amazon.fr ; pages de test reconstituées seulement ; langues de page : anglais ; prix en GBP, sans conversion |
 | Amazon États-Unis | `www.amazon.com` | 🟡 testing | P1 | Mêmes champs qu'Amazon.fr ; pages de test reconstituées seulement ; langues de page : anglais ; prix en USD, sans conversion ; facture souvent HTML seulement |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Page de la liste des commandes (« Mes achats »), une commande choisie à la fois ; nom, prix, date, numéro de commande, total, photo ; ni facture, ni vendeur, ni quantité |
-| Cdiscount | `clients.cdiscount.com` | 🟡 testing | P1 | Page de détail d'une commande ; nom, prix, date, numéro de commande, quantité, facture ; ni photo, ni vendeur, ni total |
+| Cdiscount | `clients.cdiscount.com` | 🟡 testing | P1 | Page de détail d'une commande ; nom, prix, date, numéro de commande, quantité, photo (avec une autorisation), facture ; ni vendeur, ni total |
 
 **Support partiel :** _None yet._ (aucun pour l'instant)
 

@@ -123,7 +123,9 @@ besoin, une réécriture pure de la résolution (`toPhotoUrl` pour Amazon), et p
 worker revérifie l'URL avant le `fetch`. **Question CORS** : la photo est récupérée par un `fetch`
 anonyme depuis le service worker, sans permission supplémentaire ; le CDN du marchand doit donc répondre avec un
 en-tête `Access-Control-Allow-Origin` adapté. Sinon la photo échoue proprement (`PHOTO_UNAVAILABLE`) et
-une décision propre à ce marchand est nécessaire avant d'ajouter un quelconque accès.
+une décision propre à ce marchand est nécessaire avant d'ajouter un quelconque accès. Quand le mainteneur en
+accepte un, inscrivez l'hôte d'images dans `PHOTO_PERMISSION_HOSTS` (`src/shared/image.ts`) : le résumé affiche
+alors un bouton **Autoriser les photos** qui demande cette permission facultative (Cdiscount).
 
 ### Une page qui affiche plusieurs commandes
 

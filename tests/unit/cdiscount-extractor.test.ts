@@ -79,9 +79,8 @@ describe('Cdiscount: page selection', () => {
     expect(draftFrom(purchase, purchase.products[0]!).purchaseFrom).toBe('');
   });
 
-  it('shows one order per page: no order list, no photo', () => {
+  it('shows one order per page: no order list', () => {
     expect(cdiscount.extractOrders).toBeUndefined();
-    expect(cdiscount.imageHosts).toEqual([]);
   });
 });
 
@@ -145,5 +144,32 @@ describe('Cdiscount: invoice', () => {
   ])('%s: no document', (_why, address) => {
     const page = address === null ? doc : withBillButtons(address);
     expect(cdiscount.extract(page, url).documents).toEqual([]);
+  });
+});
+
+describe('Cdiscount: photo', () => {
+  const photoOf = (src: string) => {
+    const page = edited((p) => {
+      for (const img of p.querySelectorAll('img.czPrdImg')) img.setAttribute('src', src);
+    });
+    return cdiscount.extract(page, url).products[0]!.imageUrl.value;
+  };
+
+  it('takes the large picture of the thumbnail on the image server of the shop', () => {
+    expect(photoOf('https://www.cdiscount.com/pdt2/0/0/0/1/115x115/fictif000001.jpg')).toBe(
+      'https://i2.cdscdn.com/pdt2/0/0/0/1/700x700/fictif000001.jpg',
+    );
+    expect(cdiscount.imageHosts).toEqual(['i2.cdscdn.com']);
+    // The folders of the address are not ours to judge: only the size segment changes.
+    expect(photoOf('https://www.cdiscount.com/pdt2/ab/cd/115x115/fictif000002.jpg')).toBe(
+      'https://i2.cdscdn.com/pdt2/ab/cd/700x700/fictif000002.jpg',
+    );
+  });
+
+  it.each([
+    ['another server', 'https://evil.example/pdt2/0/0/0/1/115x115/fictif000001.jpg'],
+    ['another kind of picture', 'https://www.cdiscount.com/images/fictif.jpg'],
+  ])('%s: no photo', (_why, src) => {
+    expect(photoOf(src)).toBeNull();
   });
 });

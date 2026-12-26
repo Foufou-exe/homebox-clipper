@@ -10,9 +10,9 @@ classes, ids, safe `data-*`) is real, every content is fictional (`999-0000000-0
 
 ## What the fixture does not hold
 
-The anonymizer removes the `on*` attributes and writes the reference in one group. On the real page, the print
-button calls `window.open('/Order/OrderTracking/PrintBill.aspx?OrderId=…')` and the reference reads
-"Référence : <9 digits> - <order number>": the test writes both back with fictional values.
+The anonymizer removes the `on*` attributes and the image addresses, and writes the reference in one group. On the
+real page, each thumbnail is `https://www.cdiscount.com/pdt2/…/115x115/<file>.jpg`, the print button calls `window.open('/Order/OrderTracking/PrintBill.aspx?OrderId=…')` and the reference reads
+"Référence : <9 digits> - <order number>": the tests write them back with fictional values.
 
 ## Anonymization method
 

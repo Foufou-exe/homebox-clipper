@@ -1,9 +1,10 @@
 /**
  * Cdiscount (issue #55): the shop is described like a JSON one; this module adds what a description cannot say, a
- * quantity, an order number cut out of the reference and an invoice behind a button.
+ * quantity, an order number cut out of the reference, an invoice behind a button and a large photo on another host.
  */
+import { CDISCOUNT_IMAGE_HOST, isAllowedImageUrl } from '@/shared/image';
 import { shopHost } from '@/shared/shop-host';
-import type { DetectedProduct, DetectedPurchase, DocumentRef } from '@/shared/types';
+import type { DetectedProduct, DetectedPurchase, DocumentRef, Field } from '@/shared/types';
 import { firstField } from '../amazon/extractor';
 import { cleanText } from '../amazon/parse';
 import { CDISCOUNT } from '../catalog';
@@ -20,8 +21,8 @@ const SHOP: DeclaredMerchant = {
   seenAt: 'https://clients.cdiscount.com/DisplayOrderTrackingByScopusId/999-0000000-0000001.html',
   orderPaths: ['/DisplayOrderTrackingByScopusId'],
   language: 'fr',
-  // The image servers refuse an anonymous cross-origin read, and no host permission is added: no photo.
-  imageHosts: [],
+  // Sends no CORS header: the popup asks for this host before a photo is uploaded.
+  imageHosts: [CDISCOUNT_IMAGE_HOST],
   selectors: SELECTORS,
 };
 
@@ -34,6 +35,10 @@ const REFERENCE = new RegExp(
 );
 const QUANTITY = /:\s*(\d{1,4})$/;
 const OPENED = /window\.open\('([^']+)'/;
+/** « /pdt2/1/2/3/4/115x115/<file>.jpg »: the same path serves larger sizes. */
+const THUMBNAIL = /^(\/pdt2\/(?:[^/]+\/)+)\d+x\d+(\/[^/]+\.jpg)$/i;
+/** Hosts the page may show a thumbnail from. */
+const THUMBNAIL_HOSTS = ['www.cdiscount.com', CDISCOUNT_IMAGE_HOST];
 
 const text = (el: Element) => cleanText(el.textContent);
 
@@ -43,6 +48,15 @@ function withQuantity(product: DetectedProduct, row: Element): DetectedProduct {
     return n > 0 ? n : null;
   });
   return read.value === null ? product : { ...product, quantity: read };
+}
+
+function photoOf(row: Element): Field<string> {
+  return firstField(row, [SELECTORS.photo], (el) => {
+    const src = el.getAttribute('src') ?? '';
+    if (!isAllowedImageUrl(src, THUMBNAIL_HOSTS)) return null;
+    const path = THUMBNAIL.exec(new URL(src).pathname);
+    return path && `https://${CDISCOUNT_IMAGE_HOST}${path[1]}700x700${path[2]}`;
+  });
 }
 
 /** The print button has no link: its address is in `onclick`. Both copies of the button give the same one. */
@@ -81,7 +95,10 @@ export function createCdiscountExtractor(): MerchantExtractor {
     return {
       ...read,
       orderNumber,
-      products: read.products.map((product, i) => withQuantity(product, rows.item(i))),
+      products: read.products.map((product, i) => ({
+        ...withQuantity(product, rows.item(i)),
+        imageUrl: photoOf(rows.item(i)),
+      })),
       documents: invoiceOf(order, pageUrl, orderNumber.value),
     };
   }

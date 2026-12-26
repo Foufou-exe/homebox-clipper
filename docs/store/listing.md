@@ -197,16 +197,20 @@ example `https://homebox.example.com/*`); Chrome shows its own prompt. The permi
 `permissions.remove` when the user deletes the settings. `http://` is accepted only for local-network
 addresses (checked in code, `src/background/config/url-policy.ts`).
 
+The same optional patterns cover one more exact host, `i2.cdscdn.com` (the image server of
+Cdiscount, which sends no CORS header): asked by the **Allow photos** button under a Cdiscount product photo,
+never at install. Refused, the import goes on without the photo.
+
 EN:
 
 ```
-Optional host permissions are needed because the user's HomeBox instances are self-hosted at addresses unknown in advance (any domain, IP or local name). They are not granted at install. When the user adds an instance or changes its address, the extension requests access to the exact origin of each HomeBox instance only (via permissions.request, with Chrome's own prompt), and removes it as soon as no instance uses that origin any more (instance deleted, address changed, all settings deleted). Each permission is used solely to send the user-confirmed import (item, invoice, photo) and read the location list from the instance chosen, and each API key is sent only to its own instance. HTTP is accepted only for local-network addresses. No other website is ever accessed, and there is no fixed host permission.
+Optional host permissions are needed because the user's HomeBox instances are self-hosted at addresses unknown in advance (any domain, IP or local name). They are not granted at install. When the user adds an instance or changes its address, the extension requests access to the exact origin of each HomeBox instance only (via permissions.request, with Chrome's own prompt), and removes it as soon as no instance uses that origin any more (instance deleted, address changed, all settings deleted). Each permission is used solely to send the user-confirmed import (item, invoice, photo) and read the location list from the instance chosen, and each API key is sent only to its own instance. HTTP is accepted only for local-network addresses. Only other host: i2.cdscdn.com (Cdiscount photos), asked on the "Allow photos" click. There is no fixed host permission.
 ```
 
 FR :
 
 ```
-Les permissions d'hôte optionnelles sont nécessaires car les instances HomeBox de l'utilisateur sont auto-hébergées à des adresses inconnues à l'avance (domaine, IP ou nom local quelconque). Elles ne sont pas accordées à l'installation. Quand l'utilisateur ajoute une instance ou change son adresse, l'extension demande l'accès à l'origine exacte de chaque instance HomeBox (via permissions.request, avec la fenêtre d'autorisation de Chrome) et la retire dès qu'aucune instance n'utilise plus cette origine (instance supprimée, adresse changée, toute la configuration supprimée). Chaque permission sert uniquement à envoyer l'import confirmé par l'utilisateur (objet, facture, photo) et à lire la liste des emplacements de l'instance choisie, et chaque clé API n'est envoyée qu'à sa propre instance. Le HTTP n'est accepté que pour les adresses du réseau local. Aucun autre site n'est jamais accédé, et il n'y a aucune permission d'hôte fixe.
+Les permissions d'hôte optionnelles sont nécessaires car les instances HomeBox de l'utilisateur sont auto-hébergées à des adresses inconnues à l'avance (domaine, IP ou nom local quelconque). Elles ne sont pas accordées à l'installation. Quand l'utilisateur ajoute une instance ou change son adresse, l'extension demande l'accès à l'origine exacte de chaque instance HomeBox (via permissions.request, avec la fenêtre d'autorisation de Chrome) et la retire dès qu'aucune instance n'utilise plus cette origine (instance supprimée, adresse changée, toute la configuration supprimée). Chaque permission sert uniquement à envoyer l'import confirmé par l'utilisateur (objet, facture, photo) et à lire la liste des emplacements de l'instance choisie, et chaque clé API n'est envoyée qu'à sa propre instance. Le HTTP n'est accepté que pour les adresses du réseau local. Seul autre hôte : i2.cdscdn.com (photos Cdiscount), demandé au clic sur « Autoriser les photos ». Aucune permission d'hôte fixe.
 ```
 
 ### Remote code

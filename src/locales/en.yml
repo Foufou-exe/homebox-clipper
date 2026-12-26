@@ -164,6 +164,8 @@ summary:
   photoInclude: "Upload this photo with the item"
   photoNone: "No photo available for this product."
   photoLoadFailed: "The photo could not be displayed: it will not be uploaded."
+  photoPermission: "To upload it, the extension needs your permission for the shop's image server ($1). Allow it before editing: the browser may close this window."
+  photoAllow: "Allow photos"
 
 orders:
   title: "Which order do you want to import?"
