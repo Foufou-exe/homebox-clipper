@@ -34,7 +34,9 @@ extension asks which one to import. It reads the name, price, date, order number
 quantity (1 is proposed) and no seller, and the invoice is behind a button the extension cannot follow:
 download the PDF yourself and add it in the summary.
 
-**Cdiscount** is read on the details page of one order (not on the list of your orders). It reads the name, price,
+**Cdiscount** is read on the details page of one order, and on "Mes commandes" for the order chosen in its menu:
+after choosing another one, open the extension again. An order may offer only a proof of purchase there, which the
+extension does not take for an invoice. It reads the name, price,
 date, order number, quantity, photo and PDF invoice. The photo needs one permission: click **Allow photos** under
 it, once, and accept the browser's prompt (the shop's image server, `i2.cdscdn.com`, refuses the download
 otherwise). Do it before editing the summary: the browser may close the window, and your changes would be lost. It reads neither the seller nor the order total, and leaves "Seller" for you to fill in. The page itself

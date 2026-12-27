@@ -58,6 +58,27 @@ describe('Cdiscount: page selection', () => {
       expect(merchantFor(new URL(other))?.id).toBe('generic');
   });
 
+  it('takes the « Mes commandes » page too, which shows the order chosen in its menu', () => {
+    const tracking = 'https://clients.cdiscount.com/Order/OrderTracking.html';
+    const page = loadFixture('real-order-tracking.html', tracking, 'cdiscount');
+    // The order seen had no invoice: its print buttons give a proof of purchase, not taken for one.
+    for (const button of page.doc.querySelectorAll('.czBillRecap base-button'))
+      button.setAttribute(
+        'onclick',
+        "javascript:window.open('/Order/OrderTracking/PrintOrderSummary.aspx?OrderId=0','proof'); return false;",
+      );
+    expect(merchantFor(page.url)?.id).toBe('cdiscount.com');
+    expect(cdiscount.isOrderPage(page.doc, page.url)).toBe(true);
+    const read = cdiscount.extract(page.doc, page.url);
+    expect(summary(read)).toEqual({
+      number: '999-0000000-0000001',
+      date: '2024-09-15',
+      seller: null,
+      products: [['Produit fictif 1', 22.22, 'EUR', 1, null]],
+    });
+    expect(read.documents).toEqual([]);
+  });
+
   it('needs the order block', () => {
     expect(cdiscount.isOrderPage(doc, url)).toBe(true);
     const empty = edited((page) => page.querySelector('#order-summary')!.remove());

@@ -7,6 +7,7 @@ classes, ids, safe `data-*`) is real, every content is fictional (`999-0000000-0
 | File | What it is | Captured on |
 |---|---|---|
 | `real-order-details.html` | One order details page, two products | 2026-12-26 |
+| `real-order-tracking.html` | « Mes commandes », the order chosen in its menu: one product, no invoice | 2026-12-27 |
 
 ## What the fixture does not hold
 
@@ -16,6 +17,6 @@ real page, each thumbnail is `https://www.cdiscount.com/pdt2/…/115x115/<file>.
 
 ## Anonymization method
 
-Generated with `scripts/fixtures/anonymize-page.ts` and the configuration `anonymize.config.json` (allow
-list, no value of the page), then checked by `bun run fixtures:check` and reviewed by hand. The raw capture
-never left the contributor's machine.
+Generated with `scripts/fixtures/anonymize-page.ts` and the configurations `anonymize.config.json` and
+`anonymize-tracking.config.json` (allow list, no value of the page), then checked by `bun run fixtures:check`. Both pages
+were also reviewed by hand. The raw capture never left the contributor's machine.
