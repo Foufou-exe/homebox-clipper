@@ -199,20 +199,20 @@ example `https://homebox.example.com/*`); Chrome shows its own prompt. The permi
 `permissions.remove` when the user deletes the settings. `http://` is accepted only for local-network
 addresses (checked in code, `src/background/config/url-policy.ts`).
 
-The same optional patterns cover one more exact host, `i2.cdscdn.com` (the image server of
-Cdiscount, which sends no CORS header): asked by the **Allow photos** button under a Cdiscount product photo,
-never at install. Refused, the import goes on without the photo.
+The same optional patterns cover two more exact hosts, `i2.cdscdn.com` and `static.fnac-static.com` (the image
+servers of Cdiscount and Fnac, which send no CORS header): asked by the **Allow photos** button under a product
+photo of that shop, never at install. Refused, the import goes on without the photo.
 
 EN:
 
 ```
-Optional host permissions are needed because the user's HomeBox instances are self-hosted at addresses unknown in advance (domain, IP or local name). Nothing is granted at install. When the user adds an instance or changes its address, the extension requests access to the exact origin of each HomeBox instance only (permissions.request, Chrome's prompt) and removes it as soon as no instance uses that origin any more. It is used solely to send the user-confirmed import (item, invoice, photo) and read the chosen instance's locations; each API key is sent only to its own instance. HTTP: local network only. Also asked on a click: i2.cdscdn.com (Cdiscount photos, "Allow photos") and, in one prompt when the user turns on the number on the icon, the sites of the supported shops: their order pages are then read to count the products, nothing is kept or sent, and turning it off removes these permissions. No fixed host permission.
+Optional host permissions are needed because the user's HomeBox instances are self-hosted at addresses unknown in advance (domain, IP or local name). Nothing is granted at install. When the user adds an instance or changes its address, the extension requests access to the exact origin of each HomeBox instance only (permissions.request, Chrome's prompt) and removes it as soon as no instance uses that origin any more. It is used solely to send the user-confirmed import (item, invoice, photo) and read the chosen instance's locations; each API key is sent only to its own instance. HTTP: local network only. Also asked on a click: i2.cdscdn.com, static.fnac-static.com (shop photos, "Allow photos") and, in one prompt when the user turns on the number on the icon, the sites of the supported shops: their order pages are then read to count the products, nothing is kept or sent, and turning it off removes these permissions. No fixed host permission.
 ```
 
 FR :
 
 ```
-Les permissions d'hôte optionnelles sont nécessaires car les instances HomeBox de l'utilisateur sont auto-hébergées à des adresses inconnues à l'avance (domaine, IP ou nom local). Rien n'est accordé à l'installation. À l'ajout d'une instance ou au changement d'adresse, l'extension demande l'accès à l'origine exacte de chaque instance HomeBox (permissions.request, fenêtre de Chrome) et la retire dès qu'aucune instance n'utilise plus cette origine. Elle sert uniquement à envoyer l'import confirmé (objet, facture, photo) et à lire les emplacements de l'instance choisie ; chaque clé API n'est envoyée qu'à sa propre instance. HTTP : réseau local seulement. Demandés aussi au clic : i2.cdscdn.com (photos Cdiscount, « Autoriser les photos ») et, en une fenêtre à l'activation du numéro sur l'icône, les sites des boutiques prises en charge : leurs pages de commande sont alors lues pour compter les produits, rien n'est gardé ni envoyé, et le désactiver les retire. Aucune permission fixe.
+Les permissions d'hôte optionnelles sont nécessaires car les instances HomeBox de l'utilisateur sont auto-hébergées à des adresses inconnues à l'avance (domaine, IP ou nom local). Rien n'est accordé à l'installation. À l'ajout d'une instance ou au changement d'adresse, l'extension demande l'accès à l'origine exacte de chaque instance HomeBox (permissions.request, fenêtre de Chrome) et la retire dès qu'aucune instance n'utilise plus cette origine. Elle sert uniquement à envoyer l'import confirmé (objet, facture, photo) et à lire les emplacements de l'instance choisie ; chaque clé API n'est envoyée qu'à sa propre instance. HTTP : réseau local seulement. Demandés aussi au clic : i2.cdscdn.com, static.fnac-static.com (« Autoriser les photos ») et, en une fenêtre à l'activation du numéro sur l'icône, les sites des boutiques prises en charge : leurs pages de commande sont alors lues pour compter les produits, rien n'est gardé ni envoyé, et le désactiver les retire. Aucune permission fixe.
 ```
 
 ### Remote code

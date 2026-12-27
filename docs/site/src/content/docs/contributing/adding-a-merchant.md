@@ -124,7 +124,7 @@ worker rechecks the URL before the `fetch`. **CORS question**: the photo is retr
 suitable `Access-Control-Allow-Origin` header. Otherwise the photo fails cleanly (`PHOTO_UNAVAILABLE`) and
 a decision specific to that merchant is needed before adding any access. When the maintainer accepts one, list the
 image host in `PHOTO_PERMISSION_HOSTS` (`src/shared/image.ts`): the summary then shows an **Allow photos** button
-that asks for this optional permission (Cdiscount).
+that asks for this optional permission (Cdiscount, Fnac).
 
 ### A page that lists several orders
 

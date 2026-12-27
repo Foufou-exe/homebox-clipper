@@ -153,6 +153,14 @@ describe('photo behind a permission', () => {
     expect(allow(w).exists()).toBe(false);
   });
 
+  it('asks for the image server of Fnac too (issue #56)', async () => {
+    vi.mocked(requestOrigin).mockResolvedValue(false);
+    const w = await open('fnac.com');
+    expect(w.get('.photo').text()).toContain('static.fnac-static.com');
+    await allow(w).trigger('click');
+    expect(requestOrigin).toHaveBeenCalledWith('https://static.fnac-static.com');
+  });
+
   it('a shop whose images need none is never asked about', async () => {
     const w = await open('boulanger.com');
     expect(hasOrigin).not.toHaveBeenCalled();

@@ -184,20 +184,20 @@ instance, the extension calls `permissions.request` for the **exact origin** of 
 (for example `https://homebox.example.com/*`) and removes it with `permissions.remove` when no instance uses it
 any more. `http://` is accepted only for local-network addresses.
 
-The same optional patterns cover one more exact host, `i2.cdscdn.com` (the image server of
-Cdiscount, which sends no CORS header): asked by the **Allow photos** button under a Cdiscount product photo,
-never at install. Refused, the import goes on without the photo.
+The same optional patterns cover two more exact hosts, `i2.cdscdn.com` and `static.fnac-static.com` (the image
+servers of Cdiscount and Fnac, which send no CORS header): asked by the **Allow photos** button under a product
+photo of that shop, never at install. Refused, the import goes on without the photo.
 
 EN:
 
 ```
-Optional host permissions are needed because the user's HomeBox instances are self-hosted at addresses unknown in advance (domain, IP or local name). Nothing is granted at install. When the user adds an instance or changes its address, the extension requests access to the exact origin of each HomeBox instance only (permissions.request, Firefox's prompt) and removes it as soon as no instance uses that origin any more. It is used solely to send the user-confirmed import (item, invoice, photo) and read the chosen instance's locations; each API key is sent only to its own instance. HTTP: local network only. Also asked on a click: i2.cdscdn.com (Cdiscount photos, "Allow photos") and, in one prompt when the user turns on the number on the icon, the sites of the supported shops: their order pages are then read to count the products, nothing is kept or sent, and turning it off removes these permissions. No fixed host permission.
+Optional host permissions are needed because the user's HomeBox instances are self-hosted at addresses unknown in advance (domain, IP or local name). Nothing is granted at install. When the user adds an instance or changes its address, the extension requests access to the exact origin of each HomeBox instance only (permissions.request, Firefox's prompt) and removes it as soon as no instance uses that origin any more. It is used solely to send the user-confirmed import (item, invoice, photo) and read the chosen instance's locations; each API key is sent only to its own instance. HTTP: local network only. Also asked on a click: i2.cdscdn.com, static.fnac-static.com (shop photos, "Allow photos") and, in one prompt when the user turns on the number on the icon, the sites of the supported shops: their order pages are then read to count the products, nothing is kept or sent, and turning it off removes these permissions. No fixed host permission.
 ```
 
 FR :
 
 ```
-Les permissions d'hôte optionnelles sont nécessaires car les instances HomeBox de l'utilisateur sont auto-hébergées à des adresses inconnues à l'avance (domaine, IP ou nom local). Rien n'est accordé à l'installation. À l'ajout d'une instance ou au changement d'adresse, l'extension demande l'accès à l'origine exacte de chaque instance HomeBox (permissions.request, fenêtre de Firefox) et la retire dès qu'aucune instance n'utilise plus cette origine. Elle sert uniquement à envoyer l'import confirmé (objet, facture, photo) et à lire les emplacements de l'instance choisie ; chaque clé API n'est envoyée qu'à sa propre instance. HTTP : réseau local seulement. Demandés aussi au clic : i2.cdscdn.com (photos Cdiscount, « Autoriser les photos ») et, en une fenêtre à l'activation du numéro sur l'icône, les sites des boutiques prises en charge : leurs pages de commande sont alors lues pour compter les produits, rien n'est gardé ni envoyé, et le désactiver les retire. Aucune permission fixe.
+Les permissions d'hôte optionnelles sont nécessaires car les instances HomeBox de l'utilisateur sont auto-hébergées à des adresses inconnues à l'avance (domaine, IP ou nom local). Rien n'est accordé à l'installation. À l'ajout d'une instance ou au changement d'adresse, l'extension demande l'accès à l'origine exacte de chaque instance HomeBox (permissions.request, fenêtre de Firefox) et la retire dès qu'aucune instance n'utilise plus cette origine. Elle sert uniquement à envoyer l'import confirmé (objet, facture, photo) et à lire les emplacements de l'instance choisie ; chaque clé API n'est envoyée qu'à sa propre instance. HTTP : réseau local seulement. Demandés aussi au clic : i2.cdscdn.com, static.fnac-static.com (« Autoriser les photos ») et, en une fenêtre à l'activation du numéro sur l'icône, les sites des boutiques prises en charge : leurs pages de commande sont alors lues pour compter les produits, rien n'est gardé ni envoyé, et le désactiver les retire. Aucune permission fixe.
 ```
 
 ## 5. Data collection
@@ -234,7 +234,7 @@ The extension is minified by the bundler, so AMO asks for the source code.
 English only. Paste:
 
 ```
-HomeBox Clipper only acts on the order page of a supported shop opened by the user and on the user's own self-hosted HomeBox instance. It has no server, no account and no telemetry. No host permission is granted at install: the extension asks for the exact origin of a HomeBox instance when the user adds it, and for i2.cdscdn.com (Cdiscount product photos) only when the user clicks "Allow photos", and for the sites of the supported shops only when the user turns on the number of products on the icon.
+HomeBox Clipper only acts on the order page of a supported shop opened by the user and on the user's own self-hosted HomeBox instance. It has no server, no account and no telemetry. No host permission is granted at install: the extension asks for the exact origin of a HomeBox instance when the user adds it, and for i2.cdscdn.com (Cdiscount product photos) or static.fnac-static.com (Fnac product photos) only when the user clicks "Allow photos", and for the sites of the supported shops only when the user turns on the number of products on the icon.
 
 To test without any real data or account:
 1. Start the demo HomeBox of the repository: `docker compose up -d` (fictitious data, see docs/local-homebox.md in the repository, also published in the wiki as "Local HomeBox instance"). It needs a local `.env` file with a random value for `HBOX_AUTH_API_KEY_PEPPER` (explained in that guide) and listens on http://localhost:3100.
