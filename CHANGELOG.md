@@ -7,6 +7,20 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.22.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.21.0...v0.22.0) (2026-12-27)
+
+
+### Features
+
+* separate the products of an order with a divider ([#267](https://github.com/Foufou-exe/homebox-clipper/issues/267)) ([686a511](https://github.com/Foufou-exe/homebox-clipper/commit/686a511eb435c984958c25b053d51787d5550cfe))
+* show a card on order pages with a button to add their products ([#262](https://github.com/Foufou-exe/homebox-clipper/issues/262)) ([7a7791e](https://github.com/Foufou-exe/homebox-clipper/commit/7a7791e7162573eabf5bbd60386c2454282497f2))
+* show tooltips on the history, lock and settings buttons ([#265](https://github.com/Foufou-exe/homebox-clipper/issues/265)) ([0968242](https://github.com/Foufou-exe/homebox-clipper/commit/0968242eba40cf0912bfb3e2c91710ad92c00102))
+
+
+### Documentation
+
+* name the shop sites in the optional host permissions of the store listings ([#268](https://github.com/Foufou-exe/homebox-clipper/issues/268)) ([3fd8f21](https://github.com/Foufou-exe/homebox-clipper/commit/3fd8f21092fd575e9fe5b2e51c9b6eaef49dc561))
+
 ## [0.21.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.20.0...v0.21.0) (2026-12-27)
 
 
