@@ -9,6 +9,12 @@ const tooltip = () =>
     attachTo: document.body,
   });
 
+/** No stylesheet in the tests: what CSS does to the label, on screen or not. */
+function onScreen(wrapper: ReturnType<typeof tooltip>, visible = true): void {
+  const label = wrapper.find('[aria-hidden="true"]').element as HTMLElement;
+  label.style.visibility = visible ? 'visible' : 'hidden';
+}
+
 /** Escape as the popup receives it; the browser closes the popup unless it is prevented. */
 function escape(): boolean {
   const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true, bubbles: true });
@@ -30,6 +36,7 @@ describe('the tooltip of an icon button', () => {
     const wrapper = tooltip();
     const button = wrapper.find('button').element;
     button.focus();
+    onScreen(wrapper);
     expect(escape()).toBe(true);
     await nextTick();
     expect(wrapper.classes()).toContain('dismissed');
@@ -38,25 +45,28 @@ describe('the tooltip of an icon button', () => {
     expect(escape()).toBe(false);
   });
 
-  it('leaves Escape to the popup when it is not shown', () => {
-    tooltip();
+  it('leaves Escape to the popup while nothing is on screen, the wait before it shows included', () => {
+    const wrapper = tooltip();
+    wrapper.find('button').element.focus();
+    onScreen(wrapper, false);
     expect(escape()).toBe(false);
   });
 
   it('comes back once the keyboard has left the button', async () => {
     const wrapper = tooltip();
     wrapper.find('button').element.focus();
+    onScreen(wrapper);
     escape();
     await nextTick();
     await wrapper.trigger('focusout');
     expect(wrapper.classes()).not.toContain('dismissed');
   });
 
-  it('closes on a click, and stays closed while the pointer is still there', async () => {
+  it('closes as the pointer presses, and stays closed while it is still there', async () => {
     const wrapper = tooltip();
-    await wrapper.find('button').trigger('click');
+    await wrapper.find('button').trigger('pointerdown');
     expect(wrapper.classes()).toContain('dismissed');
-    // The click sent the keyboard elsewhere (the history opens); the pointer has not moved.
+    // The click that follows sends the keyboard elsewhere (the history opens); the pointer has not moved.
     const hovered = vi.spyOn(wrapper.element, 'matches').mockReturnValue(true);
     await wrapper.trigger('focusout');
     expect(wrapper.classes()).toContain('dismissed');
@@ -68,6 +78,7 @@ describe('the tooltip of an icon button', () => {
   it('stays closed when the pointer passes over a dismissed button that holds the keyboard', async () => {
     const wrapper = tooltip();
     wrapper.find('button').element.focus();
+    onScreen(wrapper);
     escape();
     await nextTick();
     await wrapper.trigger('pointerleave');

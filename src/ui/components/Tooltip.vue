@@ -8,18 +8,18 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 defineProps<{ text: string }>();
 
 const root = ref<HTMLElement>();
+const label = ref<HTMLElement>();
 const dismissed = ref(false);
 
 // Escape closes it without moving the pointer or the keyboard (WCAG 1.4.13). Prevented, or the browser would close the
-// whole popup.
+// whole popup: only for a label on screen, not one still waiting to show.
 function onKey(event: KeyboardEvent) {
-  const el = root.value;
-  if (event.key !== 'Escape' || dismissed.value || !el) return;
-  if (!el.matches(':hover') && !el.querySelector(':focus-visible')) return;
+  if (event.key !== 'Escape' || dismissed.value || !label.value) return;
+  if (getComputedStyle(label.value).visibility !== 'visible') return;
   event.preventDefault();
   dismissed.value = true;
 }
-// Closed by Escape or a click, it comes back only once both the pointer and the keyboard are gone.
+// Closed by Escape or a press of the pointer, it comes back only once both the pointer and the keyboard are gone.
 function onPointerLeave() {
   if (!root.value?.querySelector(':focus-visible')) dismissed.value = false;
 }
@@ -35,12 +35,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
     ref="root"
     class="tip"
     :class="{ dismissed }"
-    @click="dismissed = true"
+    @pointerdown="dismissed = true"
     @pointerleave="onPointerLeave"
     @focusout="onFocusOut"
   >
     <slot />
-    <span class="text" aria-hidden="true">{{ text }}</span>
+    <span ref="label" class="text" aria-hidden="true">{{ text }}</span>
   </span>
 </template>
 
@@ -73,8 +73,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
   transition: none;
 }
 /* One at a time: the button under the pointer wins over the one that holds the keyboard. */
-.tip:hover ~ .tip > .text,
-.tip:has(~ .tip:hover) > .text {
+.tip:hover:not(.dismissed) ~ .tip > .text,
+.tip:has(~ .tip:hover:not(.dismissed)) > .text {
   visibility: hidden;
   transition: none;
 }
