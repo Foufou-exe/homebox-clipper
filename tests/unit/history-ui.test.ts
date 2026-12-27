@@ -313,13 +313,23 @@ describe('popup: history view (Q-U23, SC-002)', () => {
     fakeBrowser.reset();
   });
 
-  it('the header button is visible as soon as configured, locked included, with aria-label and title', async () => {
+  it('the header button is visible as soon as configured, locked included, with aria-label and tooltip', async () => {
     popup(config({ locked: true }));
     const locked = mount(PopupApp, { attachTo: document.body });
     await flushPromises();
     expect(historyButton(locked).exists()).toBe(true);
-    expect(historyButton(locked).attributes('title')).toBe('Historique');
+    // ADAPTED (#264): the extension's own tooltip next to the button, never the browser's on top.
+    expect(historyButton(locked).attributes('title')).toBeUndefined();
+    expect(historyButton(locked).element.parentElement?.textContent).toBe('Historique');
     locked.unmount();
+
+    popup(config({ locked: false }));
+    const open = mount(PopupApp, { attachTo: document.body });
+    await flushPromises();
+    const lock = open.find('button[aria-label="Verrouiller la clé API"]');
+    expect(lock.attributes('title')).toBeUndefined();
+    expect(lock.element.parentElement?.textContent).toBe('Verrouiller');
+    open.unmount();
 
     popup({ configured: false });
     const none = mount(PopupApp);
