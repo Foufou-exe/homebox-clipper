@@ -42,7 +42,7 @@ on real pages, not promises. See [Sources](#sources).
 | Amazon United Kingdom | `www.amazon.co.uk` | 🟡 testing | P1 | Same fields as Amazon.fr; reconstructed test pages only; page languages: English; price in GBP, no conversion |
 | Amazon United States | `www.amazon.com` | 🟡 testing | P1 | Same fields as Amazon.fr; reconstructed test pages only; page languages: English; price in USD, no conversion; invoice often HTML only |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Order list page ("Mes achats"), one order chosen at a time; name, price, date, order number, total, photo; no invoice, seller or quantity |
-| Cdiscount | `clients.cdiscount.com` | 🟡 testing | P1 | Order detail page; name, price, date, order number, quantity, photo (with a permission), invoice; no seller or total |
+| Cdiscount | `clients.cdiscount.com` | 🟡 testing | P1 | Order detail page and "Mes commandes" (the order shown); name, price, date, order number, quantity, photo (with a permission), invoice when there is one; no seller or total |
 | Fnac | `secure.fnac.com` | 🟡 testing | P1 | Order detail page; name, date, order number, total, photo (with a permission), invoice; no price per product, seller or quantity |
 
 **Partial support:** _None yet._
@@ -57,7 +57,7 @@ a sourced line (official text read) before any default duration is proposed.
 | Site | Domain | Status | Priority | Notes |
 |------|--------|--------|----------|-------|
 | Amazon.fr | `www.amazon.fr` | ✅ supported | P1 | Marketplace and own sales |
-| Cdiscount | `www.cdiscount.com` | 🟡 testing | P1 | Marketplace; order detail page on `clients.cdiscount.com` |
+| Cdiscount | `www.cdiscount.com` | 🟡 testing | P1 | Marketplace; order pages on `clients.cdiscount.com` |
 | Fnac | `www.fnac.com` | 🟡 testing | P1 | Own sales plus marketplace; order detail page on `secure.fnac.com` |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Home appliances and electronics, strong warranty use case |
 | Darty | `www.darty.com` | 📋 backlog | P2 | Same group as Fnac; appliances and electronics |

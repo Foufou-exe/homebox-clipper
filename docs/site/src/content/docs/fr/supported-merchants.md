@@ -34,7 +34,9 @@ l'extension demande laquelle importer. Elle lit le nom, le prix, la date, le num
 page ne donne ni la quantité (1 est proposé) ni le vendeur, et la facture est derrière un bouton que l'extension
 ne peut pas suivre : téléchargez le PDF vous-même et ajoutez-le dans le résumé.
 
-**Cdiscount** est lu sur la page de détail d'une commande (pas sur la liste de vos commandes). L'extension lit le
+**Cdiscount** est lu sur la page de détail d'une commande, et sur « Mes commandes » pour la commande choisie dans
+son menu : après en avoir choisi une autre, rouvrez l'extension. Une commande peut n'y proposer qu'une preuve
+d'achat, que l'extension ne prend pas pour une facture. L'extension lit le
 nom, le prix, la date, le numéro de commande, la quantité, la photo et la facture PDF. La photo demande une
 autorisation : cliquez une fois sur **Autoriser les photos** sous celle-ci, puis acceptez la demande du navigateur
 (sinon le serveur d'images de la boutique, `i2.cdscdn.com`, refuse le téléchargement). Faites-le avant de modifier le

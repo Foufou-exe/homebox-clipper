@@ -19,7 +19,9 @@ const SHOP: DeclaredMerchant = {
   ...CDISCOUNT,
   seenIn: 'tests/fixtures/cdiscount/real-order-details.html',
   seenAt: 'https://clients.cdiscount.com/DisplayOrderTrackingByScopusId/999-0000000-0000001.html',
-  orderPaths: ['/DisplayOrderTrackingByScopusId'],
+  // The second path, « Mes commandes », shows the order chosen in its menu, with the same block
+  // (tests/fixtures/cdiscount/real-order-tracking.html).
+  orderPaths: ['/DisplayOrderTrackingByScopusId', '/Order/OrderTracking.html'],
   language: 'fr',
   // Sends no CORS header: the popup asks for this host before a photo is uploaded.
   imageHosts: [CDISCOUNT_IMAGE_HOST],
