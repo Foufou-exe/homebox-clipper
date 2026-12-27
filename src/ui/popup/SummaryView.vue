@@ -1514,6 +1514,11 @@ async function submit(completions?: ReadonlyMap<string, CompletionChoice>) {
   gap: 8px;
   min-width: 0;
 }
+/* Where one product of the order ends and the next starts (issue #266). The padding answers the gap above the line. */
+.line + .line {
+  border-top: 1px solid var(--color-border);
+  padding-top: 12px;
+}
 /* The global label rule (theme.css) must not add a top margin to the mockup labels. */
 .summary :deep(.hb-field__label),
 .summary :deep(.hb-switch__text) {
