@@ -3,6 +3,7 @@ import { AMAZON_STORES } from '@/content/merchants/amazon/stores';
 import { extractPage, productCount } from '@/content/merchants/extract-all';
 import { GENERIC_EXTRACTOR } from '@/content/merchants/generic';
 import { MERCHANTS } from '@/content/merchants/registry';
+import { createOrderCard } from '@/content/order-card';
 import { browser } from '@/platform';
 import { fail, ok } from '@/shared/errors';
 import { isMessage } from '@/shared/messages';
@@ -22,6 +23,7 @@ export default defineContentScript({
     const flag = window as unknown as { __homeboxClipper?: boolean };
     if (flag.__homeboxClipper) return;
     flag.__homeboxClipper = true;
+    const card = createOrderCard();
 
     browser.runtime.onMessage.addListener((raw: unknown, sender, sendResponse) => {
       if (sender.id !== browser.runtime.id || sender.tab !== undefined || !isMessage(raw))
@@ -45,7 +47,15 @@ export default defineContentScript({
         return false;
       }
 
+      if (raw.type === 'amazon/card') {
+        card.show(raw.count);
+        sendResponse(ok(undefined));
+        return false;
+      }
+
       if (raw.type === 'amazon/extract') {
+        // The extension is open on this page: the card has said what it had to say.
+        card.dismiss();
         if (!merchant?.isOrderPage(document, pageUrl)) {
           sendResponse(fail('NOT_AN_ORDER_PAGE'));
           return false;

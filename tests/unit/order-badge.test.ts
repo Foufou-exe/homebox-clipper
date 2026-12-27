@@ -110,6 +110,12 @@ describe('the icon', () => {
 
   afterEach(() => vi.useRealTimers());
 
+  /** The messages that read the page, without those that draw its card. */
+  const reads = () =>
+    count.mock.calls.filter(
+      (args: unknown[]) => (args[1] as { type: string }).type === 'amazon/count',
+    );
+
   /** The whole window of looks, on fake timers. */
   async function run(href = ORDER_URL) {
     const done = updateBadge(7, href);
@@ -168,7 +174,7 @@ describe('the icon', () => {
       return ok(3);
     }) as never);
     await run();
-    expect(count).toHaveBeenCalledTimes(1);
+    expect(reads()).toHaveLength(1);
     expect(badge).not.toHaveBeenCalledWith({ tabId: 7, text: '3' });
     shown(7, '');
   });
@@ -176,7 +182,7 @@ describe('the icon', () => {
   it('gives up after three looks and shows nothing', async () => {
     count.mockResolvedValue(ok(0) as never);
     await run();
-    expect(count).toHaveBeenCalledTimes(3);
+    expect(reads()).toHaveLength(3);
     shown(7, '');
   });
 

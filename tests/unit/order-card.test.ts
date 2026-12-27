@@ -1,0 +1,188 @@
+import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { registerBadge, updateBadge } from '@/background/badge';
+import { createOrderCard } from '@/content/order-card';
+import script from '@/entrypoints/amazon.content';
+import { ok } from '@/shared/errors';
+import { isMessage } from '@/shared/messages';
+import { loadFixture, ORDER_URL } from './fixtures';
+
+/** The card on an order page that proposes to add its products (issue #260, step 1). Fictitious values only. */
+const HREF = 'https://www.amazon.fr/gp/your-account/order-details?orderID=999-0000000-0000001';
+
+let roots: ShadowRoot[];
+
+beforeEach(() => {
+  fakeBrowser.reset();
+  const attach = HTMLElement.prototype.attachShadow;
+  roots = [];
+  vi.spyOn(HTMLElement.prototype, 'attachShadow').mockImplementation(function (
+    this: HTMLElement,
+    init: ShadowRootInit,
+  ) {
+    const root = attach.call(this, init);
+    roots.push(root);
+    return root;
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  for (const root of roots) root.host.remove();
+});
+
+/** The card on screen, if any: its host is the only element added to the page. */
+const onScreen = () => roots.findLast((root) => root.host.isConnected);
+const text = () => onScreen()?.textContent ?? '';
+const close = () => onScreen()?.querySelector('button')?.click();
+
+describe('the card', () => {
+  beforeEach(() => vi.stubGlobal('location', new URL(HREF)));
+
+  it('proposes the products, in the singular or the plural', () => {
+    const card = createOrderCard();
+    card.show(1);
+    expect(text()).toContain('1 produit de cette page peut être ajouté à HomeBox.');
+    card.show(3);
+    expect(text()).toContain('3 produits de cette page peuvent être ajoutés à HomeBox.');
+    expect(text()).toContain('Cliquez sur l’icône HomeBox Clipper');
+    expect(roots.filter((r) => r.host.isConnected)).toHaveLength(1);
+  });
+
+  it('sits outside the body, closed to the page, with nothing naming the extension', () => {
+    createOrderCard().show(2);
+    const { host, mode } = onScreen()!;
+    expect(mode).toBe('closed');
+    expect(host.parentElement).toBe(document.documentElement);
+    expect(host.id).toBe('');
+    expect(host.className).toBe('');
+    expect(onScreen()?.querySelector('button')?.getAttribute('aria-label')).toBe('Fermer');
+  });
+
+  it('goes away when there is nothing left to count', () => {
+    const card = createOrderCard();
+    card.show(2);
+    card.show(0);
+    expect(onScreen()).toBeUndefined();
+  });
+
+  it('stays closed on this page, not on the next one', () => {
+    const card = createOrderCard();
+    card.show(2);
+    close();
+    card.show(2);
+    expect(onScreen()).toBeUndefined();
+    vi.stubGlobal('location', new URL(HREF.replace('0000001', '0000002')));
+    card.show(2);
+    expect(onScreen()).toBeDefined();
+  });
+
+  it('stays closed when a link moves within the page', () => {
+    const card = createOrderCard();
+    card.show(2);
+    close();
+    vi.stubGlobal('location', new URL(`${HREF}#invoice`));
+    card.show(2);
+    expect(onScreen()).toBeUndefined();
+  });
+
+  it('is left off the printed page', () => {
+    createOrderCard().show(2);
+    const host = onScreen()!.host as HTMLElement;
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(host.style.display).toBe('none');
+    window.dispatchEvent(new Event('afterprint'));
+    expect(host.style.display).toBe('');
+  });
+
+  it('comes back after it was taken away, unless the user closed it', () => {
+    const card = createOrderCard();
+    card.show(2);
+    card.show(0);
+    card.show(2);
+    expect(onScreen()).toBeDefined();
+  });
+});
+
+describe('the injected script shows it', () => {
+  type Listener = (raw: unknown, sender: object, respond: (answer: unknown) => void) => boolean;
+
+  function inject() {
+    const { doc, url } = loadFixture('real-order-multi.html');
+    Reflect.deleteProperty(window, '__homeboxClipper');
+    const add = vi.spyOn(fakeBrowser.runtime.onMessage, 'addListener');
+    add.mockImplementation(() => undefined);
+    vi.stubGlobal('location', url);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.error()),
+    );
+    document.body.innerHTML = doc.body.innerHTML;
+    script.main(undefined as never);
+    const listener = add.mock.calls[0]?.[0] as unknown as Listener;
+    return (message: object) => {
+      const respond = vi.fn();
+      listener(message, { id: fakeBrowser.runtime.id }, respond);
+      return respond;
+    };
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the card on request', () => {
+    const ask = inject();
+    expect(ask({ type: 'amazon/card', count: 2 })).toHaveBeenCalledWith(ok(undefined));
+    expect(text()).toContain('2 produits de cette page');
+  });
+
+  it('closes it for good once the popup reads the page', () => {
+    const ask = inject();
+    ask({ type: 'amazon/card', count: 2 });
+    ask({ type: 'amazon/extract' });
+    expect(onScreen()).toBeUndefined();
+    ask({ type: 'amazon/card', count: 2 });
+    expect(onScreen()).toBeUndefined();
+  });
+
+  it('takes a whole number only', () => {
+    expect(isMessage({ type: 'amazon/card', count: 2 })).toBe(true);
+    expect(isMessage({ type: 'amazon/card', count: '2' })).toBe(false);
+    expect(isMessage({ type: 'amazon/card' })).toBe(false);
+  });
+});
+
+describe('the background asks for it', () => {
+  let contains: ReturnType<typeof vi.spyOn>;
+  let send: ReturnType<typeof vi.spyOn>;
+  const card = (tabId: number, count: number) =>
+    expect(send).toHaveBeenCalledWith(tabId, { type: 'amazon/card', count });
+
+  beforeEach(() => {
+    contains = vi.spyOn(fakeBrowser.permissions, 'contains').mockResolvedValue(true as never);
+    vi.spyOn(fakeBrowser.scripting, 'executeScript').mockResolvedValue([] as never);
+    vi.spyOn(fakeBrowser.action, 'setBadgeText').mockResolvedValue(undefined as never);
+    vi.spyOn(fakeBrowser.tabs, 'get').mockResolvedValue({ url: ORDER_URL } as never);
+    send = vi.spyOn(fakeBrowser.tabs, 'sendMessage').mockResolvedValue(ok(3) as never);
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  it('with the number of the icon, on an order page of an allowed shop', async () => {
+    const done = updateBadge(7, ORDER_URL);
+    await vi.advanceTimersByTimeAsync(5000);
+    await done;
+    card(7, 3);
+  });
+
+  it('takes it away once the access is gone, even where the address is now hidden', async () => {
+    contains.mockResolvedValue(false as never);
+    vi.spyOn(fakeBrowser.tabs, 'query').mockResolvedValue([{ id: 7 }] as never);
+    const removed = vi.spyOn(fakeBrowser.permissions.onRemoved, 'addListener');
+    removed.mockImplementation(() => undefined);
+    registerBadge();
+    (removed.mock.calls[0]?.[0] as unknown as () => void)();
+    await vi.waitFor(() => card(7, 0));
+  });
+});

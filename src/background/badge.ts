@@ -14,6 +14,10 @@ const WAITS_MS = [0, 1000, 3000];
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** The card in the page follows the icon (issue #260). A tab without the script has no card either. */
+const showCard = (tabId: number, count: number) =>
+  sendToTab(tabId, { type: 'amazon/card', count }).catch(() => undefined);
+
 /** The shops alone: the generic detection of other sites never reads without a click. */
 const isShopOrder = (url: URL) =>
   MERCHANTS.some((m) => (m.matchesOrderUrl ? m.matchesOrderUrl(url) : m.matchesUrl(url)));
@@ -25,8 +29,9 @@ export async function updateBadge(tabId: number, href: string): Promise<void> {
     // The tab was closed or moved on while the page was read.
     if (tab?.url !== href) return;
     // Asked again at each write: the access may have been taken back meanwhile.
-    const text = count && (await hasOrigin(url.origin)) ? String(count) : '';
-    await browser.action.setBadgeText({ tabId, text });
+    const shown = count && (await hasOrigin(url.origin)) ? count : 0;
+    await browser.action.setBadgeText({ tabId, text: shown ? String(shown) : '' });
+    await showCard(tabId, shown);
   }
   // The address of a tab can be readable without the permission (a click on the icon): it is asked for explicitly.
   if (!isShopOrder(url) || !(await hasOrigin(url.origin)) || !(await injectExtractor(tabId)))
@@ -48,7 +53,11 @@ async function updateAllBadges(): Promise<void> {
   for (const { id, url } of await browser.tabs.query({})) {
     if (id === undefined) continue;
     if (url) void updateBadge(id, url);
-    else void browser.action.setBadgeText({ tabId: id, text: '' });
+    else {
+      // Access taken back: the address is hidden now, the page may still hold its card.
+      void browser.action.setBadgeText({ tabId: id, text: '' });
+      void showCard(id, 0);
+    }
   }
 }
 

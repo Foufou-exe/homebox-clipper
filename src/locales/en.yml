@@ -520,9 +520,15 @@ entityType:
 
 badge:
   title: "Number on the icon"
-  intro: "Shows on the extension icon how many products an order page lists, before you open the extension."
-  enable: "Show the number on order pages"
-  help: "Your browser asks for the access to all supported shops at once; the extension reads their order pages only, without a click, and keeps and sends nothing. Pin the icon to the toolbar to see the number."
+  intro: "Shows on the extension icon how many products an order page lists, and says so in a card on the page, before you open the extension."
+  enable: "Show the number and the card on order pages"
+  help: "Your browser asks for the access to all supported shops at once; the extension reads their order pages only, without a click, and keeps and sends nothing. The card can be closed. Pin the icon to the toolbar to see the number."
+
+card:
+  foundOne: "1 product on this page can be added to HomeBox."
+  foundMany: "$1 products on this page can be added to HomeBox."
+  hint: "Click the HomeBox Clipper icon in the browser toolbar."
+  close: "Close"
 
 templates:
   label: "Template"

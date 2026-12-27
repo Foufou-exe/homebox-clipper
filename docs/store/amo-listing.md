@@ -62,7 +62,7 @@ FEATURES
 - Recovery after an error without creating a duplicate.
 - Product photo attached as the item's main image (can be unticked).
 - Optional link to the order page (off by default): the link to the order page is added to the item as an external link and is stored in HomeBox; it points to the merchant's website.
-- Number on the icon (optional, one switch): on the order pages of the supported shops, the icon shows how many products the order lists, without opening the extension.
+- Number on the icon (optional, one switch): on the order pages of the supported shops, the icon shows how many products the order lists and a card on the page says so, without opening the extension.
 - Manufacturer and model number read on the Amazon product page of each product (one request to the same store, without cookies, no API key or HomeBox data) and pre-filled; serial number typed by you; all editable, and a value already on the item is never replaced.
 - Location picker with search.
 - Suggested HomeBox tags (the store brand and your own local rules), editable in the summary before you confirm.
@@ -104,7 +104,7 @@ FONCTIONNALITÉS
 - Reprise après une erreur sans créer de doublon.
 - Photo du produit jointe comme image principale de l'objet (décochable).
 - Lien facultatif vers la page de commande (désactivé par défaut) : le lien vers la page de commande est ajouté à l'objet comme lien externe et est enregistré dans HomeBox ; il pointe vers le site du marchand.
-- Numéro sur l'icône (facultatif, un seul interrupteur) : sur les pages de commande des boutiques prises en charge, l'icône indique combien de produits contient la commande, sans ouvrir l'extension.
+- Numéro sur l'icône (facultatif, un seul interrupteur) : sur les pages de commande des boutiques prises en charge, l'icône indique combien de produits contient la commande et une carte dans la page le signale, sans ouvrir l'extension.
 - Fabricant et numéro de modèle lus sur la page produit Amazon de chaque produit (une requête vers la même boutique, sans cookie, sans clé API ni donnée HomeBox) et pré-remplis ; numéro de série saisi par vous ; modifiables, jamais une valeur déjà présente remplacée.
 - Choix de l'emplacement avec recherche.
 - Tags HomeBox proposés (l'enseigne de la boutique et vos propres règles locales), modifiables dans le récapitulatif avant la confirmation.
@@ -153,13 +153,13 @@ Conserve les adresses des instances HomeBox de l'utilisateur (1 à 10), chaque c
 EN:
 
 ```
-Grants temporary access to the current tab only when the user clicks the extension icon. On a supported Amazon order page, the purchase is read and the invoice downloaded from that page, and the product page of each ordered product is read on the same store (without cookies) to propose its manufacturer and model. On an https page of another site, the page is read locally to suggest the order number, the order date and the invoice links of that same site, which the user checks before anything is sent. With activeTab, nothing is read in the background or on other tabs. The only reading without a click is the optional number on the icon, on the order pages of the supported shops, once the user turned it on (host permissions of their own).
+Grants temporary access to the current tab only when the user clicks the extension icon. On a supported Amazon order page, the purchase is read and the invoice downloaded from that page, and the product page of each ordered product is read on the same store (without cookies) to propose its manufacturer and model. On an https page of another site, the page is read locally to suggest the order number, the order date and the invoice links of that same site, which the user checks before anything is sent. With activeTab, nothing is read in the background or on other tabs. The only reading without a click is for the optional number on the icon and its in-page card, on the order pages of the supported shops, once the user turned it on (host permissions of their own).
 ```
 
 FR :
 
 ```
-Donne un accès temporaire à l'onglet courant uniquement quand l'utilisateur clique sur l'icône de l'extension. Sur une page de commande Amazon prise en charge, l'achat est lu et la facture téléchargée depuis cette page, et la page produit de chaque produit commandé est lue sur la même boutique (sans cookie) pour proposer son fabricant et son modèle. Sur une page https d'un autre site, la page est lue localement pour suggérer le numéro et la date de commande et les liens de facture de ce même site, que l'utilisateur vérifie avant tout envoi. Avec activeTab, rien n'est lu en arrière-plan ni dans les autres onglets. La seule lecture sans clic est le numéro facultatif sur l'icône, sur les pages de commande des boutiques prises en charge, une fois activé par l'utilisateur (permissions d'hôte distinctes).
+Donne un accès temporaire à l'onglet courant uniquement quand l'utilisateur clique sur l'icône de l'extension. Sur une page de commande Amazon prise en charge, l'achat est lu et la facture téléchargée depuis cette page, et la page produit de chaque produit commandé est lue sur la même boutique (sans cookie) pour proposer son fabricant et son modèle. Sur une page https d'un autre site, la page est lue localement pour suggérer le numéro et la date de commande et les liens de facture de ce même site, que l'utilisateur vérifie avant tout envoi. Avec activeTab, rien n'est lu en arrière-plan ni dans les autres onglets. La seule lecture sans clic sert au numéro facultatif sur l'icône et à sa carte dans la page, sur les pages de commande des boutiques prises en charge, une fois activé par l'utilisateur (permissions d'hôte distinctes).
 ```
 
 **scripting**
@@ -167,13 +167,13 @@ Donne un accès temporaire à l'onglet courant uniquement quand l'utilisateur cl
 EN:
 
 ```
-Used with activeTab to inject the extension's own bundled detection script (scripting.executeScript with a packaged file) into the current tab at the moment the user opens the extension: an Amazon order page, or an https page of another site for the generic detection. Once the user turned on the number on the icon, it is also injected, with the host permissions of the supported shops, into their order pages when they load. No remote or dynamically built code is injected.
+Used with activeTab to inject the extension's own bundled detection script (scripting.executeScript with a packaged file) into the current tab at the moment the user opens the extension: an Amazon order page, or an https page of another site for the generic detection. Once the user turned on the number on the icon, it is also injected, with the host permissions of the supported shops, into their order pages when they load, and adds there a card with their number. No remote or dynamically built code is injected.
 ```
 
 FR :
 
 ```
-Utilisée avec activeTab pour injecter le script de détection fourni dans l'extension (scripting.executeScript avec un fichier packagé) dans l'onglet courant au moment où l'utilisateur ouvre l'extension : une page de commande Amazon, ou une page https d'un autre site pour la détection générique. Une fois le numéro sur l'icône activé, il l'est aussi, avec les permissions d'hôte des boutiques prises en charge, dans leurs pages de commande à leur chargement. Aucun code distant ni construit dynamiquement n'est injecté.
+Utilisée avec activeTab pour injecter le script de détection fourni dans l'extension (scripting.executeScript avec un fichier packagé) dans l'onglet courant au moment où l'utilisateur ouvre l'extension : une page de commande Amazon, ou une page https d'un autre site pour la détection générique. Une fois le numéro sur l'icône activé, il l'est aussi, avec les permissions d'hôte des boutiques prises en charge, dans leurs pages de commande à leur chargement, et y affiche une carte avec leur nombre. Aucun code distant ni construit dynamiquement n'est injecté.
 ```
 
 **Optional host permissions (`https://*/*` and `http://*/*`)**
@@ -191,13 +191,13 @@ photo of that shop, never at install. Refused, the import goes on without the ph
 EN:
 
 ```
-Optional host permissions are needed because the user's HomeBox instances are self-hosted at addresses unknown in advance (domain, IP or local name). Nothing is granted at install. When the user adds an instance or changes its address, the extension requests access to the exact origin of each HomeBox instance only (permissions.request, Firefox's prompt) and removes it as soon as no instance uses that origin any more. It is used solely to send the user-confirmed import (item, invoice, photo) and read the chosen instance's locations; each API key is sent only to its own instance. HTTP: local network only. Also asked on a click: i2.cdscdn.com, static.fnac-static.com (shop photos, "Allow photos") and, in one prompt when the user turns on the number on the icon, the sites of the supported shops: their order pages are then read to count the products, nothing is kept or sent, and turning it off removes these permissions. No fixed host permission.
+Optional host permissions are needed because the user's HomeBox instances are self-hosted at addresses unknown in advance (domain, IP or local name). Nothing is granted at install. When the user adds an instance or changes its address, the extension requests access to the exact origin of each HomeBox instance only (permissions.request, Firefox's prompt) and removes it as soon as no instance uses that origin any more. It is used solely to send the user-confirmed import (item, invoice, photo) and read the chosen instance's locations; each API key is sent only to its own instance. HTTP: local network only. Also asked on a click: i2.cdscdn.com, static.fnac-static.com (shop photos, "Allow photos") and, in one prompt when the user turns on the number on the icon, the sites of the supported shops: their order pages are then read to count the products (icon and in-page card), nothing is kept or sent, and turning it off removes these permissions. No fixed host permission.
 ```
 
 FR :
 
 ```
-Les permissions d'hôte optionnelles sont nécessaires car les instances HomeBox de l'utilisateur sont auto-hébergées à des adresses inconnues à l'avance (domaine, IP ou nom local). Rien n'est accordé à l'installation. À l'ajout d'une instance ou au changement d'adresse, l'extension demande l'accès à l'origine exacte de chaque instance HomeBox (permissions.request, fenêtre de Firefox) et la retire dès qu'aucune instance n'utilise plus cette origine. Elle sert uniquement à envoyer l'import confirmé (objet, facture, photo) et à lire les emplacements de l'instance choisie ; chaque clé API n'est envoyée qu'à sa propre instance. HTTP : réseau local seulement. Demandés aussi au clic : i2.cdscdn.com, static.fnac-static.com (« Autoriser les photos ») et, en une fenêtre à l'activation du numéro sur l'icône, les sites des boutiques prises en charge : leurs pages de commande sont alors lues pour compter les produits, rien n'est gardé ni envoyé, et le désactiver les retire. Aucune permission fixe.
+Les permissions d'hôte optionnelles sont nécessaires car les instances HomeBox de l'utilisateur sont auto-hébergées à des adresses inconnues à l'avance (domaine, IP ou nom local). Rien n'est accordé à l'installation. À l'ajout d'une instance ou au changement d'adresse, l'extension demande l'accès à l'origine exacte de chaque instance HomeBox (permissions.request) et la retire dès qu'aucune instance n'utilise plus cette origine. Elle sert uniquement à envoyer l'import confirmé (objet, facture, photo) et à lire les emplacements de l'instance choisie ; chaque clé API n'est envoyée qu'à sa propre instance. HTTP : réseau local seulement. Demandés aussi au clic : i2.cdscdn.com, static.fnac-static.com (« Autoriser les photos ») et, en une fenêtre à l'activation du numéro sur l'icône, les sites des boutiques prises en charge : leurs pages de commande sont lues pour compter les produits (icône, carte dans la page), rien n'est gardé ni envoyé ; le désactiver les retire. Aucune permission fixe.
 ```
 
 ## 5. Data collection
