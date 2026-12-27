@@ -11,6 +11,7 @@ import type {
   PendingImport,
 } from '@/shared/types';
 import AppHeader from '@/ui/components/AppHeader.vue';
+import Tooltip from '@/ui/components/Tooltip.vue';
 import ProjectLinks from '@/ui/components/ProjectLinks.vue';
 import ErrorBanner from '@/ui/components/ErrorBanner.vue';
 import Icon from '@/ui/components/Icon.vue';
@@ -196,37 +197,41 @@ function openOptions() {
 <template>
   <div class="popup">
     <AppHeader>
-      <button
-        v-if="view.configured"
-        ref="historyButton"
-        class="header-icon hb-icon-btn"
-        type="button"
-        :aria-label="t('history.openAria')"
-        :title="t('history.openTitle')"
-        :aria-pressed="showHistory"
-        @click="openHistory"
-      >
-        <Icon name="history" :size="20" />
-      </button>
-      <button
+      <Tooltip v-if="view.configured" :text="t('history.openTitle')">
+        <button
+          ref="historyButton"
+          class="header-icon hb-icon-btn"
+          type="button"
+          :aria-label="t('history.openAria')"
+          :aria-pressed="showHistory"
+          @click="openHistory"
+        >
+          <Icon name="history" :size="20" />
+        </button>
+      </Tooltip>
+      <Tooltip
         v-if="view.configured && !view.locked && !view.needsPassphrase"
-        class="header-icon hb-icon-btn"
-        type="button"
-        :aria-label="t('popup.lockAria')"
-        :title="t('popup.lockTitle')"
-        @click="lock"
+        :text="t('popup.lockTitle')"
       >
-        <Icon name="lock" :size="20" />
-      </button>
-      <button
-        class="header-icon hb-icon-btn"
-        type="button"
-        :aria-label="t('popup.optionsLabel')"
-        :title="t('popup.optionsLabel')"
-        @click="openOptions"
-      >
-        <Icon name="settings" :size="20" />
-      </button>
+        <button
+          class="header-icon hb-icon-btn"
+          type="button"
+          :aria-label="t('popup.lockAria')"
+          @click="lock"
+        >
+          <Icon name="lock" :size="20" />
+        </button>
+      </Tooltip>
+      <Tooltip :text="t('popup.optionsLabel')">
+        <button
+          class="header-icon hb-icon-btn"
+          type="button"
+          :aria-label="t('popup.optionsLabel')"
+          @click="openOptions"
+        >
+          <Icon name="settings" :size="20" />
+        </button>
+      </Tooltip>
     </AppHeader>
 
     <main class="content">

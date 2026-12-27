@@ -825,9 +825,10 @@ describe('interface texts: everything comes from fr.yml (FR-004)', () => {
       const wrapper = mount(PopupApp);
       await flushPromises();
       expect(wrapper.text()).toContain('Configurez votre instance HomeBox pour commencer.');
-      expect(wrapper.find('button[aria-label="Configuration"]').attributes('title')).toBe(
-        'Configuration',
-      );
+      const settings = wrapper.find('button[aria-label="Configuration"]');
+      // ADAPTED (#264): the extension's own tooltip, not the browser's `title`.
+      expect(settings.attributes('title')).toBeUndefined();
+      expect(settings.element.parentElement?.textContent).toBe('Configuration');
       expectCatalogTexts(wrapper, [DATA]);
     });
 
