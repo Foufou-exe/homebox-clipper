@@ -27,6 +27,7 @@ quantité, image et facture(s) PDF, uniquement sur la page « Détails de la com
 | Amazon États-Unis | `www.amazon.com` | US | USD | anglais | 🟡 en test |
 | Boulanger | `www.boulanger.com` | FR | EUR | français | 🟡 en test |
 | Cdiscount | `clients.cdiscount.com` | FR | EUR | français | 🟡 en test |
+| Fnac | `secure.fnac.com` | FR | EUR | français | 🟡 en test |
 
 **Boulanger** est lu sur la page qui liste vos achats (« Mes achats ») : si elle montre plusieurs commandes,
 l'extension demande laquelle importer. Elle lit le nom, le prix, la date, le numéro de commande, le total et la photo. La
@@ -42,15 +43,21 @@ le total de la commande, et vous laisse remplir « Vendeur ». La page elle-mêm
 vue) : complétez-les dans le résumé. Seules des commandes d'une unité par produit ont été vues pour l'instant :
 vérifiez la quantité et le prix si vous en avez acheté plusieurs.
 
+**Fnac** est lu sur la page de détail d'une commande (pas sur la liste de vos commandes). L'extension lit les
+noms des produits, la date, le numéro de commande, le total, la photo et la facture PDF. La page n'affiche aucun prix par
+article : saisissez chaque prix dans le résumé. Elle ne donne ni la quantité (1 est proposé) ni le vendeur, et vous laisse remplir « Vendeur ». La photo
+demande une autorisation, comme pour Cdiscount : cliquez sur **Autoriser les photos** sous celle-ci (serveur d'images
+`static.fnac-static.com`). C'est la petite image de la page de commande (150 pixels de large).
+
 **En test** signifie que la boutique a été vérifiée sur peu de pages : pour Amazon, des pages de test
-reconstituées à partir de celles d'Amazon.fr ; pour Boulanger et Cdiscount, une seule vraie page anonymisée chacun. Signalez toute
+reconstituées à partir de celles d'Amazon.fr ; pour Boulanger et Cdiscount, une seule vraie page anonymisée chacun ; pour Fnac, une seule vraie commande. Signalez toute
 détection erronée. Une page dans une autre langue (le turc sur Amazon.de, par exemple) est lue sans
 deviner : la date et le vendeur sont laissés à la saisie manuelle. Les prix en livres ou en dollars sont
 conservés tels quels, avec un avertissement avant la confirmation : HomeBox enregistre le montant sans
 conversion. Sur Amazon.com, la facture est souvent seulement un récapitulatif HTML imprimable : l'import
 continue alors sans pièce jointe.
 
-Les autres marchands (Amazon Canada, eBay, Fnac, Darty, Leroy Merlin...) sont sur la feuille de
+Les autres marchands (Amazon Canada, eBay, Darty, Leroy Merlin...) sont sur la feuille de
 route, sans date. Le statut de chacun figure dans
 [MERCHANTS.fr.md](https://github.com/Foufou-exe/homebox-clipper/blob/main/MERCHANTS.fr.md).
 

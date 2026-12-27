@@ -35,9 +35,21 @@ export const CDISCOUNT: CatalogEntry = {
   tagName: 'Cdiscount',
 };
 
+/** Shop read by a module of its own (issue #56): `./fnac/extractor.ts`. */
+export const FNAC: CatalogEntry = {
+  id: 'fnac.com',
+  displayName: 'Fnac',
+  origin: 'https://secure.fnac.com',
+  status: 'testing',
+  defaultCurrency: 'EUR',
+  country: 'FR',
+  ownSellers: ['Fnac'],
+  tagName: 'Fnac',
+};
+
 /** The Amazon stores in the order of AMAZON_STORES, then the other shops. */
 export const MERCHANT_CATALOG: readonly CatalogEntry[] = [
-  ...[...AMAZON_STORES, ...DECLARED_MERCHANTS, CDISCOUNT].map(
+  ...[...AMAZON_STORES, ...DECLARED_MERCHANTS, CDISCOUNT, FNAC].map(
     ({ id, displayName, origin, status, defaultCurrency, country, ownSellers, tagName }) => ({
       id,
       displayName,

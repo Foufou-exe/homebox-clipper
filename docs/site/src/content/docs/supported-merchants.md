@@ -27,6 +27,7 @@ image and PDF invoice(s), on the "Order Details" page only.
 | Amazon United States | `www.amazon.com` | US | USD | English | 🟡 testing |
 | Boulanger | `www.boulanger.com` | FR | EUR | French | 🟡 testing |
 | Cdiscount | `clients.cdiscount.com` | FR | EUR | French | 🟡 testing |
+| Fnac | `secure.fnac.com` | FR | EUR | French | 🟡 testing |
 
 **Boulanger** is read on the page that lists your purchases ("Mes achats"): when it shows several orders, the
 extension asks which one to import. It reads the name, price, date, order number, total and photo. The page gives no
@@ -40,14 +41,19 @@ otherwise). Do it before editing the summary: the browser may close the window, 
 cuts long product names (at 50 characters on the page seen): complete them in the summary. Only orders of one unit
 per product have been seen so far: check the quantity and the price when you bought several.
 
+**Fnac** is read on the details page of one order (not on the list of your orders). It reads the product names,
+date, order number, order total, photo and PDF invoice. The page shows no price per product: type each price in the
+summary. It gives no quantity (1 is proposed) and no seller, and leaves "Seller" for you to fill in. The photo needs one permission, as for Cdiscount: click **Allow photos**
+under it (image server `static.fnac-static.com`). It is the small picture of the order page (150 pixels wide).
+
 **Testing** means the store has been checked on few pages: for Amazon, test pages reconstructed from the
-Amazon.fr pages; for Boulanger and Cdiscount, a single real anonymized page each. Please report any wrong detection. A page in
+Amazon.fr pages; for Boulanger and Cdiscount, a single real anonymized page each; for Fnac, one real order. Please report any wrong detection. A page in
 another language (Turkish on Amazon.de, for example) is read without guessing: the date and the seller are
 left for manual entry. Prices in pounds or dollars are kept as is, with a warning before confirmation:
 HomeBox stores the amount without conversion. On Amazon.com the invoice is often a printable HTML summary
 only: the import then goes on without an attachment.
 
-Other merchants (Amazon Canada, eBay, Fnac, Darty, Leroy Merlin...) are on the roadmap, with
+Other merchants (Amazon Canada, eBay, Darty, Leroy Merlin...) are on the roadmap, with
 no date. The status of each is in
 [MERCHANTS.md](https://github.com/Foufou-exe/homebox-clipper/blob/main/MERCHANTS.md).
 

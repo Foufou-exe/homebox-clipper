@@ -3,6 +3,7 @@ import { AMAZON_STORES } from './amazon/stores';
 import { createCdiscountExtractor } from './cdiscount/extractor';
 import { createDeclaredExtractor } from './declarative';
 import { DECLARED_MERCHANTS } from './declared';
+import { createFnacExtractor } from './fnac/extractor';
 import { GENERIC_EXTRACTOR } from './generic';
 import type { MerchantExtractor } from './types';
 
@@ -11,6 +12,7 @@ export const MERCHANTS: readonly MerchantExtractor[] = [
   ...AMAZON_STORES.map(createAmazonExtractor),
   ...DECLARED_MERCHANTS.map(createDeclaredExtractor),
   createCdiscountExtractor(),
+  createFnacExtractor(),
 ];
 
 /** Module of the URL; without one, the generic extractor on an https page (issue #184); otherwise none. */

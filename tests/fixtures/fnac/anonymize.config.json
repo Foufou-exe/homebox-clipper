@@ -1,0 +1,35 @@
+{
+  "merchant": "fnac",
+  "lang": "fr",
+  "root": "#root",
+  "removeSelectors": [
+    "[data-cs-mask]",
+    "[class*=\"deliveryAdress_\"]",
+    "[class*=\"method-wrapper_\"]",
+    "[class*=\"containerShipped_\"]",
+    "[class*=\"summary-component_\"]",
+    "[class*=\"isOrder-wrapper_\"]",
+    "[class*=\"statusGauge_\"]",
+    "[data-testid=\"statusgauge-title\"]",
+    "[data-testid=\"statusgauge-container\"]",
+    "[data-testid=\"carrier-invoice-id\"]",
+    "[class*=\"actions_\"]",
+    "[class*=\"action-buttons_\"]"
+  ],
+  "keepLabels": ["N°", "Numéro de commande", "Date de commande", "Télécharger la facture"],
+  "orderNumber": {
+    "pattern": "(?<=N°\\s?)[A-Z0-9]{13}",
+    "fictional": "999-0000000-{n:7}"
+  },
+  "kinds": [
+    { "selector": "[data-testid=\"article-href\"] p", "kind": "product" },
+    { "selector": "[class*=\"total-price_\"]", "kind": "price" },
+    { "selector": ".icon-i_299_calendar_dark + div", "kind": "date", "sample": "15/09/2024" }
+  ],
+  "links": [
+    { "pattern": "^/customercareapi/.*", "fictional": "/customercareapi/0/accounts/0/orders/0/invoices/{n:3}" }
+  ],
+  "imageHosts": [],
+  "dataAttributes": ["data-testid"],
+  "expectLabels": ["Télécharger la facture"]
+}

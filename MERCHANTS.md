@@ -3,9 +3,9 @@
 # Merchants roadmap
 
 homebox-clipper imports an online purchase from a merchant's "Your orders" page into your
-self-hosted [HomeBox](https://github.com/sysadminsmedia/homebox). Three merchants are read
+self-hosted [HomeBox](https://github.com/sysadminsmedia/homebox). Four merchants are read
 today: Amazon, on eight stores, Amazon.fr (supported) and Amazon.de, .es, .it, .com.be, .nl, .co.uk
-and .com (testing), Boulanger (testing) and Cdiscount (testing). This page is the roadmap: the best-known order sites, France first, then
+and .com (testing), Boulanger (testing), Cdiscount (testing) and Fnac (testing). This page is the roadmap: the best-known order sites, France first, then
 country by country and region by region, ranked by priority.
 
 Your store is not listed? [Request it](https://github.com/Foufou-exe/homebox-clipper/issues/new?template=merchant-request.yml).
@@ -43,6 +43,7 @@ on real pages, not promises. See [Sources](#sources).
 | Amazon United States | `www.amazon.com` | 🟡 testing | P1 | Same fields as Amazon.fr; reconstructed test pages only; page languages: English; price in USD, no conversion; invoice often HTML only |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Order list page ("Mes achats"), one order chosen at a time; name, price, date, order number, total, photo; no invoice, seller or quantity |
 | Cdiscount | `clients.cdiscount.com` | 🟡 testing | P1 | Order detail page; name, price, date, order number, quantity, photo (with a permission), invoice; no seller or total |
+| Fnac | `secure.fnac.com` | 🟡 testing | P1 | Order detail page; name, date, order number, total, photo (with a permission), invoice; no price per product, seller or quantity |
 
 **Partial support:** _None yet._
 
@@ -57,7 +58,7 @@ a sourced line (official text read) before any default duration is proposed.
 |------|--------|--------|----------|-------|
 | Amazon.fr | `www.amazon.fr` | ✅ supported | P1 | Marketplace and own sales |
 | Cdiscount | `www.cdiscount.com` | 🟡 testing | P1 | Marketplace; order detail page on `clients.cdiscount.com` |
-| Fnac | `www.fnac.com` | 📋 backlog | P1 | Own sales plus marketplace; PDF invoice to check |
+| Fnac | `www.fnac.com` | 🟡 testing | P1 | Own sales plus marketplace; order detail page on `secure.fnac.com` |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Home appliances and electronics, strong warranty use case |
 | Darty | `www.darty.com` | 📋 backlog | P2 | Same group as Fnac; appliances and electronics |
 | Leroy Merlin | `www.leroymerlin.fr` | 📋 backlog | P2 | DIY and home; online and in-store orders |
@@ -316,7 +317,7 @@ a sourced line (official text read) before any default duration is proposed.
    attach raw pages or personal data to an issue.
 3. **Host permission on demand.** The extension declares no static host permission. It reads the
    merchant tab through `activeTab` when you open the popup. At runtime it asks, case by case, for the
-   origin of your HomeBox instance, for the Cdiscount image server (photos) and, only if you turn on
+   origin of your HomeBox instance, for the Cdiscount and Fnac image servers (photos) and, only if you turn on
    the number on the icon, for the sites of the supported shops, all at once.
 4. **Registry and this page.** A merchant is registered in
    `src/content/merchants/registry.ts`, then moved to "Supported" here (a unit test checks the

@@ -5,9 +5,13 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 /** Image server of Cdiscount: it holds every photo in large sizes and sends no CORS header. */
 export const CDISCOUNT_IMAGE_HOST = 'i2.cdscdn.com';
 
+/** Image server of Fnac: it sends no CORS header either. */
+export const FNAC_IMAGE_HOST = 'static.fnac-static.com';
+
 /** Shops whose photos can only be downloaded once an optional host permission is given. */
 export const PHOTO_PERMISSION_HOSTS: Readonly<Partial<Record<MerchantId, string>>> = {
   'cdiscount.com': CDISCOUNT_IMAGE_HOST,
+  'fnac.com': FNAC_IMAGE_HOST,
 };
 
 export interface ImageKind {

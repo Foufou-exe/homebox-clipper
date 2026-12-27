@@ -82,7 +82,7 @@ export function warrantyTexts(): WarrantyTexts {
 
 /** Marketplaces whose order page showed no seller. */
 // shortcut: listed by id; a catalogue field when the list grows.
-const SELLER_UNNAMED: ReadonlySet<string> = new Set(['boulanger.com', 'cdiscount.com']);
+const SELLER_UNNAMED: ReadonlySet<string> = new Set(['boulanger.com', 'cdiscount.com', 'fnac.com']);
 
 /** Store of a detected purchase: `source` is always set by its extractor. */
 function storeOf(purchase: DetectedPurchase) {

@@ -125,7 +125,7 @@ anonyme depuis le service worker, sans permission supplémentaire ; le CDN du ma
 en-tête `Access-Control-Allow-Origin` adapté. Sinon la photo échoue proprement (`PHOTO_UNAVAILABLE`) et
 une décision propre à ce marchand est nécessaire avant d'ajouter un quelconque accès. Quand le mainteneur en
 accepte un, inscrivez l'hôte d'images dans `PHOTO_PERMISSION_HOSTS` (`src/shared/image.ts`) : le résumé affiche
-alors un bouton **Autoriser les photos** qui demande cette permission facultative (Cdiscount).
+alors un bouton **Autoriser les photos** qui demande cette permission facultative (Cdiscount, Fnac).
 
 ### Une page qui affiche plusieurs commandes
 

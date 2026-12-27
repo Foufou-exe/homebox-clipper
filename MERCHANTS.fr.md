@@ -3,9 +3,9 @@
 # Feuille de route des marchands
 
 homebox-clipper importe un achat en ligne depuis la page « Vos commandes » d'un marchand vers votre
-instance [HomeBox](https://github.com/sysadminsmedia/homebox) auto-hébergée. Trois marchands
+instance [HomeBox](https://github.com/sysadminsmedia/homebox) auto-hébergée. Quatre marchands
 sont lus aujourd'hui : Amazon, sur huit boutiques, Amazon.fr (supported, prise en charge) et Amazon.de,
-.es, .it, .com.be, .nl, .co.uk et .com (testing, en test), Boulanger (testing, en test) et Cdiscount (testing, en test). Cette page est la feuille de route : les sites de commande les
+.es, .it, .com.be, .nl, .co.uk et .com (testing, en test), Boulanger (testing, en test), Cdiscount (testing, en test) et Fnac (testing, en test). Cette page est la feuille de route : les sites de commande les
 plus connus, la France d'abord, puis pays par pays et région par région, classés par priorité.
 
 Votre boutique n'y figure pas ? [Demandez-la](https://github.com/Foufou-exe/homebox-clipper/issues/new?template=merchant-request.yml).
@@ -49,6 +49,7 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
 | Amazon États-Unis | `www.amazon.com` | 🟡 testing | P1 | Mêmes champs qu'Amazon.fr ; pages de test reconstituées seulement ; langues de page : anglais ; prix en USD, sans conversion ; facture souvent HTML seulement |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Page de la liste des commandes (« Mes achats »), une commande choisie à la fois ; nom, prix, date, numéro de commande, total, photo ; ni facture, ni vendeur, ni quantité |
 | Cdiscount | `clients.cdiscount.com` | 🟡 testing | P1 | Page de détail d'une commande ; nom, prix, date, numéro de commande, quantité, photo (avec une autorisation), facture ; ni vendeur, ni total |
+| Fnac | `secure.fnac.com` | 🟡 testing | P1 | Page de détail d'une commande ; nom, date, numéro de commande, total, photo (avec une autorisation), facture ; ni prix par article, ni vendeur, ni quantité |
 
 **Support partiel :** _None yet._ (aucun pour l'instant)
 
@@ -58,7 +59,7 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
 |------|---------|--------|----------|-------|
 | Amazon.fr | `www.amazon.fr` | ✅ supported | P1 | Marketplace et ventes en propre |
 | Cdiscount | `www.cdiscount.com` | 🟡 testing | P1 | Marketplace ; page de détail d'une commande sur `clients.cdiscount.com` |
-| Fnac | `www.fnac.com` | 📋 backlog | P1 | Ventes en propre et marketplace ; facture PDF à vérifier |
+| Fnac | `www.fnac.com` | 🟡 testing | P1 | Ventes en propre et marketplace ; page de détail d'une commande sur `secure.fnac.com` |
 | Boulanger | `www.boulanger.com` | 🟡 testing | P1 | Électroménager et électronique, usage garantie fort |
 | Darty | `www.darty.com` | 📋 backlog | P2 | Même groupe que Fnac ; électroménager et électronique |
 | Leroy Merlin | `www.leroymerlin.fr` | 📋 backlog | P2 | Bricolage et maison ; commandes en ligne et en magasin |
@@ -318,7 +319,7 @@ sont des hypothèses à confirmer sur de vraies pages, pas des promesses. Voir [
    Ne joignez jamais de page brute ni de donnée personnelle à un ticket.
 3. **Permission d'hôte au cas par cas.** L'extension ne déclare aucune permission d'hôte statique.
    Elle lit l'onglet du marchand via `activeTab` à l'ouverture de la popup. À l'exécution, elle demande, au
-   cas par cas, l'origine de votre instance HomeBox, le serveur d'images de Cdiscount (photos) et, seulement
+   cas par cas, l'origine de votre instance HomeBox, les serveurs d'images de Cdiscount et de Fnac (photos) et, seulement
    si vous activez le numéro sur l'icône, les sites des boutiques prises en charge, en une fois.
 4. **Registre et cette page.** Un marchand est enregistré dans
    `src/content/merchants/registry.ts`, puis passe dans « Supported » ici (un test unitaire vérifie
