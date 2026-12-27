@@ -73,9 +73,12 @@ describe('the card', () => {
     const card = createOrderCard(async () => false);
     card.show(2);
     expect(text()).not.toContain('Cliquez sur l’icône');
+    addButton()?.focus();
     addButton()?.click();
     await vi.waitFor(() => expect(text()).toContain('Cliquez sur l’icône HomeBox Clipper'));
     expect(addButton()).toBeNull();
+    // The button that held the keyboard is gone: its place goes to the sentence, read aloud.
+    expect(onScreen()?.activeElement?.textContent).toContain('Cliquez sur l’icône');
   });
 
   it('sits outside the body, closed to the page, with nothing naming the extension', () => {

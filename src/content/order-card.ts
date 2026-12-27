@@ -75,8 +75,12 @@ function addButton(open: () => Promise<boolean>, done: () => void): HTMLElement 
     void open()
       .catch(() => false)
       .then((opened) => {
-        if (opened) done();
-        else add.replaceWith(element('p', { margin: '8px 0 0' }, hint));
+        if (opened) return done();
+        const note = element('p', { margin: '8px 0 0', outlineOffset: '4px' }, hint);
+        note.tabIndex = -1;
+        add.replaceWith(note);
+        // The focused button is gone: the sentence takes its place, so it is read aloud.
+        note.focus();
       });
   });
   return add;
