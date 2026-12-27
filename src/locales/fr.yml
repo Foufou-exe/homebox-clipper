@@ -520,9 +520,16 @@ entityType:
 
 badge:
   title: "Numéro sur l’icône"
-  intro: "Affiche sur l’icône de l’extension le nombre de produits d’une page de commande, avant même d’ouvrir l’extension."
-  enable: "Afficher le numéro sur les pages de commande"
-  help: "Votre navigateur demande en une fois l’accès à toutes les boutiques prises en charge ; l’extension n’en lit que les pages de commande, sans clic, et ne conserve ni n’envoie rien. Épinglez l’icône à la barre d’outils pour voir le numéro."
+  intro: "Affiche sur l’icône de l’extension le nombre de produits d’une page de commande, et propose par une carte dans la page de les ajouter, avant même d’ouvrir l’extension."
+  enable: "Afficher le numéro et la carte sur les pages de commande"
+  help: "Votre navigateur demande en une fois l’accès à toutes les boutiques prises en charge ; l’extension n’en lit que les pages de commande, sans clic, et ne conserve ni n’envoie rien. La carte se ferme d’un clic. Épinglez l’icône à la barre d’outils pour voir le numéro."
+
+card:
+  foundOne: "1 produit sur cette page. L’ajouter à HomeBox ?"
+  foundMany: "$1 produits sur cette page. Les ajouter à HomeBox ?"
+  add: "Ajouter"
+  hint: "Cliquez sur l’icône HomeBox Clipper dans la barre du navigateur."
+  close: "Fermer"
 
 templates:
   label: "Modèle"
