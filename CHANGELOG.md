@@ -7,6 +7,19 @@ from the Conventional Commits merged into `main` (see CONTRIBUTING.md). Earlier 
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The project adheres to
 [SemVer](https://semver.org).
 
+## [0.21.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.20.0...v0.21.0) (2026-12-27)
+
+
+### Features
+
+* show the number of products of an order on the extension icon ([#256](https://github.com/Foufou-exe/homebox-clipper/issues/256)) ([92a4430](https://github.com/Foufou-exe/homebox-clipper/commit/92a4430f55c23fada6db618f2cc725e34cffdf82))
+* support the order pages of Fnac ([#258](https://github.com/Foufou-exe/homebox-clipper/issues/258)) ([6597000](https://github.com/Foufou-exe/homebox-clipper/commit/65970009ffdec357d8113c411f80bca14f705653))
+
+
+### Bug Fixes
+
+* read the Cdiscount « Mes commandes » page ([#259](https://github.com/Foufou-exe/homebox-clipper/issues/259)) ([1899244](https://github.com/Foufou-exe/homebox-clipper/commit/1899244b5159f01084737742bcf83f45bf91abbb))
+
 ## [0.20.0](https://github.com/Foufou-exe/homebox-clipper/compare/v0.19.0...v0.20.0) (2026-12-26)
 
 
