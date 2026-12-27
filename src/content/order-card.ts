@@ -1,4 +1,4 @@
-import { getMessage } from '@/platform/i18n';
+import { getMessage, getUILanguage } from '@/platform/i18n';
 
 /**
  * Card of an order page that says its products can be added (issue #260, step 1). It holds their number and nothing
@@ -43,6 +43,8 @@ export function createOrderCard() {
       bottom: '16px',
       zIndex: '2147483647',
     });
+    // Read aloud in the language of its words, not in that of the shop.
+    host.lang = getUILanguage().toLowerCase().startsWith('fr') ? 'fr' : 'en';
     const box = element('div', {
       colorScheme: 'light dark',
       background: 'Canvas',

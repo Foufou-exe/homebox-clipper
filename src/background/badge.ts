@@ -15,8 +15,8 @@ const WAITS_MS = [0, 1000, 3000];
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The card in the page follows the icon (issue #260). A tab without the script has no card either. */
-const showCard = (tabId: number, count: number) =>
-  sendToTab(tabId, { type: 'amazon/card', count }).catch(() => undefined);
+const showCard = (tabId: number, count: number, url?: string) =>
+  sendToTab(tabId, { type: 'amazon/card', count, ...(url && { url }) }).catch(() => undefined);
 
 /** The shops alone: the generic detection of other sites never reads without a click. */
 const isShopOrder = (url: URL) =>
@@ -31,7 +31,7 @@ export async function updateBadge(tabId: number, href: string): Promise<void> {
     // Asked again at each write: the access may have been taken back meanwhile.
     const shown = count && (await hasOrigin(url.origin)) ? count : 0;
     await browser.action.setBadgeText({ tabId, text: shown ? String(shown) : '' });
-    await showCard(tabId, shown);
+    await showCard(tabId, shown, href);
   }
   // The address of a tab can be readable without the permission (a click on the icon): it is asked for explicitly.
   if (!isShopOrder(url) || !(await hasOrigin(url.origin)) || !(await injectExtractor(tabId)))

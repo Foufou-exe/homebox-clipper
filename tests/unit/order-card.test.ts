@@ -85,6 +85,11 @@ describe('the card', () => {
     expect(onScreen()).toBeUndefined();
   });
 
+  it('speaks the language of its own words, not that of the shop', () => {
+    createOrderCard().show(2);
+    expect((onScreen()!.host as HTMLElement).lang).toBe('fr');
+  });
+
   it('is left off the printed page', () => {
     createOrderCard().show(2);
     const host = onScreen()!.host as HTMLElement;
@@ -119,11 +124,12 @@ describe('the injected script shows it', () => {
     document.body.innerHTML = doc.body.innerHTML;
     script.main(undefined as never);
     const listener = add.mock.calls[0]?.[0] as unknown as Listener;
-    return (message: object) => {
+    const ask = (message: object) => {
       const respond = vi.fn();
       listener(message, { id: fakeBrowser.runtime.id }, respond);
       return respond;
     };
+    return Object.assign(ask, { card: { type: 'amazon/card', count: 2, url: String(url) } });
   }
 
   afterEach(() => {
@@ -132,16 +138,22 @@ describe('the injected script shows it', () => {
 
   it('shows the card on request', () => {
     const ask = inject();
-    expect(ask({ type: 'amazon/card', count: 2 })).toHaveBeenCalledWith(ok(undefined));
+    expect(ask(ask.card)).toHaveBeenCalledWith(ok(undefined));
     expect(text()).toContain('2 produits de cette page');
   });
 
   it('closes it for good once the popup reads the page', () => {
     const ask = inject();
-    ask({ type: 'amazon/card', count: 2 });
+    ask(ask.card);
     ask({ type: 'amazon/extract' });
     expect(onScreen()).toBeUndefined();
-    ask({ type: 'amazon/card', count: 2 });
+    ask(ask.card);
+    expect(onScreen()).toBeUndefined();
+  });
+
+  it('ignores a number read at another address', () => {
+    const ask = inject();
+    ask({ ...ask.card, url: 'https://www.amazon.fr/another-order' });
     expect(onScreen()).toBeUndefined();
   });
 
@@ -155,8 +167,8 @@ describe('the injected script shows it', () => {
 describe('the background asks for it', () => {
   let contains: ReturnType<typeof vi.spyOn>;
   let send: ReturnType<typeof vi.spyOn>;
-  const card = (tabId: number, count: number) =>
-    expect(send).toHaveBeenCalledWith(tabId, { type: 'amazon/card', count });
+  const card = (tabId: number, count: number, url?: string) =>
+    expect(send).toHaveBeenCalledWith(tabId, { type: 'amazon/card', count, ...(url && { url }) });
 
   beforeEach(() => {
     contains = vi.spyOn(fakeBrowser.permissions, 'contains').mockResolvedValue(true as never);
@@ -173,7 +185,7 @@ describe('the background asks for it', () => {
     const done = updateBadge(7, ORDER_URL);
     await vi.advanceTimersByTimeAsync(5000);
     await done;
-    card(7, 3);
+    card(7, 3, ORDER_URL);
   });
 
   it('takes it away once the access is gone, even where the address is now hidden', async () => {

@@ -48,7 +48,8 @@ export default defineContentScript({
       }
 
       if (raw.type === 'amazon/card') {
-        card.show(raw.count);
+        // The tab may have moved on while the number was on its way: only the address it was read at gets it.
+        if (!raw.count || raw.url === location.href) card.show(raw.count);
         sendResponse(ok(undefined));
         return false;
       }

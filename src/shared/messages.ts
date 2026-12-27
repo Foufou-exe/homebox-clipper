@@ -131,7 +131,7 @@ export type Message =
   // service worker → injected script
   | { type: 'amazon/extract' }
   | { type: 'amazon/count' }
-  | { type: 'amazon/card'; count: number }
+  | { type: 'amazon/card'; count: number; url?: string }
   | { type: 'amazon/download'; url: string }
   // service worker → UI
   | { type: 'import/progress'; pending: PendingImport };
@@ -553,7 +553,7 @@ const validators: { [K in MessageType]: (m: Record<string, unknown>) => boolean 
   'history/set-enabled': (m) => typeof m.enabled === 'boolean',
   'amazon/extract': () => true,
   'amazon/count': () => true,
-  'amazon/card': (m) => isInt(m.count),
+  'amazon/card': (m) => isInt(m.count) && (m.url === undefined || isStr(m.url)),
   'amazon/download': (m) => isStr(m.url),
   'import/progress': (m) => isObj(m.pending),
 };
