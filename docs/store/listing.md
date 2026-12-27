@@ -204,8 +204,9 @@ servers of Cdiscount and Fnac, which send no CORS header): asked by the **Allow 
 photo of that shop, never at install. Refused, the import goes on without the photo.
 
 They also cover the sites of the supported shops: asked in one prompt when the user turns on the number on
-the icon, never at install, and removed when the user turns it off. Their order pages are then read to count
-the products (icon and in-page card); nothing is kept or sent.
+the icon, never at install. Their order pages are then read to count the products (icon and in-page card);
+nothing is kept or sent. The access asked by this switch is removed when the user turns it off. Access to all
+sites, if the user granted it in the browser's settings, is taken back there.
 
 EN:
 
