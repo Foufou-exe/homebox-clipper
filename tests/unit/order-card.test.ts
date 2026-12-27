@@ -81,6 +81,20 @@ describe('the card', () => {
     expect(onScreen()?.activeElement?.textContent).toContain('Cliquez sur l’icône');
   });
 
+  it('leaves the keyboard where the user took it while the browser was answering', async () => {
+    let answer: (opened: boolean) => void = () => undefined;
+    const card = createOrderCard(() => new Promise((resolve) => (answer = resolve)));
+    card.show(2);
+    const field = document.body.appendChild(document.createElement('input'));
+    addButton()?.focus();
+    addButton()?.click();
+    field.focus();
+    answer(false);
+    await vi.waitFor(() => expect(text()).toContain('Cliquez sur l’icône'));
+    expect(document.activeElement).toBe(field);
+    field.remove();
+  });
+
   it('sits outside the body, closed to the page, with nothing naming the extension', () => {
     createOrderCard().show(2);
     const { host, mode } = onScreen()!;

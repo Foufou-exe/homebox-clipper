@@ -78,9 +78,11 @@ function addButton(open: () => Promise<boolean>, done: () => void): HTMLElement 
         if (opened) return done();
         const note = element('p', { margin: '8px 0 0', outlineOffset: '4px' }, hint);
         note.tabIndex = -1;
+        // The user may have moved on while the browser answered: their place is not taken back.
+        const held = (add.getRootNode() as ShadowRoot).activeElement === add;
         add.replaceWith(note);
         // The focused button is gone: the sentence takes its place, so it is read aloud.
-        note.focus();
+        if (held) note.focus();
       });
   });
   return add;
