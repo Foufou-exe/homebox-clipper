@@ -1,5 +1,6 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { registerBadge, updateBadge } from '@/background/badge';
+import { dispatch } from '@/background/router';
 import { createOrderCard } from '@/content/order-card';
 import script from '@/entrypoints/amazon.content';
 import { ok } from '@/shared/errors';
@@ -33,7 +34,9 @@ afterEach(() => {
 /** The card on screen, if any: its host is the only element added to the page. */
 const onScreen = () => roots.findLast((root) => root.host.isConnected);
 const text = () => onScreen()?.textContent ?? '';
-const close = () => onScreen()?.querySelector('button')?.click();
+const close = () => onScreen()?.querySelector<HTMLButtonElement>('button[aria-label]')?.click();
+const addButton = () =>
+  onScreen()?.querySelector<HTMLButtonElement>('button:not([aria-label])') ?? null;
 
 describe('the card', () => {
   beforeEach(() => vi.stubGlobal('location', new URL(HREF)));
@@ -41,11 +44,38 @@ describe('the card', () => {
   it('proposes the products, in the singular or the plural', () => {
     const card = createOrderCard();
     card.show(1);
-    expect(text()).toContain('1 produit de cette page peut être ajouté à HomeBox.');
+    expect(text()).toContain('1 produit sur cette page. L’ajouter à HomeBox ?');
     card.show(3);
-    expect(text()).toContain('3 produits de cette page peuvent être ajoutés à HomeBox.');
-    expect(text()).toContain('Cliquez sur l’icône HomeBox Clipper');
+    expect(text()).toContain('3 produits sur cette page. Les ajouter à HomeBox ?');
+    expect(addButton()?.textContent).toBe('Ajouter');
     expect(roots.filter((r) => r.host.isConnected)).toHaveLength(1);
+  });
+
+  it('shows the logo, drawn in place: the page serves no file of the extension', () => {
+    createOrderCard().show(2);
+    expect(onScreen()?.querySelector('svg')).not.toBeNull();
+    expect(onScreen()?.querySelector('img')).toBeNull();
+    expect(text()).toContain('HomeBox Clipper');
+  });
+
+  it('closes once the extension has opened on its button', async () => {
+    const open = vi.fn(async () => true);
+    const card = createOrderCard(open);
+    card.show(2);
+    addButton()?.click();
+    await vi.waitFor(() => expect(onScreen()).toBeUndefined());
+    expect(open).toHaveBeenCalledOnce();
+    card.show(2);
+    expect(onScreen()).toBeUndefined();
+  });
+
+  it('says to click the icon when the browser does not open the extension', async () => {
+    const card = createOrderCard(async () => false);
+    card.show(2);
+    expect(text()).not.toContain('Cliquez sur l’icône');
+    addButton()?.click();
+    await vi.waitFor(() => expect(text()).toContain('Cliquez sur l’icône HomeBox Clipper'));
+    expect(addButton()).toBeNull();
   });
 
   it('sits outside the body, closed to the page, with nothing naming the extension', () => {
@@ -55,7 +85,9 @@ describe('the card', () => {
     expect(host.parentElement).toBe(document.documentElement);
     expect(host.id).toBe('');
     expect(host.className).toBe('');
-    expect(onScreen()?.querySelector('button')?.getAttribute('aria-label')).toBe('Fermer');
+    expect(onScreen()?.querySelector('button[aria-label]')?.getAttribute('aria-label')).toBe(
+      'Fermer',
+    );
   });
 
   it('goes away when there is nothing left to count', () => {
@@ -139,7 +171,7 @@ describe('the injected script shows it', () => {
   it('shows the card on request', () => {
     const ask = inject();
     expect(ask(ask.card)).toHaveBeenCalledWith(ok(undefined));
-    expect(text()).toContain('2 produits de cette page');
+    expect(text()).toContain('2 produits sur cette page');
   });
 
   it('closes it for good once the popup reads the page', () => {
@@ -196,5 +228,25 @@ describe('the background asks for it', () => {
     registerBadge();
     (removed.mock.calls[0]?.[0] as unknown as () => void)();
     await vi.waitFor(() => card(7, 0));
+  });
+});
+
+describe('the button of the card', () => {
+  const click = () => dispatch({ type: 'card/open' }, { id: fakeBrowser.runtime.id, tab: {} });
+
+  beforeEach(() => {
+    vi.spyOn(fakeBrowser.tabs.onUpdated, 'addListener').mockImplementation(() => undefined);
+    registerBadge();
+  });
+
+  it('opens the extension', async () => {
+    const openPopup = vi.spyOn(fakeBrowser.action, 'openPopup').mockResolvedValue(undefined);
+    expect(await click()).toEqual(ok(true));
+    expect(openPopup).toHaveBeenCalledOnce();
+  });
+
+  it('answers that it could not, where the browser refuses', async () => {
+    vi.spyOn(fakeBrowser.action, 'openPopup').mockRejectedValue(new Error('no user gesture'));
+    expect(await click()).toEqual(ok(false));
   });
 });

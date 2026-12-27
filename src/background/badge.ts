@@ -1,7 +1,9 @@
 import { MERCHANTS } from '@/content/merchants/registry';
 import { browser, hasOrigin } from '@/platform';
+import { ok } from '@/shared/errors';
 import { sendToTab } from '@/shared/messages';
 import { injectExtractor } from './detect';
+import { register } from './router';
 
 /**
  * Number of products of an order page on the icon, without a click. Only for a shop whose site the user allowed in the
@@ -62,6 +64,15 @@ async function updateAllBadges(): Promise<void> {
 }
 
 export function registerBadge(): void {
+  // The button of the card. Where the browser does not open the popup, the card says where to click.
+  register('card/open', async () => {
+    try {
+      await browser.action.openPopup();
+      return ok(true);
+    } catch {
+      return ok(false);
+    }
+  });
   browser.tabs.onUpdated.addListener((tabId, change, tab) => {
     // The address is only given for the sites the extension has access to.
     const loaded = change.status === 'complete' || (change.url && tab.status === 'complete');

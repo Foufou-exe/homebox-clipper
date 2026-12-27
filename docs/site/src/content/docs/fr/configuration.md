@@ -151,7 +151,7 @@ configurée ou verrouillée, et est conservé quand vous supprimez la configurat
 La carte **Numéro sur l'icône** a un seul interrupteur, désactivé au départ. Activez-le et acceptez l'accès demandé
 par le navigateur, une fois pour toutes les boutiques prises en charge : sur leurs pages de commande, l'icône de
 l'extension affiche alors combien de produits contient la commande, avant tout clic, et une carte en bas de la page
-le signale. Sur une page qui liste plusieurs
+propose de les ajouter. Sur une page qui liste plusieurs
 commandes (Boulanger), c'est le total de leurs produits. Plusieurs unités d'un même produit comptent pour un, comme
 dans le récapitulatif.
 
@@ -160,7 +160,8 @@ et ne garde ni n'envoie rien. Désactivez l'interrupteur pour retirer l'accès :
 retire pas. Une boutique ajoutée par une version suivante est comptée après avoir désactivé puis réactivé
 l'interrupteur. Épinglez l'icône à la barre d'outils pour voir le numéro.
 
-La carte se ferme avec sa croix, jusqu'au prochain chargement de la page. Elle s'affiche aussi sur une commande déjà
+Le bouton **Ajouter** de la carte ouvre l'extension ; si le navigateur ne le permet pas, la carte demande de cliquer
+sur l'icône. La carte se ferme avec sa croix, jusqu'au prochain chargement de la page. Elle s'affiche aussi sur une commande déjà
 importée, et n'a pas d'interrupteur à elle : le numéro et la carte vont ensemble.
 
 ## Modèle d'objet par défaut

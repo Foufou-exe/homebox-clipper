@@ -150,7 +150,7 @@ configured or locked, and is kept when you delete the settings. A change applies
 
 The card **Number on the icon** has one switch, off at first. Turn it on and allow the access your browser asks for,
 once for all the supported shops: on their order pages, the extension icon then shows how many products the order
-lists, before you click it, and a card at the bottom of the page says so. On a page that lists several orders
+lists, before you click it, and a card at the bottom of the page proposes to add them. On a page that lists several orders
 (Boulanger), it is the total of their products.
 Several units of the same product count as one, as in the summary.
 
@@ -159,7 +159,8 @@ only, and keeps and sends nothing. Turn the switch off to remove the access: **D
 A shop added by a later version is counted once you turn the switch off and on again. Pin the icon to the toolbar
 to see the number.
 
-The card closes with its ×, until the page is loaded again. It also shows on an order you have already imported,
+The card's **Add** button opens the extension; where the browser does not allow it, the card asks you to click the
+icon instead. The card closes with its ×, until the page is loaded again. It also shows on an order you have already imported,
 and has no switch of its own: the number and the card go together.
 
 ## Default item template

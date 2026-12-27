@@ -62,7 +62,7 @@ FEATURES
 - Recovery after an error without creating a duplicate.
 - Product photo attached as the item's main image (can be unticked).
 - Optional link to the order page (off by default): the link to the order page is added to the item as an external link and is stored in HomeBox; it points to the merchant's website.
-- Number on the icon (optional, one switch): on the order pages of the supported shops, the icon shows how many products the order lists and a card on the page says so, without opening the extension.
+- Number on the icon (optional, one switch): on the order pages of the supported shops, the icon shows how many products the order lists and a card on the page proposes to add them, without opening the extension.
 - Manufacturer and model number read on the Amazon product page of each product (one request to the same store, without cookies, no API key or HomeBox data) and pre-filled; serial number typed by you; all editable, and a value already on the item is never replaced.
 - Location picker with search.
 - Suggested HomeBox tags (the store brand and your own local rules), editable in the summary before you confirm.
@@ -104,7 +104,7 @@ FONCTIONNALITÉS
 - Reprise après une erreur sans créer de doublon.
 - Photo du produit jointe comme image principale de l'objet (décochable).
 - Lien facultatif vers la page de commande (désactivé par défaut) : le lien vers la page de commande est ajouté à l'objet comme lien externe et est enregistré dans HomeBox ; il pointe vers le site du marchand.
-- Numéro sur l'icône (facultatif, un seul interrupteur) : sur les pages de commande des boutiques prises en charge, l'icône indique combien de produits contient la commande et une carte dans la page le signale, sans ouvrir l'extension.
+- Numéro sur l'icône (facultatif, un seul interrupteur) : sur les pages de commande des boutiques prises en charge, l'icône indique combien de produits contient la commande et une carte dans la page propose de les ajouter, sans ouvrir l'extension.
 - Fabricant et numéro de modèle lus sur la page produit Amazon de chaque produit (une requête vers la même boutique, sans cookie, sans clé API ni donnée HomeBox) et pré-remplis ; numéro de série saisi par vous ; modifiables, jamais une valeur déjà présente remplacée.
 - Choix de l'emplacement avec recherche.
 - Tags HomeBox proposés (l'enseigne de la boutique et vos propres règles locales), modifiables dans le récapitulatif avant la confirmation.

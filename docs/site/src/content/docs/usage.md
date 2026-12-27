@@ -17,7 +17,7 @@ unlocked (it stays unlocked until it locks again, see [Automatic lock](#automati
 2. Click the extension icon. The extension then injects its detection code into that
    tab (`activeTab` permission) and displays the purchase summary. With the
    [number on the icon](/homebox-clipper/configuration/#number-on-the-icon) turned on, the icon already shows how many
-   products an order of a supported shop lists, and a card on the page says so.
+   products an order of a supported shop lists, and a card on the page proposes to add them.
 3. Check and fix the fields: product name (required), description, purchase price, quantity, purchase
    date, order number, seller. Fields that were not detected are marked "not detected".
 4. Review the documents to attach (detected invoice or local file). Each document has a type

@@ -6,7 +6,7 @@ import { MERCHANTS } from '@/content/merchants/registry';
 import { createOrderCard } from '@/content/order-card';
 import { browser } from '@/platform';
 import { fail, ok } from '@/shared/errors';
-import { isMessage } from '@/shared/messages';
+import { isMessage, send } from '@/shared/messages';
 
 /**
  * Script injected on demand (scripting.executeScript, R9) in the active tab of an Amazon store, or of any https page
@@ -23,7 +23,10 @@ export default defineContentScript({
     const flag = window as unknown as { __homeboxClipper?: boolean };
     if (flag.__homeboxClipper) return;
     flag.__homeboxClipper = true;
-    const card = createOrderCard();
+    const card = createOrderCard(async () => {
+      const res = await send({ type: 'card/open' });
+      return res.ok && res.value;
+    });
 
     browser.runtime.onMessage.addListener((raw: unknown, sender, sendResponse) => {
       if (sender.id !== browser.runtime.id || sender.tab !== undefined || !isMessage(raw))
