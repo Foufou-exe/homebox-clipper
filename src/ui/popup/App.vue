@@ -99,15 +99,46 @@ async function route() {
   }
   // US4-3: an incomplete import on this page is offered for resume.
   const tabUrl = tab?.url ?? '';
-  const unfinished = (await send({ type: 'import/pending', tabId: tabId.value })).filter(
+  let unfinished = (await send({ type: 'import/pending', tabId: tabId.value })).filter(
     (p) => p.status !== 'success' && (p.pageUrl === null || tabUrl.startsWith(p.pageUrl)),
   );
+  // Several orders can share this address: offer only the imports of an order the page shows. Not while one runs:
+  // its progress would arrive during the reading, then be overwritten by this older list.
+  if (
+    unfinished.some((p) => p.draft.detectedOrderNumber) &&
+    !unfinished.some((p) => p.status === 'running')
+  ) {
+    screen.value = 'loading';
+    const shown = await orderNumbersShown(tabId.value);
+    // Locked while the page was read: the lock screen stays.
+    if (view.value.locked) return;
+    if (shown) {
+      unfinished = unfinished.filter(
+        (p) => !p.draft.detectedOrderNumber || shown.includes(p.draft.detectedOrderNumber),
+      );
+    }
+  }
   if (unfinished.length) {
     pendings.value = unfinished;
     screen.value = 'result';
   } else {
     screen.value = 'summary';
   }
+}
+
+/** The shop requests of the page have no time limit of their own: past this, the resume is offered anyway. */
+const PAGE_READING_LIMIT_MS = 10_000;
+
+/** Order numbers the tab shows; `null` when in doubt (page not read in time, or an order without number). */
+async function orderNumbersShown(id: number): Promise<string[] | null> {
+  const res = await Promise.race([
+    send({ type: 'detect/run', tabId: id }),
+    new Promise<null>((resolve) => setTimeout(resolve, PAGE_READING_LIMIT_MS, null)),
+  ]);
+  if (!res?.ok) return null;
+  const orders = 'orders' in res.value ? res.value.orders : [res.value];
+  const numbers = orders.map((o) => o.purchase.orderNumber.value);
+  return numbers.every((n) => n !== null) ? numbers : null;
 }
 
 async function onUnlocked(next: ConfigView) {

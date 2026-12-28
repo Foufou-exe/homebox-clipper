@@ -462,6 +462,7 @@ const areDrafts = (x: unknown): boolean =>
   x.every(
     (d) =>
       isObj(d) &&
+      (d.detectedOrderNumber === undefined || isStr(d.detectedOrderNumber)) &&
       isCompletionChoice(d.complete, d) &&
       isEntityTypeChoice(d) &&
       isDraftPhoto(d.photo) &&

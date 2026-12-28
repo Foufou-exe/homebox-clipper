@@ -251,6 +251,11 @@ export interface ImportDraft {
   purchaseDate: string | null;
   purchaseFrom: string;
   orderNumber: string | null;
+  /**
+   * Number read on the order page, never edited by the user: several orders can share one `pageUrl` (no query string),
+   * so it is what tells them apart at resume (#260). Absent: none read.
+   */
+  detectedOrderNumber?: string;
   quantity: number;
   pageUrl: string | null;
   documents: DocumentRef[];

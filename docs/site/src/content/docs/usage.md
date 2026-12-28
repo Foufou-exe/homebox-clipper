@@ -385,8 +385,8 @@ An import is made of several calls (see [Architecture](/homebox-clipper/contribu
 rest fails (purchase details or documents), the popup says so, lists each document with its type and state
 ("The manual could not be sent.") and offers **Retry the document upload**,
 **Retry the photo upload** or **Retry the import**, **without recreating the item**. If you close the
-popup, the recovery is offered again the next time you open it on the same tab. For a file added by hand,
-you must select it again (file bytes are never kept). **Abandon** clears the in-progress import without
+popup, the recovery is offered again the next time you open it on the same tab, on the page of that order:
+another order shown at the same address gets its own summary. For a file added by hand, you must select it again (file bytes are never kept). **Abandon** clears the in-progress import without
 contacting HomeBox, even when the extension is locked (the item already created is kept).
 
 With several instances, an interrupted import is always resumed on the instance it was started on, whatever

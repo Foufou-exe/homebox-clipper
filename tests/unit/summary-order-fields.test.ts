@@ -408,6 +408,7 @@ describe('US2: option off — strictly unchanged (FR-014, FR-025, SC-002)', () =
       purchaseDate: '2026-11-03',
       purchaseFrom: a.purchaseFrom,
       orderNumber: NUMBER,
+      detectedOrderNumber: NUMBER,
       quantity: 1,
       pageUrl: ORDER_URL,
       documents: a.documents,

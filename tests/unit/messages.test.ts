@@ -56,6 +56,20 @@ describe('messages: documents[] validation on import/start (007, Q-U3, V1)', () 
   });
 });
 
+describe('messages: detectedOrderNumber on import/start (#260)', () => {
+  const sending = (detectedOrderNumber: unknown) => ({
+    ...start([]),
+    drafts: [{ ...draft(), documents: [], detectedOrderNumber }],
+  });
+
+  it('accepts a text or its absence, refuses anything else', () => {
+    expect(isMessage(sending('999-0000000-0000001'))).toBe(true);
+    expect(isMessage(sending(undefined))).toBe(true);
+    expect(isMessage(sending(42))).toBe(false);
+    expect(isMessage(sending(null))).toBe(false);
+  });
+});
+
 describe('router: forged kind refused before any HomeBox call (007, Q-U3)', () => {
   it('import/start with an unknown kind → BAD_MESSAGE and the handler is never reached', async () => {
     fakeBrowser.reset();

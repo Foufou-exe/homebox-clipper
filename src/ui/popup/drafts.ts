@@ -133,6 +133,7 @@ export function draftFrom(
     // These shops also sell for others and no seller was seen on their page: left blank, never assumed.
     purchaseFrom: purchase.seller.value ?? (SELLER_UNNAMED.has(purchase.source) ? '' : storeName),
     orderNumber: purchase.orderNumber.value,
+    ...(purchase.orderNumber.value ? { detectedOrderNumber: purchase.orderNumber.value } : {}),
     quantity: product?.quantity.value ?? 1,
     pageUrl: purchase.pageUrl,
     documents: [],

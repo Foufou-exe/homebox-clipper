@@ -86,6 +86,119 @@ const submit = async (w: ReturnType<typeof mount>, payload = SUBMIT()) => {
   await flushPromises();
 };
 
+describe('popup App: unfinished import and the order the page shows (#260)', () => {
+  const A = '999-0000000-0000001';
+  const B = '999-0000000-0000002';
+  /** An import of the order `n`, recorded with the page address without its query string. */
+  const started = (n: string, over: Partial<PendingImport> = {}) =>
+    pending({
+      id: n,
+      draft: draft({
+        name: `Article ${n}`,
+        orderNumber: n,
+        detectedOrderNumber: n,
+        documents: [],
+      }),
+      ...over,
+    });
+  /** Reply of `detect/run` for a page showing these order numbers. */
+  const shows = (...numbers: (string | null)[]) => {
+    const orders = numbers.map((value) => ({ purchase: { orderNumber: { value } }, warnings: [] }));
+    return ok(orders.length === 1 ? orders[0] : { orders });
+  };
+
+  beforeEach(() => {
+    fakeBrowser.reset();
+    vi.mocked(send).mockReset();
+  });
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('another order at the same address opens the summary, not the old import', async () => {
+    const w = await openSummary({ 'import/pending': [started(A)], 'detect/run': shows(B) });
+    expect(sent('detect/run')).toEqual([{ type: 'detect/run', tabId: 7 }]);
+    expect(w.findComponent(SummaryView).exists()).toBe(true);
+  });
+
+  it('only the import of the order on the page is offered', async () => {
+    const w = await openSummary({
+      'import/pending': [started(A), started(B)],
+      'detect/run': shows(B),
+    });
+    expect(w.text()).toContain(`Article ${B}`);
+    expect(w.text()).not.toContain(`Article ${A}`);
+  });
+
+  it('a list of orders without that order opens the summary', async () => {
+    const w = await openSummary({
+      'import/pending': [started(A)],
+      'detect/run': shows(B, '999-0000000-0000003'),
+    });
+    expect(w.findComponent(SummaryView).exists()).toBe(true);
+  });
+
+  it.each([
+    ['the same order', shows(A)],
+    ['a list containing it', shows(B, A)],
+    ['an unreadable page', fail('NOT_AN_ORDER_PAGE')],
+    ['an order without a number', shows(null)],
+  ])('still offered with %s', async (_, reply) => {
+    const w = await openSummary({ 'import/pending': [started(A)], 'detect/run': reply });
+    expect(w.findComponent(SummaryView).exists()).toBe(false);
+    expect(w.text()).toContain(`Article ${A}`);
+  });
+
+  it('a corrected order number does not hide the import on its own page', async () => {
+    const corrected = draft({ orderNumber: B, detectedOrderNumber: A, documents: [] });
+    const w = await openSummary({
+      'import/pending': [started(A, { draft: corrected })],
+      'detect/run': shows(A),
+    });
+    expect(w.findComponent(SummaryView).exists()).toBe(false);
+  });
+
+  it('a running import is shown without reading the page', async () => {
+    const w = await openSummary({
+      'import/pending': [started(A, { status: 'running', error: null })],
+    });
+    expect(sent('detect/run')).toEqual([]);
+    expect(w.findComponent(SummaryView).exists()).toBe(false);
+  });
+
+  it('a page that never answers does not keep the resume away', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      const w = await openSummary({
+        'import/pending': [started(A)],
+        'detect/run': () => new Promise(() => {}),
+      });
+      expect(w.text()).toContain(fr['popup.loading']);
+      await vi.advanceTimersByTimeAsync(10_000);
+      await flushPromises();
+      expect(w.text()).toContain(`Article ${A}`);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('locking while the page is read keeps the popup locked', async () => {
+    let read!: (reply: unknown) => void;
+    const w = await openSummary({
+      'import/pending': [started(A)],
+      'detect/run': () => new Promise((resolve) => (read = resolve)),
+      'session/lock': view({ locked: true }),
+    });
+    expect(w.text()).toContain(fr['popup.loading']);
+    await w.get(`button[aria-label="${fr['popup.lockAria']}"]`).trigger('click');
+    await flushPromises();
+    read(shows(B));
+    await flushPromises();
+    expect(w.find('input[type="password"]').exists()).toBe(true);
+    expect(w.findComponent(SummaryView).exists()).toBe(false);
+  });
+});
+
 describe('popup App: routing at opening', () => {
   beforeEach(() => {
     fakeBrowser.reset();
