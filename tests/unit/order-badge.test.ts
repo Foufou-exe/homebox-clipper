@@ -3,7 +3,7 @@ import { registerBadge, updateBadge } from '@/background/badge';
 import { productCount } from '@/content/merchants/extract-all';
 import { MERCHANTS } from '@/content/merchants/registry';
 import script from '@/entrypoints/amazon.content';
-import { ok } from '@/shared/errors';
+import { fail, ok } from '@/shared/errors';
 import { amazonFr, loadFixture, ORDER_URL } from './fixtures';
 
 /** The number of products of an order page, on the icon of the extension. Fictitious values only. */
@@ -53,7 +53,7 @@ describe('what is counted', () => {
 describe('the injected script counts from the page alone', () => {
   type Listener = (raw: unknown, sender: object, respond: (answer: unknown) => void) => boolean;
 
-  function ask(doc: Document, url: URL) {
+  function ask(doc: Document, url: URL, type = 'amazon/count') {
     Reflect.deleteProperty(window, '__homeboxClipper');
     const add = vi.spyOn(fakeBrowser.runtime.onMessage, 'addListener');
     add.mockImplementation(() => undefined);
@@ -64,7 +64,7 @@ describe('the injected script counts from the page alone', () => {
     script.main(undefined as never);
     const respond = vi.fn();
     (add.mock.calls[0]?.[0] as unknown as Listener)(
-      { type: 'amazon/count' },
+      { type },
       { id: fakeBrowser.runtime.id },
       respond,
     );
@@ -80,6 +80,37 @@ describe('the injected script counts from the page alone', () => {
     expect(count).toBeGreaterThan(1);
     expect(respond).toHaveBeenCalledWith(ok(count));
     expect(request).not.toHaveBeenCalled();
+  });
+
+  it('gives the order number of the page at once, without any request (#260)', () => {
+    const { doc, url } = loadFixture('real-order-multi.html');
+    const number = amazonFr().extract(doc, url).orderNumber.value;
+    const { respond, request } = ask(doc, url, 'amazon/numbers');
+    expect(number).not.toBeNull();
+    expect(respond).toHaveBeenCalledWith(ok([number]));
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('gives the number of every order of a list', () => {
+    const { doc, url } = loadFixture('real-orders-list.html', BOULANGER, 'boulanger');
+    const orders = merchant('boulanger.com').extractOrders?.(doc, url) ?? [];
+    const { respond } = ask(doc, url, 'amazon/numbers');
+    expect(orders.length).toBeGreaterThan(1);
+    expect(respond).toHaveBeenCalledWith(ok(orders.map((o) => o.orderNumber.value)));
+  });
+
+  it('gives null for an order whose number is not on the page', () => {
+    const { doc, url } = loadFixture('real-order-multi.html');
+    const number = amazonFr().extract(doc, url).orderNumber.value!;
+    doc.documentElement.innerHTML = doc.documentElement.innerHTML.replaceAll(number, '');
+    const { respond } = ask(doc, url, 'amazon/numbers');
+    expect(respond).toHaveBeenCalledWith(ok([null]));
+  });
+
+  it('refuses, rather than an empty list, a page that is not an order', () => {
+    const doc = new DOMParser().parseFromString('<h1>Fictitious</h1>', 'text/html');
+    const { respond } = ask(doc, new URL('https://www.amazon.fr/dp/B000000000'), 'amazon/numbers');
+    expect(respond).toHaveBeenCalledWith(fail('NOT_AN_ORDER_PAGE'));
   });
 
   it('counts nothing on a page that is not an order', () => {

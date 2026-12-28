@@ -101,11 +101,8 @@ describe('popup App: unfinished import and the order the page shows (#260)', () 
       }),
       ...over,
     });
-  /** Reply of `detect/run` for a page showing these order numbers. */
-  const shows = (...numbers: (string | null)[]) => {
-    const orders = numbers.map((value) => ({ purchase: { orderNumber: { value } }, warnings: [] }));
-    return ok(orders.length === 1 ? orders[0] : { orders });
-  };
+  /** Reply of `detect/numbers` for a page showing these order numbers. */
+  const shows = (...numbers: (string | null)[]) => ok(numbers);
 
   beforeEach(() => {
     fakeBrowser.reset();
@@ -116,15 +113,17 @@ describe('popup App: unfinished import and the order the page shows (#260)', () 
   });
 
   it('another order at the same address opens the summary, not the old import', async () => {
-    const w = await openSummary({ 'import/pending': [started(A)], 'detect/run': shows(B) });
-    expect(sent('detect/run')).toEqual([{ type: 'detect/run', tabId: 7 }]);
+    const w = await openSummary({ 'import/pending': [started(A)], 'detect/numbers': shows(B) });
+    expect(sent('detect/numbers')).toEqual([{ type: 'detect/numbers', tabId: 7 }]);
+    // Never the full detection: its shop requests are for the summary, once.
+    expect(sent('detect/run')).toEqual([]);
     expect(w.findComponent(SummaryView).exists()).toBe(true);
   });
 
   it('only the import of the order on the page is offered', async () => {
     const w = await openSummary({
       'import/pending': [started(A), started(B)],
-      'detect/run': shows(B),
+      'detect/numbers': shows(B),
     });
     expect(w.text()).toContain(`Article ${B}`);
     expect(w.text()).not.toContain(`Article ${A}`);
@@ -133,7 +132,7 @@ describe('popup App: unfinished import and the order the page shows (#260)', () 
   it('a list of orders without that order opens the summary', async () => {
     const w = await openSummary({
       'import/pending': [started(A)],
-      'detect/run': shows(B, '999-0000000-0000003'),
+      'detect/numbers': shows(B, '999-0000000-0000003'),
     });
     expect(w.findComponent(SummaryView).exists()).toBe(true);
   });
@@ -142,9 +141,10 @@ describe('popup App: unfinished import and the order the page shows (#260)', () 
     ['the same order', shows(A)],
     ['a list containing it', shows(B, A)],
     ['an unreadable page', fail('NOT_AN_ORDER_PAGE')],
+    ['a read that is rejected', () => Promise.reject(new Error('closed'))],
     ['an order without a number', shows(null)],
   ])('still offered with %s', async (_, reply) => {
-    const w = await openSummary({ 'import/pending': [started(A)], 'detect/run': reply });
+    const w = await openSummary({ 'import/pending': [started(A)], 'detect/numbers': reply });
     expect(w.findComponent(SummaryView).exists()).toBe(false);
     expect(w.text()).toContain(`Article ${A}`);
   });
@@ -153,7 +153,7 @@ describe('popup App: unfinished import and the order the page shows (#260)', () 
     const corrected = draft({ orderNumber: B, detectedOrderNumber: A, documents: [] });
     const w = await openSummary({
       'import/pending': [started(A, { draft: corrected })],
-      'detect/run': shows(A),
+      'detect/numbers': shows(A),
     });
     expect(w.findComponent(SummaryView).exists()).toBe(false);
   });
@@ -162,7 +162,7 @@ describe('popup App: unfinished import and the order the page shows (#260)', () 
     const w = await openSummary({
       'import/pending': [started(A, { status: 'running', error: null })],
     });
-    expect(sent('detect/run')).toEqual([]);
+    expect(sent('detect/numbers')).toEqual([]);
     expect(w.findComponent(SummaryView).exists()).toBe(false);
   });
 
@@ -171,7 +171,7 @@ describe('popup App: unfinished import and the order the page shows (#260)', () 
     try {
       const w = await openSummary({
         'import/pending': [started(A)],
-        'detect/run': () => new Promise(() => {}),
+        'detect/numbers': () => new Promise(() => {}),
       });
       expect(w.text()).toContain(fr['popup.loading']);
       await vi.advanceTimersByTimeAsync(10_000);
@@ -186,7 +186,7 @@ describe('popup App: unfinished import and the order the page shows (#260)', () 
     let read!: (reply: unknown) => void;
     const w = await openSummary({
       'import/pending': [started(A)],
-      'detect/run': () => new Promise((resolve) => (read = resolve)),
+      'detect/numbers': () => new Promise((resolve) => (read = resolve)),
       'session/lock': view({ locked: true }),
     });
     expect(w.text()).toContain(fr['popup.loading']);

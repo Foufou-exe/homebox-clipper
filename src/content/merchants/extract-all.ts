@@ -12,14 +12,26 @@ export async function extractPage(
   return orders.length > 1 ? orders : extractWithLookups(merchant, doc, pageUrl, fetchSameOrigin);
 }
 
-/**
- * Lines the summary would have, from the page alone: no invoice menu, no product page, no request. For the number on
- * the icon, which is read without a click.
- */
-export function productCount(merchant: MerchantExtractor, doc: Document, pageUrl: URL): number {
+/** The orders of the page, from the page alone: no invoice menu, no product page, no request. */
+function ordersShown(merchant: MerchantExtractor, doc: Document, pageUrl: URL): DetectedPurchase[] {
   const orders = merchant.extractOrders?.(doc, pageUrl) ?? [];
-  const purchases = orders.length > 1 ? orders : [merchant.extract(doc, pageUrl)];
-  return purchases.flatMap((p) => p.products).filter((p) => p.name.value !== null).length;
+  return orders.length > 1 ? orders : [merchant.extract(doc, pageUrl)];
+}
+
+/** Lines the summary would have, for the number on the icon, which is read without a click. */
+export function productCount(merchant: MerchantExtractor, doc: Document, pageUrl: URL): number {
+  return ordersShown(merchant, doc, pageUrl)
+    .flatMap((p) => p.products)
+    .filter((p) => p.name.value !== null).length;
+}
+
+/** Order numbers of the page, to tell at opening whose unfinished import is on screen (#260). */
+export function orderNumbers(
+  merchant: MerchantExtractor,
+  doc: Document,
+  pageUrl: URL,
+): (string | null)[] {
+  return ordersShown(merchant, doc, pageUrl).map((p) => p.orderNumber.value);
 }
 
 /**

@@ -614,3 +614,20 @@ export interface UpdateStateView {
   ready: string | null;
   blocked: boolean;
 }
+
+export interface DownloadedDocument {
+  base64: string;
+  size: number;
+  contentType: string;
+}
+
+export interface DetectedOrder {
+  purchase: DetectedPurchase;
+  warnings: ErrorCode[];
+}
+
+/** One order, or several to choose from (issue #227): never a default one, so that none is imported by mistake. */
+// prettier-ignore
+export type DetectResult =
+  | DetectedOrder
+  | { orders: DetectedOrder[]; purchase?: undefined; warnings?: undefined };

@@ -126,18 +126,17 @@ async function route() {
   }
 }
 
-/** The shop requests of the page have no time limit of their own: past this, the resume is offered anyway. */
+/** The script injection waits for a page still loading: past this, the resume is offered anyway. */
 const PAGE_READING_LIMIT_MS = 10_000;
 
-/** Order numbers the tab shows; `null` when in doubt (page not read in time, or an order without number). */
+/** Order numbers the tab shows, from the page alone; `null` when in doubt (not read, or an order without number). */
 async function orderNumbersShown(id: number): Promise<string[] | null> {
   const res = await Promise.race([
-    send({ type: 'detect/run', tabId: id }),
+    send({ type: 'detect/numbers', tabId: id }).catch(() => null),
     new Promise<null>((resolve) => setTimeout(resolve, PAGE_READING_LIMIT_MS, null)),
   ]);
   if (!res?.ok) return null;
-  const orders = 'orders' in res.value ? res.value.orders : [res.value];
-  const numbers = orders.map((o) => o.purchase.orderNumber.value);
+  const numbers = res.value;
   return numbers.every((n) => n !== null) ? numbers : null;
 }
 
