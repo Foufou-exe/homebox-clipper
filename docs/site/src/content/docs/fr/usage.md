@@ -384,8 +384,9 @@ Un import se compose de plusieurs appels (voir [Architecture](/homebox-clipper/f
 le reste échoue (informations d'achat ou documents), la popup l'indique, liste chaque document avec son type et son état
 (« Le manuel n'a pas pu être envoyé. ») et propose **Réessayer l'envoi des documents**,
 **Réessayer l'envoi de la photo** ou **Réessayer l'import**, **sans recréer l'objet**. Si vous fermez la
-popup, la reprise est proposée de nouveau à sa prochaine ouverture sur le même onglet. Pour un fichier ajouté à la main,
-vous devez le sélectionner à nouveau (les octets du fichier ne sont jamais conservés). **Abandonner** efface l'import en cours
+popup, la reprise est proposée de nouveau à sa prochaine ouverture sur le même onglet, sur la page de cette commande :
+une autre commande affichée à la même adresse a son propre récapitulatif. Pour un fichier ajouté à la main, vous devez
+le sélectionner à nouveau (les octets du fichier ne sont jamais conservés). **Abandonner** efface l'import en cours
 sans contacter HomeBox, même quand l'extension est verrouillée (l'objet déjà créé est conservé).
 
 Avec plusieurs instances, un import interrompu est toujours repris sur l'instance où il a commencé, quelle que soit

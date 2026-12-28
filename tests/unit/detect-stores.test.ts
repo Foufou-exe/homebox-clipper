@@ -193,4 +193,33 @@ describe('detect: failures are all NOT_AN_ORDER_PAGE', () => {
     expect(res).toMatchObject({ ok: true, value: { warnings: ['INVOICE_MISSING'] } });
     expect(sendToTab).toHaveBeenCalledWith(7, { type: 'amazon/extract' });
   });
+
+  const askNumbers = () => {
+    registerDetectHandlers();
+    return dispatch(
+      { type: 'detect/numbers', tabId: 7 },
+      { id: 'ext', url: 'chrome-extension://ext/popup.html' },
+    );
+  };
+
+  it('detect/numbers answers the order numbers of the tab, after the same injection (#260)', async () => {
+    tab.url = ORDER_PAGE;
+    vi.mocked(sendToTab).mockResolvedValue(ok(['999-0000000-0000021']) as never);
+    expect(await askNumbers()).toEqual(ok(['999-0000000-0000021']));
+    expect(executeScript).toHaveBeenCalledTimes(1);
+    expect(sendToTab).toHaveBeenCalledWith(7, { type: 'amazon/numbers' });
+  });
+
+  it.each([
+    [
+      'the script cannot be injected',
+      () => executeScript.mockRejectedValueOnce(new Error('no access')),
+    ],
+    ['the tab does not answer', () => vi.mocked(sendToTab).mockRejectedValue(new Error('closed'))],
+    ['the answer is empty', () => vi.mocked(sendToTab).mockResolvedValue(undefined as never)],
+  ])('detect/numbers, %s: refused', async (_label, arrange) => {
+    tab.url = ORDER_PAGE;
+    arrange();
+    expect(await askNumbers()).toEqual(fail('NOT_AN_ORDER_PAGE'));
+  });
 });

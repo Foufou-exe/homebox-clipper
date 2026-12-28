@@ -1,6 +1,6 @@
 import { downloadDocument } from '@/content/merchants/amazon/download';
 import { AMAZON_STORES } from '@/content/merchants/amazon/stores';
-import { extractPage, productCount } from '@/content/merchants/extract-all';
+import { extractPage, orderNumbers, productCount } from '@/content/merchants/extract-all';
 import { GENERIC_EXTRACTOR } from '@/content/merchants/generic';
 import { MERCHANTS } from '@/content/merchants/registry';
 import { createOrderCard } from '@/content/order-card';
@@ -46,6 +46,16 @@ export default defineContentScript({
               ? productCount(merchant, document, pageUrl)
               : 0,
           ),
+        );
+        return false;
+      }
+
+      if (raw.type === 'amazon/numbers') {
+        // Refused rather than an empty list off an order page: the popup then keeps offering the resume.
+        sendResponse(
+          merchant?.isOrderPage(document, pageUrl)
+            ? ok(orderNumbers(merchant, document, pageUrl))
+            : fail('NOT_AN_ORDER_PAGE'),
         );
         return false;
       }

@@ -1,6 +1,6 @@
 import { MAX_FIELD_NAME_BYTES, MAX_FIELD_TEXT_BYTES, utf8ByteLength } from './utf8';
 import { browser } from '@/platform';
-import type { ErrorCode, Result } from './errors';
+import type { Result } from './errors';
 import { isDocumentKind } from './document-kinds';
 import { isValidIsoDate } from './warranty';
 import { isLockPolicy, type LockPolicy, type LockSettings } from './lock-policy';
@@ -34,6 +34,8 @@ import type {
   TemplateListView,
   DefaultTemplateRef,
   UpdateStateView,
+  DetectResult,
+  DownloadedDocument,
 } from './types';
 
 /**
@@ -81,6 +83,8 @@ export type Message =
   | { type: 'update/dismiss'; version: string }
   | { type: 'update/apply' }
   | { type: 'detect/run'; tabId: number }
+  // Order numbers of the tab, from the page alone (#260).
+  | { type: 'detect/numbers'; tabId: number }
   // Spec 016: every message that contacts HomeBox names its target instance; no fallback to a default one.
   | { type: 'duplicate/check'; instanceId: string; orderNumber: string; name: string }
   | { type: 'location/list'; instanceId: string }
@@ -131,6 +135,7 @@ export type Message =
   // service worker → injected script
   | { type: 'amazon/extract' }
   | { type: 'amazon/count' }
+  | { type: 'amazon/numbers' }
   | { type: 'amazon/card'; count: number; url?: string }
   | { type: 'card/open' }
   | { type: 'amazon/download'; url: string }
@@ -140,22 +145,7 @@ export type Message =
 export type MessageType = Message['type'];
 export type MessageOf<T extends MessageType> = Extract<Message, { type: T }>;
 
-export interface DownloadedDocument {
-  base64: string;
-  size: number;
-  contentType: string;
-}
-
-export interface DetectedOrder {
-  purchase: DetectedPurchase;
-  warnings: ErrorCode[];
-}
-
-/** One order, or several to choose from (issue #227): never a default one, so that none is imported by mistake. */
-// prettier-ignore
-export type DetectResult =
-  | DetectedOrder
-  | { orders: DetectedOrder[]; purchase?: undefined; warnings?: undefined };
+export type { DetectedOrder, DetectResult, DownloadedDocument } from './types';
 
 /** Response of `update/apply` (013): closed result, no new error code. */
 export type UpdateApplyResult = { applied: true } | { applied: false; reason: 'busy' | 'none' };
@@ -182,6 +172,7 @@ export interface ResponseMap {
   'update/dismiss': Result<void>;
   'update/apply': UpdateApplyResult;
   'detect/run': Result<DetectResult>;
+  'detect/numbers': Result<(string | null)[]>;
   'duplicate/check': Result<DuplicateCheck>;
   'location/list': Result<{ locations: LocationOption[]; lastUsedId: string | null }>;
   'entity-type/list': Result<EntityTypeListView>;
@@ -207,6 +198,7 @@ export interface ResponseMap {
   'history/set-enabled': Result<void>;
   'amazon/extract': Result<DetectedPurchase | DetectedPurchase[]>;
   'amazon/count': Result<number>;
+  'amazon/numbers': Result<(string | null)[]>;
   'amazon/card': Result<void>;
   'card/open': Result<boolean>;
   'amazon/download': Result<DownloadedDocument>;
@@ -462,6 +454,7 @@ const areDrafts = (x: unknown): boolean =>
   x.every(
     (d) =>
       isObj(d) &&
+      (d.detectedOrderNumber === undefined || isStr(d.detectedOrderNumber)) &&
       isCompletionChoice(d.complete, d) &&
       isEntityTypeChoice(d) &&
       isDraftPhoto(d.photo) &&
@@ -510,6 +503,7 @@ const validators: { [K in MessageType]: (m: Record<string, unknown>) => boolean 
   'update/dismiss': (m) => isVersion(m.version),
   'update/apply': () => true,
   'detect/run': (m) => isInt(m.tabId),
+  'detect/numbers': (m) => isInt(m.tabId),
   'duplicate/check': (m) => isInstanceId(m.instanceId) && isStr(m.orderNumber) && isStr(m.name),
   'location/list': (m) => isInstanceId(m.instanceId),
   'entity-type/list': (m) => isInstanceId(m.instanceId),
@@ -555,6 +549,7 @@ const validators: { [K in MessageType]: (m: Record<string, unknown>) => boolean 
   'history/set-enabled': (m) => typeof m.enabled === 'boolean',
   'amazon/extract': () => true,
   'amazon/count': () => true,
+  'amazon/numbers': () => true,
   'amazon/card': (m) => isInt(m.count) && (m.url === undefined || isStr(m.url)),
   'card/open': () => true,
   'amazon/download': (m) => isStr(m.url),

@@ -37,6 +37,15 @@ const purchase = (source: MerchantId, over: Partial<DetectedPurchase> = {}): Det
 
 /** The store of origin in the item created in HomeBox (FR-007, Q-U12). */
 describe('draftFrom: store of origin', () => {
+  it('order number read on the page: kept apart from the editable one, absent when not read', () => {
+    expect(draftFrom(purchase('amazon.de'), product()).detectedOrderNumber).toBe(
+      '999-0000000-0000001',
+    );
+    expect(draftFrom(purchase('amazon.de', { orderNumber: none }), product())).not.toHaveProperty(
+      'detectedOrderNumber',
+    );
+  });
+
   it('description left empty: no text nobody typed goes to HomeBox', () => {
     expect(draftFrom(purchase('amazon.de'), product()).description).toBe('');
   });

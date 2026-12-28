@@ -115,6 +115,12 @@ describe('buildDraft', () => {
       expect(d).not.toHaveProperty(key);
   });
 
+  it('the order number read on the page stays with the draft that is sent (#260)', () => {
+    const read = line();
+    read.draft.detectedOrderNumber = NUMBER;
+    expect(buildDraft(read, ctx()).detectedOrderNumber).toBe(NUMBER);
+  });
+
   it('photo: copied when shown, null when its preview failed', () => {
     const photo = {
       url: 'https://m.media-amazon.com/images/I/fake.jpg',
